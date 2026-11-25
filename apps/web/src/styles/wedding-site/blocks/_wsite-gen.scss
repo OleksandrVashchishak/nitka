@@ -1,0 +1,709 @@
+@use "wsite-bot-units" as *;
+
+/* Сайт-запрошення «Ніжний» (Figma: Ніжний / Романтичний-mobile).
+   Розміри — з Copy as CSS / Properties макета. Десктоп масштабується від 1440 (u), мобільний від 390 (m). */
+
+.wsite-gen {
+  --bu: calc(min(100vw, 1440px) / 1440);
+  --bm: calc(min(100vw, 480px) / 390);
+  --gen-bg: #eee9e2;
+  --gen-paper: #f6f2ec;
+  --gen-ink: #2b2725;
+  --gen-muted: #8b7a6d;
+  --gen-slate: #5e6b70;
+  --gen-mist: #dde2e0;
+  --gen-sky: #b9c3c5;
+  --gen-line: rgba(43, 39, 37, 0.25);
+  --gen-outline: rgba(139, 122, 109, 0.7);
+  --gen-font-display: var(--font-oranienbaum), "Oranienbaum", Georgia, serif;
+  --gen-font-script: var(--font-comforter), "Comforter", cursive;
+  --gen-font-italic: var(--font-cormorant-infant), "Cormorant Infant", Georgia, serif;
+  --gen-font-body: var(--font-spectral), "Spectral", Georgia, serif;
+  --script-k: 1.75;
+
+  box-sizing: border-box;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: var(--gen-bg);
+  color: var(--gen-ink);
+  font-family: var(--gen-font-body);
+  -webkit-font-smoothing: antialiased;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  figure,
+  ol {
+    margin: 0;
+  }
+
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  :where(svg) {
+    display: block;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  &--compact {
+    min-height: 0;
+  }
+
+  &__eyebrow {
+    font-family: var(--gen-font-body);
+    font-weight: 400;
+    font-size: fs(12, 11);
+    line-height: 1.5;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gen-muted);
+  }
+
+  /* Заголовок: Oranienbaum капсом, останнє слово рукописне (Comforter).
+     --t — розмір заголовка, рукописне слово = --t × --script-k */
+  &__title {
+    font-family: var(--gen-font-display);
+    font-weight: 400;
+    font-size: var(--t);
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--gen-ink);
+  }
+
+  &__script {
+    font-family: var(--gen-font-script);
+    font-size: calc(var(--t) * var(--script-k));
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  &__amp {
+    font-family: var(--gen-font-script);
+    font-size: 1.4em;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  &__divider {
+    width: u(260);
+    height: u(40);
+    color: var(--gen-ink);
+  }
+
+  @include mobile {
+    --script-k: 2.15;
+
+    &__eyebrow {
+      font-size: 11px;
+      line-height: 17px;
+    }
+
+    &__divider {
+      width: 182px;
+      height: 28px;
+    }
+  }
+}
+
+/* Фото зі зміщеною рамкою */
+.wsite-gen-frame {
+  position: relative;
+  flex-shrink: 0;
+
+  &__outline {
+    position: absolute;
+    inset: var(--off) 0 0 var(--off);
+    border: 1px solid var(--gen-outline);
+  }
+
+  &__img {
+    position: relative;
+    display: block;
+    width: calc(100% - var(--off));
+    height: calc(100% - var(--off));
+    object-fit: cover;
+  }
+
+  &--flip &__outline {
+    inset: var(--off) var(--off) 0 0;
+  }
+
+  &--flip &__img {
+    margin-left: var(--off);
+  }
+}
+
+/* ——— Cover ——— */
+.wsite-gen-cover {
+  background: var(--gen-bg);
+
+  &__stage {
+    position: relative;
+    width: u(1440);
+    height: u(900);
+    margin: 0 auto;
+  }
+
+  &__photo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: u(720);
+    height: u(900);
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(43, 39, 37, 0.22);
+  }
+
+  &__top {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: u(90);
+    padding: u(36) u(64);
+    font-size: fs(12, 11);
+    line-height: 1.5;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  &__mono {
+    color: var(--gen-paper);
+  }
+
+  &__date {
+    color: var(--gen-ink);
+  }
+
+  &__crest {
+    position: absolute;
+    left: u(678);
+    top: u(26);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: u(84);
+    height: u(84);
+    border: 1px solid rgba(43, 39, 37, 0.6);
+    border-radius: 50%;
+    background: var(--gen-bg);
+  }
+
+  &__crest-text {
+    font-family: var(--gen-font-script);
+    font-size: u(40);
+    line-height: 1.4;
+    color: var(--gen-ink);
+  }
+
+  /* Спільна система координат 1440×900 для темної та світлої копій тексту */
+  &__text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: u(1440);
+    height: u(900);
+  }
+
+  &__overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: u(720);
+    height: u(900);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  &__names {
+    position: absolute;
+    left: u(244.5);
+    top: u(330);
+    width: u(951);
+    font-family: var(--gen-font-display);
+    font-weight: 400;
+    font-size: u(112);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--gen-ink);
+
+    &--light {
+      color: var(--gen-paper);
+    }
+  }
+
+  &__swash {
+    position: absolute;
+    left: u(490);
+    top: u(491);
+    width: u(460);
+    height: u(61.92);
+    color: var(--gen-ink);
+
+    &--light {
+      color: var(--gen-paper);
+    }
+  }
+
+  &__invite {
+    position: absolute;
+    left: u(460);
+    top: u(557);
+    width: u(520);
+    font-family: var(--gen-font-italic);
+    font-style: italic;
+    font-weight: 300;
+    font-size: u(28);
+    line-height: 1.25;
+    text-align: center;
+    color: var(--gen-ink);
+
+    &--light {
+      color: var(--gen-paper);
+    }
+  }
+
+  &__curl {
+    position: absolute;
+    left: u(1210);
+    top: u(720);
+    width: u(150);
+    height: u(112.5);
+    color: var(--gen-muted);
+  }
+
+  &__scroll {
+    position: absolute;
+    left: u(1080);
+    top: u(820);
+    width: 1px;
+    height: u(48);
+    background: rgba(43, 39, 37, 0.5);
+  }
+
+  @include mobile {
+    &__stage {
+      width: m(390);
+      height: m(879.31);
+    }
+
+    &__photo {
+      width: m(390);
+      height: m(530);
+    }
+
+    &__veil {
+      background: rgba(43, 39, 37, 0.18);
+    }
+
+    &__top {
+      height: m(61);
+      padding: m(22);
+      font-size: 11px;
+    }
+
+    &__date {
+      color: var(--gen-paper);
+    }
+
+    &__crest {
+      left: m(159);
+      top: m(494);
+      width: m(72);
+      height: m(72);
+    }
+
+    &__crest-text {
+      font-size: m(34);
+    }
+
+    /* На мобільному світла копія не потрібна: текст під фото */
+    &__overlay {
+      display: none;
+    }
+
+    &__text {
+      width: m(390);
+      height: m(879.31);
+    }
+
+    &__names {
+      left: m(20);
+      top: m(600);
+      width: m(350);
+      font-size: m(50);
+      line-height: 1.05;
+
+      /* У Figma рядок із «&» на мобільному ≈ 62.5px (всього блок 115px) */
+      .wsite-gen__amp {
+        line-height: 0.9;
+      }
+    }
+
+    &__swash {
+      left: m(75);
+      top: m(717);
+      width: m(240);
+      height: m(32.31);
+    }
+
+    &__invite {
+      left: m(40);
+      top: m(767.31);
+      width: m(310);
+      font-size: m(22);
+    }
+
+    &__curl,
+    &__scroll {
+      display: none;
+    }
+
+    &--compact &__stage {
+      height: m(700);
+    }
+  }
+}
+
+/* ——— Countdown ——— */
+.wsite-gen-countdown {
+  --t: #{fs(52, 26)};
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(44);
+  padding: u(110) u(80);
+  background: var(--gen-mist);
+
+  &__title {
+    max-width: u(369 + 140);
+  }
+
+  &__grid {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: u(1280);
+  }
+
+  &__unit {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: u(4);
+    padding: u(10) 0;
+
+    & + &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 1px;
+      height: u(90);
+      background: rgba(43, 39, 37, 0.3);
+      transform: translateY(-50%);
+    }
+  }
+
+  &__value {
+    font-family: var(--gen-font-display);
+    font-size: fs(92, 40);
+    line-height: 1.152;
+    text-align: center;
+    color: var(--gen-ink);
+  }
+
+  &__label {
+    font-family: var(--gen-font-italic);
+    font-style: italic;
+    font-weight: 300;
+    font-size: fs(20, 14);
+    line-height: 1.2;
+    text-align: center;
+    color: var(--gen-slate);
+  }
+
+  @include mobile {
+    --t: 30px;
+
+    gap: 28px;
+    padding: 64px 16px;
+
+    &__title {
+      max-width: 340px;
+    }
+
+    &__grid {
+      max-width: none;
+    }
+
+    &__unit {
+      gap: 2px;
+      padding: 0;
+
+      & + &::before {
+        height: 56px;
+      }
+    }
+
+    &__value {
+      font-size: 46px;
+      line-height: 53px;
+    }
+
+    &__label {
+      font-size: 16px;
+      line-height: 19px;
+    }
+  }
+}
+
+/* ——— Schedule ——— */
+.wsite-gen-schedule {
+  --t: #{fs(64, 34)};
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(56);
+  padding: u(120) u(80) u(130);
+  background: var(--gen-paper);
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: u(18);
+    max-width: u(900);
+  }
+
+  &__photo {
+    --off: #{u(18)};
+
+    width: u(398);
+    height: u(518);
+  }
+
+  @include mobile {
+    --t: 34px;
+
+    gap: 32px;
+    padding: 64px 24px;
+
+    &__head {
+      gap: 12px;
+      width: 100%;
+      max-width: none;
+    }
+
+    &__title .wsite-gen__script {
+      line-height: 1.3;
+    }
+
+    &__photo {
+      --off: 12px;
+
+      width: 272px;
+      height: 352px;
+    }
+  }
+}
+
+.wsite-gen-timeline {
+  width: 100%;
+  max-width: u(1040);
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    min-height: u(188);
+  }
+
+  &__side {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    gap: u(10);
+    min-width: 0;
+    padding-bottom: u(56);
+  }
+
+  &__item--left &__side:first-child {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  &__marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    align-self: stretch;
+    width: u(120);
+  }
+
+  &__line-top {
+    flex-shrink: 0;
+    width: 1px;
+    height: u(22);
+    background: rgba(43, 39, 37, 0.3);
+  }
+
+  &__line {
+    flex: 1 1 auto;
+    width: 1px;
+    background: rgba(43, 39, 37, 0.3);
+  }
+
+  &__line--off {
+    background: transparent;
+  }
+
+  &__tick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: u(120);
+    height: 9px;
+  }
+
+  &__rule {
+    width: u(50);
+    height: 1px;
+  }
+
+  &__item--left &__rule--l,
+  &__item--right &__rule--r {
+    background: rgba(43, 39, 37, 0.4);
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gen-ink);
+  }
+
+  &__time {
+    font-family: var(--gen-font-italic);
+    font-style: italic;
+    font-weight: 300;
+    font-size: fs(44, 28);
+    line-height: 1.205;
+    color: var(--gen-muted);
+  }
+
+  &__name {
+    font-family: var(--gen-font-display);
+    font-weight: 400;
+    font-size: fs(30, 20);
+    line-height: 1.167;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--gen-ink);
+  }
+
+  &__detail {
+    font-weight: 300;
+    font-size: fs(16, 14);
+    line-height: 1.5;
+    color: var(--gen-slate);
+  }
+
+  @include mobile {
+    max-width: 342px;
+
+    &__item,
+    &__item--left,
+    &__item--right {
+      flex-direction: row;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    /* На мобільному маркер завжди зліва, текст справа */
+    &__marker {
+      order: 0;
+      width: 12px;
+    }
+
+    &__side {
+      order: 1;
+      gap: 6px;
+      padding-bottom: 32px;
+      align-items: flex-start !important;
+      text-align: left !important;
+    }
+
+    &__side:empty {
+      display: none;
+    }
+
+    &__line-top {
+      height: 18px;
+    }
+
+    &__tick {
+      width: 12px;
+      height: 8px;
+    }
+
+    &__rule {
+      display: none;
+    }
+
+    &__dot {
+      width: 8px;
+      height: 8px;
+    }
+
+    &__time {
+      font-size: 32px;
+      line-height: 39px;
+    }
+
+    &__name {
+      font-size: 22px;
+      line-height: 25px;
+    }
+
+    &__detail {
+      font-size: 14px;
+    }
+  }
+}

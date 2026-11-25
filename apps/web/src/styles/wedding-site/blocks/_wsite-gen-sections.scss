@@ -1,0 +1,692 @@
+@use "wsite-bot-units" as *;
+
+/* «Ніжний»: секції після розкладу */
+
+/* ——— Story ——— */
+.wsite-gen-story {
+  --t: #{fs(66, 36)};
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: u(90);
+  padding: u(140) u(80) u(140) u(48);
+  background: var(--gen-bg);
+
+  &__left {
+    display: flex;
+    align-items: flex-end;
+    flex-shrink: 0;
+    gap: u(36);
+  }
+
+  &__label {
+    font-size: fs(12, 11);
+    line-height: 1.5;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--gen-muted);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  &__photo {
+    --off: #{u(18)};
+
+    width: u(498);
+    height: u(658);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: u(30);
+    width: u(670);
+  }
+
+  &__eyebrow {
+    display: none;
+  }
+
+  &__title {
+    max-width: u(520);
+    text-align: left;
+  }
+
+  &__swash {
+    width: u(220);
+    height: u(29.62);
+    color: var(--gen-muted);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8em;
+    font-weight: 300;
+    font-size: fs(17, 15);
+    line-height: 1.8;
+    color: var(--gen-ink);
+  }
+
+  @include mobile {
+    --t: 40px;
+
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 64px 24px;
+
+    &__left {
+      order: 1;
+      display: block;
+      margin-top: 8px;
+    }
+
+    &__label {
+      display: none;
+    }
+
+    &__photo {
+      --off: 12px;
+
+      width: 332px;
+      max-width: 100%;
+      height: 432px;
+    }
+
+    &__text {
+      gap: 20px;
+      width: 100%;
+    }
+
+    &__eyebrow {
+      display: block;
+    }
+
+    &__title {
+      max-width: none;
+    }
+
+    &__swash {
+      width: 170px;
+      height: 22.88px;
+    }
+
+    &__body {
+      gap: 1.75em;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+  }
+}
+
+/* ——— Couple ——— */
+.wsite-gen-couple {
+  position: relative;
+  width: u(1440);
+  height: u(1251);
+  margin: 0 auto;
+  background: var(--gen-paper);
+
+  &__profile {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: u(22);
+    width: u(480);
+
+    &--first {
+      left: u(160);
+      top: u(130);
+      align-items: flex-start;
+    }
+
+    &--second {
+      left: u(800);
+      top: u(300);
+      align-items: flex-end;
+      text-align: right;
+    }
+  }
+
+  &__photo {
+    --off: #{u(18)};
+
+    width: u(478);
+    height: u(618);
+  }
+
+  &__name {
+    font-family: var(--gen-font-display);
+    font-weight: 400;
+    font-size: fs(56, 32);
+    line-height: 1.16;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--gen-ink);
+  }
+
+  &__bio {
+    width: u(480);
+    font-weight: 300;
+    font-size: fs(16, 14);
+    line-height: 1.75;
+    color: var(--gen-ink);
+  }
+
+  &__amp {
+    position: absolute;
+    left: u(600);
+    top: u(330);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: u(240);
+    height: u(300);
+    font-family: var(--gen-font-script);
+    font-size: u(300);
+    line-height: 1.41;
+    color: var(--gen-ink);
+  }
+
+  &__curl {
+    position: absolute;
+    left: u(1180);
+    top: u(120);
+    width: u(130);
+    height: u(97.5);
+    color: var(--gen-muted);
+  }
+
+  @include mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+    padding: 64px 24px;
+
+    &__profile {
+      position: static;
+      gap: 16px;
+      width: 100%;
+    }
+
+    &__photo {
+      --off: 12px;
+
+      width: 302px;
+      max-width: 100%;
+      height: 392px;
+    }
+
+    &__name {
+      font-size: 40px;
+      line-height: 46px;
+    }
+
+    &__bio {
+      width: 100%;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    &__amp {
+      position: static;
+      order: 0;
+      width: 100%;
+      height: 150px;
+      font-size: 150px;
+      line-height: 212px;
+    }
+
+    /* Порядок: перша людина, «&», друга */
+    &__profile--first {
+      order: -1;
+    }
+
+    &__profile--second {
+      order: 1;
+    }
+
+    &__curl {
+      display: none;
+    }
+  }
+}
+
+/* ——— Proposal ——— */
+.wsite-gen-proposal {
+  --t: #{fs(64, 34)};
+
+  position: relative;
+  width: u(1440);
+  height: u(1050);
+  margin: 0 auto;
+  background: var(--gen-slate);
+  color: var(--gen-paper);
+
+  &__large {
+    position: absolute;
+    left: 0;
+    top: u(130);
+    width: u(640);
+    height: u(700);
+    object-fit: cover;
+  }
+
+  &__small {
+    position: absolute;
+    left: u(500);
+    top: u(560);
+    width: u(300);
+    height: u(380);
+    padding: u(10);
+    background: var(--gen-paper);
+    box-shadow: 0 u(20) u(40) rgba(0, 0, 0, 0.3);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__eyebrow {
+    position: absolute;
+    left: u(860);
+    top: u(150);
+    color: rgba(246, 242, 236, 0.75);
+  }
+
+  &__title {
+    position: absolute;
+    left: u(560);
+    top: u(200);
+    width: u(700);
+    line-height: 1.05;
+    text-align: left;
+    color: var(--gen-paper);
+
+    /* Заголовок у два рядки: у Figma рядок із рукописним словом вищий (≈ +0.2 від його розміру) */
+    .wsite-gen__script {
+      line-height: 1.25;
+    }
+  }
+
+  &__swash {
+    position: absolute;
+    left: u(860);
+    top: u(422);
+    width: u(220);
+    height: u(29.62);
+    color: var(--gen-paper);
+  }
+
+  &__body {
+    position: absolute;
+    left: u(860);
+    top: u(483.62);
+    display: flex;
+    flex-direction: column;
+    gap: 1.8em;
+    width: u(470);
+    font-weight: 300;
+    font-size: fs(16, 15);
+    line-height: 1.8;
+    color: rgba(246, 242, 236, 0.88);
+  }
+
+  @include mobile {
+    --t: 38px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    height: auto;
+    padding: 64px 24px;
+
+    /* Фото між заголовком і текстом: велике з маленьким поверх (342×470) */
+    &__large,
+    &__small,
+    &__eyebrow,
+    &__title,
+    &__swash,
+    &__body {
+      position: static;
+    }
+
+    &__eyebrow {
+      order: 1;
+    }
+
+    &__title {
+      order: 2;
+      width: 100%;
+      line-height: 1.05;
+    }
+
+    &__swash {
+      order: 3;
+      width: 170px;
+      height: 22.88px;
+    }
+
+    &__large {
+      order: 4;
+      width: 290px;
+      max-width: 85%;
+      height: 390px;
+      margin-bottom: -110px;
+    }
+
+    &__small {
+      order: 5;
+      align-self: flex-end;
+      width: 150px;
+      height: 190px;
+      padding: 7px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    &__body {
+      order: 6;
+      width: 100%;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+  }
+}
+
+/* ——— Details ——— */
+.wsite-gen-details {
+  --t: #{fs(62, 34)};
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(24);
+  padding: u(120) u(170) u(130);
+  background: var(--gen-bg);
+
+  .wsite-gen__divider {
+    margin-bottom: u(48);
+  }
+
+  &__list {
+    width: 100%;
+    max-width: u(1100);
+    border-bottom: 1px solid var(--gen-line);
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: u(470) 1fr;
+    column-gap: u(40);
+    align-items: start;
+    padding: u(36) 0;
+    border-top: 1px solid var(--gen-line);
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: u(20);
+  }
+
+  &__num {
+    font-family: var(--gen-font-italic);
+    font-style: italic;
+    font-weight: 300;
+    font-size: fs(34, 22);
+    line-height: 1.2;
+    color: var(--gen-muted);
+  }
+
+  &__name {
+    font-family: var(--gen-font-display);
+    font-weight: 400;
+    font-size: fs(30, 20);
+    line-height: 1.167;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--gen-ink);
+  }
+
+  &__text {
+    font-weight: 300;
+    font-size: fs(16, 14);
+    line-height: 1.75;
+    white-space: pre-line;
+    color: var(--gen-ink);
+  }
+
+  @include mobile {
+    --t: 36px;
+
+    gap: 16px;
+    padding: 64px 24px;
+
+    .wsite-gen__divider {
+      margin-bottom: 0;
+    }
+
+    &__list {
+      max-width: 342px;
+    }
+
+    &__item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 24px 0;
+    }
+
+    &__head {
+      gap: 14px;
+    }
+
+    &__num {
+      font-size: 26px;
+      line-height: 31px;
+    }
+
+    &__name {
+      font-size: 22px;
+      line-height: 25px;
+    }
+
+    &__text {
+      font-size: 15px;
+      line-height: 1.7;
+    }
+  }
+}
+
+/* ——— RSVP ——— */
+.wsite-gen-rsvp {
+  --t: #{fs(60, 34)};
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(28);
+  padding: u(140) u(80);
+  overflow: hidden;
+  background: var(--gen-sky);
+  text-align: center;
+
+  &__curl {
+    position: absolute;
+    z-index: 2;
+    width: u(220);
+    height: u(165);
+    opacity: 0.8;
+    color: var(--gen-paper);
+
+    &--a {
+      left: u(70);
+      top: u(60);
+    }
+
+    &--b {
+      left: u(1150);
+      top: u(406);
+      transform: rotate(180deg);
+    }
+  }
+
+  &__eyebrow {
+    color: var(--gen-ink);
+  }
+
+  &__title {
+    max-width: u(897);
+  }
+
+  &__body {
+    max-width: u(660);
+    font-weight: 300;
+    font-size: fs(17, 15);
+    line-height: 1.8;
+    white-space: pre-line;
+    color: var(--gen-ink);
+  }
+
+  @include mobile {
+    --t: 34px;
+
+    gap: 20px;
+    padding: 72px 24px;
+
+    &__curl--a {
+      left: -10px;
+      top: 18px;
+      width: 120px;
+      height: 90px;
+    }
+
+    &__curl--b {
+      display: none;
+    }
+
+    &__title {
+      max-width: 342px;
+
+      .wsite-gen__script {
+        line-height: 1.3;
+      }
+    }
+
+    &__body {
+      max-width: 342px;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+  }
+}
+
+/* ——— Final ——— */
+.wsite-gen-final {
+  --t: #{fs(52, 28)};
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(30);
+  padding: u(120) u(80) u(140);
+  background: var(--gen-paper);
+  text-align: center;
+
+  &__photo {
+    --off: #{u(14)};
+
+    width: u(274);
+    height: u(354);
+    margin-bottom: u(40);
+  }
+
+  &__title {
+    max-width: u(906);
+  }
+
+  &__names {
+    font-family: var(--gen-font-script);
+    font-size: fs(84, 48);
+    line-height: 1.405;
+    color: var(--gen-ink);
+  }
+
+  &__swash {
+    width: u(320);
+    height: u(43.08);
+    color: var(--gen-ink);
+  }
+
+  @include mobile {
+    --t: 30px;
+
+    gap: 22px;
+    padding: 64px 24px 80px;
+
+    &__photo {
+      --off: 10px;
+
+      width: 210px;
+      height: 272px;
+      margin-bottom: 0;
+    }
+
+    &__title {
+      max-width: 342px;
+
+      .wsite-gen__script {
+        line-height: 1.34;
+      }
+    }
+
+    &__names {
+      max-width: 100%;
+      font-size: 56px;
+      line-height: 79px;
+    }
+
+    &__swash {
+      width: 220px;
+      height: 29.62px;
+    }
+  }
+}
+
+/* ——— Footer ——— */
+.wsite-gen-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: u(40) u(80);
+  background: var(--gen-ink);
+  font-size: fs(12, 11);
+  line-height: 1;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(246, 242, 236, 0.7);
+
+  &__logo {
+    width: 159px;
+    height: auto;
+  }
+
+  @include mobile {
+    flex-direction: column;
+    padding: 32px 24px 36px;
+    font-size: 11px;
+    line-height: 17px;
+    letter-spacing: 0.24em;
+  }
+}

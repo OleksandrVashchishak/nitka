@@ -17,7 +17,7 @@ export const DESIGN_OPTIONS: DesignOption[] = [
   },
   {
     id: "gentle",
-    templateId: "navy-gold",
+    templateId: "gentle",
     name: "Ніжний",
     description: "М’які тони та квіткові візерунки",
     thumb: "/landing/compare-1.jpg",

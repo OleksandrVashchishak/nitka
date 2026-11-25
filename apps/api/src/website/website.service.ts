@@ -92,6 +92,7 @@ const TEMPLATE_IDS = new Set([
   'navy-gold',
   'dark-botanical',
   'botanical',
+  'gentle',
 ]);
 
 const TEMPLATES_LIST = [
@@ -114,6 +115,11 @@ const TEMPLATES_LIST = [
     id: 'botanical',
     name: 'Ботанічний',
     description: 'Органічні лінії листя, арки та мінімалізм',
+  },
+  {
+    id: 'gentle',
+    name: 'Ніжний',
+    description: "М'які тони та рукописні акценти",
   },
 ];
 
