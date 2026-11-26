@@ -33,6 +33,7 @@
 - `motion.md` → анімації (`apps/web/**/*.{tsx,ts,scss}`, токени в `styles/ui/_motion.scss`)
 - `seating-wizard.md` → розсадка (`seating*`, `styles/seating`, `app/seating`)
 - `website-editor.md` → редактор сайту і публічний сайт (`website`, `w`, `wedding-site`)
+- `mobile.md` → мобільна апка (`apps/mobile/**`, `docs/mobileApp/**`); план і доки — `docs/mobileApp/`
 
 Це копії відповідних `.cursor/rules/*.mdc`. Коли змінюєш правило, онови обидва файли.
 

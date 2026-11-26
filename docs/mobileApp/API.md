@@ -1,0 +1,101 @@
+# API для мобілки — контракт і правила сумісності
+
+Апка працює з тим самим API, що й веб: `apps/api`, префікс `/api`, Swagger на `/docs`.
+
+## 1. Головне правило: сумісність зі старими версіями апки
+
+Сайт оновлюється в усіх одразу, а апку люди оновлюють тижнями. Тому кожна зміна API має працювати зі **всіма версіями апки, не старішими за `minSupported`**.
+
+Можна:
+- додавати нові ендпоінти;
+- додавати нові **необов'язкові** поля у відповідь і в запит;
+- додавати нові значення в enum, **якщо апка вміє ігнорувати невідомі** (див. нижче).
+
+Не можна (без процедури з розділу 2):
+- видаляти або перейменовувати ендпоінти й поля;
+- змінювати тип чи формат поля (рядок → число, формат дати);
+- робити необов'язкове поле запиту обов'язковим;
+- змінювати семантику (те саме поле тепер означає інше).
+
+Апка зі свого боку:
+- ігнорує невідомі поля;
+- невідоме значення enum показує безпечно (fallback: нейтральний статус / приховати), не падає;
+- не покладається на порядок полів чи елементів, якщо API його не гарантує.
+
+## 2. Процедура «ламаючої» зміни
+
+1. Додати нову версію поля чи ендпоінта поруч зі старою.
+2. Випустити апку, яка використовує нову.
+3. Підняти `minSupported` до цієї версії (розділ 4), коли більшість оновилась.
+4. Тільки після цього прибрати старе з API.
+
+Кожну таку зміну записувати в `DECISIONS.md`.
+
+## 3. Авторизація
+
+- `POST /api/auth/login`, `POST /api/auth/register` → `{ user, accessToken, refreshToken, ... }`.
+- `POST /api/auth/refresh` (refresh token) → нова пара токенів.
+- `POST /api/auth/logout`, `GET/PATCH /api/auth/me`, `POST /api/auth/change-password`, `DELETE /api/auth/account`.
+- `POST /api/auth/verify-email`, `resend-verification`, `forgot-password`, `reset-password`, `GET /api/auth/check-email`.
+- Заголовок `Authorization: Bearer <accessToken>`. На 401 клієнт один раз пробує refresh, потім робить вихід (логіка як у `apps/web/src/lib/client-api.ts`).
+- Токени зберігаються тільки в `expo-secure-store`.
+
+## 4. Версія апки (нове, крок 0.6)
+
+`GET /api/app/version` — публічний, без авторизації:
+
+```json
+{
+  "ios":     { "minSupported": "1.0.0", "latest": "1.0.0", "storeUrl": "https://apps.apple.com/..." },
+  "android": { "minSupported": "1.0.0", "latest": "1.0.0", "storeUrl": "https://play.google.com/..." }
+}
+```
+
+- Значення беруться з env (`APP_IOS_MIN`, `APP_IOS_LATEST`, …), щоб міняти без деплою коду.
+- Версія апки нижча за `minSupported` → блокувальний екран «Оновіть апку».
+- Версія нижча за `latest` → ненав'язлива підказка (не частіше разу на кілька днів).
+- Помилка запиту не блокує апку.
+
+## 5. Пуш-сповіщення (бекенд уже готовий)
+
+- `POST /api/notifications/push-token` — `{ token: string, platform?: "ios" | "android" }` (`RegisterPushDto`), зберігається в `PushDevice`.
+- `DELETE /api/notifications/push-token` — при виході з акаунту.
+- Відправка через Expo Push API у `NotificationsService.sendPush`. Канал push вмикається в налаштуваннях (`GET/PATCH /api/notifications/prefs`, поле `push`).
+- Список і стан: `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/:id/read`, `POST /api/notifications/read-all`.
+- **Увага:** веб-шар `apps/web/src/lib/notifications-api.ts` ще ходить на старий `/api/notifications/summary` (UI нової системи у вебі не зроблено). Для мобілки цей шар не реюзаємо, доки його не оновлять, а беремо нові ендпоінти.
+- **Відкрити до кроку 2.8:** перевірити, чи payload пуша містить достатньо даних для переходу на потрібний екран (`type`, id сутності). Якщо ні, сумісно додати поле `data` (наприклад `{ "route": "/checklist", "id": "..." }`).
+
+## 6. Файли
+
+- `POST /api/uploads` (multipart, поле `file`) → `{ url, provider }`.
+- В апці: `expo-image-picker` → стиснення `expo-image-manipulator` (параметри як у `apps/web/src/lib/compress-image.ts`) → FormData `{ uri, name, type }`.
+
+## 7. Модулі API, які використовує апка
+
+| Модуль API | Веб-шар (реюз) | Фаза |
+|---|---|---|
+| `auth` | `lib/auth-api.ts` | 1–2 |
+| `weddings` | `lib/dashboard-api.ts` та ін. | 2 |
+| `guests` | `lib/guests-api.ts` | 1 |
+| `budget` | `lib/budget-api.ts` | 2 |
+| `notifications` | `lib/notifications-api.ts` — застарілий, див. розділ 5 | 2 |
+| `contact` | `lib/contact-api.ts` | 2 |
+| `uploads` | `client-api.ts` → `uploadFile` | 2–4 |
+| `vendors` | `lib/vendor-manager.ts` | 4 |
+| `day-plan` | `lib/day-plan-share-api.ts` | 4 |
+| `seating` | `lib/seating-api.ts` | 4 |
+| `website` | `lib/website-api.ts` | 4 |
+| `invitations` | `lib/invitations-api.ts` | 4 |
+| `admin`, `content` | — | не в апці |
+
+Точні шляхи ендпоінтів дивитися у веб-шарах і Swagger, тут не дублюються, щоб не застарівали.
+
+## 8. Середовища
+
+| Де | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Android-емулятор, локально | `http://10.0.2.2:3001` |
+| Телефон у тій самій Wi-Fi | `http://<LAN-IP комп'ютера>:3001` |
+| preview / production | прод-API з `render.yaml` |
+
+API вже слухає `0.0.0.0` (`apps/api/src/main.ts`), тож доступний з мережі. CORS на нативні запити не впливає. Можливо, знадобиться дозволити порт 3001 у брандмауері Windows для телефона.
