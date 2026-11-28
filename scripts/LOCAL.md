@@ -80,6 +80,62 @@ Windows service: `postgresql-x64-16`.
 
 Хелпер: `node scripts/local.cjs <setup|install|db|migrate|seed|status>`.
 
+## Мобілка (Android-емулятор, Maestro)
+
+Для `apps/mobile` (план — `docs/mobileApp/PLAN.md`). Встановлено на цій машині без Android Studio, тільки консольні інструменти.
+
+| Що | Де |
+|----|----|
+| JDK 17 (Microsoft OpenJDK) | `C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot`, змінна `JAVA_HOME` |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk`, змінна `ANDROID_HOME` |
+| у SDK | `platform-tools` (adb), `emulator`, `platforms/android-36`, `build-tools/36.0.0`, образ `system-images/android-36/google_apis/x86_64` |
+| Емулятор (AVD) | `fata_pixel` (Pixel 7, Android 16 / API 36) |
+| Maestro CLI 2.13.0 | `%LOCALAPPDATA%\maestro\bin`, працює нативно у Windows (WSL не потрібен). Аналітика вимкнена: `MAESTRO_CLI_NO_ANALYTICS=1` |
+
+`platform-tools`, `emulator`, `cmdline-tools\latest\bin` і `maestro\bin` додано в користувацький `PATH`. Після встановлення треба **перезапустити термінал / редактор**, щоб підхопились змінні.
+
+Прискорення — WHPX (Hyper-V уже ввімкнений через WSL/Docker). Перевірка: `emulator -accel-check`.
+
+### Щоденне
+
+```powershell
+emulator -avd fata_pixel                 # з вікном
+emulator -avd fata_pixel -no-window      # без вікна (агентові досить)
+adb wait-for-device; adb devices         # має бути emulator-5554  device
+```
+
+Скриншот (агент читає його як картинку):
+
+```powershell
+adb exec-out screencap -p > apps/mobile/.screenshots/<крок>-<екран>.png
+```
+
+У PowerShell 5.1 `>` псує бінарні дані, тому там краще так:
+
+```powershell
+adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png apps/mobile/.screenshots/<крок>-<екран>.png
+```
+
+Maestro-флоу:
+
+```powershell
+maestro test apps/mobile/e2e/guests/create-guest.yaml
+maestro test apps/mobile/e2e        # усі
+```
+
+Перший запуск Maestro після старту емулятора може впасти з `DeviceServerDiedException`, бо драйвер на пристрої не встигає піднятись. Просто запусти ще раз. Логи падінь лежать у `%USERPROFILE%\.maestro\tests\<дата>`.
+
+Апка в емуляторі звертається до API на комп'ютері за адресою `http://10.0.2.2:3001`. Dev build Android збирається локально: `npx expo run:android` (з'явиться на кроці 0.3).
+
+### Новий AVD / нова машина
+
+```powershell
+sdkmanager "platform-tools" "emulator" "platforms/android-36" "build-tools/36.0.0" "system-images/android-36/google_apis/x86_64"
+avdmanager create avd -n fata_pixel -k "system-images;android-36;google_apis;x86_64" -d pixel_7
+```
+
+Нова версія `sdkmanager` приймає шляхи пакетів через `/`, а `avdmanager` — через `;`.
+
 ## API notes
 
 - `apps/api/.npmrc` → `omit=dev` (Render). Локально: `npm run local:install`.

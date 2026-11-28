@@ -32,7 +32,7 @@ npm run local:seed        # якщо тестовий акаунт не логі
    ```bash
    adb exec-out screencap -p > apps/mobile/.screenshots/<крок>-<екран>.png
    ```
-   (`.screenshots/` у `.gitignore`.)
+   (`.screenshots/` у `.gitignore`.) Це для bash або cmd. У PowerShell 5.1 `>` псує PNG, тому там: `adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png <шлях>` (`scripts/LOCAL.md`, «Мобілка»).
 3. Порівняти: кольори, шрифти, розміри, відступи, порядок елементів, тексти. Розбіжності виправити або записати в Журнал з причиною (наприклад, «нативний пікер дати замість веб-інпуту»).
 4. Перевірити **всі стани** екрана з `SCREENS.md`: завантаження, порожньо, помилка (вимкнути API), довгі тексти, багато елементів.
 
