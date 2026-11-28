@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+- launchApp
+- assertVisible:
+    id: "home-title"
+    text: "fata.studio"

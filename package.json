@@ -9,6 +9,9 @@
     "local:seed": "node scripts/local.cjs seed",
     "local:status": "node scripts/local.cjs status",
     "api": "npm run start:dev --prefix apps/api",
-    "web": "npm run dev --prefix apps/web"
+    "web": "npm run dev --prefix apps/web",
+    "mobile": "npm run start --prefix apps/mobile",
+    "mobile:android": "npm run android --prefix apps/mobile",
+    "mobile:check": "npm run check --prefix apps/mobile && npm test --prefix apps/web"
   }
 }

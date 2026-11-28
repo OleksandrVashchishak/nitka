@@ -20,6 +20,7 @@ React Native + Expo. Повторює мобільний адаптив кабі
 - **Стилі** — `StyleSheet` + токени `src/theme/`. Жодних хардкод-кольорів і розмірів. Без UI-кітів і Tailwind.
 - **Анімації** — Reanimated, тільки токени `src/theme/motion.ts` (з `_motion.scss`), лише opacity/transform, закриття швидше за відкриття, Reduce Motion.
 - **Нова бібліотека** — тільки із записом у `DECISIONS.md`.
+- **Expo змінюється з кожним SDK**: перед роботою з API Expo/RN — `apps/mobile/AGENTS.md` (доки під версію SDK, не з пам'яті). Пакети — `npx expo install`. `android/`/`ios/` генеруються, руками не правити.
 - **Перевірка UI-кроку**: `npm run mobile:check`, скриншот емулятора vs адаптив на 375, Maestro-флоу. Для iOS — запис «потрібна перевірка на айфоні» (`TESTING.md`).
 - Тексти українською, бренд **fata.studio**.
 

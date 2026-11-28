@@ -125,7 +125,33 @@ maestro test apps/mobile/e2e        # усі
 
 Перший запуск Maestro після старту емулятора може впасти з `DeviceServerDiedException`, бо драйвер на пристрої не встигає піднятись. Просто запусти ще раз. Логи падінь лежать у `%USERPROFILE%\.maestro\tests\<дата>`.
 
-Апка в емуляторі звертається до API на комп'ютері за адресою `http://10.0.2.2:3001`. Dev build Android збирається локально: `npx expo run:android` (з'явиться на кроці 0.3).
+Апка в емуляторі звертається до API на комп'ютері за адресою `http://10.0.2.2:3001`.
+
+### Апка (`apps/mobile`)
+
+```powershell
+npm install --prefix apps/mobile   # раз, після клону / зміни залежностей
+npm run mobile:android             # prebuild + Gradle + встановлення dev build на запущений емулятор
+npm run mobile                     # Metro (:8081); апка в емуляторі підключається сама
+npm run mobile:check               # tsc + lint + jest мобілки + vitest вебу
+```
+
+- Expo Go не використовуємо (нативні бібліотеки), тільки dev build.
+- Перезбирати (`mobile:android`) треба тільки після змін нативної частини: нова бібліотека з нативним кодом, `app.json`/плагіни, оновлення Expo SDK. Зміни JS/TS підхоплює Metro.
+- Папка `apps/mobile/android` генерується і лежить у `.gitignore`.
+- Якщо апка в емуляторі не бачить Metro: `adb reverse tcp:8081 tcp:8081`.
+- Не відкривай `localhost:8081` у браузері: веб-платформа вимкнена (`platforms` в `app.json`).
+- Maestro-флоу апки беруть `appId` зі змінної: `maestro test -e APP_ID=com.anonymous.fatastudio apps/mobile/e2e`. Тимчасовий package id, справжній з'явиться на кроці 0.7.
+
+**Довгі шляхи на Windows (обов'язково, інакше Gradle падає).** Нативний код `react-native-worklets` / `reanimated` дає шляхи об'єктних файлів довші за 260 символів. CMake 3.22.1, який AGP бере за замовчуванням, несе ninja 1.10, а той таких шляхів не вміє (помилка `ninja: error: mkdir(...): No such file or directory`). Тому:
+
+1. Довгі шляхи в Windows мають бути ввімкнені (`HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1`, на цій машині вже так).
+2. Встановити `sdkmanager "cmake/3.31.6"` (ninja 1.12).
+3. У `apps/mobile/android/local.properties` (папка генерується, у git не йде):
+   ```
+   cmake.dir=C\:\\Users\\<user>\\AppData\\Local\\Android\\Sdk\\cmake\\3.31.6
+   ```
+   Після `expo prebuild --clean` (або видалення `android/`) цей рядок треба додати знову.
 
 ### Новий AVD / нова машина
 

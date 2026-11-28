@@ -14,3 +14,6 @@ apps/api/uploads
 !apps/api/uploads/.gitkeep
 prisma/*.db
 prisma/*.db-journal
+
+# mobile
+apps/mobile/.screenshots/

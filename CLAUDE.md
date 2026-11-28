@@ -6,6 +6,7 @@
 |-------|------|-------|
 | `apps/api` | NestJS + Prisma + Postgres | API (`:3001`, префікс `/api`) |
 | `apps/web` | Next.js (App Router) + SCSS | сайт, кабінет пари, редактор сайту, публічний `/w/[slug]` |
+| `apps/mobile` | Expo (SDK 58) + React Native | мобільна апка кабінету (iOS / Android), план — `docs/mobileApp/` |
 | `scripts/` | `local.cjs`, `LOCAL.md` | локальний сетап |
 
 Прод: Render (`render.yaml`).

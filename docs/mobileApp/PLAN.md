@@ -83,7 +83,7 @@
   Важливо: частина базових бібліотек (keyboard-controller, bottom-sheet та ін.) не працює в Expo Go, тому для Android одразу використовуємо **dev build, зібраний локально** (`npx expo run:android`). EAS потрібен тільки для iOS (крок 0.7).
   *Готово, коли:* агент сам знімає скриншот емулятора і прочитує його.
 
-- [ ] **0.3 Створити `apps/mobile`.**
+- [x] **0.3 Створити `apps/mobile`.**
   `create-expo-app` (Expo Router, TS), ESLint, strict TS, аліас `@/` → `apps/mobile/src`. Кореневі скрипти: `mobile`, `mobile:android`, `mobile:check`. Оновити `CLAUDE.md`, `AGENTS.md` (таблиця застосунків) і `scripts/LOCAL.md`.
   Правила `.claude/rules/mobile.md` і `.cursor/rules/mobile.mdc` уже створені. Якщо скрипти чи структура вийшли інакше, ніж описано в доках, оновити `DEV-RULES.md`, `TESTING.md` і правила.
   Додати `apps/mobile/.screenshots/` у `.gitignore`.
@@ -212,6 +212,7 @@
 - Bundle id / назва пакета.
 - Іконка й splash.
 - Імпорт гостей з CSV у мобілці? Пропозиція: ні, в адаптиві його немає.
+- Тести вебу падають на `window.matchMedia` у `components/ui/button.tsx` (jsdom) — полагодити у вебі (guard або мок у setup vitest)? Без цього `mobile:check` червоний.
 - Розділи поза першою версією: вбудований браузер чи «скоро»?
 - Сервіс краш-репортів.
 - UI нової системи сповіщень у вебі (дзвіночок, налаштування) ще не зроблено: робимо до кроку 2.7 чи мобілка йде першою?
@@ -227,3 +228,4 @@
 | 2026-11-26 | 0.1 | Пройдено всі екрани кабінету на 375 і код, заповнено `SCREENS.md`: стани, модалки, складність, пропозиція v1/later/web. Знахідки: меню профілю на мобілці приховане (вихід тільки в Налаштуваннях), дзвіночок тільки на Огляді, імпорт CSV прихований, на логіні є Google, `/invitations` без входу з меню, у тестового акаунта весілля вже минуло. Крок `[~]` до затвердження | — |
 | 2026-11-26 | 0.1 | Склад v1 затверджено власником (як у `SCREENS.md`). Крок закрито | див. коміт `mobile: 0.1` |
 | 2026-11-28 | 0.2 | Без Android Studio: JDK 17 (Microsoft), Android SDK через cmdline-tools (platform-tools, emulator, android-36, build-tools 36, образ google_apis x86_64), AVD `fata_pixel` (Pixel 7), Maestro 2.13.0 **нативно у Windows, WSL не потрібен**, аналітику Maestro вимкнено. Прискорення WHPX працює без змін. Агент знімає скриншот емулятора й читає його, smoke-флоу Maestro на системних Налаштуваннях пройшов. У PowerShell 5.1 `adb exec-out ... >` псує PNG — використовувати `adb pull` або cmd. Опис у `scripts/LOCAL.md`, «Мобілка» | див. коміт `mobile: 0.2` |
+| 2026-11-28 | 0.3 | `apps/mobile` з шаблону Expo SDK 58 (RN 0.88, React 19.3, TS 6). **Маршрути живуть у `src/app/`** (так у шаблоні), DEV-RULES оновлено. Демо-код шаблону прибрано; залежності урізано до погодженого списку (`react-dom` лишився тільки як peer для `expo-router`); веб-платформу вимкнено (`platforms: ios, android`). ESLint (`eslint-config-expo` + заборона `react-dom`/`next/*`/веб-компонентів), strict TS, jest-expo + RNTL v14 (`await render`). Скрипти: `mobile`, `mobile:android`, `mobile:check`. Метро в `.claude/launch.json` («mobile»). На Windows Gradle падав через довгі шляхи (ninja 1.10 з CMake 3.22.1) — рішення: CMake 3.31.6 + `cmake.dir` в `android/local.properties`, описано в `LOCAL.md`. Екран «fata.studio» в емуляторі, Maestro `e2e/smoke.yaml` пройшов. **`mobile:check` поки червоний** через тести вебу: `components/ui/button.tsx` кличе `window.matchMedia`, якого немає в jsdom (2 unhandled errors, 109 тестів зелені) — було й до кроку, питання до мене | див. коміт `mobile: 0.3` |

@@ -14,23 +14,27 @@
 
 ```
 apps/mobile/
-  app/                    # маршрути Expo Router — тонкі: тільки збирають екран із src/
-    (auth)/               # вхід, реєстрація, відновлення пароля
-    (cabinet)/(tabs)/     # Огляд, Завдання, Гості, Бюджет
-    (cabinet)/<розділ>/   # екрани з «Ще» (native stack)
   src/
+    app/                  # маршрути Expo Router (шаблон Expo SDK 58 тримає їх у src/app) — тонкі: тільки реекспорт екрана
+      (auth)/             # вхід, реєстрація, відновлення пароля
+      (cabinet)/(tabs)/   # Огляд, Завдання, Гості, Бюджет
+      (cabinet)/<розділ>/ # екрани з «Ще» (native stack)
     theme/                # токени: colors, typography, spacing, radii, shadows, motion
     ui/                   # примітиви без доменної логіки: Button, TextInput, Sheet, Toast…
     components/<домен>/   # доменні компоненти: guests/, budget/, checklist/…
-    screens/<домен>/      # реалізація екранів (app/ лише реекспортує)
+    screens/<домен>/      # реалізація екранів (src/app/ лише реекспортує)
     icons/                # SVG-іконки (react-native-svg)
     lib/                  # client-api, toast, auth-store, push, haptics, storage, version-check
     hooks/
   e2e/                    # Maestro-флоу
   assets/fonts/, assets/images/
+  android/, ios/          # генеруються (`expo prebuild` / `expo run:android`), у .gitignore, руками не правити
+  AGENTS.md               # з шаблону Expo: як брати доки під версію SDK (не довіряти пам'яті)
 ```
 
-- Файл маршруту в `app/` — це 1–5 рядків: імпорт екрана з `src/screens/` і `export default`.
+- Файл маршруту в `src/app/` — це 1–5 рядків: реекспорт екрана з `src/screens/` як `default`.
+- Нативні налаштування — тільки через `app.json` / config-плагіни, папки `android/` і `ios/` не комітимо.
+- Пакети ставимо через `npx expo install <pkg>` (підбирає версію під SDK), не через `npm install <pkg>`.
 - Компонент живе в `src/ui/`, тільки якщо він не знає про домен і використовується щонайменше у двох місцях.
 - Імена файлів у kebab-case (`guest-row.tsx`), компоненти в PascalCase, хуки `use-*.ts` → `useX`.
 
@@ -38,7 +42,7 @@ apps/mobile/
 
 - Чисту логіку й API-шари імпортуємо з `apps/web/src/lib/*` (механізм налаштовується на кроці 0.4 і описується в `DECISIONS.md`).
 - **Не копіювати** логіку з вебу в мобілку. Щоб змінити спільну логіку, змінюємо веб-файл, і тоді обидва застосунки проходять свої тести.
-- Заборонено імпортувати у мобілку: `react-dom`, `next/*`, будь-що з `apps/web/src/components`, `apps/web/src/app`, `apps/web/src/styles`.
+- Заборонено імпортувати у мобілку: `react-dom`, `next/*`, будь-що з `apps/web/src/components`, `apps/web/src/app`, `apps/web/src/styles`. Це ловить ESLint (`no-restricted-imports` в `apps/mobile/eslint.config.js`). `react-dom` лежить у залежностях тільки як peer для `expo-router`.
 - Змінив `apps/web/src/lib/**` — проганяєш `npm run mobile:check` (він включає і тести вебу).
 - Веб-шари читають `process.env.NEXT_PUBLIC_API_URL`. У мобілці воно підставляється з `EXPO_PUBLIC_API_URL` на рівні збірки (крок 0.4), а не правкою веб-файлів.
 - Не всі файли в `apps/web/src/lib` чисті: `auth-store.ts`, `admin-*`, `use-animated-progress.ts` (DOM) та інші з `window`/`document` не імпортуємо, а беремо як еталон.

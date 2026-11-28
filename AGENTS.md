@@ -10,6 +10,9 @@ Short version (already set up on this machine):
 npm run api    # :3001
 npm run web    # :3000
 npm run local:status
+npm run mobile          # Metro для apps/mobile (:8081)
+npm run mobile:android  # зібрати й поставити dev build на емулятор
+npm run mobile:check    # tsc + lint + jest мобілки + vitest вебу
 ```
 
 First-time / new machine: `local:setup` → `local:install` → `local:db` → `local:migrate` → `api` + `web`.
@@ -29,6 +32,7 @@ First-time / new machine: `local:setup` → `local:install` → `local:db` → `
 
 - Do not invent a container-based local workflow for this repo.
 - Do not run `npm install` in `apps/api` without `--include=dev` (see `.npmrc` `omit=dev`).
+- In `apps/mobile` add packages with `npx expo install <pkg>`, not `npm install <pkg>`. Mobile docs and rules: `docs/mobileApp/` (start with `README.md`).
 
 ## Prod
 

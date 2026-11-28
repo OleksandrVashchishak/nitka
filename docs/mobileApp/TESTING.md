@@ -46,10 +46,11 @@ npm run local:seed        # якщо тестовий акаунт не логі
 - Елементи шукаємо за `testID` (у компонентах обов'язковий для ключових кнопок і полів), а не за текстом, де це можливо.
 - Дані, які флоу створює, мають унікальні імена (наприклад, «E2E Гість 1732…») і за можливості видаляються в кінці флоу.
 - Скриншоти з флоу (`takeScreenshot`) йдуть у `.screenshots/`.
+- Флоу пишуться з `appId: ${APP_ID}`, щоб не прив'язуватись до package id (до кроку 0.7 він тимчасовий: `com.anonymous.fatastudio`).
 - Запуск:
   ```bash
-  maestro test apps/mobile/e2e/guests/create-guest.yaml
-  maestro test apps/mobile/e2e            # усі
+  maestro test -e APP_ID=com.anonymous.fatastudio apps/mobile/e2e/guests/create-guest.yaml
+  maestro test -e APP_ID=com.anonymous.fatastudio apps/mobile/e2e            # усі
   ```
 
 ## 5. Юніт-тести
@@ -57,7 +58,7 @@ npm run local:seed        # якщо тестовий акаунт не логі
 - Пишемо для: утиліт у `src/lib`, хуків з логікою, примітивів із поведінкою (`PhoneInput`, `Select`, `Sheet`).
 - Не пишемо для: тонких екранів, які тільки збирають компоненти (їх покриває Maestro).
 - Логіку з вебу не тестуємо вдруге, її тести вже є у вебі.
-- Файли лежать поруч: `guest-row.test.tsx`. Використовуємо `@testing-library/react-native`.
+- Файли лежать поруч: `guest-row.test.tsx`. Використовуємо `@testing-library/react-native` (v14: `render` асинхронний, тож `await render(...)`).
 
 ## 6. Перевірка на iOS (робить власник)
 
