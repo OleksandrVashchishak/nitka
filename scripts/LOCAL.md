@@ -131,6 +131,7 @@ maestro test apps/mobile/e2e        # усі
 
 ```powershell
 npm install --prefix apps/mobile   # раз, після клону / зміни залежностей
+cp apps/mobile/.env.example apps/mobile/.env   # раз; адреса API для апки (API.md, розділ 8)
 npm run mobile:android             # prebuild + Gradle + встановлення dev build на запущений емулятор
 npm run mobile                     # Metro (:8081); апка в емуляторі підключається сама
 npm run mobile:check               # tsc + lint + jest мобілки + vitest вебу

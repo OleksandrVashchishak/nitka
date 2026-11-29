@@ -1,0 +1,57 @@
+import type { ConfigContext, ExpoConfig } from "expo/config";
+
+// Адреса API вшивається в апку на етапі збірки зі змінної EXPO_PUBLIC_API_URL
+// (локально — apps/mobile/.env, у збірках EAS — профіль у eas.json, крок 0.7).
+// Таблиця середовищ — docs/mobileApp/API.md, розділ 8.
+const PROD_PROFILES = new Set(["preview", "production"]);
+const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+const easProfile = process.env.EAS_BUILD_PROFILE;
+
+if (easProfile && PROD_PROFILES.has(easProfile)) {
+  if (!apiUrl || !apiUrl.startsWith("https://")) {
+    throw new Error(
+      `[app.config] Профіль "${easProfile}": EXPO_PUBLIC_API_URL має бути https-адресою прод-API, зараз "${apiUrl ?? ""}".`,
+    );
+  }
+}
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: "fata.studio",
+  slug: "fata-studio",
+  platforms: ["ios", "android"],
+  version: "1.0.0",
+  orientation: "portrait",
+  icon: "./assets/images/icon.png",
+  scheme: "fatastudio",
+  userInterfaceStyle: "light",
+  ios: {
+    icon: "./assets/expo.icon",
+  },
+  android: {
+    adaptiveIcon: {
+      backgroundColor: "#FFFFFF",
+      foregroundImage: "./assets/images/android-icon-foreground.png",
+      backgroundImage: "./assets/images/android-icon-background.png",
+      monochromeImage: "./assets/images/android-icon-monochrome.png",
+    },
+    predictiveBackGestureEnabled: false,
+    // Тимчасовий id, справжній погоджуємо на кроці 0.7 (змінити після релізу неможливо).
+    package: "com.anonymous.fatastudio",
+  },
+  plugins: [
+    "expo-router",
+    [
+      "expo-splash-screen",
+      {
+        backgroundColor: "#FFFFFF",
+        image: "./assets/images/splash-icon.png",
+        imageWidth: 76,
+      },
+    ],
+  ],
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+});

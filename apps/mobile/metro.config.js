@@ -3,8 +3,8 @@
 // - `@/lib/<name>` шукається спершу в apps/mobile/src/lib, потім в apps/web/src/lib.
 //   Так веб-шари (`guests-api.ts`…) отримують мобільний `client-api`, а решта
 //   чистої логіки береться з вебу без копіювання.
-// - Пакети (react, zustand…) — тільки з apps/mobile/node_modules, щоб веб-файли
-//   не підтягнули другу копію React з apps/web/node_modules.
+// - Пакети (react, zustand…), які імпортують веб-файли, беруться з
+//   apps/mobile/node_modules, щоб не підтягнути другу копію React з apps/web/node_modules.
 // - Імпорт веб-only коду (react-dom, next/*, компоненти/сторінки/стилі вебу)
 //   зупиняє збірку з помилкою.
 const fs = require("fs");
@@ -39,8 +39,10 @@ function forbidden(moduleName, origin) {
 const config = getDefaultConfig(projectRoot);
 
 config.watchFolders = [webLib];
-config.resolver.nodeModulesPaths = [path.join(projectRoot, "node_modules")];
-config.resolver.disableHierarchicalLookup = true;
+// Пакети з веб-файлів резолвимо так, ніби їх імпортує мобільний файл
+// (див. нижче). disableHierarchicalLookup не підходить: ламає вкладені
+// пакети Expo (node_modules/expo/node_modules/@expo/metro-runtime).
+const MOBILE_ORIGIN = path.join(mobileSrc, "app", "_layout.tsx");
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const origin = context.originModulePath;
@@ -61,6 +63,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   // У веб-файлах `@/...` поза lib — це компоненти, сторінки, стилі, хуки вебу.
   if (fromWeb && moduleName.startsWith("@/")) {
     throw forbidden(moduleName, origin);
+  }
+
+  // Пакет (не відносний шлях) з веб-файлу → беремо з apps/mobile/node_modules,
+  // інакше підтягнеться друга копія react/zustand з apps/web/node_modules.
+  if (fromWeb && !moduleName.startsWith(".") && !path.isAbsolute(moduleName)) {
+    return context.resolveRequest({ ...context, originModulePath: MOBILE_ORIGIN }, moduleName, platform);
   }
 
   return context.resolveRequest(context, moduleName, platform);
