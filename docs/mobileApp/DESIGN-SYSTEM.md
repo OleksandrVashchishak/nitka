@@ -23,11 +23,12 @@
 
 ## 2. Шрифти
 
-- Основні для кабінету: **Akzidenz Grotesk Pro** (`--font-akzidenz`, `--font-display` — розширене накреслення), шрифт `--font-sans`, Cormorant Garamond (`--font-script`), MAK (`--font-mak`).
-- Перед стартом з'ясувати, який шрифт стоїть за `--font-sans`, і які накреслення реально використовуються в кабінеті. Переносимо тільки їх.
-- Для RN потрібні **ttf/otf** (woff2 не підтримується). Google-шрифти беремо через `@expo-google-fonts/*`.
-- **Ліцензія Akzidenz на вбудовування в мобільну апку** — питання до власника до релізу.
-- В RN кожне накреслення — окрема `fontFamily` (`Akzidenz-Medium`, а не `fontWeight: 500`). Мапа «вага → сімейство» живе в `typography.ts`.
+Стан після кроку 1.1 (`src/theme/typography.ts`):
+
+- `--font-sans` = **Montserrat** (self-hosted у вебі, OFL). В апці — `@expo-google-fonts/montserrat`, накреслення 400, 500, 600, 700 і курсив 400/500/700 (вантажаться в `src/app/_layout.tsx` під splash).
+- `--font-akzidenz` / `--font-display` = **Akzidenz Grotesk Pro**: заголовки сторінок і шторок (Bold Italic), кнопки (Medium Italic), великі цифри (Extended). У репо лише `woff2` для вебу, RN потрібні ttf/otf. **Ліцензія на вбудовування в апку не з'ясована** (відкрите питання в `PLAN.md`), тому поки на місці Akzidenz стоїть Montserrat того ж накреслення. Коли буде рішення — поміняти тільки `families.akzidenz*` у `typography.ts` і додати файли в `assets/fonts/`.
+- Cormorant (`--font-script`) і MAK у кабінеті майже не використовуються — не переносимо, доки не знадобляться.
+- В RN кожне накреслення — окрема `fontFamily` (`Montserrat_700Bold_Italic`, а не `fontWeight`). Мапа — `families` у `typography.ts`. Текст рендеримо тільки через `src/ui/text.tsx` (`variant` + `color`).
 
 ## 3. Motion-токени
 
@@ -46,7 +47,9 @@
 | `--motion-scale` | 0.97 | `scale.press` |
 | `--motion-stagger` | 24 мс | `stagger` (до 8 елементів) |
 
-Додатково для мобілки (у вебі немає): **пружини** для жестів і шторок (`spring.gentle`, `spring.snappy`). Параметри підбираємо на кроці 1.1 і фіксуємо тут.
+Додатково для мобілки (у вебі немає): **пружини** для жестів і шторок (`spring.gentle`, `spring.snappy`). Стартові значення в `src/theme/motion.ts`: `gentle` (damping 26, stiffness 220), `snappy` (damping 30, stiffness 380) — уточнити після перевірки шторок на айфоні (крок 1.4).
+
+`@/theme` не реекспортує `motion` (він тягне Reanimated, а в Jest його нативної частини немає): імпорт — `@/theme/motion`.
 
 Готові патерни (аналоги вебу):
 
@@ -100,4 +103,7 @@
 
 | Компонент (`src/ui` / `src/components`) | Веб-аналог | Крок | Примітки |
 |---|---|---|---|
-| — | — | — | — |
+| `src/ui/text.tsx` `Text` | текст з `font-family`/`font-size` у SCSS | 1.1 | `variant` з `typography.ts`, `color` з токенів; сирий `Text` з RN не використовуємо |
+| `src/icons/cabinet-nav-icon.tsx` `CabinetNavIcon` | `components/cabinet-nav-icons.tsx` | 1.1 | 13 іконок табів і «Ще», `color`/`size`; шляхи згенеровані з веб-файлу |
+| `src/components/app/update-hint.tsx` `UpdateHint` | — (тільки апка) | 0.6 / 1.1 | підказка про нову версію |
+| `src/screens/update/update-required-screen.tsx` | — (тільки апка) | 0.6 / 1.1 | блокувальний екран оновлення; кнопка тимчасово своя, до `Button` (1.3) |

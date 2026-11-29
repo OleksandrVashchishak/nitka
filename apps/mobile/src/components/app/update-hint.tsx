@@ -1,36 +1,49 @@
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { brand, cabinet, radii, spacing } from "@/theme";
+import { Text } from "@/ui/text";
 
 type UpdateHintProps = {
   storeUrl: string;
   onDismiss: () => void;
 };
 
-// Ненав'язлива підказка про нову версію (крок 0.6). Стилі — крок 1.1.
+const HIT_SLOP = 12; // зона дотику ≥ 44 pt (DEV-RULES §9)
+
+// Ненав'язлива підказка про нову версію (крок 0.6), знизу над безпечною зоною.
 export function UpdateHint({ storeUrl, onDismiss }: UpdateHintProps) {
   return (
     <SafeAreaView edges={["bottom"]} style={styles.root} testID="update-hint">
-      <View style={styles.row}>
-        <Text style={styles.text}>Доступна нова версія fata.studio</Text>
+      <View style={styles.card}>
+        <Text variant="bodyMedium" style={styles.text}>
+          Доступна нова версія fata.studio
+        </Text>
         {storeUrl ? (
           <Pressable
             accessibilityRole="button"
             testID="update-hint-store"
+            hitSlop={HIT_SLOP}
             onPress={() => {
               onDismiss();
               void Linking.openURL(storeUrl);
             }}
           >
-            <Text>Оновити</Text>
+            <Text variant="buttonS" color={brand.wine}>
+              Оновити
+            </Text>
           </Pressable>
         ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Закрити"
           testID="update-hint-close"
+          hitSlop={HIT_SLOP}
           onPress={onDismiss}
         >
-          <Text>✕</Text>
+          <Text variant="bodyMedium" color={cabinet.textMuted}>
+            ✕
+          </Text>
         </Pressable>
       </View>
     </SafeAreaView>
@@ -43,10 +56,18 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
   },
-  row: {
+  card: {
     flexDirection: "row",
     alignItems: "center",
+    gap: spacing.lg,
+    padding: spacing.xl,
+    borderRadius: radii.xxl,
+    borderWidth: 1,
+    borderColor: cabinet.line,
+    backgroundColor: cabinet.surface,
   },
   text: {
     flex: 1,

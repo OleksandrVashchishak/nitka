@@ -1,0 +1,40 @@
+// Кольори з вебу (крок 1.1). Назви дзеркалять веб, щоб легко звіряти.
+// Бренд — apps/web/src/styles/globals.scss (:root), кабінет — cabinet/*.scss і ui/*.scss.
+export const brand = {
+  ink: "#1a1a1a", // --ink
+  inkSoft: "#5a534c", // --ink-soft
+  mist: "#ede6d8", // --mist
+  paper: "#f2e8d5", // --paper / --cream
+  wine: "#61040f", // --wine, головна кнопка
+  sage: "#580516", // --sage
+  sageDeep: "#410310", // --sage-deep
+  lime: "#f0febb", // --lime / --cab-lime
+  olive: "#c4cc8e", // --olive / --leaf
+  lavender: "#b8b4d8", // --lavender
+  blaze: "#ff4200", // --blaze, посилання «Забули пароль?»
+  gold: "#e4c39a", // --gold
+} as const;
+
+export const cabinet = {
+  background: "#f3f3f3", // фон кабінету на мобілці (.cabinet-mobile-sticky)
+  surface: "#ffffff", // картки, шторки, поля
+  surfaceMuted: "#f7f5ef", // ghost-кнопка в стані press
+  text: "#1a1a1a",
+  textStrong: "#1b1b19",
+  textMuted: "#7f8791", // лічильники, другорядний текст
+  textSubtle: "#7f7e7c", // підписи карток, час
+  textFaint: "#838383", // порожні стани
+  line: "#ebe5d4", // рамки полів і ghost-кнопок
+  lineNeutral: "#ececec", // роздільники в шторках
+  lineStrong: "rgba(26, 26, 26, 0.25)",
+  error: "#e11d48",
+  link: "#0088ff", // --cab-link
+  progress: "#61040f", // --cab-progress
+  wineHover: "#4a030c",
+  winePressed: "#3a0209",
+  limePressed: "#d9eb8a",
+  overlay: "rgba(26, 26, 26, 0.35)", // фон під шторкою
+  shadow: "#000000",
+} as const;
+
+export const colors = { ...brand, cabinet } as const;
