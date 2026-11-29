@@ -19,6 +19,17 @@
 
 Нова dev-збірка потрібна тільки при зміні нативної частини (нова нативна бібліотека, `app.config.ts` з плагінами, оновлення Expo SDK). Зміни JS підхоплюються без перезбірки.
 
+`eas.json` уже є (крок 0.7, підготовка). Адреса API для `preview`/`production` прописана в профілях, а `app.config.ts` не дасть зібрати їх без `https`. `development` бере JS з Metro на комп'ютері, тож адреса API приходить з локального `apps/mobile/.env`. `appVersionSource: remote` + `autoIncrement` — номер збірки веде EAS.
+
+### Що лишилось для кроку 0.7 (потрібен власник)
+
+1. **Bundle id / package** — вирішити (пропозиція: `studio.fata.app`) і прописати в `app.config.ts` (`ios.bundleIdentifier`, `android.package`). Після першого релізу змінити неможливо.
+2. **Expo-акаунт** — зареєструватись на expo.dev, потім у терміналі `npx eas-cli@latest login` (пароль вводить власник) і `npx eas-cli@latest init` в `apps/mobile` (додасть `extra.eas.projectId` у конфіг).
+3. **Apple Developer** — фізособа чи організація (див. розділ 1), оплатити $99/рік.
+4. Агент: `npx expo install expo-dev-client` (потрібен для профілю `development`, запис у `DECISIONS.md`), потім `eas build --profile development --platform ios` — EAS сам попросить увійти в Apple і зареєструвати айфон (`eas device:create`, посилання відкриваєш на айфоні).
+5. Встановити збірку на айфон, запустити Metro (`npm run mobile`), у `.env` вказати LAN-IP комп'ютера → перевірити запит до API з айфона (хвіст кроку 0.5).
+6. Google Play Console можна відкласти до фази 3.
+
 ## 3. Версії
 
 - `version` у `app.config.ts` — семвер, яку бачать користувачі: `1.0.0`, `1.1.0`, `1.1.1`.
