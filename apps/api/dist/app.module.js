@@ -27,6 +27,7 @@ const seating_module_1 = require("./seating/seating.module");
 const day_plan_module_1 = require("./day-plan/day-plan.module");
 const admin_module_1 = require("./admin/admin.module");
 const contact_module_1 = require("./contact/contact.module");
+const app_version_module_1 = require("./app-version/app-version.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -49,6 +50,7 @@ exports.AppModule = AppModule = __decorate([
             invitations_module_1.InvitationsModule,
             seating_module_1.SeatingModule,
             day_plan_module_1.DayPlanModule,
+            app_version_module_1.AppVersionModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService, roles_guard_1.RolesGuard],

@@ -18,6 +18,7 @@ import { SeatingModule } from './seating/seating.module';
 import { DayPlanModule } from './day-plan/day-plan.module';
 import { AdminModule } from './admin/admin.module';
 import { ContactModule } from './contact/contact.module';
+import { AppVersionModule } from './app-version/app-version.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { ContactModule } from './contact/contact.module';
     InvitationsModule,
     SeatingModule,
     DayPlanModule,
+    AppVersionModule,
   ],
   controllers: [AppController],
   providers: [AppService, RolesGuard],
