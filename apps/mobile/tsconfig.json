@@ -3,6 +3,10 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
+      "@/lib/*": [
+        "./src/lib/*",
+        "../web/src/lib/*"
+      ],
       "@/*": [
         "./src/*"
       ],

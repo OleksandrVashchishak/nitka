@@ -37,7 +37,7 @@
 
 - **API** без змін. Swagger доступний на `/docs`.
 - **Чиста логіка** `apps/web/src/lib/*.ts` без DOM/Next (smart-planning, seating-*, seat-layout, guest-party, day-plan, list-search, phone-mask, ua-name-case, ua-cities, cabinet-categories тощо) разом із тестами.
-- **API-шари** `apps/web/src/lib/*-api.ts`: типи + запити. Модулі `@/lib/client-api` і `@/lib/toast`, які вони імпортують, підміняються мобільними (крок 0.4).
+- **API-шари** `apps/web/src/lib/*-api.ts`: типи + запити. `@/lib/client-api`, який вони імпортують, підміняється мобільним; `@/lib/toast` (чистий zustand) береться з вебу як є (крок 0.4, `DECISIONS.md` №7).
 - **Тексти UI** беремо дослівно.
 
 ### 2.2 Беремо як еталон (переписуємо 1:1)
@@ -89,7 +89,7 @@
   Додати `apps/mobile/.screenshots/` у `.gitignore`.
   *Готово, коли:* екран «fata.studio» відкривається в емуляторі, доки відповідають реальності.
 
-- [ ] **0.4 Спільний код з вебом.**
+- [x] **0.4 Спільний код з вебом.**
   Metro (`watchFolders` на `apps/web/src/lib`) + резолвер, **без змін у вебі**:
   - у веб-файлах `@/lib/client-api` і `@/lib/toast` резолвляться в мобільні реалізації;
   - решта `@/lib/*` іде у `apps/web/src/lib/*`;
@@ -125,7 +125,7 @@
   *Готово, коли:* у компонентах немає хардкоду кольорів і розмірів, шрифти відображаються.
 
 - [ ] **1.2 Клієнт API і сесія.**
-  `src/lib/client-api.ts` з контрактом вебу (`apiFetch`, `silent`, `successToast`, рефреш при 401, тексти помилок); `toast.ts` з API як `lib/toast.ts`; `auth-store` (Zustand, SecureStore); відновлення сесії під splash; вихід з акаунту. Оновлення запитів при поверненні з фону (`focusManager` + `AppState`).
+  `src/lib/client-api.ts` з контрактом вебу (`apiFetch`, `silent`, `successToast`, рефреш при 401, тексти помилок); `toast.ts` уже спільний з вебом (0.4); `auth-store` (Zustand, SecureStore); відновлення сесії під splash; вихід з акаунту. Оновлення запитів при поверненні з фону (`focusManager` + `AppState`).
   *Готово, коли:* веб-модуль `guests-api.ts` працює з мобільним клієнтом, після перезапуску сесія жива.
 
 - [ ] **1.3 Вхід.**
@@ -212,7 +212,6 @@
 - Bundle id / назва пакета.
 - Іконка й splash.
 - Імпорт гостей з CSV у мобілці? Пропозиція: ні, в адаптиві його немає.
-- Тести вебу падають на `window.matchMedia` у `components/ui/button.tsx` (jsdom) — полагодити у вебі (guard або мок у setup vitest)? Без цього `mobile:check` червоний.
 - Розділи поза першою версією: вбудований браузер чи «скоро»?
 - Сервіс краш-репортів.
 - UI нової системи сповіщень у вебі (дзвіночок, налаштування) ще не зроблено: робимо до кроку 2.7 чи мобілка йде першою?
@@ -229,3 +228,4 @@
 | 2026-11-26 | 0.1 | Склад v1 затверджено власником (як у `SCREENS.md`). Крок закрито | див. коміт `mobile: 0.1` |
 | 2026-11-28 | 0.2 | Без Android Studio: JDK 17 (Microsoft), Android SDK через cmdline-tools (platform-tools, emulator, android-36, build-tools 36, образ google_apis x86_64), AVD `fata_pixel` (Pixel 7), Maestro 2.13.0 **нативно у Windows, WSL не потрібен**, аналітику Maestro вимкнено. Прискорення WHPX працює без змін. Агент знімає скриншот емулятора й читає його, smoke-флоу Maestro на системних Налаштуваннях пройшов. У PowerShell 5.1 `adb exec-out ... >` псує PNG — використовувати `adb pull` або cmd. Опис у `scripts/LOCAL.md`, «Мобілка» | див. коміт `mobile: 0.2` |
 | 2026-11-28 | 0.3 | `apps/mobile` з шаблону Expo SDK 58 (RN 0.88, React 19.3, TS 6). **Маршрути живуть у `src/app/`** (так у шаблоні), DEV-RULES оновлено. Демо-код шаблону прибрано; залежності урізано до погодженого списку (`react-dom` лишився тільки як peer для `expo-router`); веб-платформу вимкнено (`platforms: ios, android`). ESLint (`eslint-config-expo` + заборона `react-dom`/`next/*`/веб-компонентів), strict TS, jest-expo + RNTL v14 (`await render`). Скрипти: `mobile`, `mobile:android`, `mobile:check`. Метро в `.claude/launch.json` («mobile»). На Windows Gradle падав через довгі шляхи (ninja 1.10 з CMake 3.22.1) — рішення: CMake 3.31.6 + `cmake.dir` в `android/local.properties`, описано в `LOCAL.md`. Екран «fata.studio» в емуляторі, Maestro `e2e/smoke.yaml` пройшов. **`mobile:check` поки червоний** через тести вебу: `components/ui/button.tsx` кличе `window.matchMedia`, якого немає в jsdom (2 unhandled errors, 109 тестів зелені) — було й до кроку, питання до мене | див. коміт `mobile: 0.3` |
+| 2026-11-29 | 0.4 | Спільний код через резолвер Metro (план Б не знадобився), рішення — `DECISIONS.md` №7. `@/lib/*`: спершу `apps/mobile/src/lib`, потім `apps/web/src/lib` (Metro, TS paths, Jest). Мобільний `client-api.ts` з контрактом вебу (без токенів — крок 1.2); **`toast.ts` вебу береться як є** (чистий zustand), а не підміняється. Пакети тільки з `apps/mobile/node_modules`. Babel-плагін `NEXT_PUBLIC_*` → `EXPO_PUBLIC_*`. Заборонені імпорти зупиняють Metro (перевірено пробним файлом з `next/link`). Тест `src/lib/web-shared.test.ts`: `smart-planning`, `guests-api` через мобільний client-api, спільний toast. Тести вебу: мок `matchMedia` у `apps/web/vitest.setup.ts` (тільки тестовий setup) — `mobile:check` зелений. Хук `.githooks/pre-commit` + `core.hooksPath`, правило в `frontend.md`. Додано `zustand`, `babel-preset-expo` (dev) | див. коміт `mobile: 0.4` |

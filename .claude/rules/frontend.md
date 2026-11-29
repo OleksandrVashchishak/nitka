@@ -60,3 +60,8 @@ paths:
 
 - UI-копірайт українською
 - Бренд: **fata** / **fata.studio** (див. `brand.mdc`)
+
+## Спільний код з мобілкою
+
+- `apps/mobile` імпортує файли з `apps/web/src/lib` напряму (без копій). Змінив `apps/web/src/lib/**` — прожени `npm run mobile:check`. Pre-commit хук (`.githooks/pre-commit`) робить це сам.
+- У `lib` не тягни DOM, `next/*` і компоненти в файли, які вже використовує мобілка (`guests-api`, `smart-planning`, `toast`…), інакше мобільна збірка впаде.

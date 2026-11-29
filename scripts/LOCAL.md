@@ -138,6 +138,8 @@ npm run mobile:check               # tsc + lint + jest мобілки + vitest �
 
 - Expo Go не використовуємо (нативні бібліотеки), тільки dev build.
 - Перезбирати (`mobile:android`) треба тільки після змін нативної частини: нова бібліотека з нативним кодом, `app.json`/плагіни, оновлення Expo SDK. Зміни JS/TS підхоплює Metro.
+- Спільний код: мобілка імпортує `apps/web/src/lib` (`docs/mobileApp/DECISIONS.md` №7). Pre-commit хук запускає `mobile:check`, коли в коміті є зміни в `apps/web/src/lib`. Увімкнути раз на клон: `git config core.hooksPath .githooks` (на цій машині вже). Разово пропустити: `git commit --no-verify`.
+- Змінив `metro.config.js` / `babel.config.js` — запускай Metro з очищеним кешем: `npm run start --prefix apps/mobile -- --clear` (у `.claude/launch.json` це «mobile-clear»).
 - Папка `apps/mobile/android` генерується і лежить у `.gitignore`.
 - Якщо апка в емуляторі не бачить Metro: `adb reverse tcp:8081 tcp:8081`.
 - Не відкривай `localhost:8081` у браузері: веб-платформа вимкнена (`platforms` в `app.json`).

@@ -18,6 +18,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "mobile"],
       "port": 8081
+    },
+    {
+      "name": "mobile-clear",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start", "--prefix", "apps/mobile", "--", "--clear"],
+      "port": 8081
     }
   ]
 }
