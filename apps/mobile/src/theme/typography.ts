@@ -70,6 +70,12 @@ export const typography = {
   segment: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
   /** Компактні чіпи (.cabinet-guests-age-toggle button на мобілці: 12/500) */
   segmentS: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 15 },
+  /** Підпис групи в онбордингу: «В якому ви статусі?» (13/600, uppercase, 0.1em) */
+  sectionLabel: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16, letterSpacing: 1.3 },
+  /** Підпис питання в онбордингу (labelClass: 13/600, line-height 1) */
+  labelS: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
+  /** Крок степера реєстрації (12/600, line-height 1) */
+  step: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 14 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },

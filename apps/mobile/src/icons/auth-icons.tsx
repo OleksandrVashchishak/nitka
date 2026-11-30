@@ -39,3 +39,22 @@ export function GoogleIcon({ size = 20 }: { size?: number }) {
     </Svg>
   );
 }
+
+/** «Надіслати лист повторно» (ResendIcon у confirm-email-form.tsx) */
+export function ResendIcon({ size = 18, color = cabinet.surface }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 18 18" fill="none">
+      <Path d="M15.5 9A6.5 6.5 0 1 1 12.3 3.4" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+      <Path d="M12 2.5h3.2V5.7" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** Галочка пройденого кроку в степері реєстрації (CheckIcon у register-form.tsx) */
+export function StepCheckIcon({ size = 23, color = cabinet.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 23 23" fill="none">
+      <Path d="M16.17 8 9.75 14.416 6.83 11.5" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

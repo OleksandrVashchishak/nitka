@@ -21,6 +21,8 @@ export type TextInputProps = Omit<RNTextInputProps, "style"> & {
   size?: TextInputSize;
   shape?: TextInputShape;
   endAdornment?: ReactNode;
+  /** Іконка зліва (напр. пошук у полі міста онбордингу, pl-11 у вебі) */
+  startAdornment?: ReactNode;
   hint?: string;
 };
 
@@ -34,9 +36,11 @@ const SIZES: Record<TextInputSize, { height: number; paddingHorizontal: number; 
 
 /** Місце під endAdornment (.fata-text-input__control--with-end: padding-right 44px) */
 const END_SLOT = 44;
+/** Місце під startAdornment (pl-11 = 44px) */
+const START_SLOT = 44;
 
 export const TextInput = forwardRef<TextInputInstance, TextInputProps>(function TextInput(
-  { label, size = "l", shape = "rect", endAdornment, hint, onFocus, onBlur, editable = true, ...rest },
+  { label, size = "l", shape = "rect", endAdornment, startAdornment, hint, onFocus, onBlur, editable = true, ...rest },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -69,10 +73,16 @@ export const TextInput = forwardRef<TextInputInstance, TextInputProps>(function 
               borderRadius: shape === "pill" ? radii.x4 : radii.xs,
             },
             endAdornment ? styles.withEnd : null,
+            startAdornment ? styles.withStart : null,
             focused && styles.focused,
             !editable && styles.disabled,
           ]}
         />
+        {startAdornment ? (
+          <View style={styles.start} pointerEvents="none">
+            {startAdornment}
+          </View>
+        ) : null}
         {endAdornment ? <View style={styles.end}>{endAdornment}</View> : null}
       </View>
       {hint ? (
@@ -96,6 +106,16 @@ const styles = StyleSheet.create({
   },
   withEnd: {
     paddingRight: END_SLOT,
+  },
+  withStart: {
+    paddingLeft: START_SLOT,
+  },
+  start: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: spacing.xl,
+    justifyContent: "center",
   },
   focused: {
     borderColor: cabinet.text,

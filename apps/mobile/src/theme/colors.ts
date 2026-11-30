@@ -59,6 +59,12 @@ export const cabinet = {
   emptyBorder: "#ebebeb", // .cabinet-search-empty
   inviteBox: "#f6f6f6", // .cabinet-guests-invite-box
   danger: "#d32f2f", // небезпечні дії в меню (як статус «Відмова»)
+  cream: "#fffdf7", // фон онбордингу (register-form), невибрані чіпи
+  stepInactive: "#cfcfcf", // неактивний крок у степері реєстрації
+  errorBox: "#fef2f2", // bg-red-50: блок помилки у формі реєстрації
+  errorBoxText: "#b91c1c", // text-red-700
+  suggestBorder: "#d5dbd6", // список міст (city-autocomplete.tsx: BORDER)
+  suggestPressed: "#e8ebe8", // активний пункт списку міст (HOVER_BG)
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

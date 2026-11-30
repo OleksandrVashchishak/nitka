@@ -21,6 +21,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { UpdateHint } from "@/components/app/update-hint";
 import { useVersionCheck } from "@/hooks/use-version-check";
 import { useAuthStore } from "@/lib/auth-store";
+import { useOnboardingStore } from "@/lib/onboarding-store";
 import { queryClient, setupQueryLifecycle } from "@/lib/query-client";
 import { UpdateRequiredScreen } from "@/screens/update/update-required-screen";
 import { cabinet } from "@/theme";
@@ -61,12 +62,18 @@ export default function RootLayout() {
     Montserrat_700Bold_Italic,
   });
   const fontsReady = fontsLoaded || fontError !== null;
-  const sessionReady = useAuthStore((state) => state.hydrated);
+  const authReady = useAuthStore((state) => state.hydrated);
+  const draftReady = useOnboardingStore((state) => state.hydrated);
+  const sessionReady = authReady && draftReady;
   const signedIn = useAuthStore((state) => state.user !== null);
+  // Онбординг реєстрації після створення акаунта ще не завершено — кабінет поки закритий.
+  const onboarding = useOnboardingStore((state) => state.active);
+  const inCabinet = signedIn && !onboarding;
   const { status, storeUrl, showHint, dismissHint } = useVersionCheck();
 
   useEffect(() => {
     void useAuthStore.getState().hydrate();
+    void useOnboardingStore.getState().hydrate();
     return setupQueryLifecycle();
   }, []);
 
@@ -88,10 +95,10 @@ export default function RootLayout() {
   return (
     <Providers>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cabinet.background } }}>
-        <Stack.Protected guard={signedIn}>
+        <Stack.Protected guard={inCabinet}>
           <Stack.Screen name="(cabinet)" />
         </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!inCabinet}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
       </Stack>

@@ -7,7 +7,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible:
       id: "screen-overview"
-    timeout: 15000
+    timeout: 60000 # cold start of a dev build reloads the JS bundle from Metro
 - tapOn:
     id: "tab-more"
     retryTapIfNoChange: false # toggle: a retry would close the sheet

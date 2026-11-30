@@ -18,3 +18,11 @@ export async function setItem(key: string, value: string): Promise<void> {
     /* не критично */
   }
 }
+
+export async function removeItem(key: string): Promise<void> {
+  try {
+    await SecureStore.deleteItemAsync(key);
+  } catch {
+    /* не критично */
+  }
+}

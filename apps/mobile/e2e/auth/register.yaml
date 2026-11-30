@@ -1,0 +1,99 @@
+# Step 2.1: register with onboarding. login -> "register" -> stage -> names + date (system
+# picker) -> account -> app restart resumes after the account form -> details -> done -> cabinet.
+# Creates a real account: pass a unique ASCII REG_EMAIL / REG_PASSWORD and delete it afterwards
+# (DELETE /api/auth/account, see TESTING.md). No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "login-register"
+    timeout: 60000
+- tapOn:
+    id: "login-register"
+# 1: planning stage
+- extendedWaitUntil:
+    visible:
+      id: "register-stage-EXPLORING"
+    timeout: 5000
+- tapOn:
+    id: "register-stage-EXPLORING"
+- tapOn:
+    id: "register-next"
+# 2: basics; empty names keep us here
+- extendedWaitUntil:
+    visible:
+      id: "register-first-name"
+    timeout: 5000
+- tapOn:
+    id: "register-next"
+- assertVisible:
+    id: "register-first-name"
+- tapOn:
+    id: "register-first-name"
+- waitForAnimationToEnd
+- inputText: "Maria"
+- tapOn:
+    id: "register-partner-name"
+- waitForAnimationToEnd
+- inputText: "Andrii"
+# date via the native dialog: confirm today's date
+- tapOn:
+    id: "register-date"
+- waitForAnimationToEnd
+- tapOn: "OK"
+- assertVisible:
+    id: "register-date"
+    text: '.*\d{2}\.\d{2}\.\d{4}'
+- takeScreenshot: 2.1-register-basics
+- tapOn:
+    id: "register-next"
+# 2.1: account
+- extendedWaitUntil:
+    visible:
+      id: "register-email"
+    timeout: 5000
+- tapOn:
+    id: "register-email"
+- waitForAnimationToEnd
+- inputText: ${REG_EMAIL}
+- tapOn:
+    id: "register-password"
+- waitForAnimationToEnd
+- inputText: ${REG_PASSWORD}
+- pressKey: Enter
+# 2.2: details; the session exists now, but onboarding must survive a restart
+- extendedWaitUntil:
+    visible:
+      id: "register-city"
+    timeout: 60000 # register may send a verification email (SMTP is slow locally)
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "register-city"
+    timeout: 30000
+- assertNotVisible:
+    id: "screen-overview"
+- tapOn:
+    id: "register-city-undecided"
+- tapOn:
+    id: "register-guests-50-100"
+- tapOn:
+    id: "register-referral-0"
+- takeScreenshot: 2.1-register-details
+- tapOn:
+    id: "register-next"
+# 3: done -> cabinet
+- extendedWaitUntil:
+    visible:
+      id: "register-done"
+    timeout: 15000
+- takeScreenshot: 2.1-register-done
+- tapOn:
+    id: "register-finish"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 15000
