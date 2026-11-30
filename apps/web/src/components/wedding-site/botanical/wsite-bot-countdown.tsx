@@ -42,7 +42,7 @@ export function WsiteBotCountdown({ target }: Props) {
       <div className="wsite-bot-countdown__grid">
         {items.map(([value, label]) => (
           <div key={label} className="wsite-bot-countdown__unit">
-            <p className="wsite-bot-countdown__value">{value}</p>
+            <p key={value} suppressHydrationWarning className="wsite-bot-countdown__value">{value}</p>
             <p className="wsite-bot-countdown__label">{label}</p>
           </div>
         ))}

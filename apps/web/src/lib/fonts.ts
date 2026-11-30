@@ -5,8 +5,10 @@ import {
   Cormorant_Infant,
   Forum,
   Great_Vibes,
+  IBM_Plex_Mono,
   Jost,
   Oranienbaum,
+  Playfair,
   Manrope,
   Marck_Script,
   Spectral,
@@ -122,5 +124,24 @@ export const spectral = Spectral({
   variable: "--font-spectral",
   weight: ["300", "400"],
   subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+  preload: false,
+});
+
+/** Сайт-запрошення «Фешенабельний» — заголовки та великі імена */
+export const playfair = Playfair({
+  variable: "--font-playfair",
+  /* Змінний шрифт з оптичним розміром (opsz): на великих кеглях штрихи тонші, як у Figma */
+  weight: "variable",
+  axes: ["opsz"],
+  style: ["normal", "italic"],
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  preload: false,
+});
+
+/** Сайт-запрошення «Фешенабельний» — текст і підписи (моно) */
+export const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  weight: ["300", "400"],
+  subsets: ["latin", "latin-ext", "cyrillic"],
   preload: false,
 });

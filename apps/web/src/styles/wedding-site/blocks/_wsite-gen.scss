@@ -89,14 +89,14 @@
 
   &__script {
     font-family: var(--gen-font-script);
-    font-size: calc(var(--t) * var(--script-k));
+    font-size: var(--script-size, calc(var(--t) * var(--script-k)));
     letter-spacing: 0;
     text-transform: none;
   }
 
   &__amp {
     font-family: var(--gen-font-script);
-    font-size: 1.4em;
+    font-size: 1.4018em; /* 157px при 112px у Figma */
     letter-spacing: 0;
     text-transform: none;
   }
@@ -245,9 +245,10 @@
 
   &__names {
     position: absolute;
-    left: u(244.5);
+    left: 0;
     top: u(330);
-    width: u(951);
+    width: 100%;
+    white-space: nowrap;
     font-family: var(--gen-font-display);
     font-weight: 400;
     font-size: u(112);
@@ -361,6 +362,7 @@
       left: m(20);
       top: m(600);
       width: m(350);
+      white-space: normal;
       font-size: m(50);
       line-height: 1.05;
 
@@ -398,6 +400,7 @@
 /* ——— Countdown ——— */
 .wsite-gen-countdown {
   --t: #{fs(52, 26)};
+  --script-size: #{u(91)};
 
   display: flex;
   flex-direction: column;
@@ -458,6 +461,7 @@
 
   @include mobile {
     --t: 30px;
+    --script-size: 65px;
 
     gap: 28px;
     padding: 64px 16px;
@@ -494,6 +498,7 @@
 /* ——— Schedule ——— */
 .wsite-gen-schedule {
   --t: #{fs(64, 34)};
+  --script-size: #{u(113)};
 
   display: flex;
   flex-direction: column;
@@ -519,6 +524,7 @@
 
   @include mobile {
     --t: 34px;
+    --script-size: 73px;
 
     gap: 32px;
     padding: 64px 24px;

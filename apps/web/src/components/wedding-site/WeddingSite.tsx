@@ -1,4 +1,6 @@
 import type { WebsiteContent } from "@/lib/website-api";
+import { WsiteMotion } from "@/components/wedding-site/wsite-motion";
+import { WsiteFashion } from "@/components/wedding-site/fashion/wsite-fashion";
 import { WsiteGentle } from "@/components/wedding-site/gentle/wsite-gentle";
 import { WsiteBotanical } from "@/components/wedding-site/botanical/wsite-botanical";
 import { WsiteClosing } from "@/components/wedding-site/sections/wsite-closing";
@@ -73,7 +75,10 @@ export function WeddingSite({
 
   const detailItems = [
     sections.dressCode && content.dressCodeBody.trim()
-      ? { title: content.dressCodeTitle || "Дрес-код", text: content.dressCodeBody }
+      ? {
+          title: content.dressCodeTitle || "Дрес-код",
+          text: content.dressCodeBody,
+        }
       : null,
     sections.registry && content.registryBody.trim()
       ? {
@@ -100,40 +105,62 @@ export function WeddingSite({
   ].filter(Boolean) as Array<{ title: string; text: string }>;
 
   const showCouple = sections.story;
-  const showProposal =
-    sections.story && Boolean(content.proposalBody?.trim());
+  const showProposal = sections.story && Boolean(content.proposalBody?.trim());
+
+  if (templateId === "fashion") {
+    return (
+      <WsiteMotion enabled={!mini}>
+        <WsiteFashion
+          content={content}
+          sections={sections}
+          bride={bride}
+          groom={groom}
+          initials={initials}
+          date={formatHeroDate(targetDate, content.dateLabel)}
+          targetDate={targetDate}
+          detailItems={detailItems}
+          showProposal={showProposal}
+          compact={mini}
+        />
+      </WsiteMotion>
+    );
+  }
 
   if (templateId === "gentle") {
     return (
-      <WsiteGentle
-        content={content}
-        sections={sections}
-        bride={bride}
-        groom={groom}
-        initials={initials}
-        date={formatHeroDate(targetDate, content.dateLabel)}
-        targetDate={targetDate}
-        detailItems={detailItems}
-        showProposal={showProposal}
-        compact={mini}
-      />
+      <WsiteMotion enabled={!mini}>
+        <WsiteGentle
+          content={content}
+          sections={sections}
+          bride={bride}
+          groom={groom}
+          initials={initials}
+          date={formatHeroDate(targetDate, content.dateLabel)}
+          targetDate={targetDate}
+          detailItems={detailItems}
+          showProposal={showProposal}
+          compact={mini}
+        />
+      </WsiteMotion>
     );
   }
 
   if (templateId === "botanical") {
     return (
-      <WsiteBotanical
-        content={content}
-        sections={sections}
-        bride={bride}
-        groom={groom}
-        initials={initials}
-        date={formatHeroDate(targetDate, content.dateLabel)}
-        targetDate={targetDate}
-        detailItems={detailItems}
-        showProposal={showProposal}
-        compact={mini}
-      />
+      <WsiteMotion enabled={!mini}>
+        <WsiteBotanical
+          content={content}
+          sections={sections}
+          bride={bride}
+          groom={groom}
+          initials={initials}
+          date={formatHeroDate(targetDate, content.dateLabel)}
+          targetDate={targetDate}
+          detailItems={detailItems}
+          showProposal={showProposal}
+          compact={mini}
+        />
+      </WsiteMotion>
     );
   }
 
@@ -152,80 +179,86 @@ export function WeddingSite({
   }
 
   return (
-    <div className={`wsite ${theme}`}>
-      <WsiteHero
-        names={content.headline || `${bride} & ${groom}`}
-        initials={initials}
-        date={formatHeroDate(targetDate, content.dateLabel)}
-        imageUrl={heroImage}
-      />
-
-      {content.timerEnabled && targetDate ? (
-        <WsiteCountdown target={targetDate} />
-      ) : null}
-
-      {sections.schedule ? (
-        <WsiteSchedule
-          title={content.scheduleTitle || "Деталі нашого свята"}
-          items={content.scheduleItems}
-          imageUrl={scheduleImage}
-          dateLabel={content.dateLabel}
+    <WsiteMotion>
+      <div className={`wsite ${theme}`}>
+        <WsiteHero
+          names={content.headline || `${bride} & ${groom}`}
+          initials={initials}
+          date={formatHeroDate(targetDate, content.dateLabel)}
+          imageUrl={heroImage}
         />
-      ) : null}
 
-      {sections.story ? (
-        <WsiteStory
-          eyebrow="Історія кохання"
-          title={content.storyTitle || "Наша історія"}
-          body={content.storyBody}
-          imageUrl={storyImage}
+        {content.timerEnabled && targetDate ? (
+          <WsiteCountdown target={targetDate} />
+        ) : null}
+
+        {sections.schedule ? (
+          <WsiteSchedule
+            title={content.scheduleTitle || "Деталі нашого свята"}
+            items={content.scheduleItems}
+            imageUrl={scheduleImage}
+            dateLabel={content.dateLabel}
+          />
+        ) : null}
+
+        {sections.story ? (
+          <WsiteStory
+            eyebrow="Історія кохання"
+            title={content.storyTitle || "Наша історія"}
+            body={content.storyBody}
+            imageUrl={storyImage}
+          />
+        ) : null}
+
+        {showCouple ? (
+          <WsiteCouple
+            people={[
+              {
+                name: bride,
+                bio: content.subheadline,
+                imageUrl: brideImage,
+              },
+              {
+                name: groom,
+                bio: content.groomBio,
+                imageUrl: groomImage,
+              },
+            ]}
+          />
+        ) : null}
+
+        {showProposal ? (
+          <WsiteProposal
+            eyebrow="Наша мить"
+            title="Як відбулася пропозиція"
+            body={content.proposalBody}
+            imageLeft={proposalLeft}
+            imageRight={proposalRight}
+          />
+        ) : null}
+
+        {detailItems.length ? (
+          <WsiteDetails title="Деталі весілля" items={detailItems} />
+        ) : null}
+
+        {sections.rsvp ? (
+          <WsiteRsvp
+            title="Підтвердіть вашу присутність"
+            body={content.rsvpBody}
+            deadline={
+              content.rsvpDeadline?.trim()
+                ? `До ${content.rsvpDeadline.trim()}`
+                : undefined
+            }
+          />
+        ) : null}
+
+        <WsiteClosing
+          title="Дуже чекаємо вас на нашому святі!"
+          names={`${bride} & ${groom}`}
+          imageUrl={closingImage}
         />
-      ) : null}
-
-      {showCouple ? (
-        <WsiteCouple
-          people={[
-            {
-              name: bride,
-              bio: content.subheadline,
-              imageUrl: brideImage,
-            },
-            {
-              name: groom,
-              bio: content.groomBio,
-              imageUrl: groomImage,
-            },
-          ]}
-        />
-      ) : null}
-
-      {showProposal ? (
-        <WsiteProposal
-          eyebrow="Наша мить"
-          title="Як відбулася пропозиція"
-          body={content.proposalBody}
-          imageLeft={proposalLeft}
-          imageRight={proposalRight}
-        />
-      ) : null}
-
-      {detailItems.length ? (
-        <WsiteDetails title="Деталі весілля" items={detailItems} />
-      ) : null}
-
-      {sections.rsvp ? (
-        <WsiteRsvp
-          title="Підтвердіть вашу присутність"
-          body={content.rsvpBody}
-          deadline={content.rsvpDeadline?.trim() ? `До ${content.rsvpDeadline.trim()}` : undefined}
-        />
-      ) : null}
-
-      <WsiteClosing
-        title="Дуже чекаємо вас на нашому святі!"
-        names={`${bride} & ${groom}`}
-        imageUrl={closingImage}
-      />
-    </div>
+      </div>
+    </WsiteMotion>
   );
 }

@@ -35,7 +35,7 @@ export function WsiteGenCountdown({ target }: Props) {
       <div className="wsite-gen-countdown__grid">
         {items.map(([value, label]) => (
           <div key={label} className="wsite-gen-countdown__unit">
-            <p className="wsite-gen-countdown__value">{value}</p>
+            <p key={value} suppressHydrationWarning className="wsite-gen-countdown__value">{value}</p>
             <p className="wsite-gen-countdown__label">{label}</p>
           </div>
         ))}

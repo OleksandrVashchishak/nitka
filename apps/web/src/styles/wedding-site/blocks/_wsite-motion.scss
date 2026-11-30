@@ -1,0 +1,161 @@
+/* Анімації публічного сайту (ботанічний / ніжний / фешенабельний).
+   Лише opacity, translate/scale/rotate (окремі властивості, не конфліктують із transform), clip-path і обведення SVG.
+   Селектори мають збігатися зі списками в components/wedding-site/wsite-motion.tsx. */
+
+.wsite-motion {
+  display: contents;
+  --rv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rv-y: 26px;
+}
+
+.wsite-fa {
+  --rv-y: 34px;
+}
+
+$rv-text: 'section :is(h2, h3, p, li, [class*="countdown__unit"]):not(:is(li, [class*="countdown__unit"]) *):not([class*="countdown__value"])';
+
+@keyframes wsite-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--rv-y);
+  }
+}
+
+@keyframes wsite-photo-in {
+  from {
+    opacity: 0;
+    scale: 1.08;
+    clip-path: inset(0 0 97% 0);
+  }
+
+  to {
+    clip-path: inset(-120px);
+  }
+}
+
+@keyframes wsite-draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wsite-tick {
+  from {
+    opacity: 0;
+    translate: 0 0.35em;
+  }
+}
+
+@keyframes wsite-star-in {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -90deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ——— Обкладинка: грає одразу при завантаженні ——— */
+  .wsite-motion header {
+    :is(h1, p) {
+      animation: wsite-rise 1.1s var(--rv-ease) 0.2s both;
+    }
+
+    p ~ p,
+    :is(h1) ~ * p {
+      animation-delay: 0.55s;
+    }
+
+    img {
+      animation: wsite-photo-in 1.4s var(--rv-ease) both;
+    }
+
+    svg path[stroke] {
+      stroke-dasharray: 1 1.02;
+      animation: wsite-draw 2.6s ease-out 0.4s both;
+    }
+  }
+
+  /* ——— Решта секцій: ховаємо до появи у вʼюпорті ——— */
+  .wsite-motion:not([data-motion="off"]) {
+    #{$rv-text} {
+      opacity: 0;
+      translate: 0 var(--rv-y);
+      transition:
+        opacity 0.9s var(--rv-ease) var(--rv-d, 0ms),
+        translate 0.9s var(--rv-ease) var(--rv-d, 0ms);
+
+      &.is-in {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    /* Без clip-path: повністю обрізане фото невидиме для IntersectionObserver */
+    section img:not([class*="logo"]) {
+      opacity: 0;
+      scale: 1.06;
+      transition:
+        opacity 0.9s ease var(--rv-d, 0ms),
+        scale 1.4s var(--rv-ease) var(--rv-d, 0ms);
+
+      &.is-in {
+        opacity: 1;
+        scale: 1;
+        translate: 0 var(--py, 0px);
+      }
+    }
+
+    /* Орнаменти: лінії «домальовуються» */
+    section svg path[stroke] {
+      stroke-dasharray: 1 1.02;
+      stroke-dashoffset: 1.02;
+      transition: stroke-dashoffset 2.6s ease-out calc(var(--rv-d, 0ms) + var(--pd, 0ms));
+    }
+
+    section svg.is-in path[stroke] {
+      stroke-dashoffset: 0;
+    }
+
+    @for $i from 1 through 10 {
+      section svg path:nth-child(#{$i}) {
+        --pd: #{($i - 1) * 110}ms;
+      }
+    }
+
+    section svg circle {
+      opacity: 0;
+      transition: opacity 0.8s ease 1.4s;
+    }
+
+    section svg.is-in circle {
+      opacity: 1;
+    }
+
+    /* Зірочки «Фешенабельного» */
+    .wsite-fa section svg:not(:has(path[stroke])) {
+      opacity: 0;
+      scale: 0.3;
+      rotate: -90deg;
+      transition:
+        opacity 0.7s var(--rv-ease) var(--rv-d, 0ms),
+        scale 0.9s var(--rv-ease) var(--rv-d, 0ms),
+        rotate 1.1s var(--rv-ease) var(--rv-d, 0ms);
+
+      &.is-in {
+        opacity: 1;
+        scale: 1;
+        rotate: 0deg;
+      }
+    }
+  }
+
+  /* Таймер: цифра зʼїжджає знизу при зміні */
+  .wsite-motion [class*="countdown__value"] {
+    animation: wsite-tick 0.45s var(--rv-ease) both;
+  }
+}

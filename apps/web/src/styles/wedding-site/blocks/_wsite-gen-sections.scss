@@ -5,6 +5,7 @@
 /* ——— Story ——— */
 .wsite-gen-story {
   --t: #{fs(66, 36)};
+  --script-size: #{u(115)};
 
   display: flex;
   align-items: center;
@@ -72,6 +73,7 @@
 
   @include mobile {
     --t: 40px;
+    --script-size: 86px;
 
     flex-direction: column;
     align-items: stretch;
@@ -125,27 +127,27 @@
 /* ——— Couple ——— */
 .wsite-gen-couple {
   position: relative;
-  width: u(1440);
-  height: u(1251);
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: u(480) u(160) u(480);
+  align-items: start;
+  min-height: u(1251);
+  padding: u(130) 0 u(100) ux(160);
   background: var(--gen-paper);
 
   &__profile {
-    position: absolute;
     display: flex;
     flex-direction: column;
     gap: u(22);
     width: u(480);
 
     &--first {
-      left: u(160);
-      top: u(130);
+      grid-column: 1;
       align-items: flex-start;
     }
 
     &--second {
-      left: u(800);
-      top: u(300);
+      grid-column: 3;
+      margin-top: u(170);
       align-items: flex-end;
       text-align: right;
     }
@@ -178,7 +180,7 @@
 
   &__amp {
     position: absolute;
-    left: u(600);
+    left: ux(600);
     top: u(330);
     display: flex;
     align-items: center;
@@ -193,7 +195,7 @@
 
   &__curl {
     position: absolute;
-    left: u(1180);
+    left: ux(1180);
     top: u(120);
     width: u(130);
     height: u(97.5);
@@ -206,13 +208,13 @@
     align-items: stretch;
     gap: 8px;
     width: 100%;
-    height: auto;
+    min-height: 0;
     padding: 64px 24px;
 
     &__profile {
-      position: static;
       gap: 16px;
       width: 100%;
+      margin-top: 0;
     }
 
     &__photo {
@@ -261,17 +263,18 @@
 /* ——— Proposal ——— */
 .wsite-gen-proposal {
   --t: #{fs(64, 34)};
+  --script-size: #{u(112)};
 
   position: relative;
-  width: u(1440);
-  height: u(1050);
-  margin: 0 auto;
+  min-height: u(1050);
+  padding-bottom: u(130);
+  overflow-x: clip;
   background: var(--gen-slate);
   color: var(--gen-paper);
 
   &__large {
     position: absolute;
-    left: 0;
+    left: ux(0);
     top: u(130);
     width: u(640);
     height: u(700);
@@ -280,7 +283,7 @@
 
   &__small {
     position: absolute;
-    left: u(500);
+    left: ux(500);
     top: u(560);
     width: u(300);
     height: u(380);
@@ -297,14 +300,14 @@
 
   &__eyebrow {
     position: absolute;
-    left: u(860);
+    left: ux(860);
     top: u(150);
     color: rgba(246, 242, 236, 0.75);
   }
 
   &__title {
     position: absolute;
-    left: u(560);
+    left: ux(560);
     top: u(200);
     width: u(700);
     line-height: 1.05;
@@ -319,7 +322,7 @@
 
   &__swash {
     position: absolute;
-    left: u(860);
+    left: ux(860);
     top: u(422);
     width: u(220);
     height: u(29.62);
@@ -327,13 +330,12 @@
   }
 
   &__body {
-    position: absolute;
-    left: u(860);
-    top: u(483.62);
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 1.8em;
     width: u(470);
+    margin: u(483.62) 0 0 ux(860);
     font-weight: 300;
     font-size: fs(16, 15);
     line-height: 1.8;
@@ -342,12 +344,13 @@
 
   @include mobile {
     --t: 38px;
+    --script-size: 82px;
 
     display: flex;
     flex-direction: column;
     gap: 20px;
     width: 100%;
-    height: auto;
+    min-height: 0;
     padding: 64px 24px;
 
     /* Фото між заголовком і текстом: велике з маленьким поверх (342×470) */
@@ -396,6 +399,7 @@
     &__body {
       order: 6;
       width: 100%;
+      margin: 0;
       font-size: 15px;
       line-height: 1.75;
     }
@@ -405,6 +409,7 @@
 /* ——— Details ——— */
 .wsite-gen-details {
   --t: #{fs(62, 34)};
+  --script-size: #{u(109)};
 
   display: flex;
   flex-direction: column;
@@ -467,6 +472,7 @@
 
   @include mobile {
     --t: 36px;
+    --script-size: 77px;
 
     gap: 16px;
     padding: 64px 24px;
@@ -510,6 +516,7 @@
 /* ——— RSVP ——— */
 .wsite-gen-rsvp {
   --t: #{fs(60, 34)};
+  --script-size: #{u(105)};
 
   position: relative;
   display: flex;
@@ -560,6 +567,7 @@
 
   @include mobile {
     --t: 34px;
+    --script-size: 73px;
 
     gap: 20px;
     padding: 72px 24px;
@@ -594,6 +602,7 @@
 /* ——— Final ——— */
 .wsite-gen-final {
   --t: #{fs(52, 28)};
+  --script-size: #{u(91)};
 
   display: flex;
   flex-direction: column;
@@ -630,6 +639,7 @@
 
   @include mobile {
     --t: 30px;
+    --script-size: 65px;
 
     gap: 22px;
     padding: 64px 24px 80px;

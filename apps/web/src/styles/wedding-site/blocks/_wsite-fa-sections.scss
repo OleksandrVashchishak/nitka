@@ -1,0 +1,566 @@
+@use "wsite-bot-units" as *;
+
+/* «Фешенабельний»: секції після історії (потокова верстка, «сцена» 1440 центрується через ux) */
+
+/* ——— Couple ——— */
+.wsite-fa-couple {
+  padding: 0 0 u(164);
+  background: var(--fa-paper);
+
+  &__stack {
+    position: relative;
+  }
+
+  /* Червона смуга: від верху до 250px нижче початку фото (у макеті 640px) */
+  &__stack::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 u(330);
+    background: var(--fa-red);
+  }
+
+  &__names {
+    position: relative;
+    padding: u(90) 0 u(10);
+    color: var(--fa-paper);
+  }
+
+  /* На десктопі обгортка прозора: «&» позиціонується відносно блоку імен */
+  &__first {
+    display: contents;
+  }
+
+  &__name {
+    position: relative;
+    font-family: var(--fa-display);
+    font-weight: 300;
+    font-size: u(150);
+    line-height: u(180);
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--fa-paper);
+
+    &--first {
+      margin-left: ux(110);
+    }
+
+    &--second {
+      margin-left: ux(571);
+      margin-top: u(-70);
+    }
+  }
+
+  &__amp {
+    position: absolute;
+    left: ux(600);
+    top: u(10);
+    font-family: var(--fa-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: u(200);
+    line-height: u(240);
+    color: var(--fa-paper);
+  }
+
+  &__photos {
+    position: relative;
+    display: flex;
+    gap: u(100);
+    margin-left: ux(230);
+  }
+
+  &__photo {
+    width: u(440);
+    height: u(580);
+  }
+
+  &__texts {
+    display: grid;
+    grid-template-columns: u(400) u(400);
+    column-gap: u(140);
+    margin: u(40) 0 0 ux(230);
+  }
+
+  &__text {
+    font-size: fs(13, 11);
+    line-height: 1.7;
+    color: var(--fa-ink);
+  }
+
+  @include mobile {
+    padding-bottom: m(64);
+
+    &__stack::before {
+      bottom: m(80);
+    }
+
+    &__names {
+      padding: m(40) 0 m(53);
+    }
+
+    &__first {
+      display: flex;
+      align-items: flex-start;
+      gap: m(31);
+      margin: 0 m(20);
+    }
+
+    &__name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+
+      &--first {
+        flex: 1;
+        margin: m(16) 0 0;
+        font-size: m(64);
+        line-height: m(77);
+      }
+
+      &--second {
+        margin: m(9) m(20) 0 m(82);
+        font-size: m(56);
+        line-height: m(67);
+      }
+    }
+
+    &__amp {
+      position: static;
+      flex: none;
+      font-size: m(84);
+      line-height: m(101);
+    }
+
+    &__photos {
+      gap: m(10);
+      margin-left: m(20);
+    }
+
+    &__photo {
+      width: m(170);
+      height: m(230);
+    }
+
+    &__texts {
+      grid-template-columns: m(170) m(170);
+      column-gap: m(10);
+      margin: m(24) 0 0 m(20);
+    }
+
+    &__text {
+      font-size: m(11);
+      line-height: 1.65;
+    }
+  }
+}
+
+/* ——— Proposal ——— */
+.wsite-fa-proposal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: u(1054);
+  padding: u(150) 0 u(157.45) ux(800);
+  background: var(--fa-paper);
+
+  &__label {
+    color: var(--fa-red);
+  }
+
+  /* На десктопі обгортка прозора: рамка, серпанок і заголовок — absolute відносно секції,
+     мале фото й картка йдуть у потоці правої колонки */
+  &__stage {
+    display: contents;
+  }
+
+  &__frame {
+    position: absolute;
+    left: ux(102.57);
+    top: u(150);
+    width: u(520);
+    height: u(680);
+    background: var(--fa-card);
+    box-shadow: 0 u(24) u(48) rgba(26, 0, 0, 0.22);
+    transform: rotate(4deg);
+
+    img {
+      position: absolute;
+      inset: u(18);
+      width: u(484);
+      height: u(644);
+    }
+  }
+
+  &__vellum {
+    position: absolute;
+    left: ux(110);
+    top: u(140.69);
+    width: u(560);
+    height: u(700);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.22);
+    transform: rotate(-3deg);
+    pointer-events: none;
+  }
+
+  &__small {
+    width: u(300);
+    height: u(300);
+    margin: u(64) 0 0 u(200);
+    box-shadow: 0 u(14) u(30) rgba(26, 0, 0, 0.18);
+  }
+
+  &__card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: u(16);
+    width: u(500);
+    margin-top: u(42.55);
+    padding: u(36);
+    background: var(--fa-card);
+    box-shadow: 0 u(18) u(40) rgba(26, 0, 0, 0.18);
+    transform: rotate(-2deg);
+  }
+
+  &__num {
+    font-size: fs(12, 10);
+    line-height: u(16);
+    color: var(--fa-red);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.7em;
+    font-size: fs(13, 11);
+    line-height: 1.7;
+    color: var(--fa-ink);
+  }
+
+  &__title {
+    position: absolute;
+    z-index: 3;
+    left: ux(235.68);
+    top: u(430);
+    width: u(1154);
+    font-family: var(--fa-script);
+    font-weight: 400;
+    font-size: u(110);
+    line-height: u(137);
+    white-space: nowrap;
+    color: var(--fa-red);
+    transform: rotate(6deg);
+    pointer-events: none;
+  }
+
+  @include mobile {
+    gap: 20px;
+    min-height: 0;
+    padding: 64px 20px 72px;
+
+    &__stage {
+      display: block;
+      position: relative;
+      width: m(350);
+      height: m(500);
+    }
+
+    &__frame {
+      left: m(-8.32);
+      top: m(20);
+      width: m(270);
+      height: m(350);
+      box-shadow: 0 14px 30px rgba(26, 0, 0, 0.22);
+      transform: rotate(3deg);
+
+      img {
+        inset: m(10);
+        width: m(250);
+        height: m(330);
+      }
+    }
+
+    &__vellum {
+      display: none;
+    }
+
+    &__small {
+      position: absolute;
+      left: m(185);
+      top: m(320);
+      width: m(160);
+      height: m(160);
+      margin: 0;
+      box-shadow: 0 14px 30px rgba(26, 0, 0, 0.22);
+    }
+
+    &__title {
+      left: m(-11.5);
+      top: m(170);
+      width: m(330);
+      font-size: m(44);
+      line-height: m(55);
+      text-align: center;
+      white-space: normal;
+    }
+
+    &__card {
+      gap: 12px;
+      width: 100%;
+      margin-top: 0;
+      padding: 24px;
+      box-shadow: 0 14px 30px rgba(26, 0, 0, 0.16);
+      transform: none;
+    }
+
+    &__num {
+      font-size: 11px;
+      line-height: 14px;
+    }
+
+    &__body {
+      font-size: 12px;
+    }
+  }
+}
+
+/* ——— Details ——— */
+.wsite-fa-details {
+  display: flex;
+  flex-direction: column;
+  gap: u(64);
+  padding: u(120) ux(80) u(130);
+  background: var(--fa-red);
+  color: var(--fa-paper);
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  &__title {
+    width: u(760);
+    max-width: 100%;
+    font-size: u(150);
+    line-height: 0.88;
+  }
+
+  &__star {
+    width: u(20);
+    height: u(20);
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: u(110) minmax(0, u(560)) minmax(0, 1fr);
+    column-gap: u(40);
+    align-items: start;
+    padding: u(36) 0;
+    border-top: 1px solid var(--fa-line);
+
+    &:last-child {
+      border-bottom: 1px solid var(--fa-line);
+    }
+  }
+
+  &__num {
+    font-size: fs(14, 11);
+    line-height: u(18);
+    color: rgba(239, 234, 226, 0.7);
+  }
+
+  &__name {
+    font-family: var(--fa-display);
+    font-weight: 300;
+    font-size: u(46);
+    line-height: u(55);
+    letter-spacing: -0.01em;
+  }
+
+  &__text {
+    font-size: fs(14, 11);
+    line-height: 1.7;
+    white-space: pre-line;
+    color: rgba(239, 234, 226, 0.88);
+  }
+
+  @include mobile {
+    gap: 32px;
+    padding: 64px 20px;
+
+    &__title {
+      width: 100%;
+      font-size: 62px;
+      line-height: 0.9;
+    }
+
+    &__star {
+      display: none;
+    }
+
+    &__item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px 0;
+    }
+
+    &__num {
+      font-size: 11px;
+      line-height: 14px;
+    }
+
+    &__name {
+      font-size: 30px;
+      line-height: 36px;
+    }
+
+    &__text {
+      font-size: 12px;
+    }
+  }
+}
+
+/* ——— RSVP ——— */
+.wsite-fa-rsvp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(32);
+  padding: u(150) ux(80);
+  background: var(--fa-paper);
+  text-align: center;
+
+  .wsite-fa__label {
+    color: var(--fa-red);
+  }
+
+  &__title {
+    width: 100%;
+    font-size: u(130);
+    color: var(--fa-red);
+  }
+
+  &__body {
+    max-width: u(640);
+    font-size: fs(14, 12);
+    line-height: 1.75;
+    white-space: pre-line;
+    color: var(--fa-ink);
+  }
+
+  @include mobile {
+    gap: 22px;
+    padding: 80px 20px;
+
+    &__title {
+      font-size: 54px;
+      line-height: 0.92;
+    }
+
+    &__body {
+      max-width: 350px;
+      font-size: 12px;
+    }
+  }
+}
+
+/* ——— Final ——— */
+.wsite-fa-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: u(110) 0 u(90);
+  background: var(--fa-red);
+  color: var(--fa-paper);
+
+  &__title {
+    width: u(900);
+    max-width: 100%;
+    font-family: var(--fa-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: u(44);
+    line-height: u(53);
+    text-align: center;
+  }
+
+  &__photo {
+    width: u(480);
+    height: u(600);
+    margin-top: u(70);
+  }
+
+  /* Імена накладаються на нижню частину фото; довге імʼя переноситься, а не виходить за екран */
+  &__names {
+    position: relative;
+    z-index: 2;
+    width: u(1244);
+    max-width: 100%;
+    margin-top: u(-110);
+    font-family: var(--fa-display);
+    font-weight: 300;
+    font-size: u(150);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  @include mobile {
+    padding: m(64) 0;
+
+    &__title {
+      width: m(330);
+      font-size: m(26);
+      line-height: m(31);
+    }
+
+    &__photo {
+      width: m(300);
+      height: m(380);
+      margin-top: m(40);
+    }
+
+    &__names {
+      width: m(370);
+      margin-top: m(-80);
+      font-size: m(56);
+      line-height: 0.92;
+    }
+  }
+}
+
+/* ——— Footer ——— */
+.wsite-fa-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: u(40) ux(80);
+  background: var(--fa-dark);
+  font-weight: 400;
+  font-size: fs(12, 10);
+  line-height: 1.34;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(239, 234, 226, 0.75);
+
+  &__logo {
+    width: 159px;
+    height: auto;
+  }
+
+  @include mobile {
+    flex-direction: column;
+    gap: 10px;
+    padding: 28px 20px 32px;
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.14em;
+    text-align: center;
+  }
+}

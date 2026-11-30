@@ -17,6 +17,8 @@ import {
   greatVibes,
   jost,
   oranienbaum,
+  playfair,
+  plexMono,
   mak,
   manrope,
   scriptCyr,
@@ -67,7 +69,7 @@ export default function RootLayout({
   return (
     <html lang="uk">
       <body
-        className={`${akzidenz.variable} ${akzidenzExt.variable} ${mak.variable} ${cormorant.variable} ${greatVibes.variable} ${forum.variable} ${jost.variable} ${oranienbaum.variable} ${scriptCyr.variable} ${manrope.variable} ${comforter.variable} ${cormorantInfant.variable} ${spectral.variable} antialiased`}
+        className={`${akzidenz.variable} ${akzidenzExt.variable} ${mak.variable} ${cormorant.variable} ${greatVibes.variable} ${forum.variable} ${jost.variable} ${oranienbaum.variable} ${scriptCyr.variable} ${manrope.variable} ${comforter.variable} ${cormorantInfant.variable} ${spectral.variable} ${playfair.variable} ${plexMono.variable} antialiased`}
       >
         <AuthProvider>
           <SiteHeader />

@@ -1,0 +1,635 @@
+@use "wsite-bot-units" as *;
+
+/* Сайт-запрошення «Фешенабельний» (Figma: Фешенабельний / Editorial-mobile).
+   Геометрія — з Copy as CSS макета. Десктоп масштабується від 1440 (u), у ширших вʼюпортах «сцена» 1440
+   центрується (ux); мобільний масштабується від 390 (m).
+   Блоки з довгим текстом — у потоці (не absolute), щоб висота росла разом із вмістом. */
+
+.wsite-fa {
+  --bu: calc(min(100vw, 1440px) / 1440);
+  --bm: calc(min(100vw, 480px) / 390);
+  --fa-red: #6b0f0c;
+  --fa-paper: #efeae2;
+  --fa-ink: #1e1715;
+  --fa-card: #f7f4ef;
+  --fa-dark: #4e0a08;
+  --fa-line: rgba(239, 234, 226, 0.35);
+  --fa-display: var(--font-playfair), "Playfair", "Playfair Display", Georgia, serif;
+  --fa-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --fa-script: var(--font-script-cyr), "Marck Script", cursive;
+
+  box-sizing: border-box;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: var(--fa-paper);
+  color: var(--fa-ink);
+  font-family: var(--fa-mono);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :where(h1, h2, h3, p, ol) {
+    margin: 0;
+  }
+
+  :where(ol) {
+    padding: 0;
+    list-style: none;
+  }
+
+  img {
+    display: block;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  :where(svg) {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  &--compact {
+    min-height: 0;
+  }
+
+  /* Заголовок: Playfair Light капсом, останні слова курсивом без капсу */
+  &__title {
+    font-family: var(--fa-display);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  &__it {
+    font-style: italic;
+    text-transform: none;
+  }
+
+  /* Підпис зі зірочкою: ✦ РОЗКЛАД УРОЧИСТОСТЕЙ */
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: u(10);
+    font-weight: 400;
+    font-size: fs(12, 10);
+    line-height: 1.34;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__label-star {
+    width: u(14);
+    height: u(14);
+  }
+
+  @include mobile {
+    &__label {
+      gap: 8px;
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.14em;
+    }
+
+    &__label-star {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+/* ——— Cover ——— */
+.wsite-fa-cover {
+  background: var(--fa-red);
+  color: var(--fa-paper);
+
+  &__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: u(1440);
+    margin: 0 auto;
+    padding: u(40) 0 u(50);
+  }
+
+  &__mono {
+    width: 100%;
+    font-weight: 400;
+    font-size: fs(12, 10);
+    line-height: u(16);
+    letter-spacing: 0.2em;
+    text-align: center;
+  }
+
+  &__names {
+    width: u(1300);
+    min-height: u(288);
+    margin-top: u(40);
+    font-family: var(--fa-display);
+    font-weight: 300;
+    font-size: u(168);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* Фото по центру, підпис і дата — збоку (координати відносно рядка) */
+  &__row {
+    position: relative;
+    width: u(1440);
+    height: u(410);
+    margin-top: u(48);
+  }
+
+  &__photo {
+    position: absolute;
+    left: u(560);
+    top: 0;
+    width: u(320);
+    height: u(410);
+  }
+
+  &__side {
+    position: absolute;
+    width: u(260);
+    text-align: center;
+
+    &--l {
+      left: u(170);
+      top: u(150);
+    }
+
+    &--r {
+      left: u(1010);
+      top: u(165);
+    }
+  }
+
+  &__invite {
+    font-size: fs(14, 12);
+    line-height: 1.6;
+  }
+
+  &__date {
+    font-size: fs(14, 12);
+    line-height: u(18);
+    letter-spacing: 0.06em;
+  }
+
+  &__dot {
+    display: block;
+    width: u(4);
+    height: u(4);
+    margin: u(24) auto 0;
+    border-radius: 50%;
+    background: var(--fa-paper);
+  }
+
+  &__scroll {
+    width: 1px;
+    height: u(46);
+    margin-top: u(40);
+    background: rgba(239, 234, 226, 0.6);
+  }
+
+  @include mobile {
+    &__stage {
+      width: m(390);
+      padding: m(28) 0 m(36);
+    }
+
+    &__mono {
+      font-size: m(11);
+      line-height: m(14);
+    }
+
+    &__names {
+      width: m(360);
+      min-height: m(108);
+      margin-top: m(38);
+      font-size: m(60);
+      line-height: 0.9;
+    }
+
+    /* На мобільному все йде в одну колонку */
+    &__row,
+    &__side {
+      display: contents;
+    }
+
+    &__photo {
+      position: static;
+      width: m(250);
+      height: m(320);
+      margin-top: m(36);
+    }
+
+    &__invite {
+      width: m(280);
+      margin-top: m(32);
+      font-size: m(12);
+      text-align: center;
+    }
+
+    &__date {
+      width: m(200);
+      margin-top: m(14);
+      font-size: m(12);
+      line-height: m(16);
+      text-align: center;
+    }
+
+    &__dot {
+      display: none;
+    }
+
+    &__scroll {
+      height: m(36);
+      margin-top: m(28);
+    }
+  }
+}
+
+/* ——— Countdown ——— */
+.wsite-fa-countdown {
+  position: relative;
+  height: u(623);
+  background: var(--fa-paper);
+
+  &__star {
+    position: absolute;
+    left: ux(712);
+    top: u(90);
+    width: u(16);
+    height: u(16);
+    color: var(--fa-red);
+  }
+
+  &__grid {
+    position: absolute;
+    left: ux(80);
+    top: u(300);
+    display: flex;
+    align-items: flex-end;
+    width: u(1280);
+  }
+
+  &__unit {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: u(6);
+  }
+
+  &__value {
+    font-family: var(--fa-display);
+    font-weight: 300;
+    font-size: u(190);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--fa-ink);
+  }
+
+  &__label {
+    font-size: fs(13, 10);
+    line-height: u(17);
+    color: var(--fa-red);
+  }
+
+  &__title-wrap {
+    position: absolute;
+    left: ux(339.93);
+    top: u(170);
+    width: u(734);
+    height: u(150);
+  }
+
+  &__title {
+    width: 100%;
+    height: 100%;
+    font-family: var(--fa-script);
+    font-weight: 400;
+    font-size: u(120);
+    line-height: u(150);
+    text-align: center;
+    color: var(--fa-red);
+    transform: rotate(5deg);
+  }
+
+  @include mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    padding: 64px 12px;
+
+    &__star {
+      position: static;
+      width: 14px;
+      height: 14px;
+    }
+
+    /* У макеті повернутий заголовок займає у потоці висоту свого bounding box (92.47px) */
+    &__title-wrap {
+      position: relative;
+      left: auto;
+      top: auto;
+      order: 2;
+      width: m(318);
+      height: m(92.47);
+    }
+
+    &__title {
+      position: absolute;
+      left: 0;
+      top: m(13.74);
+      height: m(65);
+      font-size: m(52);
+      line-height: m(65);
+    }
+
+    &__grid {
+      position: static;
+      order: 3;
+      width: 100%;
+      max-width: 366px;
+    }
+
+    &__unit {
+      gap: 2px;
+    }
+
+    &__value {
+      font-size: 60px;
+    }
+
+    &__label {
+      font-size: 10px;
+      line-height: 13px;
+    }
+  }
+}
+
+/* ——— Schedule ——— */
+.wsite-fa-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: u(72);
+  padding: u(120) ux(80) u(130);
+  background: var(--fa-red);
+  color: var(--fa-paper);
+
+  &__head {
+    position: relative;
+    min-height: u(500);
+  }
+
+  &__photo {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: u(400);
+    height: u(500);
+  }
+
+  &__label {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  /* Заголовок у потоці: довга назва збільшує висоту блоку, а не налазить на таймлайн */
+  &__title {
+    position: relative;
+    max-width: u(1100);
+    padding-top: u(120);
+    font-size: u(150);
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: u(170) minmax(0, u(700)) minmax(0, 1fr);
+    column-gap: u(40);
+    align-items: center;
+    padding: u(34) 0;
+    border-top: 1px solid var(--fa-line);
+
+    &:last-child {
+      border-bottom: 1px solid var(--fa-line);
+    }
+  }
+
+  &__time {
+    font-size: fs(15, 12);
+    line-height: u(20);
+    color: rgba(239, 234, 226, 0.75);
+  }
+
+  &__name {
+    font-family: var(--fa-display);
+    font-weight: 300;
+    font-size: u(58);
+    line-height: u(70);
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  &__place {
+    font-size: fs(13, 11);
+    line-height: 1.55;
+    text-align: right;
+    color: rgba(239, 234, 226, 0.85);
+  }
+
+  @include mobile {
+    gap: 28px;
+    padding: 64px 20px;
+
+    &__head {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-height: 0;
+    }
+
+    &__label {
+      position: static;
+      order: 1;
+    }
+
+    &__title {
+      position: static;
+      order: 2;
+      max-width: none;
+      padding-top: 0;
+      font-size: 62px;
+    }
+
+    &__photo {
+      position: static;
+      order: 3;
+      width: 100%;
+      height: 300px;
+    }
+
+    &__item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 22px 0;
+    }
+
+    &__time {
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    &__name {
+      font-size: 30px;
+      line-height: 36px;
+    }
+
+    &__place {
+      font-size: 12px;
+      text-align: left;
+    }
+  }
+}
+
+/* ——— Story ——— */
+.wsite-fa-story {
+  display: grid;
+  grid-template-columns: u(560) minmax(0, 1fr);
+  column-gap: u(100);
+  align-items: start;
+  padding: u(130) ux(80) u(160.4);
+  background: var(--fa-paper);
+
+  &__photo {
+    width: u(560);
+    height: u(740);
+  }
+
+  &__col {
+    padding-top: u(20);
+  }
+
+  &__star {
+    width: u(14);
+    height: u(14);
+    margin-left: u(20);
+    color: var(--fa-red);
+  }
+
+  &__title {
+    margin-top: u(66);
+    font-size: u(120);
+    color: var(--fa-ink);
+  }
+
+  &__text {
+    position: relative;
+    margin: u(56) 0 u(60) u(20);
+    width: u(480);
+    max-width: calc(100% - u(20));
+  }
+
+  &__num {
+    position: absolute;
+    left: u(-60);
+    top: u(2);
+    font-size: fs(12, 10);
+    line-height: u(16);
+    color: var(--fa-red);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75em;
+    font-size: fs(14, 12);
+    line-height: 1.75;
+    color: var(--fa-ink);
+  }
+
+  /* Нахилений підпис накладається на нижній край фото */
+  &__label {
+    position: relative;
+    z-index: 2;
+    grid-column: 1 / -1;
+    width: u(833);
+    margin: u(-40) 0 0 u(201.72);
+    font-family: var(--fa-script);
+    font-weight: 400;
+    font-size: u(120);
+    line-height: u(150);
+    color: var(--fa-red);
+    transform: rotate(7deg);
+    pointer-events: none;
+  }
+
+  @include mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 64px 20px 72px;
+
+    &__col {
+      display: contents;
+    }
+
+    &__star {
+      order: 1;
+      width: 12px;
+      height: 12px;
+      margin-left: 0;
+    }
+
+    &__title {
+      order: 2;
+      margin-top: 0;
+      font-size: 64px;
+    }
+
+    &__photo {
+      order: 3;
+      width: 100%;
+      height: 460px;
+    }
+
+    &__label {
+      order: 4;
+      width: m(330);
+      margin: -44px 0 7px m(30);
+      font-size: m(54);
+      text-align: center;
+      line-height: m(67);
+    }
+
+    &__text {
+      order: 5;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+
+    &__num {
+      display: none;
+    }
+
+    &__body {
+      font-size: 13px;
+    }
+  }
+}

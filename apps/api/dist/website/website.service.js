@@ -22,6 +22,7 @@ const TEMPLATE_IDS = new Set([
     'dark-botanical',
     'botanical',
     'gentle',
+    'fashion',
 ]);
 const TEMPLATES_LIST = [
     {
@@ -48,6 +49,11 @@ const TEMPLATES_LIST = [
         id: 'gentle',
         name: 'Ніжний',
         description: "М'які тони та рукописні акценти",
+    },
+    {
+        id: 'fashion',
+        name: 'Фешенабельний',
+        description: 'Редакційний дизайн у червоному кольорі',
     },
 ];
 const DEFAULT_SECTIONS = {

@@ -31,7 +31,7 @@ export const DESIGN_OPTIONS: DesignOption[] = [
   },
   {
     id: "fashionable",
-    templateId: "navy-gold",
+    templateId: "fashion",
     name: "Фешенебельний",
     description: "Вишуканий дизайн у червоному кольорі",
     thumb: "/landing/feat-2.jpg",
