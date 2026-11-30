@@ -3,12 +3,15 @@
 // системною «Назад» на Android (DEV-RULES §7). Висота — за вмістом.
 import {
   BottomSheetBackdrop,
+  BottomSheetFooter,
   BottomSheetModal,
+  BottomSheetScrollView,
   BottomSheetView,
   type BottomSheetBackdropProps,
+  type BottomSheetFooterProps,
 } from "@gorhom/bottom-sheet";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { BackHandler, StyleSheet } from "react-native";
+import { BackHandler, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { cabinet, radii, spacing } from "@/theme";
@@ -19,14 +22,30 @@ export type SheetProps = {
   children: ReactNode;
   /** Фон панелі (за замовчуванням білий) */
   backgroundColor?: string;
+  /** Закріплена шапка (заголовок + закрити) — не прокручується */
+  header?: ReactNode;
+  /** Закріплений низ (кнопки дій) */
+  footer?: ReactNode;
+  /** Вміст довший за екран — прокрутка всередині шторки */
+  scrollable?: boolean;
   testID?: string;
 };
 
 const HANDLE_WIDTH = 36;
 
-export function Sheet({ open, onClose, children, backgroundColor = cabinet.surface, testID }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  children,
+  backgroundColor = cabinet.surface,
+  header,
+  footer,
+  scrollable = false,
+  testID,
+}: SheetProps) {
   const ref = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = useState(0);
   // Кожне відкриття — новий екземпляр модалки (key = session). Інакше запізнілий
   // onDismiss попереднього закриття (напр. коли поверх відкрився екран) закриває
   // щойно відкриту шторку. Модалку тримаємо змонтованою лише поки вона показана.
@@ -87,6 +106,23 @@ export function Sheet({ open, onClose, children, backgroundColor = cabinet.surfa
     [],
   );
 
+  const renderFooter = useCallback(
+    (props: BottomSheetFooterProps) =>
+      footer ? (
+        <BottomSheetFooter {...props}>
+          <View
+            style={[styles.footer, { backgroundColor, paddingBottom: insets.bottom + spacing.xl }]}
+            onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+          >
+            {footer}
+          </View>
+        </BottomSheetFooter>
+      ) : null,
+    [footer, backgroundColor, insets.bottom],
+  );
+
+  const bottomPadding = footer ? footerHeight : insets.bottom + spacing.x3;
+
   if (!mounted) return null;
 
   return (
@@ -96,13 +132,25 @@ export function Sheet({ open, onClose, children, backgroundColor = cabinet.surfa
       enableDynamicSizing
       enablePanDownToClose
       onDismiss={dismissFor(session)}
+      topInset={insets.top}
       backdropComponent={renderBackdrop}
+      footerComponent={footer ? renderFooter : undefined}
       backgroundStyle={[styles.background, { backgroundColor }]}
       handleIndicatorStyle={styles.handle}
     >
-      <BottomSheetView style={{ paddingBottom: insets.bottom + spacing.x3 }} testID={testID}>
-        {children}
-      </BottomSheetView>
+      {scrollable ? (
+        <>
+          {header}
+          <BottomSheetScrollView contentContainerStyle={{ paddingBottom: bottomPadding }} testID={testID}>
+            {children}
+          </BottomSheetScrollView>
+        </>
+      ) : (
+        <BottomSheetView style={{ paddingBottom: bottomPadding }} testID={testID}>
+          {header}
+          {children}
+        </BottomSheetView>
+      )}
     </BottomSheetModal>
   );
 }
@@ -118,5 +166,11 @@ const styles = StyleSheet.create({
   handle: {
     width: HANDLE_WIDTH,
     backgroundColor: cabinet.lineStrong,
+  },
+  footer: {
+    borderTopWidth: 1,
+    borderTopColor: cabinet.lineNeutral,
+    paddingTop: spacing.xl,
+    paddingHorizontal: spacing.x3,
   },
 });

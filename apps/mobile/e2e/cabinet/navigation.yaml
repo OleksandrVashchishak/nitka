@@ -5,20 +5,28 @@ appId: ${APP_ID}
 - runFlow: ../_shared/login.yaml
 - tapOn:
     id: "tab-checklist"
-- assertVisible:
-    id: "screen-checklist"
+- extendedWaitUntil:
+    visible:
+      id: "screen-checklist"
+    timeout: 15000
 - tapOn:
     id: "tab-guests"
-- assertVisible:
-    id: "screen-guests"
+- extendedWaitUntil:
+    visible:
+      id: "screen-guests"
+    timeout: 15000
 - tapOn:
     id: "tab-budget"
-- assertVisible:
-    id: "screen-budget"
+- extendedWaitUntil:
+    visible:
+      id: "screen-budget"
+    timeout: 15000
 - tapOn:
     id: "tab-index"
-- assertVisible:
-    id: "screen-overview"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 15000
 - tapOn:
     id: "tab-more"
     retryTapIfNoChange: false # toggle: a retry would close the sheet
@@ -208,6 +216,8 @@ appId: ${APP_ID}
     timeout: 5000
 - waitForAnimationToEnd
 - back
-- assertVisible:
-    id: "screen-overview"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 15000
 - takeScreenshot: 1.4-navigation

@@ -50,6 +50,18 @@ export const typography = {
   moreTitle: { fontFamily: families.sansBold, fontSize: 24, lineHeight: 28 },
   /** Пункт меню «Ще» (.cabinet-more-item: 18/500, 1.2) */
   moreItem: { fontFamily: families.sansMedium, fontSize: 18, lineHeight: 22 },
+  /** Ім'я в рядку списку (.cabinet-guest-name: 14/500, 1.2) */
+  rowTitle: { fontFamily: families.sansMedium, fontSize: 14, lineHeight: 17 },
+  /** Статус у рядку (.cabinet-guest-status на мобілці: 13/500) */
+  rowStatus: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
+  /** Чіп фільтрів / сортування (.cabinet-tasks-chip: 12/600) */
+  chip: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 15 },
+  /** Буква в аватарці сторони (.responsible-avatar: 12/700) */
+  avatar: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 14 },
+  /** Заголовок групи у шторці фільтрів (14/700, uppercase, tracking 1px) */
+  groupTitle: { fontFamily: families.sansBold, fontSize: 14, lineHeight: 17, letterSpacing: 1 },
+  /** Заголовок порожнього пошуку (.cabinet-search-empty__title: 15) */
+  emptyTitle: { fontFamily: families.sansSemiBold, fontSize: 15, lineHeight: 20 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },

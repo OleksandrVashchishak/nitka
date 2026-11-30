@@ -116,5 +116,13 @@
 | `src/components/cabinet/more-sheet.tsx` | `cabinet-more-menu.tsx` | 1.4 | шторка «Ще», пункт → native stack |
 | `src/components/cabinet/page-header.tsx` | `cabinet-page-header.tsx`, `cabinet-back-title.tsx` | 1.4 | `PageHeader` (заголовок табу + дії), `BackTitle` (назад + заголовок) |
 | `src/icons/cabinet-icons.tsx` | `icon-cabinet-back.tsx`, дзвіночок | 1.4 | `BackIcon`, `BellIcon` |
+| `src/ui/select.tsx` `Select` | `components/ui/select.tsx` | 1.5 | тригер-чіп + шторка з варіантами, обраний з галочкою, haptic `selection` |
+| `src/ui/page-loader.tsx` `PageLoader` | `PageLoader` з `ui-loader.tsx` | 1.5 | лого + підпис + системний індикатор |
+| `src/components/cabinet/list-controls.tsx` | `cabinet-search.tsx`, `cabinet-mobile-filters-bar.tsx`, `cabinet-filters-sheet.tsx`, `cabinet-filter-group.tsx` | 1.5 | `SearchButton`, `QuickAddButton`, `MobileFiltersBar`, `FiltersSheet` (закріплені шапка й низ), `FilterGroup` |
+| `src/components/cabinet/search-screen.tsx` | `CabinetSearchScreen`, `CabinetSearchEmpty` | 1.5 | повноекранний пошук (Modal) |
+| `src/components/cabinet/empty-state.tsx` `EmptyState` | `cabinet-empty-state.tsx` | 1.5 | `card` / `soft` |
+| `src/components/cabinet/responsible-avatar.tsx` | `responsible-avatar.tsx` | 1.5 | `ResponsibleAvatar`, `ResponsibleAvatarDuo` |
+| `src/components/guests/guest-row.tsx` | `renderGuestRow` у `guests-page.tsx` | 1.5 | статус RSVP, дитина, сторона, меню |
+| `src/lib/haptics.ts` | — | 1.5 | мапа haptics з розділу 5 |
 | `src/components/app/update-hint.tsx` `UpdateHint` | — (тільки апка) | 0.6 / 1.1 | підказка про нову версію |
 | `src/screens/update/update-required-screen.tsx` | — (тільки апка) | 0.6 / 1.1 | блокувальний екран оновлення; кнопка тимчасово своя, до `Button` (1.3) |

@@ -1,0 +1,79 @@
+# Step 1.5: guests list - search, filters, sort, pull to refresh (seeded test account).
+# Search uses the digit 1 ("Test Guest 1" in the seed): no Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "tab-guests"
+- extendedWaitUntil:
+    visible:
+      id: "guests-list"
+    timeout: 15000
+- takeScreenshot: 1.5-guests-list
+# search
+- tapOn:
+    id: "guests-search"
+- extendedWaitUntil:
+    visible:
+      id: "search-input"
+    timeout: 5000
+- inputText: "1"
+- extendedWaitUntil:
+    visible:
+      id: "search-results"
+    timeout: 5000
+- inputText: "999"
+- assertVisible:
+    id: "search-empty"
+- tapOn:
+    id: "search-close"
+- assertVisible:
+    id: "guests-list"
+# filters: only YES, then reset
+- tapOn:
+    id: "filters-open"
+- extendedWaitUntil:
+    visible:
+      id: "filter-YES"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "filter-YES"
+- tapOn:
+    id: "filters-apply"
+- waitForAnimationToEnd
+- takeScreenshot: 1.5-guests-filter-yes
+- tapOn:
+    id: "filters-open"
+- extendedWaitUntil:
+    visible:
+      id: "filters-reset"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "filters-reset"
+- tapOn:
+    id: "filters-apply"
+- waitForAnimationToEnd
+# sort (the header scrolls with the list, like on the web)
+- scrollUntilVisible:
+    element:
+      id: "sort"
+    direction: UP
+- tapOn:
+    id: "sort"
+- extendedWaitUntil:
+    visible:
+      id: "sort-alpha"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "sort-alpha"
+- waitForAnimationToEnd
+# pull to refresh
+- swipe:
+    direction: DOWN
+- extendedWaitUntil:
+    visible:
+      id: "guests-list"
+    timeout: 10000

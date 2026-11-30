@@ -49,6 +49,14 @@ export const cabinet = {
   moreBackground: "#f4f4f4", // .cabinet-more-menu-panel
   moreBackdrop: "rgba(26, 26, 26, 0.18)", // .cabinet-more-menu-backdrop
   icon: "#292d32", // .cabinet-back-button
+  statusYes: "#3d8b40", // .cabinet-guest-status.is-yes
+  statusNo: "#d32f2f", // .is-no
+  statusPending: "#e67a00", // .is-maybe / .is-pending
+  chipBorder: "#d2d2d2", // .cabinet-tasks-chip
+  searchScreen: "#f2f2f2", // .cabinet-search-screen
+  searchButton: "rgba(255, 255, 255, 0.67)", // .cabinet-search-button
+  searchPlaceholder: "#9aa3ad",
+  emptyBorder: "#ebebeb", // .cabinet-search-empty
 } as const;
 
 export const colors = { ...brand, cabinet } as const;
