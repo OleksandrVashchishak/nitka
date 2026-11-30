@@ -28,10 +28,17 @@ export type SheetProps = {
   footer?: ReactNode;
   /** Вміст довший за екран — прокрутка всередині шторки */
   scrollable?: boolean;
+  /**
+   * На всю висоту (форми). Прокрутку з клавіатурою веде сам вміст
+   * (KeyboardAwareScrollView), тому жест по вмісту шторку не тягне —
+   * закриття: свайп за ручку, «Скасувати»/✕, «Назад» на Android.
+   */
+  fullHeight?: boolean;
   testID?: string;
 };
 
 const HANDLE_WIDTH = 36;
+const FULL_HEIGHT = ["100%"];
 
 export function Sheet({
   open,
@@ -41,6 +48,7 @@ export function Sheet({
   header,
   footer,
   scrollable = false,
+  fullHeight = false,
   testID,
 }: SheetProps) {
   const ref = useRef<BottomSheetModal>(null);
@@ -129,8 +137,14 @@ export function Sheet({
     <BottomSheetModal
       key={session}
       ref={ref}
-      enableDynamicSizing
+      enableDynamicSizing={!fullHeight}
+      snapPoints={fullHeight ? FULL_HEIGHT : undefined}
+      enableContentPanningGesture={!fullHeight}
       enablePanDownToClose
+      // Шторка поверх шторки (Select у формі) кладеться зверху, а нижня лишається.
+      // За замовчуванням ("switch") gorhom згортає нижню — і разом з нею вкладену,
+      // бо вкладена відрендерена всередині її вмісту.
+      stackBehavior="push"
       onDismiss={dismissFor(session)}
       topInset={insets.top}
       backdropComponent={renderBackdrop}
@@ -138,7 +152,12 @@ export function Sheet({
       backgroundStyle={[styles.background, { backgroundColor }]}
       handleIndicatorStyle={styles.handle}
     >
-      {scrollable ? (
+      {fullHeight ? (
+        <BottomSheetView style={[styles.full, { paddingBottom: footer ? footerHeight : 0 }]} testID={testID}>
+          {header}
+          {children}
+        </BottomSheetView>
+      ) : scrollable ? (
         <>
           {header}
           <BottomSheetScrollView contentContainerStyle={{ paddingBottom: bottomPadding }} testID={testID}>
@@ -166,6 +185,9 @@ const styles = StyleSheet.create({
   handle: {
     width: HANDLE_WIDTH,
     backgroundColor: cabinet.lineStrong,
+  },
+  full: {
+    flex: 1,
   },
   footer: {
     borderTopWidth: 1,

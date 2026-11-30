@@ -72,7 +72,7 @@
 | Меню «Ще» (оверлей) | шторка з пунктами, перехід у native stack |
 | `Select` (список) | шторка зі списком варіантів, обраний — з галочкою |
 | Інпут дати | нативний пікер у шторці |
-| Контекстне меню (`cabinet-context-menu`) | шторка дій або довгий тап (вирішити на кроці 1.6, однаково по всій апці) |
+| Контекстне меню (`cabinet-context-menu`) | шторка дій `ActionSheet` — однаково по всій апці (рішення кроку 1.6) |
 | Підтвердження видалення (модалка) | `ConfirmSheet` |
 | Кнопка «оновити» / перезавантаження | pull-to-refresh на всіх списках |
 | Перехід сторінки (fade) | native stack: свайп назад на iOS, «Назад» на Android |
@@ -116,7 +116,15 @@
 | `src/components/cabinet/more-sheet.tsx` | `cabinet-more-menu.tsx` | 1.4 | шторка «Ще», пункт → native stack |
 | `src/components/cabinet/page-header.tsx` | `cabinet-page-header.tsx`, `cabinet-back-title.tsx` | 1.4 | `PageHeader` (заголовок табу + дії), `BackTitle` (назад + заголовок) |
 | `src/icons/cabinet-icons.tsx` | `icon-cabinet-back.tsx`, дзвіночок | 1.4 | `BackIcon`, `BellIcon` |
-| `src/ui/select.tsx` `Select` | `components/ui/select.tsx` | 1.5 | тригер-чіп + шторка з варіантами, обраний з галочкою, haptic `selection` |
+| `src/ui/select.tsx` `Select` | `components/ui/select.tsx` | 1.5 / 1.6 | тригер-чіп (`variant="chip"`) або поле форми l 47px з підписом (`variant="field"`, 1.6) + шторка з варіантами, обраний з галочкою, haptic `selection`; у формі-шторці відкривається поверх неї (`Sheet` зі `stackBehavior="push"`) |
+| `src/ui/phone-input.tsx` `PhoneInput` | `components/ui/phone-input.tsx` | 1.6 | маска «+38 (0XX) XXX-XX-XX» зі спільного `phone-mask`, назовні — компактне `+380…` |
+| `src/ui/choice-chips.tsx` `ChoiceChips` | `.cabinet-guests-methods`, `.cabinet-guests-age-toggle` | 1.6 | сегментовані чіпи в капсулі, обраний — лаймовий, `scrollable` для довгих наборів, `size="s"` — компактний (вік у рядку +1), haptic `selection` |
+| `src/ui/confirm-sheet.tsx` `ConfirmSheet` | `delete-confirm-modal.tsx` | 1.6 | шторка підтвердження, тексти й кнопки як у вебі; testID `confirm-yes` |
+| `src/ui/action-sheet.tsx` `ActionSheet` | `cabinet-context-menu.tsx` | 1.6 | **меню рядка по всій апці**: пункти, роздільники, підписи груп, активний пункт з галочкою |
+| `src/components/cabinet/swipeable-row.tsx` `SwipeableRow` | — (дії з меню рядка) | 1.6 | `ReanimatedSwipeable`, свайп вліво → кнопки дій, haptic `impactLight` на порозі; дублює пункти `ActionSheet` |
+| `src/icons/row-icons.tsx` | `icon-trash.tsx`, `icon-edit.tsx`, `IconAddCircle` | 1.6 | `TrashIcon`, `EditIcon`, `AddCircleIcon` |
+| `src/ui/sheet.tsx` `Sheet` `fullHeight` | дровер `CabinetOverlay` на мобілці | 1.6 | режим форми: на всю висоту, прокрутку з клавіатурою веде `KeyboardAwareScrollView` вмісту, закріплені шапка й низ |
+| `src/components/guests/guest-form-sheet.tsx` `GuestFormSheet` | форма `CabinetOverlay` у `guests-page.tsx` | 1.6 | ім'я, +1 (дорослий/дитина, посадка дитини), сторона, спосіб запрошення, контакт, статус/RSVP; логіка — `guest-form.ts` (тести), мутації — `use-guest-mutations.ts` |
 | `src/ui/page-loader.tsx` `PageLoader` | `PageLoader` з `ui-loader.tsx` | 1.5 | лого + підпис + системний індикатор |
 | `src/components/cabinet/list-controls.tsx` | `cabinet-search.tsx`, `cabinet-mobile-filters-bar.tsx`, `cabinet-filters-sheet.tsx`, `cabinet-filter-group.tsx` | 1.5 | `SearchButton`, `QuickAddButton`, `MobileFiltersBar`, `FiltersSheet` (закріплені шапка й низ), `FilterGroup` |
 | `src/components/cabinet/search-screen.tsx` | `CabinetSearchScreen`, `CabinetSearchEmpty` | 1.5 | повноекранний пошук (Modal) |

@@ -63,7 +63,7 @@ export const GuestRow = memo(function GuestRow({ guest, ownerName, partnerName, 
         {onMenu ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Меню гостя"
+            accessibilityLabel={`Меню гостя: ${guest.name}`}
             testID={`guest-menu-${guest.id}`}
             hitSlop={HIT_SLOP}
             onPress={() => onMenu(guest)}

@@ -10,6 +10,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
+import { SwipeableRow } from "@/components/cabinet/swipeable-row";
 import {
   FilterGroup,
   FiltersSheet,
@@ -32,6 +33,7 @@ import {
 import { GuestRow } from "@/components/guests/guest-row";
 import { guestsQueryKey } from "@/components/guests/query-keys";
 import { useCoupleNames } from "@/hooks/use-couple-names";
+import { EditIcon, TrashIcon } from "@/icons/row-icons";
 import { getGuestList, type Guest } from "@/lib/guests-api";
 import { normalizeSearchText } from "@/lib/list-search";
 import { uaGuestsOfLabel } from "@/lib/ua-name-case";
@@ -48,9 +50,12 @@ type GuestsScreenProps = {
   onAdd?: () => void;
   /** Меню рядка (крок 1.6) */
   onGuestMenu?: (guest: Guest) => void;
+  /** Дії свайпу по рядку — ті самі, що в меню */
+  onEdit?: (guest: Guest) => void;
+  onDelete?: (guest: Guest) => void;
 };
 
-export function GuestsScreen({ onAdd, onGuestMenu }: GuestsScreenProps) {
+export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScreenProps) {
   const query = useQuery({ queryKey: guestsQueryKey, queryFn: getGuestList });
   const { ownerName, partnerName } = useCoupleNames();
 
@@ -79,7 +84,27 @@ export function GuestsScreen({ onAdd, onGuestMenu }: GuestsScreenProps) {
   }
 
   function renderRow(guest: Guest, index: number, withStagger: boolean) {
-    const row = <GuestRow guest={guest} ownerName={ownerName} partnerName={partnerName} onMenu={onGuestMenu} />;
+    const plain = <GuestRow guest={guest} ownerName={ownerName} partnerName={partnerName} onMenu={onGuestMenu} />;
+    const row =
+      onEdit && onDelete ? (
+        <SwipeableRow
+          testID={`guest-swipe-${guest.id}`}
+          actions={[
+            { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "neutral", onPress: () => onEdit(guest) },
+            {
+              key: "delete",
+              label: "Видалити",
+              icon: <TrashIcon color={cabinet.surface} />,
+              tone: "danger",
+              onPress: () => onDelete(guest),
+            },
+          ]}
+        >
+          {plain}
+        </SwipeableRow>
+      ) : (
+        plain
+      );
     if (!withStagger || index >= stagger.max) return row;
     return (
       <Animated.View entering={FadeInDown.duration(duration.base).easing(easing.enter).delay(index * stagger.step)}>

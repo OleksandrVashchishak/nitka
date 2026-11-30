@@ -57,6 +57,8 @@ export const cabinet = {
   searchButton: "rgba(255, 255, 255, 0.67)", // .cabinet-search-button
   searchPlaceholder: "#9aa3ad",
   emptyBorder: "#ebebeb", // .cabinet-search-empty
+  inviteBox: "#f6f6f6", // .cabinet-guests-invite-box
+  danger: "#d32f2f", // небезпечні дії в меню (як статус «Відмова»)
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

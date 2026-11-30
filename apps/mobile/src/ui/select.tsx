@@ -1,7 +1,8 @@
 // Порт apps/web/src/components/ui/select.tsx: замість нативного списку браузера —
 // шторка з варіантами, обраний з галочкою (DESIGN-SYSTEM.md, розділ 4).
-// Тригер «chip» — як .cabinet-tasks-chip--select у мобільній панелі фільтрів.
-import { useState } from "react";
+// variant "chip" — тригер як .cabinet-tasks-chip--select (мобільна панель фільтрів);
+// variant "field" — як поле форми l (.fata-select: 47px, рамка #ebe5d4) з підписом.
+import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { CheckIcon, ChevronDownIcon } from "@/icons/list-icons";
@@ -13,37 +14,78 @@ import { Text } from "@/ui/text";
 export type SelectOption<T extends string> = { value: T; label: string };
 
 export type SelectProps<T extends string> = {
-  value: T;
+  value: T | "";
   options: readonly SelectOption<T>[];
   onChange: (value: T) => void;
   /** Заголовок шторки й підпис для скрінрідера */
   label: string;
-  variant?: "chip";
+  variant?: "chip" | "field";
+  /** Підпис над полем (variant "field"); за замовчуванням не показується */
+  fieldLabel?: string;
+  /** Текст, коли нічого не обрано (напр. «Обрати сторону») */
+  placeholder?: string;
+  /** Іконка перед значенням (статус RSVP) */
+  startAdornment?: ReactNode;
+  /** Колір тексту значення (статус RSVP) */
+  valueColor?: string;
   testID?: string;
 };
 
 const CHIP_HEIGHT = 36;
+const FIELD_HEIGHT = 47; // .fata-text-input__control--l / .fata-select
 const OPTION_PADDING_V = 14;
 
-export function Select<T extends string>({ value, options, onChange, label, testID }: SelectProps<T>) {
+export function Select<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  variant = "chip",
+  fieldLabel,
+  placeholder,
+  startAdornment,
+  valueColor,
+  testID,
+}: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.value === value);
+  const shown = current?.label ?? placeholder ?? "";
+  const field = variant === "field";
+
+  const trigger = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: shown }}
+      testID={testID}
+      style={field ? styles.field : styles.chip}
+      onPress={() => setOpen(true)}
+    >
+      <View style={styles.value}>
+        {startAdornment}
+        <Text
+          variant={field ? "input" : "chip"}
+          numberOfLines={1}
+          color={current ? (valueColor ?? cabinet.text) : cabinet.textSubtle}
+          style={styles.valueText}
+        >
+          {shown}
+        </Text>
+      </View>
+      <ChevronDownIcon size={field ? 16 : 12} />
+    </Pressable>
+  );
 
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityValue={{ text: current?.label }}
-        testID={testID}
-        style={styles.chip}
-        onPress={() => setOpen(true)}
-      >
-        <Text variant="chip" numberOfLines={1} style={styles.chipText}>
-          {current?.label ?? ""}
-        </Text>
-        <ChevronDownIcon size={12} />
-      </Pressable>
+      {field && fieldLabel ? (
+        <View style={styles.labeled}>
+          <Text variant="label">{fieldLabel}</Text>
+          {trigger}
+        </View>
+      ) : (
+        trigger
+      )}
       <Sheet open={open} onClose={() => setOpen(false)} testID={testID ? `${testID}-sheet` : undefined}>
         <Text variant="heading" accessibilityRole="header" style={styles.title}>
           {label}
@@ -89,7 +131,28 @@ const styles = StyleSheet.create({
     borderRadius: radii.xs,
     backgroundColor: cabinet.surface,
   },
-  chipText: {
+  field: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.md,
+    height: FIELD_HEIGHT,
+    paddingHorizontal: spacing.xl,
+    borderWidth: 1,
+    borderColor: cabinet.line,
+    borderRadius: radii.xs,
+    backgroundColor: cabinet.surface,
+  },
+  labeled: {
+    gap: spacing.sm,
+  },
+  value: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  valueText: {
     flexShrink: 1,
   },
   title: {

@@ -62,6 +62,14 @@ export const typography = {
   groupTitle: { fontFamily: families.sansBold, fontSize: 14, lineHeight: 17, letterSpacing: 1 },
   /** Заголовок порожнього пошуку (.cabinet-search-empty__title: 15) */
   emptyTitle: { fontFamily: families.sansSemiBold, fontSize: 15, lineHeight: 20 },
+  /** Заголовок блоку форми (.cabinet-guests-invite-title: 14/700, uppercase, 0.12em) */
+  boxTitle: { fontFamily: families.sansBold, fontSize: 14, lineHeight: 17, letterSpacing: 1.7 },
+  /** Підпис поля в блоці (.cabinet-guests-invite-method-field label: 12/700, uppercase, 0.12em) */
+  boxLabel: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 15, letterSpacing: 1.4 },
+  /** Варіант у сегментованих чіпах (.cabinet-guests-method: 13/500) */
+  segment: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
+  /** Компактні чіпи (.cabinet-guests-age-toggle button на мобілці: 12/500) */
+  segmentS: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 15 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },

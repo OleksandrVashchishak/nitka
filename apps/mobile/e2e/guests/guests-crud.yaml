@@ -1,0 +1,154 @@
+# Step 1.6: create (with a +1 child, "meet" method, groom side) -> side via row menu ->
+# edit via swipe -> delete via swipe + confirm. Names are ASCII + timestamp, removed at the end.
+# inputText on Android drops characters while the keyboard is still opening: wait after
+# focusing a field. Rows are still matched by a numeric tag regex, so a lost letter does not
+# break the flow.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- evalScript: ${output.stamp = String(Date.now()).slice(-6)}
+- evalScript: ${output.name = 'E2EGuest' + output.stamp + '11'}
+- evalScript: ${output.kid = 'E2EKid' + output.stamp + '22'}
+- evalScript: ${output.nameRe = '.*' + output.stamp + '11'}
+- evalScript: ${output.kidRe = '.*' + output.stamp + '22'}
+- evalScript: ${output.editedRe = '.*' + output.stamp + '11.+'}
+- tapOn:
+    id: "tab-guests"
+- extendedWaitUntil:
+    visible:
+      id: "guests-add"
+    timeout: 15000
+# create
+- tapOn:
+    id: "guests-add"
+- extendedWaitUntil:
+    visible:
+      id: "guest-name"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "guest-name"
+- waitForAnimationToEnd
+- inputText: ${output.name}
+- tapOn:
+    id: "guest-add-companion"
+- tapOn:
+    id: "companion-name-0"
+- waitForAnimationToEnd
+- inputText: ${output.kid}
+- tapOn:
+    id: "companion-age-0-child"
+- tapOn:
+    id: "guest-side"
+- extendedWaitUntil:
+    visible:
+      id: "guest-side-GROOM"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "guest-side-GROOM"
+- waitForAnimationToEnd
+# method chips scroll horizontally: bring the row up, then swipe it left
+- scrollUntilVisible:
+    element:
+      id: "guest-method-phone"
+    direction: DOWN
+- swipe:
+    from:
+      id: "guest-method-messenger"
+    direction: LEFT
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "guest-method-meet"
+    direction: RIGHT
+    visibilityPercentage: 80
+- tapOn:
+    id: "guest-method-meet"
+- takeScreenshot: 1.6-guest-form
+- tapOn:
+    id: "guest-form-save"
+- extendedWaitUntil:
+    visible:
+      text: ${output.nameRe}
+    timeout: 15000
+- assertVisible:
+    text: ${output.kidRe}
+- takeScreenshot: 1.6-guest-created
+# side via row menu (top row = newest)
+- tapOn:
+    id: "guest-menu-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "guest-actions-side-BRIDE"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "guest-actions-side-BRIDE"
+- waitForAnimationToEnd
+# edit via swipe. Swipe starts on the row menu button (right edge; its label holds the guest
+# name): the name text is a sibling of the row in the Android hierarchy, and a swipe from
+# it is too short to open the actions.
+- swipe:
+    from:
+      id: "guest-menu-.*"
+      text: ${output.nameRe}
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: "guest-swipe-.*-edit"
+- extendedWaitUntil:
+    visible:
+      id: "guest-name"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "guest-name"
+- waitForAnimationToEnd
+- inputText: "Ed"
+- tapOn:
+    id: "guest-form-save"
+- extendedWaitUntil:
+    visible:
+      text: ${output.editedRe}
+    timeout: 15000
+# delete both via swipe + confirm
+- swipe:
+    from:
+      id: "guest-menu-.*"
+      text: ${output.editedRe}
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: "guest-swipe-.*-delete"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    notVisible:
+      text: ${output.editedRe}
+    timeout: 15000
+- swipe:
+    from:
+      id: "guest-menu-.*"
+      text: ${output.kidRe}
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: "guest-swipe-.*-delete"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    notVisible:
+      text: ${output.kidRe}
+    timeout: 15000
