@@ -1,0 +1,159 @@
+// Мобільна сесія з контрактом apps/web/src/lib/auth-store.ts (крок 1.2).
+// Перекриває веб-версію для `@/lib/auth-store` (DECISIONS.md №7): у вебі сесія
+// живе в localStorage, тут — у expo-secure-store (ключі окремо, бо в SecureStore
+// обмеження на розмір одного значення).
+import * as SecureStore from "expo-secure-store";
+import { create } from "zustand";
+
+import {
+  loginRequest,
+  logoutRequest,
+  meRequest,
+  refreshRequest,
+  registerRequest,
+  type AuthResponse,
+  type AuthUser,
+} from "@/lib/auth-api";
+import { toast } from "@/lib/toast";
+
+const KEYS = {
+  access: "fata.auth.access",
+  refresh: "fata.auth.refresh",
+  user: "fata.auth.user",
+} as const;
+
+type Session = {
+  user: AuthUser | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+};
+
+type AuthState = Session & {
+  /** Сесію прочитано зі сховища й перевірено (splash можна ховати). */
+  hydrated: boolean;
+  setSession: (session: Session) => void;
+  hydrate: () => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  register: (
+    input: { email: string; password: string; name: string; role: "COUPLE" },
+    options?: { silent?: boolean },
+  ) => Promise<void>;
+  logout: () => Promise<void>;
+  restoreSession: () => Promise<void>;
+};
+
+const EMPTY: Session = { user: null, accessToken: null, refreshToken: null };
+
+async function writeValue(key: string, value: string | null) {
+  try {
+    if (value === null) await SecureStore.deleteItemAsync(key);
+    else await SecureStore.setItemAsync(key, value);
+  } catch {
+    /* сховище недоступне — сесія житиме до перезапуску */
+  }
+}
+
+async function persist(session: Session) {
+  await Promise.all([
+    writeValue(KEYS.access, session.accessToken),
+    writeValue(KEYS.refresh, session.refreshToken),
+    writeValue(KEYS.user, session.user ? JSON.stringify(session.user) : null),
+  ]);
+}
+
+async function readSession(): Promise<Session> {
+  try {
+    const [accessToken, refreshToken, rawUser] = await Promise.all([
+      SecureStore.getItemAsync(KEYS.access),
+      SecureStore.getItemAsync(KEYS.refresh),
+      SecureStore.getItemAsync(KEYS.user),
+    ]);
+    return {
+      accessToken,
+      refreshToken,
+      user: rawUser ? (JSON.parse(rawUser) as AuthUser) : null,
+    };
+  } catch {
+    return EMPTY;
+  }
+}
+
+/** fetch без мережі кидає TypeError; відповіді сервера з помилкою — звичайний Error. */
+export function isNetworkError(err: unknown) {
+  return err instanceof TypeError;
+}
+
+function fromResponse(data: AuthResponse): Session {
+  return { user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken };
+}
+
+export const useAuthStore = create<AuthState>()((set, get) => ({
+  ...EMPTY,
+  hydrated: false,
+
+  setSession: (session) => {
+    set(session);
+    void persist(session);
+  },
+
+  hydrate: async () => {
+    set(await readSession());
+    await get().restoreSession();
+    set({ hydrated: true });
+  },
+
+  login: async (email, password) => {
+    const data = await loginRequest({ email, password });
+    get().setSession(fromResponse(data));
+    toast.success("Вітаємо знову", data.user.name);
+  },
+
+  register: async (input, options) => {
+    const data = await registerRequest(input);
+    get().setSession(fromResponse(data));
+    if (!options?.silent) toast.success("Акаунт створено", "Ласкаво просимо");
+    if (data.verificationRequired) {
+      toast.info("Підтвердь email", `Ми надіслали лист на ${data.user.email}`);
+    }
+  },
+
+  logout: async () => {
+    const token = get().accessToken;
+    try {
+      if (token) await logoutRequest(token);
+    } catch {
+      /* вихід локально відбувається завжди */
+    } finally {
+      get().setSession(EMPTY);
+      toast.info("Ви вийшли з акаунта");
+    }
+  },
+
+  // На відміну від вебу: без мережі (fetch кидає TypeError) сесію не стираємо —
+  // апку часто відкривають офлайн. Стираємо тільки при відмові сервера.
+  restoreSession: async () => {
+    const { accessToken, refreshToken } = get();
+    if (!accessToken && !refreshToken) return;
+
+    try {
+      if (accessToken) {
+        const user = await meRequest(accessToken);
+        get().setSession({ user, accessToken, refreshToken });
+        return;
+      }
+    } catch (err) {
+      if (isNetworkError(err)) return;
+    }
+
+    if (!refreshToken) {
+      get().setSession(EMPTY);
+      return;
+    }
+
+    try {
+      get().setSession(fromResponse(await refreshRequest(refreshToken)));
+    } catch (err) {
+      if (!isNetworkError(err)) get().setSession(EMPTY);
+    }
+  },
+}));

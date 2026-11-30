@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/montserrat": "^0.4.2",
+    "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
@@ -48,6 +49,7 @@
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
+      "^expo/virtual/(.*)$": "<rootDir>/node_modules/expo/virtual/$1",
       "^@/lib/(.*)$": [
         "<rootDir>/src/lib/$1",
         "<rootDir>/../web/src/lib/$1"

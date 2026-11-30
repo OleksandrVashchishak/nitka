@@ -1,7 +1,8 @@
-// Мобільна реалізація `@/lib/client-api` з тим самим контрактом, що й
-// apps/web/src/lib/client-api.ts: веб-шари (`guests-api.ts`…) імпортують її
-// замість веб-версії (див. metro.config.js). Токени, рефреш при 401 і вихід
-// з'являються на кроці 1.2.
+// Мобільна реалізація `@/lib/client-api` з контрактом apps/web/src/lib/client-api.ts:
+// веб-шари (`guests-api.ts`…) імпортують її замість веб-версії (metro.config.js).
+// Bearer-токен, один рефреш при 401, при невдачі — вихід. Тексти помилок як у вебі.
+import { refreshRequest } from "@/lib/auth-api";
+import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3001";
@@ -15,7 +16,11 @@ export type ApiFetchOptions = RequestInit & {
   silent?: boolean;
   /** Toast після успішної відповіді */
   successToast?: string;
+  /** Внутрішній прапорець — не ретраїти 401 повторно */
+  _retried?: boolean;
 };
+
+const SIGNED_OUT = { user: null, accessToken: null, refreshToken: null };
 
 function parseError(raw: string) {
   if (!raw) return "Щось пішло не так";
@@ -29,13 +34,38 @@ function parseError(raw: string) {
   return "Щось пішло не так";
 }
 
+// Кілька паралельних запитів з протухлим токеном роблять один рефреш на всіх.
+let refreshing: Promise<string | null> | null = null;
+
+async function refreshAccessToken() {
+  const { refreshToken, setSession } = useAuthStore.getState();
+  if (!refreshToken) return null;
+  try {
+    const data = await refreshRequest(refreshToken);
+    setSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken });
+    return data.accessToken;
+  } catch {
+    setSession(SIGNED_OUT);
+    return null;
+  }
+}
+
+function tryRefreshAccessToken() {
+  refreshing ??= refreshAccessToken().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { silent, successToast, ...init } = options;
+  const { silent, successToast, _retried, ...init } = options;
+  const token = useAuthStore.getState().accessToken;
   const headers = new Headers(init.headers);
   const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
   if (!headers.has("Content-Type") && init.body && !isFormData) {
     headers.set("Content-Type", "application/json");
   }
+  if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const method = (init.method ?? "GET").toUpperCase();
   const isMutation = !["GET", "HEAD"].includes(method);
@@ -49,11 +79,20 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     throw new Error(message);
   }
 
+  if (res.status === 401 && !_retried && token) {
+    const nextToken = await tryRefreshAccessToken();
+    if (nextToken) return apiFetch<T>(path, { ...options, _retried: true });
+  }
+
   const raw = await res.text();
 
   if (!res.ok) {
     const message = parseError(raw);
-    if (res.status === 401 && silent) return null as T;
+    if (res.status === 401) {
+      useAuthStore.getState().setSession(SIGNED_OUT);
+      // Фонові запити (сповіщення тощо) — не валимо екран
+      if (silent) return null as T;
+    }
     if (!silent && isMutation) toast.error(message);
     throw new Error(message);
   }
