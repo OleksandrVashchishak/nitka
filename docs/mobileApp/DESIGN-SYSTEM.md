@@ -105,5 +105,11 @@
 |---|---|---|---|
 | `src/ui/text.tsx` `Text` | текст з `font-family`/`font-size` у SCSS | 1.1 | `variant` з `typography.ts`, `color` з токенів; сирий `Text` з RN не використовуємо |
 | `src/icons/cabinet-nav-icon.tsx` `CabinetNavIcon` | `components/cabinet-nav-icons.tsx` | 1.1 | 13 іконок табів і «Ще», `color`/`size`; шляхи згенеровані з веб-файлу |
+| `src/ui/button.tsx` `Button` | `components/ui/button.tsx` | 1.3 | `size` s/m/l/xl, `tone` як у вебі, `fullWidth`, `loading`/`loadingText`, `icon`; press: `scale.press` + темніший фон замість hover/хвилі |
+| `src/ui/text-input.tsx` `TextInput` | `components/ui/text-input.tsx` | 1.3 | `label`, `size`, `shape`, `endAdornment`, `hint` + усі props RN TextInput; ref — `TextInputInstance` |
+| `src/ui/field.tsx` `Field` | `components/ui/field.tsx` | 1.3 | підпис + слот + підказка |
+| `src/ui/toast.tsx` `ToastViewport` | `components/toast-viewport.tsx` | 1.3 | зверху під safe area, свайп угору / ✕ / 4,2 с; стан — спільний `@/lib/toast` |
+| `src/icons/brand-logo.tsx` `BrandLogo` | `components/brand-logo.tsx` (dark) | 1.3 | згенеровано з `public/landing/logo-dark.svg` |
+| `src/icons/auth-icons.tsx` | іконки з `login-form.tsx` | 1.3 | `EyeIcon`, `EyeOffIcon`, `GoogleIcon` |
 | `src/components/app/update-hint.tsx` `UpdateHint` | — (тільки апка) | 0.6 / 1.1 | підказка про нову версію |
 | `src/screens/update/update-required-screen.tsx` | — (тільки апка) | 0.6 / 1.1 | блокувальний екран оновлення; кнопка тимчасово своя, до `Button` (1.3) |

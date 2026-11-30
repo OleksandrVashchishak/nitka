@@ -1,6 +1,9 @@
+# Smoke: the app starts and shows the login screen (fresh install, no session).
 appId: ${APP_ID}
 ---
-- launchApp
-- assertVisible:
-    id: "home-title"
-    text: "fata.studio"
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "login-submit"
+    timeout: 30000

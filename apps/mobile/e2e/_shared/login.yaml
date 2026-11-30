@@ -1,0 +1,19 @@
+# Login with the seeded test account. Credentials are not in the repo:
+# maestro test -e TEST_EMAIL=... -e TEST_PASSWORD=... (scripts/LOCAL.md, test accounts).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "login-email"
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: "login-password"
+- inputText: ${TEST_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible:
+      id: "home-user"
+    timeout: 15000

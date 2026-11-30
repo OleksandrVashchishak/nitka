@@ -12,7 +12,10 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
+import { StyleSheet } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { UpdateHint } from "@/components/app/update-hint";
 import { useVersionCheck } from "@/hooks/use-version-check";
@@ -20,8 +23,23 @@ import { useAuthStore } from "@/lib/auth-store";
 import { queryClient, setupQueryLifecycle } from "@/lib/query-client";
 import { UpdateRequiredScreen } from "@/screens/update/update-required-screen";
 import { cabinet } from "@/theme";
+import { ToastViewport } from "@/ui/toast";
 
 void SplashScreen.preventAutoHideAsync();
+
+function Providers({ children }: { children: ReactNode }) {
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <KeyboardProvider>
+        <QueryClientProvider client={queryClient}>
+          <StatusBar style="dark" />
+          {children}
+          <ToastViewport />
+        </QueryClientProvider>
+      </KeyboardProvider>
+    </GestureHandlerRootView>
+  );
+}
 
 export default function RootLayout() {
   // Тільки накреслення з theme/typography.ts → families.
@@ -36,6 +54,7 @@ export default function RootLayout() {
   });
   const fontsReady = fontsLoaded || fontError !== null;
   const sessionReady = useAuthStore((state) => state.hydrated);
+  const signedIn = useAuthStore((state) => state.user !== null);
   const { status, storeUrl, showHint, dismissHint } = useVersionCheck();
 
   useEffect(() => {
@@ -52,20 +71,29 @@ export default function RootLayout() {
 
   if (status === "required") {
     return (
-      <>
-        <StatusBar style="dark" />
+      <Providers>
         <UpdateRequiredScreen storeUrl={storeUrl} />
-      </>
+      </Providers>
     );
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cabinet.background } }}
-      />
+    <Providers>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cabinet.background } }}>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(cabinet)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
       {showHint ? <UpdateHint storeUrl={storeUrl} onDismiss={dismissHint} /> : null}
-    </QueryClientProvider>
+    </Providers>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

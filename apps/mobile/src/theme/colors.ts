@@ -35,6 +35,15 @@ export const cabinet = {
   limePressed: "#d9eb8a",
   overlay: "rgba(26, 26, 26, 0.35)", // фон під шторкою
   shadow: "#000000",
+  black: "#000000", // .fata-button--black, рамка ghost
+  blackPressed: "#111111",
+  inkPressed: "#0a0a0a", // .fata-button--ink:active
+  limeHover: "#e5f5a3",
+  accentPressed: "#cc3400", // .fata-button--accent:active
+  hint: "rgba(26, 26, 26, 0.45)", // .fata-text-input__hint
+  divider: "#e4e4e4", // лінії біля «або» (.login-or)
+  toastError: "#ef4444", // bg-red-500 у toast-viewport
+  pressOverlay: "rgba(26, 26, 26, 0.08)", // ghost:active
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

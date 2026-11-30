@@ -11,6 +11,8 @@ export const families = {
   sansMedium: "Montserrat_500Medium",
   sansSemiBold: "Montserrat_600SemiBold",
   sansBold: "Montserrat_700Bold",
+  /** --font-display (Akzidenz Extended), прямий */
+  displayRegular: "Montserrat_400Regular",
   akzidenzItalic: "Montserrat_400Regular_Italic",
   akzidenzMediumItalic: "Montserrat_500Medium_Italic",
   akzidenzBoldItalic: "Montserrat_700Bold_Italic",
@@ -19,6 +21,8 @@ export const families = {
 type Variant = Pick<TextStyle, "fontFamily" | "fontSize" | "lineHeight" | "letterSpacing">;
 
 export const typography = {
+  /** Заголовок екранів входу (.login-title: display 400, 28/1.1) */
+  display: { fontFamily: families.displayRegular, fontSize: 28, lineHeight: 31 },
   /** Заголовок сторінки: «Гості (24)», «Бюджет» (.cabinet-tasks-title) */
   title: { fontFamily: families.akzidenzBoldItalic, fontSize: 32, lineHeight: 32 },
   /** Заголовок шторки / підтвердження / back-title */
@@ -33,7 +37,13 @@ export const typography = {
   label: { fontFamily: families.sansSemiBold, fontSize: 14, lineHeight: 17 },
   /** Підказка, другорядний текст */
   caption: { fontFamily: families.sansRegular, fontSize: 12, lineHeight: 16 },
-  captionMedium: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 17 },
+  captionMedium: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 18 },
+  /** 13/400: «або», підказки полів */
+  small: { fontFamily: families.sansRegular, fontSize: 13, lineHeight: 17 },
+  /** Ввід у полях l/m (.fata-text-input__control--l: 14/17) */
+  input: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 17 },
+  /** Підпис у тості (11/600, uppercase, tracking 0.14em) */
+  overline: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 1.5 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },
