@@ -50,6 +50,11 @@ npm run local:seed        # якщо тестовий акаунт не логі
 - Креди тестового акаунта не пишемо у флоу: `-e TEST_EMAIL=... -e TEST_PASSWORD=...` (значення — `scripts/LOCAL.md`). Спільний вхід — `e2e/_shared/login.yaml`.
 - `takeScreenshot` — тільки ім'я файлу; куди класти — `--test-output-dir apps/mobile/.screenshots`.
 - Тости (зникають через 4,2 с) у флоу не перевіряємо — таймінг ненадійний.
+- Кнопки-перемикачі (напр. «Ще» в нижньому меню) натискаємо з `retryTapIfNoChange: false`: Maestro за замовчуванням тисне вдруге, якщо UI не змінився миттєво, і другий тап закриває шторку.
+- Після повернення з екрана (back) — `waitForAnimationToEnd`, перш ніж тиснути щось під ним.
+- Спільний вхід чекає форму до 60 с: перший запуск після змін збирає бандл.
+- `hideKeyboard` не використовуємо: на Android це Back, і з кореневого екрана воно закриває апку. Форму відправляємо `pressKey: Enter` (поля з `returnKeyType`).
+- Банер LogBox («Open debugger to view warnings») лежить над нижнім меню й перехоплює тапи — не лишай `console.warn` у коді, а хибні попередження бібліотек приглушуй адресно (`LogBox.ignoreLogs` у `src/app/_layout.tsx`, з поясненням).
 - Флоу пишуться з `appId: ${APP_ID}`, щоб не прив'язуватись до package id (до кроку 0.7 він тимчасовий: `com.anonymous.fatastudio`).
 - Запуск:
   ```bash

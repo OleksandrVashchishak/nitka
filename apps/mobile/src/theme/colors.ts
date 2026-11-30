@@ -44,6 +44,11 @@ export const cabinet = {
   divider: "#e4e4e4", // лінії біля «або» (.login-or)
   toastError: "#ef4444", // bg-red-500 у toast-viewport
   pressOverlay: "rgba(26, 26, 26, 0.08)", // ghost:active
+  navInactive: "#938c8c", // .cabinet-bottom-nav-item
+  navBorder: "rgba(0, 0, 0, 0.06)", // border-top нижнього меню
+  moreBackground: "#f4f4f4", // .cabinet-more-menu-panel
+  moreBackdrop: "rgba(26, 26, 26, 0.18)", // .cabinet-more-menu-backdrop
+  icon: "#292d32", // .cabinet-back-button
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

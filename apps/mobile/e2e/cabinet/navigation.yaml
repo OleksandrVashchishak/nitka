@@ -1,0 +1,213 @@
+# Step 1.4: all tabs, the More sheet and every section opened from it, then back.
+# Android system back for some sections, header back arrow for the others.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "tab-checklist"
+- assertVisible:
+    id: "screen-checklist"
+- tapOn:
+    id: "tab-guests"
+- assertVisible:
+    id: "screen-guests"
+- tapOn:
+    id: "tab-budget"
+- assertVisible:
+    id: "screen-budget"
+- tapOn:
+    id: "tab-index"
+- assertVisible:
+    id: "screen-overview"
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-my-vendors"
+- extendedWaitUntil:
+    visible:
+      id: "screen-my-vendors"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-more"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-website"
+- extendedWaitUntil:
+    visible:
+      id: "screen-website"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-more"
+- tapOn:
+    id: "header-back"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-seating"
+- extendedWaitUntil:
+    visible:
+      id: "screen-seating"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-more"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-day-plan"
+- extendedWaitUntil:
+    visible:
+      id: "screen-day-plan"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-more"
+- tapOn:
+    id: "header-back"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-inspiration"
+- extendedWaitUntil:
+    visible:
+      id: "screen-inspiration"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-more"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-settings"
+- extendedWaitUntil:
+    visible:
+      id: "screen-settings"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-more"
+- tapOn:
+    id: "header-back"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-support"
+- extendedWaitUntil:
+    visible:
+      id: "screen-support"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-more"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-feedback"
+- extendedWaitUntil:
+    visible:
+      id: "screen-feedback"
+    timeout: 5000
+- assertNotVisible:
+    id: "tab-more"
+- tapOn:
+    id: "header-back"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- back
+- assertVisible:
+    id: "screen-overview"
+- takeScreenshot: 1.4-navigation

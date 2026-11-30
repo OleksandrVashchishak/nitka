@@ -34,6 +34,7 @@ apps/mobile/
 
 - Файл маршруту в `src/app/` — це 1–5 рядків: реекспорт екрана з `src/screens/` як `default`.
 - Нативні налаштування — тільки через `app.json` / config-плагіни, папки `android/` і `ios/` не комітимо.
+- Expo Router 58 показує **лише оголошені екрани**: кожен маршрут групи треба вписати в її `_layout.tsx` (`<Stack.Screen name=…/>`, `<Tabs.Screen …/>`), інакше навігатор порожній (є попередження в Metro). Типи табів — `expo-router/js-tabs` (`BottomTabBarProps` з `navigateToTab`), не `@react-navigation/bottom-tabs`.
 - Пакети ставимо через `npx expo install <pkg>` (підбирає версію під SDK), не через `npm install <pkg>`.
 - Компонент живе в `src/ui/`, тільки якщо він не знає про домен і використовується щонайменше у двох місцях.
 - Імена файлів у kebab-case (`guest-row.tsx`), компоненти в PascalCase, хуки `use-*.ts` → `useX`.

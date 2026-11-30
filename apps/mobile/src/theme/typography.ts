@@ -44,6 +44,12 @@ export const typography = {
   input: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 17 },
   /** Підпис у тості (11/600, uppercase, tracking 0.14em) */
   overline: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 1.5 },
+  /** Підпис табу нижнього меню (.cabinet-bottom-nav-item: 12/700) */
+  navLabel: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 14 },
+  /** Заголовок меню «Ще» (.cabinet-more-title: sans 24/700) */
+  moreTitle: { fontFamily: families.sansBold, fontSize: 24, lineHeight: 28 },
+  /** Пункт меню «Ще» (.cabinet-more-item: 18/500, 1.2) */
+  moreItem: { fontFamily: families.sansMedium, fontSize: 18, lineHeight: 22 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },

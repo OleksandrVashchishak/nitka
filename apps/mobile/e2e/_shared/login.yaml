@@ -4,16 +4,20 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 60000
 - tapOn:
     id: "login-email"
 - inputText: ${TEST_EMAIL}
 - tapOn:
     id: "login-password"
 - inputText: ${TEST_PASSWORD}
-- hideKeyboard
-- tapOn:
-    id: "login-submit"
+# Submit from the keyboard (returnKeyType "go"). Not hideKeyboard: on Android it
+# presses Back and closes the app if the keyboard is already hidden.
+- pressKey: Enter
 - extendedWaitUntil:
     visible:
-      id: "home-user"
+      id: "screen-overview"
     timeout: 15000

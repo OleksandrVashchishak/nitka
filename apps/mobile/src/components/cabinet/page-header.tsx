@@ -1,0 +1,81 @@
+// Шапки кабінету: заголовок табу (cabinet-page-header.tsx) і «назад + заголовок»
+// для розділів з «Ще» (cabinet-back-title.tsx). Меню профілю на мобілці у вебі
+// приховане, тому його тут немає; дзвіночок — тільки на Огляді (крок 2.7).
+import { router } from "expo-router";
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+
+import { BackIcon } from "@/icons/cabinet-icons";
+import { radii, spacing } from "@/theme";
+import { Text } from "@/ui/text";
+
+const BACK_SIZE = 40; // .cabinet-back-button
+
+type PageHeaderProps = {
+  title: string;
+  /** Кнопки справа (пошук, додати…) */
+  actions?: ReactNode;
+};
+
+export function PageHeader({ title, actions }: PageHeaderProps) {
+  return (
+    <View style={styles.row}>
+      <Text variant="title" accessibilityRole="header" style={styles.flex} numberOfLines={1}>
+        {title}
+      </Text>
+      {actions ? <View style={styles.actions}>{actions}</View> : null}
+    </View>
+  );
+}
+
+type BackTitleProps = {
+  title: string;
+  end?: ReactNode;
+};
+
+export function BackTitle({ title, end }: BackTitleProps) {
+  return (
+    <View style={[styles.row, styles.backRow]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Назад"
+        testID="header-back"
+        style={styles.back}
+        onPress={() => router.back()}
+      >
+        <BackIcon />
+      </Pressable>
+      <Text variant="heading" accessibilityRole="header" style={styles.flex} numberOfLines={1}>
+        {title}
+      </Text>
+      {end}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xl,
+  },
+  backRow: {
+    gap: spacing.xs,
+    paddingVertical: spacing.md,
+  },
+  flex: {
+    flex: 1,
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  back: {
+    width: BACK_SIZE,
+    height: BACK_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.lg,
+  },
+});

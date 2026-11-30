@@ -111,5 +111,10 @@
 | `src/ui/toast.tsx` `ToastViewport` | `components/toast-viewport.tsx` | 1.3 | зверху під safe area, свайп угору / ✕ / 4,2 с; стан — спільний `@/lib/toast` |
 | `src/icons/brand-logo.tsx` `BrandLogo` | `components/brand-logo.tsx` (dark) | 1.3 | згенеровано з `public/landing/logo-dark.svg` |
 | `src/icons/auth-icons.tsx` | іконки з `login-form.tsx` | 1.3 | `EyeIcon`, `EyeOffIcon`, `GoogleIcon` |
+| `src/ui/sheet.tsx` `Sheet` | `CabinetOverlay` / дровери / меню «Ще» | 1.4 | `@gorhom/bottom-sheet`, висота за вмістом, свайп вниз / фон / Android «Назад»; кожне відкриття — новий екземпляр (див. коментар у файлі) |
+| `src/components/cabinet/cabinet-tab-bar.tsx` | `cabinet-bottom-nav.tsx` | 1.4 | 4 таби + «Ще»; пункти — `cabinet-nav.ts` |
+| `src/components/cabinet/more-sheet.tsx` | `cabinet-more-menu.tsx` | 1.4 | шторка «Ще», пункт → native stack |
+| `src/components/cabinet/page-header.tsx` | `cabinet-page-header.tsx`, `cabinet-back-title.tsx` | 1.4 | `PageHeader` (заголовок табу + дії), `BackTitle` (назад + заголовок) |
+| `src/icons/cabinet-icons.tsx` | `icon-cabinet-back.tsx`, дзвіночок | 1.4 | `BackIcon`, `BellIcon` |
 | `src/components/app/update-hint.tsx` `UpdateHint` | — (тільки апка) | 0.6 / 1.1 | підказка про нову версію |
 | `src/screens/update/update-required-screen.tsx` | — (тільки апка) | 0.6 / 1.1 | блокувальний екран оновлення; кнопка тимчасово своя, до `Button` (1.3) |

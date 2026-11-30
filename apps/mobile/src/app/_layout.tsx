@@ -8,12 +8,13 @@ import {
   Montserrat_700Bold_Italic,
   useFonts,
 } from "@expo-google-fonts/montserrat";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, type ReactNode } from "react";
-import { StyleSheet } from "react-native";
+import { LogBox, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
@@ -27,14 +28,21 @@ import { ToastViewport } from "@/ui/toast";
 
 void SplashScreen.preventAutoHideAsync();
 
+// Хибне попередження Reanimated 4 у зв'язці з React Compiler (масиви залежностей
+// у хуки Reanimated код апки не передає). Банер LogBox від нього перекривав нижнє
+// меню й ламав Maestro-флоу. Тільки dev; інші попередження показуються як завжди.
+LogBox.ignoreLogs(["[Reanimated] Dependencies should only be used on the web"]);
+
 function Providers({ children }: { children: ReactNode }) {
   return (
     <GestureHandlerRootView style={styles.root}>
       <KeyboardProvider>
         <QueryClientProvider client={queryClient}>
-          <StatusBar style="dark" />
-          {children}
-          <ToastViewport />
+          <BottomSheetModalProvider>
+            <StatusBar style="dark" />
+            {children}
+            <ToastViewport />
+          </BottomSheetModalProvider>
         </QueryClientProvider>
       </KeyboardProvider>
     </GestureHandlerRootView>

@@ -6,10 +6,20 @@ appId: ${APP_ID}
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: "home-user"
+      id: "screen-overview"
     timeout: 15000
 - tapOn:
-    id: "home-logout"
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-settings"
+- tapOn:
+    id: "settings-logout"
 - extendedWaitUntil:
     visible:
       id: "login-submit"

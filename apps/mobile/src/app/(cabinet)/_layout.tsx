@@ -1,6 +1,18 @@
 import { Stack } from "expo-router";
 
-// Таби й екрани з «Ще» з'являться на кроці 1.4.
+import { MORE_LINKS } from "@/components/cabinet/cabinet-nav";
+import { cabinet } from "@/theme";
+
+// Таби — корінь; розділи з «Ще» відкриваються поверх них у native stack
+// (свайп назад на iOS, системна «Назад» на Android), без нижнього меню — як у вебі.
+// Expo Router 58 показує лише оголошені екрани.
 export default function CabinetLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cabinet.background } }}>
+      <Stack.Screen name="(tabs)" />
+      {MORE_LINKS.map((item) => (
+        <Stack.Screen key={item.label} name={String(item.href).slice(1)} />
+      ))}
+    </Stack>
+  );
 }
