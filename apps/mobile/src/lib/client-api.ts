@@ -2,7 +2,7 @@
 // веб-шари (`guests-api.ts`…) імпортують її замість веб-версії (metro.config.js).
 // Bearer-токен, один рефреш при 401, при невдачі — вихід. Тексти помилок як у вебі.
 import { refreshRequest } from "@/lib/auth-api";
-import { useAuthStore } from "@/lib/auth-store";
+import { isNetworkError, useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3001";
@@ -34,17 +34,24 @@ function parseError(raw: string) {
   return "Щось пішло не так";
 }
 
-// Кілька паралельних запитів з протухлим токеном роблять один рефреш на всіх.
-let refreshing: Promise<string | null> | null = null;
+const OFFLINE_MESSAGE = "Немає звʼязку з сервером";
 
-async function refreshAccessToken() {
+/** Рефреш: новий токен, «немає мережі» (сесію не чіпаємо) або відмова сервера (сесію вже стерто). */
+type RefreshResult = { token: string } | "offline" | null;
+
+// Кілька паралельних запитів з протухлим токеном роблять один рефреш на всіх.
+let refreshing: Promise<RefreshResult> | null = null;
+
+async function refreshAccessToken(): Promise<RefreshResult> {
   const { refreshToken, setSession } = useAuthStore.getState();
   if (!refreshToken) return null;
   try {
     const data = await refreshRequest(refreshToken);
     setSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken });
-    return data.accessToken;
-  } catch {
+    return { token: data.accessToken };
+  } catch (err) {
+    // Без мережі сесію не стираємо (як restoreSession у auth-store): запит просто не вдався.
+    if (isNetworkError(err)) return "offline";
     setSession(SIGNED_OUT);
     return null;
   }
@@ -55,6 +62,11 @@ function tryRefreshAccessToken() {
     refreshing = null;
   });
   return refreshing;
+}
+
+function offlineError(showToast: boolean) {
+  if (showToast) toast.error(OFFLINE_MESSAGE);
+  return new Error(OFFLINE_MESSAGE);
 }
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
@@ -74,14 +86,13 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   try {
     res = await fetch(`${API_URL}${path}`, { ...init, headers });
   } catch {
-    const message = "Немає звʼязку з сервером";
-    if (!silent && isMutation) toast.error(message);
-    throw new Error(message);
+    throw offlineError(!silent && isMutation);
   }
 
   if (res.status === 401 && !_retried && token) {
-    const nextToken = await tryRefreshAccessToken();
-    if (nextToken) return apiFetch<T>(path, { ...options, _retried: true });
+    const refreshed = await tryRefreshAccessToken();
+    if (refreshed === "offline") throw offlineError(!silent && isMutation);
+    if (refreshed) return apiFetch<T>(path, { ...options, _retried: true });
   }
 
   const raw = await res.text();

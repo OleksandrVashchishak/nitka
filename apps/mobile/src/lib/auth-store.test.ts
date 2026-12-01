@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 
-import { useAuthStore } from "@/lib/auth-store";
+import { isNetworkError, useAuthStore } from "@/lib/auth-store";
 import { useToastStore } from "@/lib/toast";
 
 const secure = SecureStore as typeof SecureStore & { __reset: () => void };
@@ -84,6 +84,27 @@ test("без мережі на старті сесія лишається (оф�
 
   expect(useAuthStore.getState().user).toEqual(user);
   expect(useAuthStore.getState().accessToken).toBe("access-1");
+});
+
+test("без мережі на старті сесія лишається й з помилкою fetch у RN 0.88", async () => {
+  await SecureStore.setItemAsync("fata.auth.access", "access-1");
+  await SecureStore.setItemAsync("fata.auth.refresh", "refresh-1");
+  await SecureStore.setItemAsync("fata.auth.user", JSON.stringify(user));
+  // Нативний fetch RN 0.88 кидає звичайний Error, а не TypeError.
+  fetchMock.mockRejectedValue(new Error("fetch failed: java.net.ConnectException: Failed to connect to /10.0.2.2:3001"));
+
+  await useAuthStore.getState().hydrate();
+
+  expect(useAuthStore.getState().user).toEqual(user);
+  expect(useAuthStore.getState().accessToken).toBe("access-1");
+});
+
+test("isNetworkError: помилки fetch — так, відповіді сервера — ні", () => {
+  expect(isNetworkError(new TypeError("Network request failed"))).toBe(true);
+  expect(isNetworkError(new Error("fetch failed: java.net.SocketTimeoutException"))).toBe(true);
+  expect(isNetworkError(new Error("Unauthorized"))).toBe(false);
+  expect(isNetworkError(new Error("Невірний email або пароль"))).toBe(false);
+  expect(isNetworkError("fetch failed")).toBe(false);
 });
 
 test("вихід чистить сесію навіть без відповіді сервера", async () => {

@@ -75,3 +75,20 @@ test("без мережі — зрозуміла помилка", async () => {
 
   await expect(apiFetch("/api/guests")).rejects.toThrow("Немає звʼязку з сервером");
 });
+
+// RN 0.88: нативний fetch без мережі кидає звичайний Error, а не TypeError (крок 2.2a).
+const RN_OFFLINE = "fetch failed: java.net.ConnectException: Failed to connect to /10.0.2.2:3001";
+
+test("без мережі (помилка RN 0.88) — зрозуміла помилка", async () => {
+  fetchMock.mockRejectedValueOnce(new Error(RN_OFFLINE));
+
+  await expect(apiFetch("/api/guests")).rejects.toThrow("Немає звʼязку з сервером");
+});
+
+test("рефреш без мережі не розлогінює", async () => {
+  fetchMock.mockResolvedValueOnce(json({ message: "Unauthorized" }, 401)).mockRejectedValueOnce(new Error(RN_OFFLINE));
+
+  await expect(apiFetch("/api/guests")).rejects.toThrow();
+  expect(useAuthStore.getState().user).toEqual(user);
+  expect(useAuthStore.getState().refreshToken).toBe("refresh-1");
+});

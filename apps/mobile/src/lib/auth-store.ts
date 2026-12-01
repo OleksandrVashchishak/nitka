@@ -78,9 +78,14 @@ async function readSession(): Promise<Session> {
   }
 }
 
-/** fetch без мережі кидає TypeError; відповіді сервера з помилкою — звичайний Error. */
+// Помилка самого fetch (немає мережі, сервер недоступний), а не відповідь сервера з помилкою.
+// Старий fetch RN кидав TypeError("Network request failed"); у RN 0.88 нативний fetch кидає
+// звичайний Error("fetch failed: java.net.ConnectException…"). Відповіді сервера веб-шари
+// перетворюють на Error з текстом від API — такі тексти з цих префіксів не починаються.
+const NETWORK_ERROR_MESSAGE = /^(fetch failed|network request failed)/i;
+
 export function isNetworkError(err: unknown) {
-  return err instanceof TypeError;
+  return err instanceof TypeError || (err instanceof Error && NETWORK_ERROR_MESSAGE.test(err.message));
 }
 
 function fromResponse(data: AuthResponse): Session {
@@ -129,7 +134,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     }
   },
 
-  // На відміну від вебу: без мережі (fetch кидає TypeError) сесію не стираємо —
+  // На відміну від вебу: без мережі (isNetworkError) сесію не стираємо —
   // апку часто відкривають офлайн. Стираємо тільки при відмові сервера.
   restoreSession: async () => {
     const { accessToken, refreshToken } = get();
