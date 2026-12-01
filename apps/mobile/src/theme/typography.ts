@@ -16,6 +16,8 @@ export const families = {
   akzidenzItalic: "Montserrat_400Regular_Italic",
   akzidenzMediumItalic: "Montserrat_500Medium_Italic",
   akzidenzBoldItalic: "Montserrat_700Bold_Italic",
+  /** --font-script (Cormorant Garamond 600 italic): привітання після весілля */
+  scriptSemiBoldItalic: "CormorantGaramond_600SemiBold_Italic",
 } as const;
 
 type Variant = Pick<TextStyle, "fontFamily" | "fontSize" | "lineHeight" | "letterSpacing">;
@@ -76,6 +78,16 @@ export const typography = {
   labelS: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
   /** Крок степера реєстрації (12/600, line-height 1) */
   step: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 14 },
+  /** «…вітаємо Вас з одруженням!» (.cabinet-post-title на мобілці: script 600 italic 32/42) */
+  script: { fontFamily: families.scriptSemiBoldItalic, fontSize: 32, lineHeight: 42 },
+  /** «Ви це зробили!» (.cabinet-overview--post h1 на мобілці: display italic 16, line-height 1) */
+  postGreeting: { fontFamily: families.akzidenzItalic, fontSize: 16, lineHeight: 18 },
+  /** Текст картки підсумку (.cabinet-post-card-text: 18/700, 1.5) */
+  cardValue: { fontFamily: families.sansBold, fontSize: 18, lineHeight: 27 },
+  /** Звичайний текст 14 з line-height 1.5 (.cabinet-post-thanks) */
+  bodyRelaxed: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 21 },
+  /** Кнопки після весілля (.cabinet-post-btn: Akzidenz 500 italic 14/16) */
+  buttonPost: { fontFamily: families.akzidenzMediumItalic, fontSize: 14, lineHeight: 16 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },

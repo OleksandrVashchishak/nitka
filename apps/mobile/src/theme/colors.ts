@@ -65,6 +65,8 @@ export const cabinet = {
   errorBoxText: "#b91c1c", // text-red-700
   suggestBorder: "#d5dbd6", // список міст (city-autocomplete.tsx: BORDER)
   suggestPressed: "#e8ebe8", // активний пункт списку міст (HOVER_BG)
+  postCard: "rgba(255, 255, 255, 0.18)", // .cabinet-post-card (#ffffff2e)
+  postCardShadow: "0px 2px 28.5px 0px rgba(0, 0, 0, 0.06)", // box-shadow .cabinet-post-card
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

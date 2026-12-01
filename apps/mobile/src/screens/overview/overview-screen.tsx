@@ -1,0 +1,149 @@
+// Огляд (таб). Еталон — apps/web/src/components/couple-dashboard.tsx: стани завантаження,
+// помилки й порожнього кабінету, далі — вигляд до або після весілля за датою.
+// Крок 2.2 розбито (PLAN.md): 2.2a — контейнер і вигляд після весілля; до весілля — 2.2b/2.2c.
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { EmptyState } from "@/components/cabinet/empty-state";
+import { coupleNames, daysUntil } from "@/components/overview/overview";
+import { PostWeddingOverview } from "@/components/overview/post-wedding-overview";
+import { overviewKeys } from "@/components/overview/query-keys";
+import { BellIcon } from "@/icons/cabinet-icons";
+import { BrandLogo } from "@/icons/brand-logo";
+import { useAuthStore } from "@/lib/auth-store";
+import { getMyWedding } from "@/lib/dashboard-api";
+import { brand, cabinet, spacing } from "@/theme";
+import { Button } from "@/ui/button";
+import { PageLoader } from "@/ui/page-loader";
+import { Text } from "@/ui/text";
+
+// .cabinet-mobile-brand img: 130×27; дзвіночок 20×22.
+const LOGO_WIDTH = 130;
+const LOGO_HEIGHT = 27;
+const BELL_WIDTH = 20;
+
+export function OverviewScreen() {
+  const userName = useAuthStore((state) => state.user?.name ?? "");
+  const queryClient = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
+  const wedding = useQuery({ queryKey: overviewKeys.wedding, queryFn: getMyWedding });
+
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      await Promise.all(
+        Object.values(overviewKeys).map((queryKey) => queryClient.refetchQueries({ queryKey, type: "active" })),
+      );
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  if (wedding.isPending) {
+    return (
+      <Shell>
+        <PageLoader label="Завантажуємо кабінет…" />
+      </Shell>
+    );
+  }
+
+  if (wedding.isError) {
+    return (
+      <Shell>
+        <View style={styles.state}>
+          <EmptyState
+            testID="overview-error"
+            title="Проблеми на сервері"
+            description="Зараз кабінет недоступний. Почекай трохи і спробуй ще раз."
+            actions={
+              <Button tone="ink" size="m" testID="overview-retry" onPress={() => void wedding.refetch()}>
+                Спробувати ще
+              </Button>
+            }
+          />
+        </View>
+      </Shell>
+    );
+  }
+
+  if (!wedding.data) {
+    return (
+      <Shell>
+        <View style={styles.state}>
+          <EmptyState
+            testID="overview-empty"
+            title="Кабінет ще порожній"
+            description="Як тільки зʼявиться весілля — тут відкриється огляд."
+            actions={
+              <Button tone="ink" size="m" onPress={() => void wedding.refetch()}>
+                Оновити
+              </Button>
+            }
+          />
+        </View>
+      </Shell>
+    );
+  }
+
+  const names = coupleNames(wedding.data, userName);
+  const isPost = daysUntil(wedding.data.date) < 0;
+
+  return (
+    <Shell>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} colors={[brand.wine]} tintColor={brand.wine} />}
+        testID="overview-scroll"
+      >
+        <View style={styles.top}>
+          <BrandLogo width={LOGO_WIDTH} height={LOGO_HEIGHT} />
+          <View accessibilityRole="button" accessibilityLabel="Сповіщення" testID="header-bell">
+            <BellIcon size={BELL_WIDTH} />
+          </View>
+        </View>
+        {isPost ? (
+          <>
+            <Text variant="postGreeting" accessibilityRole="header" style={styles.postGreeting}>
+              Ви це зробили!
+            </Text>
+            <PostWeddingOverview wedding={wedding.data} {...names} />
+          </>
+        ) : null}
+      </ScrollView>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: ReactNode }) {
+  return (
+    <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-overview">
+      {children}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: cabinet.background,
+  },
+  content: {
+    padding: spacing.xl,
+    paddingBottom: spacing.x3,
+  },
+  top: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.md,
+  },
+  postGreeting: {
+    marginTop: spacing.xxl,
+    textAlign: "center",
+  },
+  state: {
+    padding: spacing.xl,
+  },
+});

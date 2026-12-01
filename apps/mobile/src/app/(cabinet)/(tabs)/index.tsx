@@ -1,1 +1,1 @@
-export { OverviewStubScreen as default } from "@/screens/cabinet/stub-screens";
+export { OverviewScreen as default } from "@/screens/overview/overview-screen";

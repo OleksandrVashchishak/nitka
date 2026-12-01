@@ -27,7 +27,7 @@
 
 - `--font-sans` = **Montserrat** (self-hosted у вебі, OFL). В апці — `@expo-google-fonts/montserrat`, накреслення 400, 500, 600, 700 і курсив 400/500/700 (вантажаться в `src/app/_layout.tsx` під splash).
 - `--font-akzidenz` / `--font-display` = **Akzidenz Grotesk Pro**: заголовки сторінок і шторок (Bold Italic), кнопки (Medium Italic), великі цифри (Extended). У репо лише `woff2` для вебу, RN потрібні ttf/otf. **Ліцензія на вбудовування в апку не з'ясована** (відкрите питання в `PLAN.md`), тому поки на місці Akzidenz стоїть Montserrat того ж накреслення. Коли буде рішення — поміняти тільки `families.akzidenz*` у `typography.ts` і додати файли в `assets/fonts/`.
-- Cormorant (`--font-script`) і MAK у кабінеті майже не використовуються — не переносимо, доки не знадобляться.
+- Cormorant (`--font-script`): з кроку 2.2a — `@expo-google-fonts/cormorant-garamond`, лише 600 italic (`families.scriptSemiBoldItalic`, варіант `script`). MAK не переносимо, доки не знадобиться.
 - В RN кожне накреслення — окрема `fontFamily` (`Montserrat_700Bold_Italic`, а не `fontWeight`). Мапа — `families` у `typography.ts`. Текст рендеримо тільки через `src/ui/text.tsx` (`variant` + `color`).
 
 ## 3. Motion-токени
@@ -133,6 +133,9 @@
 | `src/components/auth/onboarding-ui.tsx` | степер, `Chip`, `CityAutocomplete` у `register-form.tsx` | 2.1 | `OnboardingStepper`, `OnboardingChip`, `CityField` (підказки `filterUaCities` списком під полем + «Ще не знаємо») |
 | `src/components/auth/onboarding.ts` | логіка всередині `register-form.tsx` | 2.1 | варіанти, валідація кроків, тіло `upsertWedding`, з якого екрана продовжити (тести) |
 | `src/lib/onboarding-store.ts` | `lib/onboarding-draft.ts` (localStorage) | 2.1 | чернетка онбордингу в SecureStore; `active` тримає в онбордингу після створення акаунта (root-guard) |
+| `src/screens/overview/overview-screen.tsx` `OverviewScreen` | `couple-dashboard.tsx` | 2.2a | стани лоадер / помилка / порожньо, шапка (лого 130×27 + дзвіночок), pull-to-refresh, вибір вигляду за датою |
+| `src/components/overview/post-wedding-overview.tsx` | `couple-post-wedding-overview.tsx` | 2.2a | заголовок `script` (Cormorant), фото, 3 картки підсумків, кнопки ink / lime |
+| `src/components/overview/overview.ts` | логіка в `couple-dashboard.tsx`, `couple-post-wedding-overview.tsx` | 2.2a | дні до весілля, імена пари, відмінки, `$`, підсумки (тести) |
 | `src/ui/page-loader.tsx` `PageLoader` | `PageLoader` з `ui-loader.tsx` | 1.5 | лого + підпис + системний індикатор |
 | `src/components/cabinet/list-controls.tsx` | `cabinet-search.tsx`, `cabinet-mobile-filters-bar.tsx`, `cabinet-filters-sheet.tsx`, `cabinet-filter-group.tsx` | 1.5 | `SearchButton`, `QuickAddButton`, `MobileFiltersBar`, `FiltersSheet` (закріплені шапка й низ), `FilterGroup` |
 | `src/components/cabinet/search-screen.tsx` | `CabinetSearchScreen`, `CabinetSearchEmpty` | 1.5 | повноекранний пошук (Modal) |

@@ -5,8 +5,6 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackTitle, PageHeader } from "@/components/cabinet/page-header";
-import { BellIcon } from "@/icons/cabinet-icons";
-import { BrandLogo } from "@/icons/brand-logo";
 import { useAuthStore } from "@/lib/auth-store";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -17,23 +15,6 @@ function Screen({ header, children, testID }: { header: ReactNode; children?: Re
       <View style={styles.header}>{header}</View>
       <ScrollView contentContainerStyle={styles.body}>{children}</ScrollView>
     </SafeAreaView>
-  );
-}
-
-/** Огляд на мобілці: лого зліва, дзвіночок справа (меню профілю у вебі приховане). */
-export function OverviewStubScreen() {
-  return (
-    <Screen
-      testID="screen-overview"
-      header={
-        <View style={styles.brandRow}>
-          <BrandLogo />
-          <View accessibilityRole="button" accessibilityLabel="Сповіщення" testID="header-bell">
-            <BellIcon />
-          </View>
-        </View>
-      }
-    />
   );
 }
 
@@ -66,11 +47,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
     paddingBottom: spacing.md,
-  },
-  brandRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
   },
   body: {
     padding: spacing.xl,

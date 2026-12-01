@@ -8,6 +8,7 @@ import {
   Montserrat_700Bold_Italic,
   useFonts,
 } from "@expo-google-fonts/montserrat";
+import { CormorantGaramond_600SemiBold_Italic } from "@expo-google-fonts/cormorant-garamond";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -60,6 +61,7 @@ export default function RootLayout() {
     Montserrat_600SemiBold,
     Montserrat_700Bold,
     Montserrat_700Bold_Italic,
+    CormorantGaramond_600SemiBold_Italic,
   });
   const fontsReady = fontsLoaded || fontError !== null;
   const authReady = useAuthStore((state) => state.hydrated);
