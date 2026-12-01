@@ -1,11 +1,12 @@
 #!/bin/sh
 # Спільний код: apps/mobile імпортує apps/web/src/lib (docs/mobileApp/PLAN.md, крок 0.4).
-# Якщо в коміті є зміни в apps/web/src/lib — проганяємо mobile:check, щоб не зламати мобілку тихо.
+# Якщо в коміті є зміни в apps/web/src/lib або apps/mobile — проганяємо mobile:check, щоб не зламати
+# мобілку тихо. Агенти окремо перед комітом його не запускають (TESTING.md, «Економний режим»).
 # Увімкнення (раз на клон): git config core.hooksPath .githooks
 # Разовий пропуск: git commit --no-verify
 
-if git diff --cached --name-only --diff-filter=ACMRD | grep -q '^apps/web/src/lib/'; then
-  echo "pre-commit: змінено apps/web/src/lib — запускаю npm run mobile:check…"
+if git diff --cached --name-only --diff-filter=ACMRD | grep -qE '^apps/(web/src/lib|mobile)/'; then
+  echo "pre-commit: змінено apps/web/src/lib або apps/mobile — запускаю npm run mobile:check…"
   if ! npm run --silent mobile:check; then
     echo "pre-commit: mobile:check впав. Виправ або закоміть з --no-verify, якщо впевнений." >&2
     exit 1

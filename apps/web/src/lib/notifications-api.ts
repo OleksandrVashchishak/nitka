@@ -28,10 +28,15 @@ export type NotificationsSummary = {
   newRsvp?: number;
 };
 
+/**
+ * `/notifications/summary` прибрано з API (нові сповіщення: `GET /notifications`), дзвіночок
+ * ще не переведено. Помилка тут не повинна валити `Promise.all` сторінок (Огляд показував
+ * запасні цифри) — повертаємо null, як «немає сповіщень».
+ */
 export function getNotificationsSummary() {
   return apiFetch<NotificationsSummary | null>("/api/notifications/summary", {
     silent: true,
-  });
+  }).catch(() => null);
 }
 
 export type NotificationPrefs = {
