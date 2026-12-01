@@ -88,6 +88,28 @@ export const typography = {
   bodyRelaxed: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 21 },
   /** Кнопки після весілля (.cabinet-post-btn: Akzidenz 500 italic 14/16) */
   buttonPost: { fontFamily: families.akzidenzMediumItalic, fontSize: 14, lineHeight: 16 },
+  /** «Привіт, Олена!» (.cabinet-overview-greeting h1: display 400 italic 32, line-height 1) */
+  greeting: { fontFamily: families.akzidenzItalic, fontSize: 32, lineHeight: 36 },
+  /** Жирне в тексті 14/1.4 (<strong> у привітанні: «150 днів») */
+  bodyBold: { fontFamily: families.sansBold, fontSize: 14, lineHeight: 20 },
+  /** Рядки карток Огляду: 14/400, line-height 1 (.cabinet-overview-guests-label, -day-plan-event) */
+  bodyTight: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 17 },
+  /** Підпис 14/500, line-height 1 (.cabinet-stat-label, .cabinet-side-progress-label / -meta) */
+  labelM: { fontFamily: families.sansMedium, fontSize: 14, lineHeight: 17 },
+  /** Число 14/700 (.cabinet-overview-guests-value, -day-plan-time, -badge) */
+  valueS: { fontFamily: families.sansBold, fontSize: 14, lineHeight: 17 },
+  /** Посилання карток 14/600 з підкресленням (.cabinet-stat-link, -guests-link, -day-plan-link) */
+  link: { fontFamily: families.sansSemiBold, fontSize: 14, lineHeight: 17 },
+  /** Число картки витрат / підрядників / гостей (.cabinet-stat-value: 24/600, line-height 1) */
+  statValue: { fontFamily: families.sansSemiBold, fontSize: 24, lineHeight: 28 },
+  /** Заклик у картці (.cabinet-stat-cta-title: 16/600, 1.25) */
+  ctaTitle: { fontFamily: families.sansSemiBold, fontSize: 16, lineHeight: 20 },
+  /** Заголовок картки Огляду (.cabinet-overview-guests-title, -day-plan-title: 22/600) */
+  cardTitle: { fontFamily: families.sansSemiBold, fontSize: 22, lineHeight: 26 },
+  /** Відсоток готовності (.cabinet-side-progress-value: display 500 30, line-height 1) */
+  progressValue: { fontFamily: families.sansMedium, fontSize: 30, lineHeight: 34 },
+  /** «3/10» у картці готовності (.cabinet-side-progress-ratio: 16/700) */
+  ratio: { fontFamily: families.sansBold, fontSize: 16, lineHeight: 19 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },

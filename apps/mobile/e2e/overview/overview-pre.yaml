@@ -1,0 +1,84 @@
+# Step 2.2b: overview before the wedding. Run with the second seeded account (wedding in the
+# future, partner not invited): -e TEST_EMAIL=<upcoming account> (scripts/LOCAL.md).
+# Greeting blocks, stats, cards and their links, partner invite share sheet, dismissing the
+# banner survives a restart. No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: "overview-pre"
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: "overview-invite"
+    timeout: 10000
+- assertVisible:
+    id: "overview-readiness"
+- assertVisible:
+    id: "overview-stat-spend"
+- assertVisible:
+    id: "overview-stat-vendors"
+- assertVisible:
+    id: "overview-stat-guests"
+- takeScreenshot: 2.2b-overview-pre
+# stat opens its section
+- tapOn:
+    id: "overview-stat-vendors"
+- extendedWaitUntil:
+    visible:
+      id: "screen-my-vendors"
+    timeout: 5000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "overview-pre"
+    timeout: 5000
+# partner invite: the system share sheet covers the app, Back closes it
+- tapOn:
+    id: "overview-invite-send"
+- extendedWaitUntil:
+    notVisible:
+      id: "overview-invite-send"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "overview-invite-send"
+    timeout: 5000
+# lower cards
+- scrollUntilVisible:
+    element:
+      id: "overview-guests"
+    direction: DOWN
+- assertVisible:
+    id: "overview-inspiration"
+- scrollUntilVisible:
+    element:
+      id: "overview-day-plan-link"
+    direction: DOWN
+- takeScreenshot: 2.2b-overview-pre-cards
+- tapOn:
+    id: "overview-day-plan-link"
+- extendedWaitUntil:
+    visible:
+      id: "screen-day-plan"
+    timeout: 5000
+- back
+# dismissed banner stays hidden after a restart
+- scrollUntilVisible:
+    element:
+      id: "overview-invite-dismiss"
+    direction: UP
+- tapOn:
+    id: "overview-invite-dismiss"
+- assertNotVisible:
+    id: "overview-invite"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "overview-readiness"
+    timeout: 60000
+- assertNotVisible:
+    id: "overview-invite"

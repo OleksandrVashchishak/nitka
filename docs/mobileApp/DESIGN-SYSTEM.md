@@ -46,6 +46,8 @@
 | `--motion-shift` / `-sm` | 6 / 4 px | `shift.base` / `shift.sm` |
 | `--motion-scale` | 0.97 | `scale.press` |
 | `--motion-stagger` | 24 мс | `stagger` (до 8 елементів) |
+| `use-animated-progress.ts`, `.cabinet-side-progress-bar span` | 900 мс, `cubic-bezier(0.22, 1, 0.36, 1)` | `duration.progress`, `easing.progress` (поза `_motion.scss`, 2.2b) |
+| `.cabinet-photo__slide` | 800 мс `ease` | `duration.crossfade`, `easing.ease` (поза `_motion.scss`, 2.2b) |
 
 Додатково для мобілки (у вебі немає): **пружини** для жестів і шторок (`spring.gentle`, `spring.snappy`). Стартові значення в `src/theme/motion.ts`: `gentle` (damping 26, stiffness 220), `snappy` (damping 30, stiffness 380) — уточнити після перевірки шторок на айфоні (крок 1.4).
 
@@ -135,7 +137,13 @@
 | `src/lib/onboarding-store.ts` | `lib/onboarding-draft.ts` (localStorage) | 2.1 | чернетка онбордингу в SecureStore; `active` тримає в онбордингу після створення акаунта (root-guard) |
 | `src/screens/overview/overview-screen.tsx` `OverviewScreen` | `couple-dashboard.tsx` | 2.2a | стани лоадер / помилка / порожньо, шапка (лого 130×27 + дзвіночок), pull-to-refresh, вибір вигляду за датою |
 | `src/components/overview/post-wedding-overview.tsx` | `couple-post-wedding-overview.tsx` | 2.2a | заголовок `script` (Cormorant), фото, 3 картки підсумків, кнопки ink / lime |
-| `src/components/overview/overview.ts` | логіка в `couple-dashboard.tsx`, `couple-post-wedding-overview.tsx` | 2.2a | дні до весілля, імена пари, відмінки, `$`, підсумки (тести) |
+| `src/components/overview/overview.ts` | логіка в `couple-dashboard.tsx`, `couple-post-wedding-overview.tsx`, `couple-overview.tsx` | 2.2a, 2.2b | дні до весілля, імена пари, відмінки, `$`, підсумки; до весілля — витрати, план підрядників, гості, готовність, банер, план дня (тести) |
+| `src/components/overview/pre-wedding-overview.tsx` `PreWeddingOverview` | `couple-overview.tsx` | 2.2b | привітання з відліком, банер, готовність, витрати / підрядники / гості (числа по три в ряд або картки-заклики), фото, картка «Гості», «План весільного дня» (порожній / заповнений), сині підкреслені посилання `CardLink` |
+| `src/components/overview/readiness-card.tsx` `ReadinessCard` | `.cabinet-side-progress` + `use-animated-progress.ts` | 2.2b | відсоток «набігає», смуга — `translateX` у треку з `overflow: hidden`; Reduce Motion — одразу кінцеве значення |
+| `src/components/overview/partner-invite-banner.tsx` `PartnerInviteBanner` | `partner-invite-banner.tsx` | 2.2b | лаймова картка, хрестик, «Запросити» → системне «Поділитися» |
+| `src/components/overview/inspiration-carousel.tsx` `InspirationCarousel` | `.cabinet-photo` | 2.2b | фото змінюються кожні 4 с (лише поки екран у фокусі), crossfade; у дереві ≤ 2 картинки; стартові фото з сайту (`siteUrl`) |
+| `src/components/overview/use-overview-flag.ts` | `localStorage` у `couple-overview.tsx` | 2.2b | прапорці «банер закрито» / «розумне планування» в сховищі апки |
+| `src/icons/overview-icons.tsx` | `icon-sms.tsx`, `public/cabinet/empty/day-plan.svg` | 2.2b | `SmsIcon`, `DayPlanEmptyIcon` |
 | `src/ui/page-loader.tsx` `PageLoader` | `PageLoader` з `ui-loader.tsx` | 1.5 | лого + підпис + системний індикатор |
 | `src/components/cabinet/list-controls.tsx` | `cabinet-search.tsx`, `cabinet-mobile-filters-bar.tsx`, `cabinet-filters-sheet.tsx`, `cabinet-filter-group.tsx` | 1.5 | `SearchButton`, `QuickAddButton`, `MobileFiltersBar`, `FiltersSheet` (закріплені шапка й низ), `FilterGroup` |
 | `src/components/cabinet/search-screen.tsx` | `CabinetSearchScreen`, `CabinetSearchEmpty` | 1.5 | повноекранний пошук (Modal) |

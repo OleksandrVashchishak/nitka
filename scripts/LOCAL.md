@@ -45,6 +45,7 @@ Windows service: `postgresql-x64-16`.
 | Email | Роль | Пароль |
 |-------|------|--------|
 | `couple@test.local` | COUPLE (кабінет, з демо-даними) | `demo1234` |
+| `upcoming@test.local` | COUPLE (весілля через 150 днів від сиду, партнер не запрошений) | `demo1234` |
 | `reviewer2@demo.local` | COUPLE | `demo1234` |
 | `admin@nitka.local` | COUPLE | `demo1234` |
 

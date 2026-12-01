@@ -1,13 +1,23 @@
-import type { DashboardInsights } from "@/lib/dashboard-api";
+import type { DashboardInsights, VendorPipeline, Wedding } from "@/lib/dashboard-api";
 
 import {
   coupleNames,
+  dayPlanSummary,
+  daysLabel,
   daysUntil,
   formatMoneyUsd,
+  formatMoneyUsdUk,
   guestPhrase,
+  guestSummary,
+  overviewSpend,
   postWeddingHeadline,
   postWeddingStats,
+  readiness,
+  showPartnerInvite,
+  showReadiness,
+  unplannedMomentsLabel,
   vendorPhrase,
+  vendorPlanProgress,
 } from "./overview";
 
 const insights = (patch: Partial<DashboardInsights> = {}): DashboardInsights => ({
@@ -86,5 +96,86 @@ describe("postWeddingStats", () => {
       vendors: 0,
       spend: 0,
     });
+  });
+});
+
+describe("pre-wedding texts", () => {
+  it("labels days and unplanned moments like the web", () => {
+    expect(daysLabel(150)).toBe("150 днів");
+    expect(daysLabel(1)).toBe("1 день");
+    expect(daysLabel(22)).toBe("22 дні");
+    expect(daysLabel(0)).toBe("сьогодні");
+    expect(daysLabel(-3)).toBe("вже відбулось");
+    expect(unplannedMomentsLabel(7)).toBe("7 моментів ще не заплановано");
+    expect(unplannedMomentsLabel(1)).toBe("1 момент ще не запланований");
+    expect(unplannedMomentsLabel(3)).toBe("3 моменти ще не заплановані");
+  });
+
+  it("formats money with uk-UA grouping", () => {
+    expect(formatMoneyUsdUk(0)).toBe("$0");
+    expect(formatMoneyUsdUk(41_000).replace(/\s/g, " ")).toBe("$1 000");
+  });
+});
+
+describe("pre-wedding stats", () => {
+  it("counts filled vendor plan categories", () => {
+    const manual = [{ category: "photo" }, { category: "music" }, { category: "photo" }] as VendorPipeline["manual"];
+    expect(vendorPlanProgress({ manual, plan: ["venue", "photo", "music"] })).toEqual({ filled: 2, total: 3 });
+    expect(vendorPlanProgress({ manual, plan: [] })).toEqual({ filled: 0, total: 0 });
+    expect(vendorPlanProgress(null)).toEqual({ filled: 0, total: 0 });
+  });
+
+  it("takes spend from budget items, then insights", () => {
+    expect(overviewSpend([{ actual: 100, estimated: 300 }], insights())).toBe(300);
+    expect(overviewSpend([], insights())).toBe(82000);
+    expect(overviewSpend(null, null)).toBe(0);
+  });
+
+  it("sums guests like the web", () => {
+    expect(guestSummary(insights(), 60)).toEqual({ inList: 90, count: 90, yes: 80, no: 5, waiting: 5, answered: 85 });
+    expect(guestSummary(null, 60)).toEqual({ inList: 0, count: 60, yes: 0, no: 0, waiting: 0, answered: 0 });
+  });
+});
+
+describe("readiness", () => {
+  it("counts done tasks and rounds the percent", () => {
+    expect(readiness([{ status: "DONE" }, { status: "TODO" }, { status: "IN_PROGRESS" }])).toEqual({
+      done: 1,
+      total: 3,
+      remaining: 2,
+      progress: 33,
+    });
+    expect(readiness([])).toEqual({ done: 0, total: 0, remaining: 0, progress: 0 });
+  });
+
+  it("is hidden while only starter tasks exist", () => {
+    expect(showReadiness([{ categorySlug: "starter-plan" }, { categorySlug: "starter-guests" }], false)).toBe(false);
+    expect(showReadiness([{ categorySlug: "starter-plan" }], true)).toBe(true);
+    expect(showReadiness([{ categorySlug: null }], false)).toBe(true);
+  });
+});
+
+describe("showPartnerInvite", () => {
+  const partner: NonNullable<Wedding["members"]>[number] = {
+    id: "m",
+    role: "PARTNER",
+    user: { id: "u", name: "Тарас", email: "taras@example.com" },
+  };
+  it("shows only to the owner without a partner", () => {
+    expect(showPartnerInvite({ myRole: "OWNER", members: [] }, false)).toBe(true);
+    expect(showPartnerInvite({ members: undefined }, false)).toBe(true);
+    expect(showPartnerInvite({ myRole: "OWNER", members: [partner] }, false)).toBe(false);
+    expect(showPartnerInvite({ myRole: "PARTNER", members: [] }, false)).toBe(false);
+    expect(showPartnerInvite({ myRole: "OWNER", members: [] }, true)).toBe(false);
+  });
+});
+
+describe("dayPlanSummary", () => {
+  const event = (i: number) => ({ id: `e${i}`, title: `Подія ${i}`, time: `1${i}:00`, durationMin: 30 });
+  it("previews 4 events against a target of 12", () => {
+    const summary = dayPlanSummary([1, 2, 3, 4, 5].map(event));
+    expect(summary.preview).toHaveLength(4);
+    expect(summary).toMatchObject({ planned: 5, target: 12, unplanned: 7 });
+    expect(dayPlanSummary(Array.from({ length: 14 }, (_, i) => event(i)))).toMatchObject({ target: 14, unplanned: 0 });
   });
 });

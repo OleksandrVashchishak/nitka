@@ -67,6 +67,10 @@ export const cabinet = {
   suggestPressed: "#e8ebe8", // активний пункт списку міст (HOVER_BG)
   postCard: "rgba(255, 255, 255, 0.18)", // .cabinet-post-card (#ffffff2e)
   postCardShadow: "0px 2px 28.5px 0px rgba(0, 0, 0, 0.06)", // box-shadow .cabinet-post-card
+  cardShadow: "0px 2px 25px 0px rgba(0, 0, 0, 0.08)", // картки Огляду (.cabinet-stat.is-light, -side-progress…)
+  bannerShadow: "0px 4px 25px 0px rgba(0, 0, 0, 0.08)", // .partner-invite-banner на мобілці
+  progressTrack: "rgba(255, 255, 255, 0.18)", // .cabinet-side-progress-bar
+  photoBackground: "#ececec", // .cabinet-photo, поки фото вантажиться
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

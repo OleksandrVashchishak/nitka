@@ -1024,6 +1024,126 @@ async function seedCouple(passwordHash: string) {
 
 
 
+/** Дата через `days` днів від запуску сиду (полудень UTC), щоб весілля завжди було попереду. */
+function daysFromNow(days: number) {
+  const date = new Date();
+  date.setUTCHours(12, 0, 0, 0);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date;
+}
+
+/**
+ * Друга тестова пара з майбутнім весіллям — для Огляду «до весілля» (мобілка, крок 2.2b).
+ * Партнера не запрошено (видно банер «Запросіть …»), є гості, бюджет, підрядники, план дня й задачі.
+ */
+async function seedUpcomingCouple(passwordHash: string) {
+  const email = 'upcoming@test.local';
+  const user = await prisma.user.upsert({
+    where: { email },
+    update: { name: 'Олена і Тарас', role: 'COUPLE', emailVerifiedAt: new Date(), password: passwordHash },
+    create: { email, name: 'Олена і Тарас', role: 'COUPLE', emailVerifiedAt: new Date(), password: passwordHash },
+  });
+
+  const weddingData = {
+    date: daysFromNow(150),
+    city: 'Львів',
+    guests: 60,
+    budget: 380000,
+    partnerOneName: 'Олена',
+    partnerTwoName: 'Тарас',
+    planningStage: 'PLANNING_WITH_VENUE',
+    vendorPlan: ['venue', 'photo', 'video', 'music', 'decor', 'catering'],
+    dayPlan: [
+      { id: 'seed-1', title: 'Зачіска і макіяж', time: '09:00', durationMin: 150 },
+      { id: 'seed-2', title: 'Перший погляд', time: '12:00', durationMin: 30 },
+      { id: 'seed-3', title: 'Фотосесія', time: '12:30', durationMin: 120 },
+      { id: 'seed-4', title: 'Церемонія', time: '16:00', durationMin: 60 },
+      { id: 'seed-5', title: 'Банкет', time: '17:30', durationMin: 300 },
+    ],
+  };
+  const wedding = await prisma.wedding.upsert({
+    where: { userId: user.id },
+    update: weddingData,
+    create: { userId: user.id, ...weddingData },
+  });
+
+  await prisma.weddingMember.upsert({
+    where: { userId: user.id },
+    create: { weddingId: wedding.id, userId: user.id, role: WeddingMemberRole.OWNER },
+    update: { weddingId: wedding.id, role: WeddingMemberRole.OWNER },
+  });
+  // Партнер не доданий — інакше банер запрошення зникає.
+  await prisma.weddingMember.deleteMany({
+    where: { weddingId: wedding.id, role: WeddingMemberRole.PARTNER },
+  });
+
+  await prisma.guest.deleteMany({ where: { weddingId: wedding.id } });
+  for (const g of GUEST_SEED) {
+    await prisma.guest.create({
+      data: {
+        weddingId: wedding.id,
+        name: g.name,
+        side: g.side,
+        rsvpStatus: g.rsvpStatus,
+        plusOne: g.plusOne ?? false,
+        plusOneName: g.plusOneName ?? null,
+        respondedAt: g.rsvpStatus === 'PENDING' ? null : new Date(),
+      },
+    });
+  }
+
+  await prisma.budgetItem.deleteMany({ where: { weddingId: wedding.id } });
+  const budgetRows = [
+    { category: 'venue', title: 'Садиба Липи — оренда', estimated: 90000, actual: 45000, paid: true },
+    { category: 'catering', title: 'Банкет 60 осіб', estimated: 120000, actual: 0, paid: false },
+    { category: 'photo', title: 'Фотограф Ірина', estimated: 35000, actual: 10000, paid: true },
+    { category: 'music', title: 'Гурт «Вечірка»', estimated: 30000, actual: 0, paid: false },
+    { category: 'attire', title: 'Сукня', estimated: 32000, actual: 32000, paid: true },
+  ];
+  for (const row of budgetRows) {
+    await prisma.budgetItem.create({ data: { weddingId: wedding.id, ...row } });
+  }
+
+  await prisma.externalVendor.deleteMany({ where: { userId: user.id } });
+  const vendors: Array<{ name: string; category: string; stage: VendorPipelineStage; quotedPrice: number }> = [
+    { name: 'Садиба Липи', category: 'venue', stage: 'CHOSEN', quotedPrice: 90000 },
+    { name: 'Фотограф Ірина', category: 'photo', stage: 'CHOSEN', quotedPrice: 35000 },
+    { name: 'Гурт «Вечірка»', category: 'music', stage: 'COMPARED', quotedPrice: 30000 },
+  ];
+  for (const v of vendors) {
+    await prisma.externalVendor.create({ data: { userId: user.id, city: wedding.city, ...v } });
+  }
+
+  await prisma.task.deleteMany({ where: { weddingId: wedding.id } });
+  const tasks: Array<{ title: string; status: TaskStatus; due: number | null; assignee?: string }> = [
+    { title: 'Забронювати локацію', status: TaskStatus.DONE, due: -40 },
+    { title: 'Знайти фотографа', status: TaskStatus.DONE, due: -20 },
+    { title: 'Скласти бюджет', status: TaskStatus.DONE, due: -30 },
+    { title: 'Обрати ведучого', status: TaskStatus.TODO, due: -2, assignee: 'partner' },
+    { title: 'Дегустація меню', status: TaskStatus.TODO, due: 7, assignee: 'both' },
+    { title: 'Замовити обручки', status: TaskStatus.IN_PROGRESS, due: 20, assignee: 'owner' },
+    { title: 'Обрати флористику та декор', status: TaskStatus.TODO, due: 45 },
+    { title: 'Надіслати запрошення гостям', status: TaskStatus.TODO, due: 60 },
+    { title: 'Запланувати beauty-проби', status: TaskStatus.TODO, due: 90 },
+    { title: 'Скласти план розсадки', status: TaskStatus.TODO, due: null },
+  ];
+  for (const [index, t] of tasks.entries()) {
+    await prisma.task.create({
+      data: {
+        weddingId: wedding.id,
+        title: t.title,
+        status: t.status,
+        dueDate: t.due === null ? null : daysFromNow(t.due),
+        assignee: t.assignee ?? null,
+        sortOrder: index,
+        isCustom: true,
+      },
+    });
+  }
+
+  console.log(`${email}: wedding in 150 days, guests=${GUEST_SEED.length}, tasks=${tasks.length}`);
+}
+
 async function main() {
 
   console.log('→ cleaning junk…');
@@ -1047,6 +1167,7 @@ async function main() {
   console.log('→ seeding couple fixtures…');
 
   await seedCouple(passwordHash);
+  await seedUpcomingCouple(passwordHash);
 
 
 
@@ -1070,7 +1191,7 @@ async function main() {
 
   );
 
-  console.log(`логини: couple@test.local / *@demo.local — пароль ${PASSWORD}`);
+  console.log(`логини: couple@test.local, upcoming@test.local / *@demo.local — пароль ${PASSWORD}`);
 
 }
 

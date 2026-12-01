@@ -1,8 +1,9 @@
 // Логіка Огляду. Еталон — apps/web/src/components/couple-dashboard.tsx і
-// couple-post-wedding-overview.tsx: у вебі ці функції живуть усередині компонентів,
-// тому тут переписані 1:1 (тести поруч).
+// couple-post-wedding-overview.tsx, couple-overview.tsx: у вебі ці функції живуть усередині
+// компонентів, тому тут переписані 1:1 (тести поруч).
 import type { BudgetItem } from "@/lib/budget-api";
-import type { DashboardInsights, VendorPipeline, Wedding } from "@/lib/dashboard-api";
+import type { DashboardInsights, VendorPipeline, Wedding, WeddingTask } from "@/lib/dashboard-api";
+import type { DayPlanEvent } from "@/lib/day-plan";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 const USD_RATE = 41;
@@ -75,4 +76,92 @@ export function postWeddingStats({ wedding, insights, pipeline, budgetItems }: S
     spend = Math.max(insights.budget.actual, insights.budget.estimated);
   }
   return { guests, vendors, spend };
+}
+
+// ── До весілля (couple-overview.tsx) ────────────────────────────────────────
+
+/** Скільки «слотів» плану дня показуємо в бейджі на огляді (Figma). */
+export const DAY_PLAN_OVERVIEW_TARGET = 12;
+export const DAY_PLAN_OVERVIEW_PREVIEW = 4;
+
+/** «150 днів» / «сьогодні» / «вже відбулось» — жирна частина привітання. */
+export function daysLabel(daysLeft: number) {
+  if (daysLeft > 0) return `${daysLeft} ${plural(daysLeft, "день", "дні", "днів")}`;
+  return daysLeft === 0 ? "сьогодні" : "вже відбулось";
+}
+
+export function unplannedMomentsLabel(n: number) {
+  return `${n} ${plural(n, "момент ще не запланований", "моменти ще не заплановані", "моментів ще не заплановано")}`;
+}
+
+/** Як formatMoneyUsd у couple-overview.tsx (uk-UA: «$9 268»). */
+export function formatMoneyUsdUk(uah: number) {
+  const usd = Math.round(uah / USD_RATE);
+  return `$${new Intl.NumberFormat("uk-UA").format(usd)}`;
+}
+
+/** Заповнені категорії з обраного плану / розмір плану. */
+export function vendorPlanProgress(pipeline: VendorPipeline | null | undefined) {
+  const plan = pipeline?.plan ?? [];
+  if (!pipeline || !plan.length) return { filled: 0, total: 0 };
+  const filledCategories = new Set(pipeline.manual.map((item) => item.category).filter(Boolean));
+  const filled = plan.filter((slug) => filledCategories.has(slug)).length;
+  return { filled, total: plan.length };
+}
+
+/** Витрати для картки: сума max(факт, план) по бюджету, інакше — з insights. */
+export function overviewSpend(
+  budgetItems: Pick<BudgetItem, "actual" | "estimated">[] | null | undefined,
+  insights: DashboardInsights | null | undefined,
+) {
+  if (budgetItems?.length) {
+    return budgetItems.reduce((total, item) => total + Math.max(item.actual, item.estimated), 0);
+  }
+  return insights ? Math.max(insights.budget.actual, insights.budget.estimated) : 0;
+}
+
+/** Готовність: живі задачі (не insights), щоб прогрес оновлювався одразу. */
+export function readiness(tasks: Pick<WeddingTask, "status">[]) {
+  const done = tasks.filter((task) => task.status === "DONE").length;
+  const total = tasks.length;
+  return { done, total, remaining: total - done, progress: Math.round((done / Math.max(total, 1)) * 100) };
+}
+
+/** Прогрес показуємо, коли почали розумне планування або є власні (не стартові) задачі. */
+export function showReadiness(tasks: Pick<WeddingTask, "categorySlug">[], smartPlanningStarted: boolean) {
+  return smartPlanningStarted || tasks.some((task) => !task.categorySlug?.startsWith("starter-"));
+}
+
+/** Банер «Запросіть …»: лише власнику, поки партнера немає і банер не закрили. */
+export function showPartnerInvite(wedding: Pick<Wedding, "myRole" | "members">, dismissed: boolean) {
+  const isOwner = (wedding.myRole ?? "OWNER") === "OWNER";
+  const hasPartner = (wedding.members ?? []).some((member) => member.role === "PARTNER");
+  return isOwner && !hasPartner && !dismissed;
+}
+
+/** Картка «Гості»: скільки в списку, прийдуть / очікуємо / не прийдуть, відповіли. */
+export function guestSummary(insights: DashboardInsights | null | undefined, weddingGuests: number) {
+  const inList = insights?.rsvp.total ?? 0;
+  const yes = insights?.rsvp.yes ?? 0;
+  const no = insights?.rsvp.no ?? 0;
+  return {
+    inList,
+    count: inList || weddingGuests,
+    yes,
+    no,
+    waiting: (insights?.rsvp.pending ?? 0) + (insights?.rsvp.maybe ?? 0),
+    answered: yes + no,
+  };
+}
+
+/** План дня на огляді: перші 4 події, бейдж «заплановано / ціль», скільки ще не заплановано. */
+export function dayPlanSummary(events: DayPlanEvent[]) {
+  const planned = events.length;
+  const target = Math.max(DAY_PLAN_OVERVIEW_TARGET, planned);
+  return {
+    preview: events.slice(0, DAY_PLAN_OVERVIEW_PREVIEW),
+    planned,
+    target,
+    unplanned: Math.max(0, target - planned),
+  };
 }

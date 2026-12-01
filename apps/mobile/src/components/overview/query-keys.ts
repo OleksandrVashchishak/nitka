@@ -6,4 +6,5 @@ export const overviewKeys = {
   insights: ["wedding", "me", "insights"] as const,
   pipeline: ["vendors", "pipeline"] as const,
   budget: ["budget"] as const,
+  dayPlan: ["day-plan"] as const,
 };

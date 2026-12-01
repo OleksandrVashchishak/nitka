@@ -1,6 +1,6 @@
 // Огляд (таб). Еталон — apps/web/src/components/couple-dashboard.tsx: стани завантаження,
 // помилки й порожнього кабінету, далі — вигляд до або після весілля за датою.
-// Крок 2.2 розбито (PLAN.md): 2.2a — контейнер і вигляд після весілля; до весілля — 2.2b/2.2c.
+// Крок 2.2 розбито (PLAN.md): 2.2a — контейнер і після весілля, 2.2b — до весілля, 2.2c — задачі.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
@@ -9,6 +9,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { coupleNames, daysUntil } from "@/components/overview/overview";
 import { PostWeddingOverview } from "@/components/overview/post-wedding-overview";
+import { PreWeddingOverview } from "@/components/overview/pre-wedding-overview";
 import { overviewKeys } from "@/components/overview/query-keys";
 import { BellIcon } from "@/icons/cabinet-icons";
 import { BrandLogo } from "@/icons/brand-logo";
@@ -88,7 +89,8 @@ export function OverviewScreen() {
   }
 
   const names = coupleNames(wedding.data, userName);
-  const isPost = daysUntil(wedding.data.date) < 0;
+  const daysLeft = daysUntil(wedding.data.date);
+  const isPost = daysLeft < 0;
 
   return (
     <Shell>
@@ -110,7 +112,14 @@ export function OverviewScreen() {
             </Text>
             <PostWeddingOverview wedding={wedding.data} {...names} />
           </>
-        ) : null}
+        ) : (
+          <PreWeddingOverview
+            wedding={wedding.data}
+            greetingName={names.partnerOneFirst || "там"}
+            partnerName={names.partnerTwoFirst}
+            daysLeft={daysLeft}
+          />
+        )}
       </ScrollView>
     </Shell>
   );
