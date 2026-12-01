@@ -52,7 +52,10 @@ const styles = StyleSheet.create({
     paddingTop: spacing.x3,
     paddingHorizontal: spacing.md,
   },
+  // На Android текст у батька з alignItems: center міряється впритул, і курсив губить
+  // другий рядок («Проблеми на сервері» → «Проблеми на»): тягнемо на всю ширину.
   center: {
+    alignSelf: "stretch",
     textAlign: "center",
   },
   actions: {
