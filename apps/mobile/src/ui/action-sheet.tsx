@@ -99,8 +99,9 @@ const styles = StyleSheet.create({
     paddingVertical: ITEM_PADDING_V,
     paddingHorizontal: spacing.xl,
   },
+  // Мінімальна ширина, а не фіксована: дві аватарки «Обоє» ширші за одну іконку.
   icon: {
-    width: ICON_SLOT,
+    minWidth: ICON_SLOT,
     alignItems: "center",
   },
   itemText: {

@@ -23,6 +23,8 @@ export type CheckboxProps = {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   label?: string;
+  /** Підпис для скрінрідера без видимого тексту (чекбокс у рядку задачі) */
+  accessibilityLabel?: string;
   disabled?: boolean;
   testID?: string;
 };
@@ -53,12 +55,12 @@ function Mark({ checked }: { checked: boolean }) {
   );
 }
 
-export function Checkbox({ checked, onCheckedChange, label, disabled, testID }: CheckboxProps) {
+export function Checkbox({ checked, onCheckedChange, label, accessibilityLabel, disabled, testID }: CheckboxProps) {
   return (
     <Pressable
       testID={testID}
       accessibilityRole="checkbox"
-      accessibilityLabel={label}
+      accessibilityLabel={label ?? accessibilityLabel}
       accessibilityState={{ checked, disabled }}
       disabled={disabled}
       hitSlop={HIT_SLOP}

@@ -71,6 +71,19 @@ export const cabinet = {
   bannerShadow: "0px 4px 25px 0px rgba(0, 0, 0, 0.08)", // .partner-invite-banner на мобілці
   progressTrack: "rgba(255, 255, 255, 0.18)", // .cabinet-side-progress-bar
   photoBackground: "#ececec", // .cabinet-photo, поки фото вантажиться
+  avatarOther: "#c4b5a0", // .responsible-avatar.is-other
+  avatarNone: "#d0d0d0", // .responsible-avatar.is-none
+  taskDone: "#a7a7a7", // .cabinet-task-row.is-done: назва й дата
+  taskRowBorder: "#f0f0f0", // .cabinet-task-row: border-bottom
+  // .cabinet-task-tag.is-<tone>: фон / текст
+  tagLilac: "#f4f5ff",
+  tagLilacText: "#252525",
+  tagBlue: "#e8eef7",
+  tagBlueText: "#3f5878",
+  tagOrange: "#fbf0e8",
+  tagOrangeText: "#8a4f22",
+  tagGray: "#f3f3f3",
+  tagGrayText: "#666666",
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

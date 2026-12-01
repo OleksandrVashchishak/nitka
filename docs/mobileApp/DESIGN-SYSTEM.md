@@ -128,7 +128,7 @@
 | `src/ui/sheet.tsx` `Sheet` `fullHeight` | дровер `CabinetOverlay` на мобілці | 1.6 | режим форми: на всю висоту, прокрутку з клавіатурою веде `KeyboardAwareScrollView` вмісту, закріплені шапка й низ |
 | `src/components/guests/guest-form-sheet.tsx` `GuestFormSheet` | форма `CabinetOverlay` у `guests-page.tsx` | 1.6 | ім'я, +1 (дорослий/дитина, посадка дитини), сторона, спосіб запрошення, контакт, статус/RSVP; логіка — `guest-form.ts` (тести), мутації — `use-guest-mutations.ts` |
 | `src/ui/radio.tsx` `RadioGroup`, `RadioOption`, `Radio` | `components/ui/radio.tsx` | 2.1 | капсула з позначкою (винний диск + лаймова точка), обрана — лаймова; поява точки на Reanimated, haptic `selection` |
-| `src/ui/checkbox.tsx` `Checkbox` | `components/ui/checkbox.tsx` | 2.1 | квадрат 24, обраний — лаймовий з галочкою; з `label` уся строка — зона дотику (як `<label>` у вебі) |
+| `src/ui/checkbox.tsx` `Checkbox` | `components/ui/checkbox.tsx` | 2.1 | квадрат 24, обраний — лаймовий з галочкою; з `label` уся строка — зона дотику (як `<label>` у вебі); `accessibilityLabel` — підпис без видимого тексту (2.2c) |
 | `src/ui/date-input.tsx` `DateInput` | `<input type="date">` + `TextInput l pill` | 2.1 | поле як TextInput, значення `YYYY-MM-DD`, показ ДД.ММ.РРРР; Android — системний діалог, iOS — календар у `Sheet` + «Готово» (`DECISIONS.md` №9) |
 | `src/ui/text-input.tsx` `startAdornment` | `pl-11` + іконка в `register-form.tsx` | 2.1 | іконка зліва в полі (пошук міста) |
 | `src/components/auth/auth-shell.tsx` `AuthShell`, `AuthBackLink` | `auth-split-shell.tsx`, `.login-back` | 2.1 | мобільна колонка входу: лого, заголовок, підзаголовок; вхід, «Забули пароль?», «Підтвердіть пошту» |
@@ -144,11 +144,16 @@
 | `src/components/overview/inspiration-carousel.tsx` `InspirationCarousel` | `.cabinet-photo` | 2.2b | фото змінюються кожні 4 с (лише поки екран у фокусі), crossfade; у дереві ≤ 2 картинки; стартові фото з сайту (`siteUrl`) |
 | `src/components/overview/use-overview-flag.ts` | `localStorage` у `couple-overview.tsx` | 2.2b | прапорці «банер закрито» / «розумне планування» в сховищі апки |
 | `src/icons/overview-icons.tsx` | `icon-sms.tsx`, `public/cabinet/empty/day-plan.svg` | 2.2b | `SmsIcon`, `DayPlanEmptyIcon` |
+| `src/components/overview/tasks-panel.tsx` `TasksPanel` | `.cabinet-tasks-panel` у `couple-overview.tsx` | 2.2c | до 7 задач, меню `ActionSheet` з відповідальним, форма, `ConfirmSheet`, «Розпочати розумне планування» / «Переглянути всі завдання» |
+| `src/components/overview/task-row.tsx` `TaskRow` | `.cabinet-task-row` (≤480px) | 2.2c | чекбокс, назва, відповідальний, «…»; тег категорії й дата з акцентом |
+| `src/components/overview/task-form-sheet.tsx` `TaskFormSheet` | `CabinetOverlay` «Редагувати завдання» | 2.2c | шторка на всю висоту, кнопки стовпчиком |
+| `src/components/overview/overview-tasks.ts`, `use-done-linger.ts`, `use-task-mutations.ts` | логіка в `couple-overview.tsx` | 2.2c | «доба на огляді», топ-7, тон дати, відповідальний, тіло PATCH (тести); оптимістичний чекбокс |
+| `src/components/overview/card-link.tsx` `CardLink` | `.cabinet-stat-link`, `.cabinet-panel-link` | 2.2b, 2.2c | синє підкреслене посилання: `href` або `onPress` |
 | `src/ui/page-loader.tsx` `PageLoader` | `PageLoader` з `ui-loader.tsx` | 1.5 | лого + підпис + системний індикатор |
 | `src/components/cabinet/list-controls.tsx` | `cabinet-search.tsx`, `cabinet-mobile-filters-bar.tsx`, `cabinet-filters-sheet.tsx`, `cabinet-filter-group.tsx` | 1.5 | `SearchButton`, `QuickAddButton`, `MobileFiltersBar`, `FiltersSheet` (закріплені шапка й низ), `FilterGroup` |
 | `src/components/cabinet/search-screen.tsx` | `CabinetSearchScreen`, `CabinetSearchEmpty` | 1.5 | повноекранний пошук (Modal) |
 | `src/components/cabinet/empty-state.tsx` `EmptyState` | `cabinet-empty-state.tsx` | 1.5 | `card` / `soft` |
-| `src/components/cabinet/responsible-avatar.tsx` | `responsible-avatar.tsx` | 1.5 | `ResponsibleAvatar`, `ResponsibleAvatarDuo` |
+| `src/components/cabinet/responsible-avatar.tsx` | `responsible-avatar.tsx` | 1.5 | `ResponsibleAvatar`, `ResponsibleAvatarDuo`; тони `other` / `none`, `TaskResponsibleAvatar` (2.2c) |
 | `src/components/guests/guest-row.tsx` | `renderGuestRow` у `guests-page.tsx` | 1.5 | статус RSVP, дитина, сторона, меню |
 | `src/lib/haptics.ts` | — | 1.5 | мапа haptics з розділу 5 |
 | `src/components/app/update-hint.tsx` `UpdateHint` | — (тільки апка) | 0.6 / 1.1 | підказка про нову версію |

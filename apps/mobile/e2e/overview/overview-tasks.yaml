@@ -1,0 +1,106 @@
+# Step 2.2c: tasks on the overview, with the second seeded account (wedding in the future):
+# -e TEST_EMAIL=<upcoming account> (scripts/LOCAL.md). The flow deletes one task, so run
+# `npm run local:seed` afterwards to restore the demo data. No Cyrillic in flows.
+# Seed order by due date: the first visible task is overdue and still open; 3 of 10 are done (30%).
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: "overview-tasks"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "overview-all-tasks"
+    direction: DOWN
+- takeScreenshot: 2.2c-overview-tasks
+# checkbox: optimistic, the task stays on the overview (24h linger), readiness goes up
+- tapOn:
+    id: "overview-task-check-.*"
+    index: 0
+- waitForAnimationToEnd
+- assertVisible:
+    id: "overview-task-check-.*"
+    index: 0
+    checked: true
+- scrollUntilVisible:
+    element:
+      text: "40%"
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: "overview-all-tasks"
+    direction: DOWN
+# back to work
+- tapOn:
+    id: "overview-task-check-.*"
+    index: 0
+- waitForAnimationToEnd
+- assertVisible:
+    id: "overview-task-check-.*"
+    index: 0
+    checked: false
+# menu: assignee "both"
+- tapOn:
+    id: "overview-task-menu-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "overview-task-actions-both"
+    timeout: 5000
+- takeScreenshot: 2.2c-overview-task-menu
+- tapOn:
+    id: "overview-task-actions-both"
+- waitForAnimationToEnd
+# menu: edit opens the form, "someone else" shows the name field
+- tapOn:
+    id: "overview-task-menu-.*"
+    index: 0
+- tapOn:
+    id: "overview-task-actions-other"
+- extendedWaitUntil:
+    visible:
+      id: "task-form-other"
+    timeout: 5000
+- tapOn:
+    id: "task-form-other"
+- waitForAnimationToEnd
+- inputText: "Mama"
+- takeScreenshot: 2.2c-overview-task-form
+- tapOn:
+    id: "task-form-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "task-form"
+    timeout: 10000
+# delete via the confirm sheet
+- tapOn:
+    id: "overview-task-menu-.*"
+    index: 0
+- tapOn:
+    id: "overview-task-actions-delete"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    notVisible:
+      id: "confirm-sheet"
+    timeout: 10000
+# readiness: 3 of 9 now
+- scrollUntilVisible:
+    element:
+      text: "3/9"
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: "overview-all-tasks"
+    direction: DOWN
+- tapOn:
+    id: "overview-all-tasks"
+- extendedWaitUntil:
+    visible:
+      id: "screen-checklist"
+    timeout: 5000

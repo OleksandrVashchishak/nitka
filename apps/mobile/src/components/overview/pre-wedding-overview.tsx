@@ -1,7 +1,7 @@
 // Огляд до весілля. Еталон — apps/web/src/components/couple-overview.tsx і
 // .cabinet-overview / .cabinet-body у cabinet.scss (max-width: 767px), порядок блоків як
 // там: привітання, банер запрошення, готовність, витрати / підрядники / гості,
-// [задачі — крок 2.2c], фото натхнення, гості, план дня.
+// задачі, фото натхнення, гості, план дня.
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
@@ -17,6 +17,7 @@ import { DayPlanEmptyIcon } from "@/icons/overview-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
+import { CardLink } from "./card-link";
 import { InspirationCarousel } from "./inspiration-carousel";
 import {
   dayPlanSummary,
@@ -32,7 +33,9 @@ import {
 } from "./overview";
 import { PartnerInviteBanner } from "./partner-invite-banner";
 import { overviewKeys } from "./query-keys";
+import { isTasksFirstState } from "./overview-tasks";
 import { ReadinessCard } from "./readiness-card";
+import { TasksPanel } from "./tasks-panel";
 import { useOverviewFlag } from "./use-overview-flag";
 
 const STATS_GAP = spacing.md;
@@ -56,7 +59,6 @@ const DAY_PLAN_LINK_TOP = 21;
 const DAY_PLAN_LINK_TOP_FILLED = 19;
 const DAY_PLAN_NOTE_TOP = 15;
 const HAIRLINE = 1;
-const LINK_PRESSED_OPACITY = 0.7;
 
 type Props = {
   wedding: Wedding;
@@ -75,7 +77,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
     queryFn: () => fetchDayPlan().catch(() => ({ weddingId: "", events: null })),
   });
   const [inviteDismissed, dismissInvite] = useOverviewFlag("invite-dismissed", wedding.id);
-  const [smartPlanningStarted] = useOverviewFlag("smart-planning", wedding.id);
+  const [smartPlanningStarted, startSmartPlanning] = useOverviewFlag("smart-planning", wedding.id);
   const [inviteBusy, setInviteBusy] = useState(false);
   const [statsWidth, setStatsWidth] = useState(0);
   const statWidth = statsWidth ? (statsWidth - STATS_GAP * (STATS_PER_ROW - 1)) / STATS_PER_ROW : 0;
@@ -151,6 +153,19 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
             <Stat value={statsReady ? String(guests.count) : "—"} label="Гостей внесено" href="/guests" width={statWidth} testID="overview-stat-guests" />
           )}
         </View>
+
+        <TasksPanel
+          wedding={wedding}
+          ownerName={greetingName}
+          partnerName={partnerName}
+          firstState={isTasksFirstState({
+            smartPlanningStarted: smartPlanningStarted ?? false,
+            done: ready.done,
+            hasGuests: guests.inList > 0,
+            hasSpend: spend > 0,
+          })}
+          onStartSmartPlanning={startSmartPlanning}
+        />
 
         <InspirationCarousel />
 
@@ -266,19 +281,6 @@ function GuestRow({ label, value }: { label: string; value: number }) {
   );
 }
 
-/** Підкреслене синє посилання карток (.cabinet-stat-link, -guests-link, -day-plan-link). */
-function CardLink({ href, children, style, testID }: { href: Href; children: string; style?: object; testID?: string }) {
-  return (
-    <Pressable accessibilityRole="link" hitSlop={spacing.md} testID={testID} onPress={() => router.navigate(href)} style={style}>
-      {({ pressed }) => (
-        <Text variant="link" color={cabinet.link} style={[styles.linkText, pressed && styles.linkPressed]}>
-          {children}
-        </Text>
-      )}
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   greeting: {
     marginTop: spacing.x6,
@@ -321,12 +323,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.x3,
     backgroundColor: cabinet.postCard,
     boxShadow: cabinet.cardShadow,
-  },
-  linkText: {
-    textDecorationLine: "underline",
-  },
-  linkPressed: {
-    opacity: LINK_PRESSED_OPACITY,
   },
   guestsCard: {
     paddingTop: GUESTS_PADDING.top,

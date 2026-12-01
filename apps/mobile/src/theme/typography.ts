@@ -110,6 +110,12 @@ export const typography = {
   progressValue: { fontFamily: families.sansMedium, fontSize: 30, lineHeight: 34 },
   /** «3/10» у картці готовності (.cabinet-side-progress-ratio: 16/700) */
   ratio: { fontFamily: families.sansBold, fontSize: 16, lineHeight: 19 },
+  /** Назва задачі (.cabinet-task-title: 14/500, 1.25) */
+  taskTitle: { fontFamily: families.sansMedium, fontSize: 14, lineHeight: 18 },
+  /** Тег категорії задачі (.cabinet-task-tag: 11/600, line-height 1) */
+  tag: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 13 },
+  /** Дата задачі (.cabinet-task-date: 12/400, line-height 1) */
+  taskDate: { fontFamily: families.sansRegular, fontSize: 12, lineHeight: 14 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },
