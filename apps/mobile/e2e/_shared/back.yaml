@@ -1,0 +1,19 @@
+# Leave a native stack screen: system Back on Android, swipe from the left edge on iOS
+# (Maestro has no Back there, and the swipe is what people use).
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - waitForAnimationToEnd
+      - swipe:
+          start: 0%, 50%
+          end: 90%, 50%
+          duration: 300
+      - waitForAnimationToEnd

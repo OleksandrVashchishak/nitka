@@ -89,6 +89,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
       onEdit && onDelete ? (
         <SwipeableRow
           testID={`guest-swipe-${guest.id}`}
+          rowBackground={cabinet.background}
           actions={[
             { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "neutral", onPress: () => onEdit(guest) },
             {

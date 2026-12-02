@@ -6,6 +6,7 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+    clearKeychain: true # iOS keeps the session in the Keychain after a reinstall
 - extendedWaitUntil:
     visible:
       id: "login-register"
@@ -19,6 +20,11 @@ appId: ${APP_ID}
     timeout: 5000
 - tapOn:
     id: "register-stage-EXPLORING"
+- scrollUntilVisible:
+    element:
+      id: "register-next"
+    direction: DOWN
+    visibilityPercentage: 100
 - tapOn:
     id: "register-next"
 # 2: basics; empty names keep us here
@@ -38,11 +44,22 @@ appId: ${APP_ID}
     id: "register-partner-name"
 - waitForAnimationToEnd
 - inputText: "Andrii"
-# date via the native dialog: confirm today's date
+# date: confirm today's date (Android system dialog, iOS calendar in a sheet)
 - tapOn:
     id: "register-date"
 - waitForAnimationToEnd
-- tapOn: "OK"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "OK"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "register-date-done"
+      - waitForAnimationToEnd
 - assertVisible:
     id: "register-date"
     text: '.*\d{2}\.\d{2}\.\d{4}'
@@ -58,8 +75,7 @@ appId: ${APP_ID}
     id: "register-email"
 - waitForAnimationToEnd
 - inputText: ${REG_EMAIL}
-- tapOn:
-    id: "register-password"
+- pressKey: Enter # "next": moves to the password, which iOS keeps under the keyboard
 - waitForAnimationToEnd
 - inputText: ${REG_PASSWORD}
 - pressKey: Enter

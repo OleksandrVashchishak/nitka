@@ -7,6 +7,7 @@ appId: ${APP_ID}
 ---
 - runFlow: ../_shared/login.yaml
 - openLink: fatastudio://smart-planning
+- runFlow: ../_shared/confirm-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: "smart-step-1"
@@ -14,9 +15,11 @@ appId: ${APP_ID}
 # step 1: what will be at the wedding
 - tapOn:
     id: "smart-flag-host"
-- assertVisible:
-    id: "smart-flag-host"
-    checked: true
+- runFlow:
+    file: ../_shared/assert-checked.yaml
+    env:
+      ID: "smart-flag-host"
+      INDEX: "0"
 - takeScreenshot: 2.3-step1
 - tapOn:
     id: "smart-next"
@@ -25,15 +28,19 @@ appId: ${APP_ID}
       id: "smart-step-2"
     timeout: 5000
 # step 2: the wedding date is set, so "picked the date" is done from the start
-- assertVisible:
-    id: "smart-done-pick_date"
-    checked: true
+- runFlow:
+    file: ../_shared/assert-checked.yaml
+    env:
+      ID: "smart-done-pick_date"
+      INDEX: "0"
 # block checkbox: partial -> all done
 - tapOn:
     id: "smart-block-basics"
-- assertVisible:
-    id: "smart-done-set_budget"
-    checked: true
+- runFlow:
+    file: ../_shared/assert-checked.yaml
+    env:
+      ID: "smart-done-set_budget"
+      INDEX: "0"
 # collapse and expand the block
 - tapOn:
     id: "smart-chevron-basics"
@@ -89,6 +96,7 @@ appId: ${APP_ID}
     timeout: 15000
 # a second run skips the tasks that already exist
 - openLink: fatastudio://smart-planning
+- runFlow: ../_shared/confirm-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: "smart-step-1"
@@ -112,11 +120,12 @@ appId: ${APP_ID}
     timeout: 5000
 # Android back closes the wizard (native stack)
 - openLink: fatastudio://smart-planning
+- runFlow: ../_shared/confirm-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: "smart-step-1"
     timeout: 15000
-- back
+- runFlow: ../_shared/back.yaml
 - waitForAnimationToEnd
 - assertNotVisible:
     id: "screen-smart-planning"

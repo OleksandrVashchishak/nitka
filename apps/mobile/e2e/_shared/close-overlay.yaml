@@ -1,0 +1,16 @@
+# Close a sheet (ours or the system share sheet): Back on Android, drag down on iOS.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          point: 50%, 12% # the dimmed area above the sheet
+      - waitForAnimationToEnd

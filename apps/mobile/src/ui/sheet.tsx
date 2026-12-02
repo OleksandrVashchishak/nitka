@@ -11,7 +11,7 @@ import {
   type BottomSheetFooterProps,
 } from "@gorhom/bottom-sheet";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { BackHandler, StyleSheet, View } from "react-native";
+import { BackHandler, Keyboard, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { cabinet, radii, spacing } from "@/theme";
@@ -74,6 +74,8 @@ export function Sheet({
 
   useEffect(() => {
     openRef.current = open;
+    // iOS не ховає клавіатуру сама: вона лишалась поверх шторки (вибір, календар дати).
+    if (open && Platform.OS === "ios") Keyboard.dismiss();
     if (!open) ref.current?.dismiss();
   }, [open]);
 
@@ -146,6 +148,9 @@ export function Sheet({
       // бо вкладена відрендерена всередині її вмісту.
       stackBehavior="push"
       onDismiss={dismissFor(session)}
+      // gorhom за замовчуванням ставить accessible: на iOS це робить шторку одним елементом,
+      // і VoiceOver (та Maestro) не бачить полів і кнопок усередині.
+      accessible={Platform.OS !== "ios"}
       topInset={insets.top}
       backdropComponent={renderBackdrop}
       footerComponent={footer ? renderFooter : undefined}

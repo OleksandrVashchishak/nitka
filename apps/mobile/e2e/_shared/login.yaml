@@ -4,6 +4,7 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+    clearKeychain: true # iOS keeps the session in the Keychain after a reinstall
 - extendedWaitUntil:
     visible:
       id: "login-email"
@@ -17,6 +18,7 @@ appId: ${APP_ID}
 # Submit from the keyboard (returnKeyType "go"). Not hideKeyboard: on Android it
 # presses Back and closes the app if the keyboard is already hidden.
 - pressKey: Enter
+- runFlow: dismiss-save-password.yaml
 - extendedWaitUntil:
     visible:
       id: "screen-overview"

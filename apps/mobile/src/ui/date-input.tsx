@@ -100,6 +100,7 @@ export function DateInput({ label, value, onChange, placeholder = "дд.мм.р�
             <Button
               tone="dark"
               fullWidth
+              testID={testID ? `${testID}-done` : undefined}
               onPress={() => {
                 commit(pending);
                 setSheetOpen(false);

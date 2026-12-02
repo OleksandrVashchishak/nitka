@@ -15,6 +15,7 @@ appId: ${APP_ID}
     visible:
       id: "checklist-add"
     timeout: 15000
+- waitForAnimationToEnd
 - takeScreenshot: 2.4-checklist
 # filters: only done tasks (3 in the seed), then reset
 - tapOn:
@@ -29,10 +30,11 @@ appId: ${APP_ID}
 - tapOn:
     id: "filters-apply"
 - waitForAnimationToEnd
-- assertVisible:
-    id: "checklist-task-check-.*"
-    index: 2
-    checked: true
+- runFlow:
+    file: ../_shared/assert-checked.yaml
+    env:
+      ID: "checklist-task-check-.*"
+      INDEX: "2"
 - assertNotVisible:
     id: "checklist-task-check-.*"
     index: 3

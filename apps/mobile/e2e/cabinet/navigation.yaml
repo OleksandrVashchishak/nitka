@@ -43,7 +43,7 @@ appId: ${APP_ID}
     timeout: 5000
 - assertNotVisible:
     id: "tab-more"
-- back
+- runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
       id: "screen-overview"
@@ -88,7 +88,7 @@ appId: ${APP_ID}
     timeout: 5000
 - assertNotVisible:
     id: "tab-more"
-- back
+- runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
       id: "screen-overview"
@@ -133,7 +133,7 @@ appId: ${APP_ID}
     timeout: 5000
 - assertNotVisible:
     id: "tab-more"
-- back
+- runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
       id: "screen-overview"
@@ -178,7 +178,7 @@ appId: ${APP_ID}
     timeout: 5000
 - assertNotVisible:
     id: "tab-more"
-- back
+- runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
       id: "screen-overview"
@@ -215,7 +215,7 @@ appId: ${APP_ID}
       id: "more-sheet"
     timeout: 5000
 - waitForAnimationToEnd
-- back
+- runFlow: ../_shared/close-overlay.yaml
 - extendedWaitUntil:
     visible:
       id: "screen-overview"

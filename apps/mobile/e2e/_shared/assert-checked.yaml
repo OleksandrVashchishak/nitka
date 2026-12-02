@@ -1,0 +1,20 @@
+# A checkbox is checked: env ID (regex) and INDEX. Android has the "checked" attribute; on iOS
+# Maestro always reports false and the state is in the value ("checkbox, checked").
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: ${ID}
+          index: ${INDEX}
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: ${ID}
+          index: ${INDEX}
+          text: "checkbox, checked"

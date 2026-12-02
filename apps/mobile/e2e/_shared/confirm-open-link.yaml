@@ -1,0 +1,10 @@
+# iOS asks 'Open in "fata.studio"?' after openLink (English simulator).
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true

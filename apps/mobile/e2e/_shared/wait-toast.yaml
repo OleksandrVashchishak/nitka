@@ -1,0 +1,7 @@
+# The toast (4.2 s) lies over the top rows and takes their taps.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    notVisible:
+      id: "toast-.*"
+    timeout: 10000

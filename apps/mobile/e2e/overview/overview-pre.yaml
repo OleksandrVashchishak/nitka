@@ -29,7 +29,7 @@ appId: ${APP_ID}
     visible:
       id: "screen-my-vendors"
     timeout: 5000
-- back
+- runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
       id: "overview-pre"
@@ -41,7 +41,7 @@ appId: ${APP_ID}
     notVisible:
       id: "overview-invite-send"
     timeout: 15000
-- back
+- runFlow: ../_shared/close-overlay.yaml
 - extendedWaitUntil:
     visible:
       id: "overview-invite-send"
@@ -64,7 +64,7 @@ appId: ${APP_ID}
     visible:
       id: "screen-day-plan"
     timeout: 5000
-- back
+- runFlow: ../_shared/back.yaml
 # dismissed banner stays hidden after a restart
 - scrollUntilVisible:
     element:

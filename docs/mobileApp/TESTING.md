@@ -72,6 +72,7 @@ npm run local:seed        # якщо тестовий акаунт не логі
 - **Флоу задач Огляду** (`e2e/overview/overview-tasks.yaml`, акаунт `upcoming@test.local`) видаляє одну задачу й міняє відповідального — після прогону `npm run local:seed`.
 - **Флоу реєстрації** (`e2e/auth/register.yaml`, `unverified-login.yaml`) створюють справжній акаунт: передавай унікальні ASCII `-e REG_EMAIL=e2e-reg-<мітка>@test.local -e REG_PASSWORD=...`, після прогону — `node apps/mobile/e2e/_tools/cleanup-accounts.cjs`. Через API не прибрати: локально увімкнене підтвердження email, тож новий акаунт не входить. Локальний API має справжній SMTP — лист надсилається (повільно, ~20 с), тому кроки, що чекають на відповідь з листом, мають таймаут 60 с.
 - Холодний старт dev build після `stopApp` — до ~20 с (бандл з Metro): після `launchApp` чекай 60 с.
+- **iOS у флоу:** `launchApp` з `clearState` — разом з `clearKeychain: true` (сесія живе в Keychain); замість `back` — `_shared/back.yaml` (свайп від краю) або `_shared/close-overlay.yaml` (шторка); прапорці — `_shared/assert-checked.yaml`; після `openLink` — `_shared/confirm-open-link.yaml`; тост лежить над верхніми рядками — `_shared/wait-toast.yaml`. Поле під клавіатурою не тиснути: `pressKey: Enter` переводить на наступне. Після появи списку — `waitForAnimationToEnd`.
 - Флоу пишуться з `appId: ${APP_ID}`, щоб не прив'язуватись до package id (до кроку 0.7 він тимчасовий: `com.anonymous.fatastudio`).
 - Запуск:
   ```bash

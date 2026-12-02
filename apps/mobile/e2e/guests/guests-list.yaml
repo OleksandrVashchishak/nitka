@@ -9,6 +9,7 @@ appId: ${APP_ID}
     visible:
       id: "guests-list"
     timeout: 15000
+- waitForAnimationToEnd
 - takeScreenshot: 1.5-guests-list
 # search
 - tapOn:

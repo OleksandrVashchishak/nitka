@@ -65,9 +65,15 @@ appId: ${APP_ID}
     visibilityPercentage: 80
 - tapOn:
     id: "guest-method-meet"
+- waitForAnimationToEnd
 - takeScreenshot: 1.6-guest-form
 - tapOn:
     id: "guest-form-save"
+- extendedWaitUntil: # the name is also in the form: wait until the sheet is gone
+    notVisible:
+      id: "guest-form"
+    timeout: 10000
+- waitForAnimationToEnd
 - extendedWaitUntil:
     visible:
       text: ${output.nameRe}
@@ -75,6 +81,7 @@ appId: ${APP_ID}
 - assertVisible:
     text: ${output.kidRe}
 - takeScreenshot: 1.6-guest-created
+- runFlow: ../_shared/wait-toast.yaml
 # side via row menu (top row = newest)
 - tapOn:
     id: "guest-menu-.*"
@@ -87,6 +94,7 @@ appId: ${APP_ID}
 - tapOn:
     id: "guest-actions-side-BRIDE"
 - waitForAnimationToEnd
+- runFlow: ../_shared/wait-toast.yaml
 # edit via swipe. Swipe starts on the row menu button (right edge; its label holds the guest
 # name): the name text is a sibling of the row in the Android hierarchy, and a swipe from
 # it is too short to open the actions.
@@ -113,6 +121,7 @@ appId: ${APP_ID}
     visible:
       text: ${output.editedRe}
     timeout: 15000
+- runFlow: ../_shared/wait-toast.yaml
 # delete both via swipe + confirm
 - swipe:
     from:
@@ -133,6 +142,7 @@ appId: ${APP_ID}
     notVisible:
       text: ${output.editedRe}
     timeout: 15000
+- runFlow: ../_shared/wait-toast.yaml
 - swipe:
     from:
       id: "guest-menu-.*"

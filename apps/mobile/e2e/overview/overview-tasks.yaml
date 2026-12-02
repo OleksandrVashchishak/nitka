@@ -19,13 +19,14 @@ appId: ${APP_ID}
     id: "overview-task-check-.*"
     index: 0
 - waitForAnimationToEnd
-- assertVisible:
-    id: "overview-task-check-.*"
-    index: 0
-    checked: true
+- runFlow:
+    file: ../_shared/assert-checked.yaml
+    env:
+      ID: "overview-task-check-.*"
+      INDEX: "0"
 - scrollUntilVisible:
     element:
-      text: "40%"
+      text: ".*40%.*" # iOS reads the readiness card as one element
     direction: UP
 - scrollUntilVisible:
     element:
@@ -36,10 +37,21 @@ appId: ${APP_ID}
     id: "overview-task-check-.*"
     index: 0
 - waitForAnimationToEnd
-- assertVisible:
-    id: "overview-task-check-.*"
-    index: 0
-    checked: false
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: "overview-task-check-.*"
+          index: 0
+          checked: false
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible: # none is checked (see _shared/assert-checked.yaml)
+          id: "overview-task-check-.*"
+          text: "checkbox, checked"
 # menu: assignee "both"
 - tapOn:
     id: "overview-task-menu-.*"
@@ -92,7 +104,7 @@ appId: ${APP_ID}
 # readiness: 3 of 9 now
 - scrollUntilVisible:
     element:
-      text: "3/9"
+      text: "3/9|.*33%.*"
     direction: UP
 - scrollUntilVisible:
     element:
