@@ -1,0 +1,171 @@
+# Розробка на Маку — `apps/mobile`
+
+Другий розробник працює на macOS. Він перевіряє апку на iOS (симулятор і справжній айфон) і паралельно робить окремі кроки плану. Решту кроків веде основна машина (Windows, Android-емулятор).
+
+Агенту на Маку: спершу цей файл, потім звичайний порядок з [README.md](README.md) («Як агенту почати сесію»). Усі правила з `DEV-RULES.md`, `TESTING.md` (зокрема «Економний режим») і `.claude/rules/mobile.md` діють і тут.
+
+---
+
+## 1. Хто що робить
+
+| Мак (iOS) | Основна машина (Windows, Android) |
+|---|---|
+| **M1.** Розгортання на Маку і перший iOS dev build у симуляторі (розділ 2–3) | **2.3** Розумне планування |
+| **M2.** Перевірка на айфоні всього, що стоїть `[~]` з поміткою «потрібна перевірка на айфоні»: 1.3 вхід, 1.4 каркас кабінету, 1.6 форма гостя, 2.1 реєстрація, 2.2 Огляд (2.2a–c) | **2.4** Завдання (той самий рядок задачі, меню відповідального й форма, що в 2.2c) |
+| **2.9** Підтримка й Відгуки — перший власний крок, щоб освоїти правила | **2.7** Сповіщення в апці |
+| **2.5** Бюджет | **2.10** Розділи поза першою версією |
+| **2.6** Налаштування (видалення акаунту — вимога Apple, експорт через «Поділитися») | **2.11** Полірування (після того, як обидві гілки злиті) |
+| **0.7** EAS і акаунти — коли власник вирішить bundle id і Apple Developer (`RELEASE.md`) | Android-частина **2.8** Пуші |
+| iOS-частина **2.8** Пуші (APNs, дозвіл, тап по пушу) | |
+
+Пізніше, у фазі 4, на Мак підходять окремі розділи **4.1 Мої підрядники** і **4.2 План дня**.
+
+Чому так: 2.3 → 2.4 тягнуть код, щойно написаний на основній машині (задачі на Огляді). 2.5, 2.6 і 2.9 від нього не залежать: свої екрани, свої веб-шари (`budget-api.ts`, `components/settings/*`, `contact-api.ts`), а форми й списки будуються за готовими патернами зрізу (`.claude/rules/mobile.md`).
+
+## 2. Розгортання на macOS
+
+Перевірено на Windows, на Маку — ні. Якщо щось не так, виправ інструкцію тут і запиши в Журнал.
+
+### 2.1 Інструменти
+
+| Що | Як |
+|---|---|
+| Xcode (свіжий з App Store) + iOS Simulator | після встановлення: `sudo xcode-select -s /Applications/Xcode.app` і `xcodebuild -runFirstLaunch` |
+| Command Line Tools | `xcode-select --install` |
+| Homebrew | https://brew.sh |
+| Node 22 (на основній машині v22.13.1) | `brew install node@22` або nvm |
+| CocoaPods | ставить Expo сам під час `expo run:ios`; якщо ні — `brew install cocoapods` |
+| Watchman (швидший Metro) | `brew install watchman` |
+| Postgres 16 | `brew install postgresql@16 && brew services start postgresql@16` (або Postgres.app) |
+| Maestro | `curl -Ls "https://get.maestro.mobile.dev" \| bash` |
+
+### 2.2 База даних
+
+`npm run local:db` уміє заходити в Postgres як `postgres/wedding`, `postgres/postgres` або `wedding/wedding`. У Homebrew-Postgres суперкористувач — твій macOS-логін, а не `postgres`, тому роль `wedding` створи один раз вручну:
+
+```bash
+psql postgres -c "CREATE ROLE wedding LOGIN PASSWORD 'wedding' SUPERUSER;"
+psql postgres -c "CREATE DATABASE wedding OWNER wedding;"
+```
+
+Далі `local:db` побачить роль `wedding` і пройде.
+
+### 2.3 Проєкт
+
+З кореня репозиторію:
+
+```bash
+git config core.hooksPath .githooks   # pre-commit хук запускає mobile:check
+npm run local:setup                   # .env для api і web
+npm run local:install                 # залежності (api з --include=dev)
+npm run local:db
+npm run local:migrate
+npm run local:seed                    # тестові акаунти, див. scripts/LOCAL.md
+npm run api                           # :3001, окремий термінал
+npm run web                           # :3000, окремий термінал
+npm run local:status
+```
+
+Тестові акаунти й паролі — `scripts/LOCAL.md`, «Тестові акаунти»: `couple@test.local` (весілля вже минуло) і `upcoming@test.local` (весілля попереду). У доки й код паролі не копіювати.
+
+### 2.4 Апка
+
+```bash
+npm install --prefix apps/mobile
+cp apps/mobile/.env.example apps/mobile/.env
+```
+
+У `apps/mobile/.env` для iOS-симулятора — `localhost`: симулятор ходить у мережу Мака, а `10.0.2.2` працює лише в Android-емуляторі.
+
+```
+EXPO_PUBLIC_API_URL=http://localhost:3001
+EXPO_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Для справжнього айфона в тій самій Wi-Fi — IP Мака (`ipconfig getifaddr en0`), наприклад `http://192.168.0.120:3001`. Змінив `.env` — перезапусти Metro з `--clear`.
+
+## 3. iOS dev build
+
+Expo Go не підходить (нативні бібліотеки), тільки dev build.
+
+**Bundle id.** В `app.config.ts` для iOS його ще немає: справжній погоджує власник на кроці 0.7, і змінити його після релізу неможливо. Для локальної збірки додай тимчасовий, такий самий, як Android `package`:
+
+```ts
+ios: {
+  icon: "./assets/expo.icon",
+  // Тимчасовий id, справжній погоджуємо на кроці 0.7 (змінити після релізу неможливо).
+  bundleIdentifier: "com.anonymous.fatastudio",
+},
+```
+
+Це перша правка кроку M1, окремий коміт `mobile: M1 тимчасовий bundle id для iOS`.
+
+**Симулятор:**
+
+```bash
+cd apps/mobile
+npx expo run:ios            # prebuild + pod install + Xcode-збірка + встановлення в симулятор
+npx expo start              # далі щодня тільки Metro
+```
+
+Перезбирати (`expo run:ios`) треба лише після змін нативної частини: нова бібліотека з нативним кодом, плагіни в `app.config.ts`, оновлення SDK. Папка `apps/mobile/ios` генерується, руками її не правити.
+
+**Справжній айфон без платного акаунта.** `npx expo run:ios --device`, айфон підключено кабелем. Xcode попросить Apple ID: підійде безкоштовний (Personal Team), але профіль живе 7 днів, далі збірку треба повторити. На айфоні: Налаштування → Конфіденційність і безпека → Режим розробника. Платний Apple Developer і EAS (`eas build --profile development --platform ios`) потрібні вже для кроку 0.7 і TestFlight (`RELEASE.md`).
+
+**Скриншот симулятора** (агент читає його як картинку):
+
+```bash
+xcrun simctl io booted screenshot apps/mobile/.screenshots/<крок>-<екран>.png
+```
+
+**Maestro на iOS** працює лише із симулятором, не з айфоном:
+
+```bash
+maestro test --test-output-dir apps/mobile/.screenshots \
+  -e APP_ID=com.anonymous.fatastudio -e TEST_EMAIL=... -e TEST_PASSWORD=... \
+  apps/mobile/e2e/overview/overview-pre.yaml
+```
+
+Флоу писалися під Android: якщо крок на iOS поводиться інакше (клавіатура, `back`, системні шторки), зроби флоу сумісним з обома платформами або винеси відмінність у `runFlow` з умовою `platform`. Правила з `TESTING.md` (без кирилиці у флоу, `testID`, унікальні цифрові мітки) лишаються.
+
+## 4. Перевірка на айфоні (крок M2)
+
+Для кожного кроку зі списку в розділі 1 пройди те, що записано в Журналі `PLAN.md` після «потрібна перевірка на айфоні», плюс загальний список з `TESTING.md`, розділ 6. Результат — коротко в Журнал:
+
+- усе добре → постав кроку `[x]` і напиши «iOS перевірено на <модель>, iOS <версія>»;
+- знайшов проблему → виправ у межах того кроку (окремий коміт `mobile: <крок> iOS: <що>`), або, якщо це велике, — у «Відкриті питання».
+
+Скриншоти iOS порівнюй з адаптивом вебу на 375, так само як Android.
+
+## 5. Як працювати разом
+
+**Гілки.** Кожна машина працює у своїй гілці й зливає готовий крок у `main`:
+
+```bash
+git switch -c mac/2.9-support      # Мак
+# ... крок, коміти mobile: 2.9 ...
+git fetch && git rebase origin/main
+git switch main && git merge --ff-only mac/2.9-support && git push
+```
+
+Основна машина робить так само (`win/<крок>`). Перед новим кроком — `git pull` у `main`. Пушить і зливати в `main` — тільки зі згоди власника (Render деплоїть з `main` веб і API).
+
+**Спільні файли — де будуть конфлікти:**
+
+| Файл | Правило |
+|---|---|
+| `docs/mobileApp/PLAN.md` | статус свого кроку й свій рядок у Журналі; Журнал лише дописувати в кінець |
+| `docs/mobileApp/DESIGN-SYSTEM.md` | нові рядки каталогу — лише в кінець своєї таблиці |
+| `src/theme/colors.ts`, `typography.ts`, `motion.ts` | нові токени лише дописувати в кінець об'єкта, наявні не перейменовувати й не міняти |
+| `src/ui/*`, `src/components/cabinet/*` (спільні примітиви) | новий проп — можна, сумісно; змінити поведінку чи вигляд наявного — тільки після домовленості з іншою машиною (через власника) |
+| `src/app/**/_layout.tsx`, `cabinet-nav.ts` | маршрут свого розділу вже є заглушкою — заміни лише її (`src/app/(cabinet)/...`), layout не чіпай |
+| `apps/web/src/lib/*` | веб-шари спільні з вебом і мобілкою; міняти тільки сумісно, хук проганяє `mobile:check` |
+| `apps/api/prisma/seed.ts` | нові демо-дані — окремою функцією, наявні не міняти |
+
+**Перевірка чужої платформи.** Свої екрани Мак перевіряє на iOS. Android-регресію всіх флоу проганяє основна машина в кінці фази (`TESTING.md`, «Економний режим»), так само Мак — iOS-регресію.
+
+## 6. Що лишається за власником
+
+- Bundle id / package і Apple Developer (`RELEASE.md`, «Що лишилось для кроку 0.7»).
+- Згода на злиття в `main` і пуш.
+- Відкриті питання з `PLAN.md`.
