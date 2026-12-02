@@ -84,6 +84,16 @@ export const cabinet = {
   tagOrangeText: "#8a4f22",
   tagGray: "#f3f3f3",
   tagGrayText: "#666666",
+  // Розумне планування (.smart-plan-* у cabinet.scss)
+  planStepIdle: "#e8e8e8", // .smart-plan-step-dot
+  planStepLabel: "#a0a0a0", // .smart-plan-step-label
+  planStepLine: "#d4d4d4", // .smart-plan-step-line
+  planOption: "#5a5a5a", // .smart-plan-option (не обрано)
+  planDivider: "#efefef", // .smart-plan-option-list--gap, border-top рядка плану
+  planIcon: "#7a7072", // .smart-plan-chevron, .smart-plan-trash
+  planUrgent: "#fde8e6", // .smart-plan-urgent: фон
+  planUrgentText: "#c0392b", // .smart-plan-urgent: текст
+  planCardShadow: "0px 4px 20px 0px rgba(0, 0, 0, 0.04)", // .smart-plan-card (#0000000a)
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

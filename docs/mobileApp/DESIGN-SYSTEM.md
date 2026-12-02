@@ -158,3 +158,9 @@
 | `src/lib/haptics.ts` | — | 1.5 | мапа haptics з розділу 5 |
 | `src/components/app/update-hint.tsx` `UpdateHint` | — (тільки апка) | 0.6 / 1.1 | підказка про нову версію |
 | `src/screens/update/update-required-screen.tsx` | — (тільки апка) | 0.6 / 1.1 | блокувальний екран оновлення; кнопка тимчасово своя, до `Button` (1.3) |
+| `src/screens/smart-planning/smart-planning-screen.tsx` | оверлей `SmartPlanningWizard` у `couple-checklist-page.tsx` | 2.3 | екран native stack `/smart-planning` (`DECISIONS.md` №11): лоадер, помилка, візард; «назад» — на Завдання |
+| `src/components/smart-planning/smart-planning-wizard.tsx` | `smart-planning-wizard.tsx` (≤767px) | 2.3 | 3 кроки, перехід кроку — fade + зсув справа (`.motion-step`), закріплений низ; правила плану — `@/lib/smart-planning` |
+| `src/components/smart-planning/plan-ui.tsx` | `.smart-plan-stepper`, `-option`, `-group`, `-card` | 2.3 | `PlanStepper`, `PlanCard`, `PlanOption` (уся строка — чекбокс), `PlanBlock` (чекбокс блоку + шеврон), `PlanResultCard` (кошик) |
+| `src/components/smart-planning/plan-check-mark.tsx` `PlanCheckMark` | `components/ui/checkbox.tsx` (`indeterminate`) | 2.3 | лише квадрат чекбокса, з рискою часткового вибору; кандидат у `src/ui/checkbox.tsx` після погодження |
+| `src/components/smart-planning/smart-plan.ts`, `use-smart-plan-submit.ts` | логіка в `smart-planning-wizard.tsx`, `onSmartPlanComplete` | 2.3 | блоки кроку 2, дати, тіло запиту, стартова задача (тести); збереження в кеш весілля + прапорці |
+| `src/icons/smart-plan-icons.tsx` | іконки з `smart-planning-wizard.tsx` | 2.3 | `PlanBackIcon`, `PlanChevronIcon`, `PlanTrashIcon`, `PlanStepDoneIcon` |

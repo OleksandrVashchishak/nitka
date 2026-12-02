@@ -1,0 +1,122 @@
+# Step 2.3: smart planning wizard, with the second seeded account (wedding in the future):
+# -e TEST_EMAIL=<upcoming account> (scripts/LOCAL.md). The flow adds the plan to the tasks,
+# so run `npm run local:seed` afterwards. No Cyrillic in flows.
+# Entry from the overview shows only before anything is started (not in the seed), so the
+# flow opens the wizard by deep link; the overview link pushes the same screen.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- openLink: fatastudio://smart-planning
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-1"
+    timeout: 15000
+# step 1: what will be at the wedding
+- tapOn:
+    id: "smart-flag-host"
+- assertVisible:
+    id: "smart-flag-host"
+    checked: true
+- takeScreenshot: 2.3-step1
+- tapOn:
+    id: "smart-next"
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-2"
+    timeout: 5000
+# step 2: the wedding date is set, so "picked the date" is done from the start
+- assertVisible:
+    id: "smart-done-pick_date"
+    checked: true
+# block checkbox: partial -> all done
+- tapOn:
+    id: "smart-block-basics"
+- assertVisible:
+    id: "smart-done-set_budget"
+    checked: true
+# collapse and expand the block
+- tapOn:
+    id: "smart-chevron-basics"
+- assertNotVisible:
+    id: "smart-done-set_budget"
+- tapOn:
+    id: "smart-chevron-basics"
+- assertVisible:
+    id: "smart-done-set_budget"
+- takeScreenshot: 2.3-step2
+- tapOn:
+    id: "smart-next"
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-3"
+    timeout: 5000
+# step 3: the host flag adds its tasks, done ones are filtered out
+- assertVisible:
+    id: "smart-task-host_book"
+- assertNotVisible:
+    id: "smart-task-set_budget"
+- takeScreenshot: 2.3-step3
+# remove one task from the plan
+- scrollUntilVisible:
+    element:
+      id: "smart-trash-photographer"
+    direction: DOWN
+- tapOn:
+    id: "smart-trash-photographer"
+- assertNotVisible:
+    id: "smart-task-photographer"
+# back and forth keeps the answers
+- tapOn:
+    id: "smart-back"
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-2"
+    timeout: 5000
+- tapOn:
+    id: "smart-next"
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-3"
+    timeout: 5000
+- assertNotVisible:
+    id: "smart-task-photographer"
+# save: the wizard closes onto the tasks tab
+- tapOn:
+    id: "smart-submit"
+- extendedWaitUntil:
+    visible:
+      id: "screen-checklist"
+    timeout: 15000
+# a second run skips the tasks that already exist
+- openLink: fatastudio://smart-planning
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-1"
+    timeout: 15000
+- tapOn:
+    id: "smart-flag-host"
+- tapOn:
+    id: "smart-next"
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-2"
+    timeout: 5000
+- assertNotVisible:
+    id: "smart-done-host_book"
+# "back to tasks" lands on the tasks tab even when another tab is underneath
+- tapOn:
+    id: "smart-close"
+- extendedWaitUntil:
+    visible:
+      id: "screen-checklist"
+    timeout: 5000
+# Android back closes the wizard (native stack)
+- openLink: fatastudio://smart-planning
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-1"
+    timeout: 15000
+- back
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "screen-smart-planning"

@@ -123,7 +123,9 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
           testID="overview-smart-planning"
           onPress={() => {
             onStartSmartPlanning();
-            router.navigate({ pathname: "/checklist", params: { smart: "1" } });
+            // /checklist?smart=1 у вебі: візард над Завданнями, «назад» веде на Завдання
+            router.navigate("/checklist");
+            router.push("/smart-planning");
           }}
         >
           Розпочати розумне планування

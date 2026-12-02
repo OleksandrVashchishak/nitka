@@ -154,12 +154,15 @@ export function sortByDue(tasks: PlanTask[]): PlanTask[] {
 
 // ───────── Тексти
 
-const ukPlural = new Intl.PluralRules("uk");
-
-/** 1 / 2–4 → «завдання», 0 / 5–20 / 11–14 → «завдань». */
+/**
+ * 1 / 2–4 → «завдання», 0 / 5–20 / 11–14 → «завдань».
+ * Без Intl.PluralRules: його немає в Hermes мобільної апки, а файл спільний.
+ */
 export function pluralTasks(n: number) {
-  const form = ukPlural.select(n);
-  return form === "one" || form === "few" ? "завдання" : "завдань";
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  const oneOrFew = mod10 >= 1 && mod10 <= 4 && !(mod100 >= 11 && mod100 <= 14);
+  return oneOrFew ? "завдання" : "завдань";
 }
 
 // ───────── Збереження у вкладку «Завдання»

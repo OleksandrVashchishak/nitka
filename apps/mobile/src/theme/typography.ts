@@ -120,6 +120,12 @@ export const typography = {
   buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
   buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },
   buttonL: { fontFamily: families.akzidenzMediumItalic, fontSize: 16, lineHeight: 16 },
+  /** Розумне планування: пункт вибору (.smart-plan-option: 15/400, 1.5) */
+  planOption: { fontFamily: families.sansRegular, fontSize: 15, lineHeight: 22 },
+  /** Розумне планування: назва блоку кроку 2 (.smart-plan-group-head: display 500 italic 18, 1.5) */
+  planGroup: { fontFamily: families.akzidenzMediumItalic, fontSize: 18, lineHeight: 27 },
+  /** Розумне планування: підпис кроку (.smart-plan-step-label: 12/500, line-height 1) */
+  planStep: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;

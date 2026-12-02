@@ -13,6 +13,8 @@ export default function CabinetLayout() {
       {MORE_LINKS.map((item) => (
         <Stack.Screen key={item.label} name={String(item.href).slice(1)} />
       ))}
+      {/* Розумне планування (2.3): у вебі — оверлей над Завданнями, тут — екран стека */}
+      <Stack.Screen name="smart-planning" />
     </Stack>
   );
 }
