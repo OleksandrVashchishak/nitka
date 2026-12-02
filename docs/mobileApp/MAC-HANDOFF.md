@@ -24,19 +24,21 @@
 
 ## 2. Розгортання на macOS
 
-Перевірено на Windows, на Маку — ні. Якщо щось не так, виправ інструкцію тут і запиши в Журнал.
+Розділ 2 і збірку для симулятора з розділу 3 перевірено на Маку 2026-12-02 (M1 Pro, macOS 27.2.1, Xcode 27.2, iPhone 17 / iOS 27.2); справжній айфон — ще ні (M2). Якщо щось не так, виправ інструкцію тут і запиши в Журнал.
 
 ### 2.1 Інструменти
 
 | Що | Як |
 |---|---|
-| Xcode (свіжий з App Store) + iOS Simulator | після встановлення: `sudo xcode-select -s /Applications/Xcode.app` і `xcodebuild -runFirstLaunch` |
+| Xcode (свіжий з App Store) + iOS Simulator | у грудні 2026 App Store вимагає macOS 26.6+ (інакше «can't be installed»), тож спершу онови систему; після встановлення: `sudo xcode-select -s /Applications/Xcode.app` і `xcodebuild -runFirstLaunch` |
 | Command Line Tools | `xcode-select --install` |
 | Homebrew | https://brew.sh |
-| Node 22 (на основній машині v22.13.1) | `brew install node@22` або nvm |
+| Node 22 (на основній машині v22.13.1) | `brew install node@22` або nvm. Якщо вже стоїть інший `node` з Homebrew: встановлення пакетів може оновити спільні бібліотеки (simdjson, icu4c), і старий Node перестане запускатися. Тоді `brew unlink node && brew link --overwrite node@22` |
 | CocoaPods | ставить Expo сам під час `expo run:ios`; якщо ні — `brew install cocoapods` |
 | Watchman (швидший Metro) | `brew install watchman` |
 | Postgres 16 | `brew install postgresql@16 && brew services start postgresql@16` (або Postgres.app) |
+| iOS Simulator (якщо `xcrun simctl list runtimes` порожній) | `xcodebuild -downloadPlatform iOS`, кілька ГБ. Потрібен звичайний Wi-Fi: через точку доступу телефона завантаження стояло на «Preparing to download». Після «Done» може початися другий варіант тієї ж версії (ще 8 ГБ): якщо `xcrun simctl list runtimes` уже показує iOS, його можна зупинити |
+| Java 17 (потрібна Maestro) | `brew install openjdk@17`, перед запуском Maestro: `export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home PATH=/opt/homebrew/opt/openjdk@17/bin:$PATH` |
 | Maestro | `curl -Ls "https://get.maestro.mobile.dev" \| bash` |
 
 ### 2.2 Доступ до GitHub і клон
@@ -104,6 +106,17 @@ npm run web                           # :3000, окремий термінал
 npm run local:status
 ```
 
+**Увага, macOS: одразу після `local:install` (і після кожного `npm install` в `apps/api`) відновити Prisma й Nest CLI, до `local:migrate` і `npm run api`.** Postinstall `apps/api/scripts/install-prisma-shim.cjs` пише файл у `node_modules/.bin/prisma` і `.bin/nest`. На macOS це символічні посилання, тож перезаписується сам CLI, і `prisma generate` запускає себе нескінченно (тисячі процесів). Скрипт не змінювали: він потрібен для Render, рішення за власником. Обхід (репозиторій не змінюється):
+
+```bash
+cd apps/api
+rm -rf node_modules/prisma node_modules/@nestjs/cli node_modules/.bin/prisma* node_modules/.bin/nest*
+npm install --include=dev --ignore-scripts
+head -c 100 node_modules/prisma/build/index.js   # не має бути require(".../prisma-shim.cjs")
+```
+
+`npm run api` перезбирає `apps/api/dist`, який лежить у git, тому `git status` показує там багато змін. Їх не комітити (`git add` лише конкретних шляхів).
+
 Тестові акаунти й паролі — `scripts/LOCAL.md`, «Тестові акаунти»: `couple@test.local` (весілля вже минуло) і `upcoming@test.local` (весілля попереду). У доки й код паролі не копіювати.
 
 ### 2.5 Апка
@@ -148,6 +161,8 @@ npx expo start              # далі щодня тільки Metro
 
 Перезбирати (`expo run:ios`) треба лише після змін нативної частини: нова бібліотека з нативним кодом, плагіни в `app.config.ts`, оновлення SDK. Папка `apps/mobile/ios` генерується, руками її не правити.
 
+Якщо після «Build Succeeded» `expo run:ios` падає на `osascript … System Events`, термінал (чи агент) не має дозволу macOS на автоматизацію. Апка вже встановлена: запусти `npx expo start --dev-client` і відкрий її в симуляторі.
+
 **Справжній айфон без платного акаунта.** `npx expo run:ios --device`, айфон підключено кабелем. Xcode попросить Apple ID: підійде безкоштовний (Personal Team), але профіль живе 7 днів, далі збірку треба повторити. На айфоні: Налаштування → Конфіденційність і безпека → Режим розробника. Платний Apple Developer і EAS (`eas build --profile development --platform ios`) потрібні вже для кроку 0.7 і TestFlight (`RELEASE.md`).
 
 **Скриншот симулятора** (агент читає його як картинку):
@@ -164,7 +179,7 @@ maestro test --test-output-dir apps/mobile/.screenshots \
   apps/mobile/e2e/overview/overview-pre.yaml
 ```
 
-Флоу писалися під Android: якщо крок на iOS поводиться інакше (клавіатура, `back`, системні шторки), зроби флоу сумісним з обома платформами або винеси відмінність у `runFlow` з умовою `platform`. Правила з `TESTING.md` (без кирилиці у флоу, `testID`, унікальні цифрові мітки) лишаються.
+Флоу писалися під Android: якщо крок на iOS поводиться інакше (клавіатура, `back`, системні шторки), зроби флоу сумісним з обома платформами (приклад: після входу iOS показує системне вікно «Save Password?», яке перекриває екран) або винеси відмінність у `runFlow` з умовою `platform`. Правила з `TESTING.md` (без кирилиці у флоу, `testID`, унікальні цифрові мітки) лишаються.
 
 ## 4. Перевірка на айфоні (крок M2)
 
