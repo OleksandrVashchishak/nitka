@@ -24,16 +24,16 @@
 
 ## 2. Розгортання на macOS
 
-Перевірено на Windows, на Маку — ні. Якщо щось не так, виправ інструкцію тут і запиши в Журнал.
+База, API і веб (2.1–2.4) перевірено на Маку 2026-12-02 (M1 Pro, macOS 26.3.1); апку (2.5) і розділ 3 — ще ні. Якщо щось не так, виправ інструкцію тут і запиши в Журнал.
 
 ### 2.1 Інструменти
 
 | Що | Як |
 |---|---|
-| Xcode (свіжий з App Store) + iOS Simulator | після встановлення: `sudo xcode-select -s /Applications/Xcode.app` і `xcodebuild -runFirstLaunch` |
+| Xcode (свіжий з App Store) + iOS Simulator | у грудні 2026 App Store вимагає macOS 26.6+ (інакше «can't be installed»), тож спершу онови систему; після встановлення: `sudo xcode-select -s /Applications/Xcode.app` і `xcodebuild -runFirstLaunch` |
 | Command Line Tools | `xcode-select --install` |
 | Homebrew | https://brew.sh |
-| Node 22 (на основній машині v22.13.1) | `brew install node@22` або nvm |
+| Node 22 (на основній машині v22.13.1) | `brew install node@22` або nvm. Якщо вже стоїть інший `node` з Homebrew: встановлення пакетів може оновити спільні бібліотеки (simdjson, icu4c), і старий Node перестане запускатися. Тоді `brew unlink node && brew link --overwrite node@22` |
 | CocoaPods | ставить Expo сам під час `expo run:ios`; якщо ні — `brew install cocoapods` |
 | Watchman (швидший Metro) | `brew install watchman` |
 | Postgres 16 | `brew install postgresql@16 && brew services start postgresql@16` (або Postgres.app) |
@@ -103,6 +103,17 @@ npm run api                           # :3001, окремий термінал
 npm run web                           # :3000, окремий термінал
 npm run local:status
 ```
+
+**Увага, macOS: одразу після `local:install` (і після кожного `npm install` в `apps/api`) відновити Prisma й Nest CLI, до `local:migrate` і `npm run api`.** Postinstall `apps/api/scripts/install-prisma-shim.cjs` пише файл у `node_modules/.bin/prisma` і `.bin/nest`. На macOS це символічні посилання, тож перезаписується сам CLI, і `prisma generate` запускає себе нескінченно (тисячі процесів). Скрипт не змінювали: він потрібен для Render, рішення за власником. Обхід (репозиторій не змінюється):
+
+```bash
+cd apps/api
+rm -rf node_modules/prisma node_modules/@nestjs/cli node_modules/.bin/prisma* node_modules/.bin/nest*
+npm install --include=dev --ignore-scripts
+head -c 100 node_modules/prisma/build/index.js   # не має бути require(".../prisma-shim.cjs")
+```
+
+`npm run api` перезбирає `apps/api/dist`, який лежить у git, тому `git status` показує там багато змін. Їх не комітити (`git add` лише конкретних шляхів).
 
 Тестові акаунти й паролі — `scripts/LOCAL.md`, «Тестові акаунти»: `couple@test.local` (весілля вже минуло) і `upcoming@test.local` (весілля попереду). У доки й код паролі не копіювати.
 
