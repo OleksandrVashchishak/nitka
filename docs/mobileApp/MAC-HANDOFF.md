@@ -39,7 +39,34 @@
 | Postgres 16 | `brew install postgresql@16 && brew services start postgresql@16` (або Postgres.app) |
 | Maestro | `curl -Ls "https://get.maestro.mobile.dev" \| bash` |
 
-### 2.2 База даних
+### 2.2 Доступ до GitHub і клон
+
+Репозиторій приватний: `github.com/OleksandrVashchishak/nitka`.
+
+1. **Доступ.** Власник додає GitHub-акаунт розробника: репозиторій → Settings → Collaborators → Add people. Розробник приймає запрошення з листа або на github.com/notifications. Без цього клон не пройде (`Repository not found`).
+2. **Вхід з Мака — через GitHub CLI (HTTPS), рекомендовано.** SSH-ключі не потрібні:
+   ```bash
+   brew install gh
+   gh auth login        # GitHub.com → HTTPS → Yes (authenticate Git) → Login with a web browser
+   gh auth status       # має показати «Logged in to github.com»
+   ```
+   `gh` сам налаштує git, і `git pull` / `git push` працюватимуть без пароля.
+3. **Ім'я й пошта для комітів** (свої, не власника):
+   ```bash
+   git config --global user.name "Ім'я Прізвище"
+   git config --global user.email "пошта@з-github"
+   ```
+4. **Клон:**
+   ```bash
+   mkdir -p ~/Projects && cd ~/Projects
+   gh repo clone OleksandrVashchishak/nitka wedding
+   cd wedding
+   git config core.hooksPath .githooks
+   ```
+
+**Якщо все ж SSH** (замість п. 2): `ssh-keygen -t ed25519 -C "пошта"` (Enter на всі питання), `pbcopy < ~/.ssh/id_ed25519.pub`, вставити ключ на github.com → Settings → SSH and GPG keys → New SSH key, перевірити `ssh -T git@github.com`, клонувати `git clone git@github.com:OleksandrVashchishak/nitka.git wedding`.
+
+### 2.3 База даних
 
 `npm run local:db` уміє заходити в Postgres як `postgres/wedding`, `postgres/postgres` або `wedding/wedding`. У Homebrew-Postgres суперкористувач — твій macOS-логін, а не `postgres`, тому роль `wedding` створи один раз вручну:
 
@@ -50,12 +77,11 @@ psql postgres -c "CREATE DATABASE wedding OWNER wedding;"
 
 Далі `local:db` побачить роль `wedding` і пройде.
 
-### 2.3 Проєкт
+### 2.4 Проєкт
 
-З кореня репозиторію:
+З кореня репозиторію (хук `core.hooksPath` уже ввімкнено в 2.2):
 
 ```bash
-git config core.hooksPath .githooks   # pre-commit хук запускає mobile:check
 npm run local:setup                   # .env для api і web
 npm run local:install                 # залежності (api з --include=dev)
 npm run local:db
@@ -68,7 +94,7 @@ npm run local:status
 
 Тестові акаунти й паролі — `scripts/LOCAL.md`, «Тестові акаунти»: `couple@test.local` (весілля вже минуло) і `upcoming@test.local` (весілля попереду). У доки й код паролі не копіювати.
 
-### 2.4 Апка
+### 2.5 Апка
 
 ```bash
 npm install --prefix apps/mobile
