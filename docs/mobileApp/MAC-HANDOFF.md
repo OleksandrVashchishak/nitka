@@ -37,6 +37,8 @@
 | CocoaPods | ставить Expo сам під час `expo run:ios`; якщо ні — `brew install cocoapods` |
 | Watchman (швидший Metro) | `brew install watchman` |
 | Postgres 16 | `brew install postgresql@16 && brew services start postgresql@16` (або Postgres.app) |
+| iOS Simulator (якщо `xcrun simctl list runtimes` порожній) | `xcodebuild -downloadPlatform iOS`, кілька ГБ. Потрібен звичайний Wi-Fi: через точку доступу телефона завантаження стояло на «Preparing to download» |
+| Java 17 (потрібна Maestro) | `brew install openjdk@17`, перед запуском Maestro: `export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home PATH=/opt/homebrew/opt/openjdk@17/bin:$PATH` |
 | Maestro | `curl -Ls "https://get.maestro.mobile.dev" \| bash` |
 
 ### 2.2 Доступ до GitHub і клон
