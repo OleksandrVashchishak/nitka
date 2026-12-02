@@ -64,6 +64,18 @@
    git config core.hooksPath .githooks
    ```
 
+**Якщо доступу немає — агент не чекає й не повторює, а каже людині, що зробити.** Команди з інтерактивним входом (`gh auth login`, `git push` без входу) агентом не запускаються у фоні: вони чекають введення й «висять». Перед клоном агент перевіряє `gh auth status`, а кожну мережеву git-команду запускає з тайм-аутом. Що бачимо → що каже людині:
+
+| Симптом | Причина | Що сказати людині |
+|---|---|---|
+| `gh auth status` → «You are not logged into any GitHub hosts» | не виконано вхід | «Відкрий Термінал, встав `gh auth login`, обери GitHub.com → HTTPS → Yes → Login with a web browser, введи код у браузері й увійди у свій GitHub. Напиши, коли готово» |
+| `Repository not found` / `Could not resolve to a Repository` при клоні | акаунт не доданий у репозиторій або запрошення не прийняте | «Попроси власника додати твій GitHub-логін <логін з `gh api user -q .login`> у Collaborators, потім прийми запрошення на github.com/notifications» |
+| `Permission denied (publickey)` | клон через SSH без ключа | клонувати через `gh repo clone` (HTTPS) або налаштувати SSH нижче |
+| `remote: Permission to … denied` при `git push` | доступ лише на читання | «Попроси власника дати права Write у Collaborators» |
+| команда не відповідає понад хвилину | чекає логін / пароль | перервати, перевірити `gh auth status`, далі як у першому рядку |
+
+Поки доступу немає, агент робить те, що від GitHub не залежить: встановлює інструменти (розділ 2.1), Postgres, Xcode.
+
 **Якщо все ж SSH** (замість п. 2): `ssh-keygen -t ed25519 -C "пошта"` (Enter на всі питання), `pbcopy < ~/.ssh/id_ed25519.pub`, вставити ключ на github.com → Settings → SSH and GPG keys → New SSH key, перевірити `ssh -T git@github.com`, клонувати `git clone git@github.com:OleksandrVashchishak/nitka.git wedding`.
 
 ### 2.3 База даних
