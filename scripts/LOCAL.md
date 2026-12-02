@@ -144,6 +144,9 @@ npm run mobile:check               # tsc + lint + jest мобілки + vitest �
 - Змінив `metro.config.js` / `babel.config.js` — запускай Metro з очищеним кешем: `npm run start --prefix apps/mobile -- --clear` (у `.claude/launch.json` це «mobile-clear»).
 - Папка `apps/mobile/android` генерується і лежить у `.gitignore`.
 - Якщо апка в емуляторі не бачить Metro: `adb reverse tcp:8081 tcp:8081`.
+- «Unable to load script», хоча Metro працює: dev build пам'ятає IP Metro з мережі, де його збирали (після зміни Wi-Fi адреса стара). Без перезбірки: `adb shell "run-as com.anonymous.fatastudio sh -c 'mkdir -p shared_prefs; echo \"<map><string name=\\\"debug_http_host\\\">localhost:8081</string></map>\" > shared_prefs/com.anonymous.fatastudio_preferences.xml'"` (з Git Bash — з `MSYS_NO_PATHCONV=1`). Maestro з `clearState` це стирає — тоді `npm run mobile:android`.
+- Перший бандл після старту Metro збирається ~45 с, і апка може не дочекатися: прогрій його (`curl "http://localhost:8081/node_modules/expo-router/entry.bundle?platform=android&dev=true"`) або натисни Reload.
+- Емулятор падає одразу після завантаження (код 5, «Change of GLES renderer detected»): запускай з `-gpu host`. `swiftshader_indirect` працює, але так повільно, що System UI зависає.
 - Не відкривай `localhost:8081` у браузері: веб-платформа вимкнена (`platforms` в `app.json`).
 - Maestro-флоу апки беруть `appId` зі змінної: `maestro test -e APP_ID=com.anonymous.fatastudio apps/mobile/e2e`. Тимчасовий package id, справжній з'явиться на кроці 0.7.
 

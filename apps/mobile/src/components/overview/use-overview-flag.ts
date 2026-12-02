@@ -2,11 +2,12 @@
 // «розумне планування розпочато». У вебі — localStorage з тими самими назвами ключів
 // (couple-overview.tsx: inviteDismissKey, smartPlanningKey), тут — сховище апки.
 // «smart-plan-done» — план складено (smartPlanDoneKey у вебі): ховає банер розумного планування на Завданнях.
+// «smart-banner-dismissed» — банер розумного планування на Завданнях закрито хрестиком (smartBannerKey).
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 import { getItem, setItem } from "@/lib/storage";
 
-export type OverviewFlag = "invite-dismissed" | "smart-planning" | "smart-plan-done";
+export type OverviewFlag = "invite-dismissed" | "smart-planning" | "smart-plan-done" | "smart-banner-dismissed";
 
 /** Увімкнути прапорець поза компонентом, що його читає (кінець розумного планування). */
 export function enableOverviewFlag(queryClient: QueryClient, flag: OverviewFlag, weddingId: string) {

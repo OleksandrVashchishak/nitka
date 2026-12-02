@@ -1,0 +1,187 @@
+// Фільтри, сортування, лічильники й тіла запитів списку Завдань — як у couple-checklist-page.tsx
+// (там ця логіка всередині компонента, тому тут переписана). Чисті функції; дати — у UTC, як у вебі.
+import { taskAssignee, taskEditBody, type TaskEditForm } from "@/components/overview/overview-tasks";
+import type { TaskCreateBody, TaskUpdateBody } from "@/components/overview/use-task-mutations";
+import {
+  CABINET_CATEGORIES,
+  cabinetCategoryToSlug,
+  resolveCabinetCategory,
+  type CabinetCategoryId,
+} from "@/lib/cabinet-categories";
+import type { TaskAssignee, WeddingTask } from "@/lib/dashboard-api";
+import { matchesSearch } from "@/lib/list-search";
+
+export type StatusFilter = "all" | "open" | "done";
+export type TypeFilter = "all" | CabinetCategoryId;
+/** На мобілці у шторці лише «Всі / Прострочені / Цього тижня». */
+export type DueFilter = "all" | "overdue" | "week";
+export type SortMode = "urgent" | "date" | "alpha" | "recent";
+
+export type ChecklistFilters = { status: StatusFilter; type: TypeFilter; due: DueFilter };
+
+export const EMPTY_FILTERS: ChecklistFilters = { status: "all", type: "all", due: "all" };
+
+export const SORT_OPTIONS = [
+  { value: "urgent", label: "Термінові зверху" },
+  { value: "date", label: "За датою" },
+  { value: "alpha", label: "За алфавітом" },
+  { value: "recent", label: "Недавно додані" },
+] as const satisfies readonly { value: SortMode; label: string }[];
+
+export const TYPE_OPTIONS: { id: TypeFilter; label: string }[] = [{ id: "all", label: "Всі" }, ...CABINET_CATEGORIES];
+
+/** Дата «скоро» на Завданнях — 30 днів (на Огляді 14). */
+export const CHECKLIST_SOON_DAYS = 30;
+const WEEK_DAYS = 7;
+const NO_DUE = "9999-99-99";
+
+export type ChecklistRow = {
+  task: WeddingTask;
+  due: string | null;
+  type: CabinetCategoryId;
+  who: TaskAssignee;
+  done: boolean;
+};
+
+export function toRows(tasks: WeddingTask[]): ChecklistRow[] {
+  return tasks.map((task) => ({
+    task,
+    // Лише справжній dueDate — запропоновані дати плану в списку не вигадуємо (як у вебі)
+    due: task.dueDate ? task.dueDate.slice(0, 10) : null,
+    type: resolveCabinetCategory(task.categorySlug, task.title),
+    who: taskAssignee(task),
+    done: task.status === "DONE",
+  }));
+}
+
+function isoDay(now: Date, plusDays = 0) {
+  const d = new Date(now);
+  d.setDate(d.getDate() + plusDays);
+  return d.toISOString().slice(0, 10);
+}
+
+export function countRows(rows: ChecklistRow[], now = new Date()) {
+  const today = isoDay(now);
+  const week = isoDay(now, WEEK_DAYS);
+  const status = { all: rows.length, open: 0, done: 0 };
+  const types = Object.fromEntries(TYPE_OPTIONS.map(({ id }) => [id, 0])) as Record<TypeFilter, number>;
+  types.all = rows.length;
+  const due = { all: rows.length, overdue: 0, week: 0 };
+  for (const row of rows) {
+    if (row.done) status.done += 1;
+    else status.open += 1;
+    types[row.type] += 1;
+    if (!row.due) continue;
+    if (row.due < today) {
+      if (!row.done) due.overdue += 1;
+    } else if (row.due <= week) {
+      due.week += 1;
+    }
+  }
+  return { status, types, due };
+}
+
+export function matchesFilters(row: ChecklistRow, filters: ChecklistFilters, now = new Date()) {
+  if (filters.status === "open" && row.done) return false;
+  if (filters.status === "done" && !row.done) return false;
+  if (filters.type !== "all" && row.type !== filters.type) return false;
+  if (filters.due !== "all") {
+    const today = isoDay(now);
+    if (!row.due) return false;
+    if (filters.due === "overdue" && (row.due >= today || row.done)) return false;
+    if (filters.due === "week" && (row.due < today || row.due > isoDay(now, WEEK_DAYS))) return false;
+  }
+  return true;
+}
+
+/**
+ * Сортування як у вебі: виконані на момент завантаження — внизу (під час роботи з екраном
+ * чекнута задача не стрибає), далі за режимом.
+ */
+export function sortRows(rows: ChecklistRow[], mode: SortMode, doneOnLoad: ReadonlySet<string>, now = new Date()) {
+  const today = isoDay(now);
+  return [...rows].sort((a, b) => {
+    const aDone = doneOnLoad.has(a.task.id) ? 1 : 0;
+    const bDone = doneOnLoad.has(b.task.id) ? 1 : 0;
+    if (aDone !== bDone) return aDone - bDone;
+    if (mode === "alpha") return a.task.title.localeCompare(b.task.title, "uk");
+    if (mode === "recent") {
+      // cuid() починається з часу створення: новіші id — більші
+      return a.task.id < b.task.id ? 1 : a.task.id > b.task.id ? -1 : 0;
+    }
+    if (mode === "urgent") {
+      const aOver = a.due && a.due < today ? 0 : 1;
+      const bOver = b.due && b.due < today ? 0 : 1;
+      if (aOver !== bOver) return aOver - bOver;
+    }
+    const aDue = a.due ?? NO_DUE;
+    const bDue = b.due ?? NO_DUE;
+    if (aDue !== bDue) return aDue.localeCompare(bDue);
+    return a.task.sortOrder - b.task.sortOrder;
+  });
+}
+
+export function filterRows(
+  rows: ChecklistRow[],
+  filters: ChecklistFilters,
+  mode: SortMode,
+  doneOnLoad: ReadonlySet<string>,
+  now = new Date(),
+) {
+  return sortRows(
+    rows.filter((row) => matchesFilters(row, filters, now)),
+    mode,
+    doneOnLoad,
+    now,
+  );
+}
+
+/** Мобільний пошук — по всьому списку, без фільтрів. `term` уже нормалізований. */
+export function searchRows(rows: ChecklistRow[], term: string, mode: SortMode, doneOnLoad: ReadonlySet<string>, now = new Date()) {
+  if (!term) return [];
+  return sortRows(
+    rows.filter((row) => matchesSearch(row.task.title, term)),
+    mode,
+    doneOnLoad,
+    now,
+  );
+}
+
+export function activeFilterCount(filters: ChecklistFilters) {
+  return [filters.status !== "all", filters.type !== "all", filters.due !== "all"].filter(Boolean).length;
+}
+
+export function doneIds(tasks: WeddingTask[]) {
+  return new Set(tasks.filter((task) => task.status === "DONE").map((task) => task.id));
+}
+
+function categorySlug(category: CabinetCategoryId | "") {
+  return category ? cabinetCategoryToSlug(category) : "other";
+}
+
+/** Тіло POST «Додати завдання». */
+export function createTaskBody(form: TaskEditForm): TaskCreateBody {
+  const due = form.due.trim();
+  return {
+    title: form.title.trim(),
+    ...(due ? { dueDate: due } : {}),
+    categorySlug: categorySlug(form.category),
+    sortOrder: form.who === "partner" ? 1 : 0,
+    assignee: form.who,
+    assigneeName: form.who === "other" ? form.otherName.trim() || null : null,
+  };
+}
+
+/**
+ * Тіло PATCH «Редагувати завдання»: як на Огляді + категорія, якщо її змінили.
+ * Стартові задачі зберігають категорію суфіксом: starter-plan@decor.
+ */
+export function updateTaskBody(task: WeddingTask, form: TaskEditForm): TaskUpdateBody {
+  const body: TaskUpdateBody = taskEditBody(task, form);
+  if (form.category && form.category !== resolveCabinetCategory(task.categorySlug, task.title)) {
+    body.categorySlug = task.categorySlug?.startsWith("starter-")
+      ? `${task.categorySlug.split("@")[0]}@${form.category}`
+      : categorySlug(form.category);
+  }
+  return body;
+}

@@ -164,3 +164,9 @@
 | `src/components/smart-planning/plan-check-mark.tsx` `PlanCheckMark` | `components/ui/checkbox.tsx` (`indeterminate`) | 2.3 | лише квадрат чекбокса, з рискою часткового вибору; кандидат у `src/ui/checkbox.tsx` після погодження |
 | `src/components/smart-planning/smart-plan.ts`, `use-smart-plan-submit.ts` | логіка в `smart-planning-wizard.tsx`, `onSmartPlanComplete` | 2.3 | блоки кроку 2, дати, тіло запиту, стартова задача (тести); збереження в кеш весілля + прапорці |
 | `src/icons/smart-plan-icons.tsx` | іконки з `smart-planning-wizard.tsx` | 2.3 | `PlanBackIcon`, `PlanChevronIcon`, `PlanTrashIcon`, `PlanStepDoneIcon` |
+| `src/screens/checklist/checklist-screen.tsx`, `checklist-tab-screen.tsx` | `couple-checklist-page.tsx` (≤767px) | 2.4 | список Завдань: фільтри, сортування, пошук, банери; форма, меню, видалення |
+| `src/components/checklist/checklist.ts` | логіка в `couple-checklist-page.tsx` | 2.4 | рядки, лічильники, фільтри, сортування з «виконані на вході — внизу», тіла POST / PATCH (тести) |
+| `src/components/checklist/smart-banner.tsx` `SmartBanner` | `.cabinet-smart-banner` | 2.4 | лаймова картка з хрестиком і кнопкою на всю ширину |
+| `src/components/overview/task-menu-items.tsx` `taskMenuItems` | `cabinet-context-menu` + `task-assignee-menu.tsx` | 2.4 | пункти `ActionSheet` задачі для Огляду й Завдань |
+| `TaskRow` `testIDPrefix` / `soonDays` / `spaced`, `TaskFormSheet` `title` / `withCategory` | — | 2.4 | рядок і форма задачі на Завданнях |
+| `src/ui/select.tsx` `onOpen`, `src/components/cabinet/swipeable-row.tsx` `rowBackground` | — | 2.4 | сумісні пропи: сховати клавіатуру перед шторкою; фон під заокругленим рядком |

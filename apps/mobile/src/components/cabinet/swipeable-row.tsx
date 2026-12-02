@@ -19,7 +19,18 @@ export type SwipeAction = {
 
 const ACTION_WIDTH = 84;
 
-export function SwipeableRow({ actions, children, testID }: { actions: readonly SwipeAction[]; children: ReactNode; testID?: string }) {
+type SwipeableRowProps = {
+  actions: readonly SwipeAction[];
+  children: ReactNode;
+  testID?: string;
+  /**
+   * Фон під рядком (колір сторінки). Потрібен, коли рядок заокруглений: інакше кнопки дій,
+   * що лежать під ним, проглядають на кутах.
+   */
+  rowBackground?: string;
+};
+
+export function SwipeableRow({ actions, children, testID, rowBackground }: SwipeableRowProps) {
   const ref = useRef<SwipeableMethods>(null);
   // Поки рядок закритий, кнопки під ним приховані від скрінрідера й тестів (інакше
   // вони «видимі» в дереві для кожного рядка, і пошук за testID влучає не в той).
@@ -30,6 +41,7 @@ export function SwipeableRow({ actions, children, testID }: { actions: readonly 
       friction={2}
       rightThreshold={ACTION_WIDTH / 2}
       overshootRight={false}
+      childrenContainerStyle={rowBackground ? { backgroundColor: rowBackground } : undefined}
       onSwipeableWillOpen={() => {
         haptics.threshold();
         setRevealed(true);

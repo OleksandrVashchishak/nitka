@@ -94,6 +94,8 @@ export const cabinet = {
   planUrgent: "#fde8e6", // .smart-plan-urgent: фон
   planUrgentText: "#c0392b", // .smart-plan-urgent: текст
   planCardShadow: "0px 4px 20px 0px rgba(0, 0, 0, 0.04)", // .smart-plan-card (#0000000a)
+  // Завдання (couple-checklist-page.tsx)
+  bannerText: "#4a4a4a", // .cabinet-smart-banner p
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

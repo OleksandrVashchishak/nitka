@@ -1,11 +1,13 @@
-// «Редагувати завдання» з Огляду. Еталон — CabinetOverlay у couple-overview.tsx
+// Форма задачі. Еталон — CabinetOverlay у couple-overview.tsx («Редагувати завдання») і
+// couple-checklist-page.tsx («Додати / Редагувати завдання», з полем «Категорія»)
 // (.cabinet-tasks-drawer на мобілці: на весь екран, кнопки стовпчиком «Зберегти» над «Скасувати»);
 // тут — шторка на всю висоту. Назву шаблонної задачі змінити не можна (як у вебі).
-import { Pressable, StyleSheet, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { ResponsibleAvatar, TaskResponsibleAvatar } from "@/components/cabinet/responsible-avatar";
 import { CloseIcon } from "@/icons/list-icons";
+import { CABINET_CATEGORIES, type CabinetCategoryId } from "@/lib/cabinet-categories";
 import type { TaskAssignee } from "@/lib/dashboard-api";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -20,8 +22,17 @@ import type { TaskEditForm } from "./overview-tasks";
 const HIT_SLOP = 12;
 const ACTIONS_GAP = 10;
 
+const CATEGORY_OPTIONS: { value: CabinetCategoryId; label: string }[] = CABINET_CATEGORIES.map(({ id, label }) => ({
+  value: id,
+  label,
+}));
+
 type TaskFormSheetProps = {
   open: boolean;
+  /** Заголовок шторки; за замовчуванням «Редагувати завдання» */
+  title?: string;
+  /** Поле «Категорія» (Завдання) */
+  withCategory?: boolean;
   form: TaskEditForm;
   titleEditable: boolean;
   ownerName: string;
@@ -32,7 +43,19 @@ type TaskFormSheetProps = {
   onClose: () => void;
 };
 
-export function TaskFormSheet({ open, form, titleEditable, ownerName, partnerName, saving, onChange, onSave, onClose }: TaskFormSheetProps) {
+export function TaskFormSheet({
+  open,
+  title = "Редагувати завдання",
+  withCategory = false,
+  form,
+  titleEditable,
+  ownerName,
+  partnerName,
+  saving,
+  onChange,
+  onSave,
+  onClose,
+}: TaskFormSheetProps) {
   const set = (patch: Partial<TaskEditForm>) => onChange({ ...form, ...patch });
   const options: { value: TaskAssignee; label: string }[] = [
     { value: "none", label: "Ніхто" },
@@ -51,7 +74,7 @@ export function TaskFormSheet({ open, form, titleEditable, ownerName, partnerNam
       header={
         <View style={styles.head}>
           <Text variant="heading" accessibilityRole="header">
-            Редагувати завдання
+            {title}
           </Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onClose}>
             <CloseIcon />
@@ -83,10 +106,24 @@ export function TaskFormSheet({ open, form, titleEditable, ownerName, partnerNam
           label="Назва завдання"
           value={form.title}
           onChangeText={(title) => set({ title })}
+          placeholder="Наприклад, Замовити весільний торт"
           editable={titleEditable}
           testID="task-form-title"
         />
         <DateInput label="Дедлайн" value={form.due} onChange={(due) => set({ due })} placeholder="Оберіть дату" testID="task-form-due" />
+        {withCategory ? (
+          <Select
+            variant="field"
+            label="Категорія"
+            fieldLabel="Категорія"
+            value={form.category}
+            options={CATEGORY_OPTIONS}
+            placeholder="Обрати категорію"
+            onChange={(category) => set({ category })}
+            onOpen={Keyboard.dismiss}
+            testID="task-form-category"
+          />
+        ) : null}
         <Select
           variant="field"
           label="Відповідальний"
@@ -101,6 +138,7 @@ export function TaskFormSheet({ open, form, titleEditable, ownerName, partnerNam
               <TaskResponsibleAvatar who={form.who} ownerName={ownerName} partnerName={partnerName} otherName={form.otherName} />
             )
           }
+          onOpen={Keyboard.dismiss}
           testID="task-form-who"
         />
         {form.who === "other" ? (

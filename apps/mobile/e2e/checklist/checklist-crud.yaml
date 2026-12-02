@@ -1,0 +1,167 @@
+# Step 2.4: tasks tab, with the second seeded account (wedding in the future):
+# -e TEST_EMAIL=<upcoming account> (scripts/LOCAL.md). The flow creates a task and deletes it
+# again, the seed stays as it was. No Cyrillic in flows.
+# Filters -> create (category "decor") -> search -> assignee via the menu ->
+# edit via swipe -> delete via swipe + confirm.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- evalScript: ${output.stamp = String(Date.now()).slice(-6)}
+- evalScript: ${output.name = 'E2ETask' + output.stamp + '33'}
+- evalScript: ${output.nameRe = '.*' + output.stamp + '33.*'}
+- tapOn:
+    id: "tab-checklist"
+- extendedWaitUntil:
+    visible:
+      id: "checklist-add"
+    timeout: 15000
+- takeScreenshot: 2.4-checklist
+# filters: only done tasks (3 in the seed), then reset
+- tapOn:
+    id: "filters-open"
+- extendedWaitUntil:
+    visible:
+      id: "filter-done"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "filter-done"
+- tapOn:
+    id: "filters-apply"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "checklist-task-check-.*"
+    index: 2
+    checked: true
+- assertNotVisible:
+    id: "checklist-task-check-.*"
+    index: 3
+- takeScreenshot: 2.4-checklist-done-filter
+- tapOn:
+    id: "filters-open"
+- extendedWaitUntil:
+    visible:
+      id: "filters-reset"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "filters-reset"
+- tapOn:
+    id: "filters-apply"
+- waitForAnimationToEnd
+# the list keeps its scroll position after the filters change
+- scrollUntilVisible:
+    element:
+      id: "checklist-add"
+    direction: UP
+# create
+- tapOn:
+    id: "checklist-add"
+- extendedWaitUntil:
+    visible:
+      id: "task-form-title"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "task-form-title"
+- waitForAnimationToEnd
+- inputText: ${output.name}
+- tapOn:
+    id: "task-form-category"
+- extendedWaitUntil:
+    visible:
+      id: "task-form-category-decor"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "task-form-category-decor"
+- waitForAnimationToEnd
+- takeScreenshot: 2.4-task-form
+- tapOn:
+    id: "task-form-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "task-form"
+    timeout: 10000
+# search finds the new task
+- tapOn:
+    id: "checklist-search"
+- extendedWaitUntil:
+    visible:
+      id: "search-input"
+    timeout: 5000
+- waitForAnimationToEnd
+- inputText: ${output.stamp}
+- extendedWaitUntil:
+    visible:
+      text: ${output.nameRe}
+    timeout: 5000
+- takeScreenshot: 2.4-search
+- tapOn:
+    id: "search-close"
+- waitForAnimationToEnd
+# the new task has no date: last among the open ones, scroll to it
+- scrollUntilVisible:
+    element:
+      text: ${output.nameRe}
+    direction: DOWN
+# assignee "both" via the row menu
+- tapOn:
+    id: "checklist-task-menu-.*"
+    text: ${output.nameRe}
+- extendedWaitUntil:
+    visible:
+      id: "checklist-task-actions-both"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "checklist-task-actions-both"
+- waitForAnimationToEnd
+# edit via swipe (from the menu button: its label holds the title)
+- swipe:
+    from:
+      id: "checklist-task-menu-.*"
+      text: ${output.nameRe}
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: "checklist-swipe-.*-edit"
+- extendedWaitUntil:
+    visible:
+      id: "task-form-title"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "task-form-title"
+- waitForAnimationToEnd
+- inputText: "Ed"
+# the keyboard covers the sheet footer on Android: close it with Enter (not hideKeyboard,
+# which presses Back and closes the sheet)
+- pressKey: Enter
+- waitForAnimationToEnd
+- tapOn:
+    id: "task-form-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "task-form"
+    timeout: 10000
+# delete via swipe + confirm
+- swipe:
+    from:
+      id: "checklist-task-menu-.*"
+      text: ${output.nameRe}
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: "checklist-swipe-.*-delete"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    notVisible:
+      text: ${output.nameRe}
+    timeout: 15000

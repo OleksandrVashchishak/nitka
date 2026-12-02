@@ -74,6 +74,8 @@ describe("dates", () => {
     expect(taskDateTone("2027-01-15", false, now)).toBe("normal");
     expect(taskDateTone("2026-11-29", true, now)).toBe("normal");
     expect(taskDateTone(null, false, now)).toBe("normal");
+    // Завдання: «скоро» — 30 днів
+    expect(taskDateTone("2026-12-20", false, now, 30)).toBe("soon");
   });
 });
 
@@ -98,14 +100,14 @@ describe("assignee", () => {
 describe("edit form", () => {
   it("fills from the task and builds the PATCH body", () => {
     const custom = task("c", { dueDate: "2026-12-08T00:00:00.000Z", assignee: "other", assigneeName: " Мама " });
-    expect(taskEditForm(custom)).toEqual({ title: "Задача c", due: "2026-12-08", who: "other", otherName: "Мама" });
-    expect(taskEditBody(custom, { title: " Нова ", due: "", who: "other", otherName: " " })).toEqual({
+    expect(taskEditForm(custom)).toEqual({ title: "Задача c", due: "2026-12-08", who: "other", otherName: "Мама", category: "other" });
+    expect(taskEditBody(custom, { title: " Нова ", due: "", who: "other", otherName: " ", category: "" })).toEqual({
       title: "Нова",
       dueDate: null,
       assignee: "other",
       assigneeName: null,
     });
-    expect(taskEditBody({ isCustom: false }, { title: "x", due: "2026-12-09", who: "both", otherName: "Мама" })).toEqual({
+    expect(taskEditBody({ isCustom: false }, { title: "x", due: "2026-12-09", who: "both", otherName: "Мама", category: "" })).toEqual({
       dueDate: "2026-12-09",
       assignee: "both",
       assigneeName: null,

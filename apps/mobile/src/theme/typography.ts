@@ -126,6 +126,10 @@ export const typography = {
   planGroup: { fontFamily: families.akzidenzMediumItalic, fontSize: 18, lineHeight: 27 },
   /** Розумне планування: підпис кроку (.smart-plan-step-label: 12/500, line-height 1) */
   planStep: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
+  /** Банер розумного планування на Завданнях (.cabinet-smart-banner h3: display 500 italic 22, 1.2) */
+  bannerTitle: { fontFamily: families.akzidenzMediumItalic, fontSize: 22, lineHeight: 26 },
+  /** Текст банера (.cabinet-smart-banner p: 14/400, 1.45) */
+  bannerText: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 20 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;

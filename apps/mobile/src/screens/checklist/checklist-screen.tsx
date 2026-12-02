@@ -1,0 +1,389 @@
+// Завдання — список (крок 2.4). Еталон: couple-checklist-page.tsx на мобілці (≤767px):
+// шапка «Завдання» + пошук + додати, панель «Фільтри / сортування», банер «Запросіть …»,
+// рядки задач, банер «Розумне планування весілля». Прогрес і заголовок списку в адаптиві приховані.
+// Відмінності від вебу: увесь список одразу у FlashList (без «Показати більше»), pull-to-refresh.
+import { FlashList } from "@shopify/flash-list";
+import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { EmptyState } from "@/components/cabinet/empty-state";
+import {
+  FilterGroup,
+  FiltersSheet,
+  MobileFiltersBar,
+  QuickAddButton,
+  SearchButton,
+} from "@/components/cabinet/list-controls";
+import { PageHeader } from "@/components/cabinet/page-header";
+import { SearchEmpty, SearchScreen } from "@/components/cabinet/search-screen";
+import { SwipeableRow } from "@/components/cabinet/swipeable-row";
+import {
+  activeFilterCount,
+  CHECKLIST_SOON_DAYS,
+  countRows,
+  doneIds,
+  EMPTY_FILTERS,
+  filterRows,
+  searchRows,
+  SORT_OPTIONS,
+  toRows,
+  TYPE_OPTIONS,
+  type ChecklistFilters,
+  type ChecklistRow,
+  type SortMode,
+} from "@/components/checklist/checklist";
+import { TASK_ROW_GAP, TaskRow } from "@/components/overview/task-row";
+import { weddingQueryKey } from "@/hooks/use-couple-names";
+import { EditIcon, TrashIcon } from "@/icons/row-icons";
+import { getMyWedding, type WeddingTask } from "@/lib/dashboard-api";
+import { normalizeSearchText } from "@/lib/list-search";
+import { brand, cabinet, spacing } from "@/theme";
+import { duration, easing, stagger } from "@/theme/motion";
+import { Button } from "@/ui/button";
+import { PageLoader } from "@/ui/page-loader";
+import { Text } from "@/ui/text";
+
+type ChecklistScreenProps = {
+  ownerName: string;
+  partnerName: string;
+  onAdd: () => void;
+  onSmartPlanning: () => void;
+  onToggle: (task: WeddingTask, done: boolean) => void;
+  onTaskMenu: (task: WeddingTask) => void;
+  onEdit: (task: WeddingTask) => void;
+  onDelete: (task: WeddingTask) => void;
+  /** Банер «Запросіть …» (над списком) */
+  inviteBanner?: ReactNode;
+  /** Банер розумного планування (під списком) */
+  smartBanner?: ReactNode;
+};
+
+export function ChecklistScreen({
+  ownerName,
+  partnerName,
+  onAdd,
+  onSmartPlanning,
+  onToggle,
+  onTaskMenu,
+  onEdit,
+  onDelete,
+  inviteBanner,
+  smartBanner,
+}: ChecklistScreenProps) {
+  const query = useQuery({ queryKey: weddingQueryKey, queryFn: getMyWedding });
+
+  const [filters, setFilters] = useState<ChecklistFilters>(EMPTY_FILTERS);
+  const [draft, setDraft] = useState<ChecklistFilters>(EMPTY_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>("urgent");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Виконані на момент завантаження (і pull-to-refresh) — внизу; під час роботи порядок не стрибає.
+  const [doneOnLoad, setDoneOnLoad] = useState<ReadonlySet<string> | null>(null);
+  const tasks = useMemo(() => query.data?.tasks ?? [], [query.data]);
+  // Перші дані — запам'ятовуємо під час рендеру (без зайвого проходу через ефект).
+  if (query.data && doneOnLoad === null) setDoneOnLoad(doneIds(query.data.tasks));
+
+  const done = doneOnLoad ?? EMPTY_SET;
+  const rows = useMemo(() => toRows(tasks), [tasks]);
+  const filtered = useMemo(() => filterRows(rows, filters, sortMode, done), [rows, filters, sortMode, done]);
+  const searchTerm = normalizeSearchText(searchQuery);
+  const results = useMemo(() => searchRows(rows, searchTerm, sortMode, done), [rows, searchTerm, sortMode, done]);
+  const counts = useMemo(() => countRows(rows), [rows]);
+
+  // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
+  const animateRows = useRef(true);
+  useEffect(() => {
+    if (query.data) animateRows.current = false;
+  }, [query.data]);
+
+  async function refresh() {
+    const result = await query.refetch();
+    if (result.data) setDoneOnLoad(doneIds(result.data.tasks));
+  }
+
+  function openFilters() {
+    setDraft(filters);
+    setFiltersOpen(true);
+  }
+
+  function renderRow({ task, due, done: isDone }: ChecklistRow, index: number, last: boolean, withStagger: boolean) {
+    const row = (
+      <SwipeableRow
+        testID={`checklist-swipe-${task.id}`}
+        rowBackground={cabinet.background}
+        actions={[
+          { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "neutral", onPress: () => onEdit(task) },
+          {
+            key: "delete",
+            label: "Видалити",
+            icon: <TrashIcon color={cabinet.surface} />,
+            tone: "danger",
+            onPress: () => onDelete(task),
+          },
+        ]}
+      >
+        <TaskRow
+          task={task}
+          due={due}
+          done={isDone}
+          last={last}
+          ownerName={ownerName}
+          partnerName={partnerName}
+          onToggle={onToggle}
+          onMenu={onTaskMenu}
+          testIDPrefix="checklist-task"
+          soonDays={CHECKLIST_SOON_DAYS}
+          spaced={false}
+        />
+      </SwipeableRow>
+    );
+    if (!withStagger || index >= stagger.max) return row;
+    return (
+      <Animated.View entering={FadeInDown.duration(duration.base).easing(easing.enter).delay(index * stagger.step)}>
+        {row}
+      </Animated.View>
+    );
+  }
+
+  if (query.isPending) return <PageLoader label="Завантажуємо задачі…" />;
+
+  if (query.isError) {
+    return (
+      <SafeAreaView edges={["top"]} style={styles.safe}>
+        <View style={styles.padded}>
+          <PageHeader title="Завдання" />
+          <EmptyState
+            title="Проблеми на сервері"
+            description={query.error.message}
+            actions={
+              <Button tone="ink" size="m" testID="checklist-retry" onPress={() => void query.refetch()}>
+                Спробувати ще
+              </Button>
+            }
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!query.data) {
+    return (
+      <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-checklist">
+        <View style={styles.padded}>
+          <PageHeader title="Завдання" />
+          <EmptyState
+            variant="soft"
+            description="Спочатку збережи дату весілля в огляді — тоді відкриється список задач."
+            actions={<SoftLink label="До огляду" onPress={() => router.navigate("/")} />}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const filtersCount = activeFilterCount(filters);
+
+  const header = (
+    <View style={styles.listHeader}>
+      <PageHeader
+        title="Завдання"
+        actions={
+          <>
+            <SearchButton
+              label="Пошук завдань"
+              testID="checklist-search"
+              onPress={() => {
+                setSearchQuery("");
+                setSearchOpen(true);
+              }}
+            />
+            <QuickAddButton label="Додати завдання" testID="checklist-add" onPress={onAdd} />
+          </>
+        }
+      />
+      <MobileFiltersBar
+        onOpenFilters={openFilters}
+        activeFilterCount={filtersCount}
+        sortValue={sortMode}
+        onSortChange={setSortMode}
+        sortOptions={SORT_OPTIONS}
+      />
+      {inviteBanner ? <View style={styles.invite}>{inviteBanner}</View> : null}
+    </View>
+  );
+
+  const empty =
+    rows.length === 0 ? (
+      <EmptyState
+        variant="soft"
+        testID="checklist-empty"
+        description="Поки немає завдань. Додай перше або запусти розумне планування."
+        actions={
+          <>
+            <Button tone="ink" size="m" testID="checklist-empty-add" onPress={onAdd}>
+              Додати завдання
+            </Button>
+            <SoftLink label="Розумне планування" onPress={onSmartPlanning} />
+          </>
+        }
+      />
+    ) : (
+      <EmptyState
+        variant="soft"
+        description="Немає задач у цьому фільтрі."
+        actions={filtersCount > 0 ? <SoftLink label="Скинути фільтри" onPress={() => setFilters(EMPTY_FILTERS)} /> : null}
+      />
+    );
+
+  return (
+    <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-checklist">
+      <FlashList
+        data={filtered}
+        keyExtractor={(row) => row.task.id}
+        renderItem={({ item, index }) => renderRow(item, index, index === filtered.length - 1, animateRows.current)}
+        ItemSeparatorComponent={RowGap}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        ListFooterComponent={smartBanner ? <>{smartBanner}</> : null}
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={query.isRefetching}
+            onRefresh={() => void refresh()}
+            tintColor={brand.wine}
+            colors={[brand.wine]}
+          />
+        }
+        testID="checklist-list"
+      />
+
+      <SearchScreen
+        open={searchOpen}
+        value={searchQuery}
+        onChange={setSearchQuery}
+        onClose={() => {
+          setSearchQuery("");
+          setSearchOpen(false);
+        }}
+        placeholder="Пошук завдань"
+      >
+        {searchTerm ? (
+          results.length === 0 ? (
+            <SearchEmpty query={searchQuery} itemsLabel="завдань" />
+          ) : (
+            <FlashList
+              data={results}
+              keyExtractor={(row) => row.task.id}
+              renderItem={({ item, index }) => renderRow(item, index, index === results.length - 1, false)}
+              ItemSeparatorComponent={RowGap}
+              contentContainerStyle={styles.searchContent}
+              keyboardShouldPersistTaps="handled"
+              testID="search-results"
+            />
+          )
+        ) : null}
+      </SearchScreen>
+
+      <FiltersSheet
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        onApply={() => {
+          setFilters(draft);
+          setFiltersOpen(false);
+        }}
+        onReset={() => setDraft(EMPTY_FILTERS)}
+      >
+        <FilterGroup
+          title="Статус"
+          items={[
+            { id: "all", label: "Всі", count: counts.status.all },
+            { id: "open", label: "Не виконано", count: counts.status.open },
+            { id: "done", label: "Виконано", count: counts.status.done },
+          ]}
+          active={draft.status}
+          onChange={(id) => setDraft((d) => ({ ...d, status: id as ChecklistFilters["status"] }))}
+        />
+        <FilterGroup
+          title="Категорія"
+          items={TYPE_OPTIONS.map(({ id, label }) => ({ id, label, count: counts.types[id] }))}
+          active={draft.type}
+          onChange={(id) => setDraft((d) => ({ ...d, type: id as ChecklistFilters["type"] }))}
+        />
+        <FilterGroup
+          title="За терміном"
+          items={[
+            { id: "all", label: "Всі", count: counts.due.all },
+            { id: "overdue", label: "Прострочені", count: counts.due.overdue },
+            { id: "week", label: "Цього тижня", count: counts.due.week },
+          ]}
+          active={draft.due}
+          onChange={(id) => setDraft((d) => ({ ...d, due: id as ChecklistFilters["due"] }))}
+        />
+      </FiltersSheet>
+    </SafeAreaView>
+  );
+}
+
+const EMPTY_SET: ReadonlySet<string> = new Set();
+
+function RowGap() {
+  return <View style={styles.rowGap} />;
+}
+const SOFT_LINK_PRESSED = 0.7;
+
+/** .cabinet-empty-soft-link: сіре підкреслене посилання 13/600. */
+function SoftLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      hitSlop={spacing.md}
+      style={({ pressed }) => pressed && styles.softPressed}
+      onPress={onPress}
+    >
+      <Text variant="labelS" color={cabinet.textMuted} style={styles.softLink}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: cabinet.background,
+  },
+  padded: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xl,
+  },
+  listHeader: {
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.lg,
+  },
+  invite: {
+    marginTop: spacing.xl,
+  },
+  listContent: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.x5,
+  },
+  searchContent: {
+    paddingTop: spacing.x3,
+    paddingBottom: spacing.x6,
+  },
+  rowGap: {
+    height: TASK_ROW_GAP,
+  },
+  softLink: {
+    textDecorationLine: "underline",
+  },
+  softPressed: {
+    opacity: SOFT_LINK_PRESSED,
+  },
+});

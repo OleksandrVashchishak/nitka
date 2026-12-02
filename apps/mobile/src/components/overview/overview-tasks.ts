@@ -1,6 +1,7 @@
 // Логіка задач на Огляді. Еталон — couple-overview.tsx (у вебі всередині компонента):
 // «доба на огляді» для щойно виконаних, топ-7 за дедлайном, колір дати, відповідальний,
 // що зберігається при редагуванні, «Розпочати розумне планування».
+import { resolveCabinetCategory, type CabinetCategoryId } from "@/lib/cabinet-categories";
 import type { TaskAssignee, WeddingTask } from "@/lib/dashboard-api";
 
 /** Чекнуті на огляді лишаються видимими добу (і після перезапуску). */
@@ -63,13 +64,16 @@ export function formatTaskDate(iso: string) {
   return `${d}.${m}.${y}`;
 }
 
-/** Колір дати: прострочено або впродовж 14 днів — акцент (як taskDateTone у вебі, дати в UTC). */
-export function taskDateTone(due: string | null, done: boolean, now = new Date()): "overdue" | "soon" | "normal" {
+/**
+ * Колір дати: прострочено або впродовж `soonDays` — акцент (як taskDateTone у вебі, дати в UTC).
+ * Огляд — 14 днів, Завдання — 30.
+ */
+export function taskDateTone(due: string | null, done: boolean, now = new Date(), soonDays = SOON_DAYS): "overdue" | "soon" | "normal" {
   if (!due || done) return "normal";
   const today = now.toISOString().slice(0, 10);
   if (due < today) return "overdue";
   const soon = new Date(now);
-  soon.setDate(soon.getDate() + SOON_DAYS);
+  soon.setDate(soon.getDate() + soonDays);
   return due <= soon.toISOString().slice(0, 10) ? "soon" : "normal";
 }
 
@@ -91,10 +95,14 @@ export function assigneePatch(task: Pick<WeddingTask, "assignee" | "assigneeName
   return { assignee, assigneeName: assignee === "other" ? nextName : null };
 }
 
-export type TaskEditForm = { title: string; due: string; who: TaskAssignee; otherName: string };
+/** `category` — тільки у формі Завдань (на Огляді поля немає, як у вебі). */
+export type TaskEditForm = { title: string; due: string; who: TaskAssignee; otherName: string; category: CabinetCategoryId | "" };
+
+export const EMPTY_TASK_FORM: TaskEditForm = { title: "", due: "", who: "none", otherName: "", category: "" };
 
 export function taskEditForm(task: WeddingTask): TaskEditForm {
   return {
+    category: resolveCabinetCategory(task.categorySlug, task.title),
     title: task.title,
     due: task.dueDate?.slice(0, 10) ?? "",
     who: task.assignee ?? "none",

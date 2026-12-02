@@ -29,6 +29,8 @@ export type SelectProps<T extends string> = {
   /** Колір тексту значення (статус RSVP) */
   valueColor?: string;
   testID?: string;
+  /** Перед відкриттям шторки (напр. сховати клавіатуру у формі) */
+  onOpen?: () => void;
 };
 
 const CHIP_HEIGHT = 36;
@@ -46,6 +48,7 @@ export function Select<T extends string>({
   startAdornment,
   valueColor,
   testID,
+  onOpen,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.value === value);
@@ -59,7 +62,10 @@ export function Select<T extends string>({
       accessibilityValue={{ text: shown }}
       testID={testID}
       style={field ? styles.field : styles.chip}
-      onPress={() => setOpen(true)}
+      onPress={() => {
+        onOpen?.();
+        setOpen(true);
+      }}
     >
       <View style={styles.value}>
         {startAdornment}

@@ -1,4 +1,4 @@
-// Рядок задачі на Огляді (.cabinet-task-row, @media max-width: 480px): чекбокс; у першому рядку
+// Рядок задачі на Огляді й на Завданнях (.cabinet-task-row, @media max-width: 480px): чекбокс; у першому рядку
 // назва, відповідальний і «…», у другому — тег категорії й дата.
 import { memo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -14,7 +14,7 @@ import { Text } from "@/ui/text";
 import { formatTaskDate, taskAssignee, taskDateTone } from "./overview-tasks";
 
 const ROW_MIN_HEIGHT = 52;
-const ROW_GAP = 3; // margin-bottom між рядками
+export const TASK_ROW_GAP = 3; // margin-bottom між рядками
 const CHECKBOX_TOP = 1; // .cabinet-task-row > .fata-checkbox { margin-top: 1px }
 const TAG_PADDING_V = 4;
 const HAIRLINE = 1;
@@ -36,21 +36,39 @@ type TaskRowProps = {
   partnerName: string;
   onToggle: (task: WeddingTask, done: boolean) => void;
   onMenu: (task: WeddingTask) => void;
+  /** Префікс testID: `overview-task` (Огляд) або `checklist-task` (Завдання) */
+  testIDPrefix?: string;
+  /** Скільки днів дата вважається «скоро» (Огляд — 14, Завдання — 30) */
+  soonDays?: number;
+  /** Відступ під рядком; у списку зі свайпом — false (відступ дає список, інакше в щілині видно кнопки свайпу) */
+  spaced?: boolean;
 };
 
-export const TaskRow = memo(function TaskRow({ task, due, done, last, ownerName, partnerName, onToggle, onMenu }: TaskRowProps) {
+export const TaskRow = memo(function TaskRow({
+  task,
+  due,
+  done,
+  last,
+  ownerName,
+  partnerName,
+  onToggle,
+  onMenu,
+  testIDPrefix = "overview-task",
+  soonDays,
+  spaced = true,
+}: TaskRowProps) {
   const category = cabinetCategoryMeta(resolveCabinetCategory(task.categorySlug, task.title));
   const tag = TAG_TONE[category.tone];
-  const tone = taskDateTone(due, done);
+  const tone = taskDateTone(due, done, undefined, soonDays);
 
   return (
-    <View style={[styles.row, last && styles.last]} testID={`overview-task-${task.id}`}>
+    <View style={[styles.row, spaced && styles.spaced, last && styles.last]} testID={`${testIDPrefix}-${task.id}`}>
       <View style={styles.checkbox}>
         <Checkbox
           checked={done}
           accessibilityLabel={done ? "Повернути в роботу" : "Виконано"}
           onCheckedChange={() => onToggle(task, done)}
-          testID={`overview-task-check-${task.id}`}
+          testID={`${testIDPrefix}-check-${task.id}`}
         />
       </View>
       <View style={styles.body}>
@@ -68,7 +86,7 @@ export const TaskRow = memo(function TaskRow({ task, due, done, last, ownerName,
             accessibilityRole="button"
             accessibilityLabel={`Меню завдання: ${task.title}`}
             hitSlop={HIT_SLOP}
-            testID={`overview-task-menu-${task.id}`}
+            testID={`${testIDPrefix}-menu-${task.id}`}
             onPress={() => onMenu(task)}
           >
             <MoreIcon />
@@ -102,11 +120,13 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     minHeight: ROW_MIN_HEIGHT,
     padding: spacing.lg,
-    marginBottom: ROW_GAP,
     borderRadius: radii.xs,
     borderBottomWidth: HAIRLINE,
     borderBottomColor: cabinet.taskRowBorder,
     backgroundColor: cabinet.surface,
+  },
+  spaced: {
+    marginBottom: TASK_ROW_GAP,
   },
   last: {
     borderBottomWidth: 0,
