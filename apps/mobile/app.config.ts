@@ -27,6 +27,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   userInterfaceStyle: "light",
   ios: {
     icon: "./assets/expo.icon",
+    // Тимчасовий id, справжній погоджуємо на кроці 0.7 (змінити після релізу неможливо).
+    bundleIdentifier: "com.anonymous.fatastudio",
   },
   android: {
     adaptiveIcon: {
