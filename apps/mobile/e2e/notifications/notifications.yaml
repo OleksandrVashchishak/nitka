@@ -1,0 +1,23 @@
+# Step 2.7: bell on Overview opens the notifications screen, back returns.
+# The seed creates no notifications, so the flow accepts either the list or the empty state.
+# Run with a seeded account: -e TEST_EMAIL=... -e TEST_PASSWORD=... (scripts/LOCAL.md). No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "header-bell"
+- extendedWaitUntil:
+    visible:
+      id: "screen-notifications"
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "notifications-list|notifications-empty"
+    timeout: 15000
+- takeScreenshot: 2.7-notifications
+- tapOn:
+    id: "header-back"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000

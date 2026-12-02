@@ -170,3 +170,7 @@
 | `src/components/overview/task-menu-items.tsx` `taskMenuItems` | `cabinet-context-menu` + `task-assignee-menu.tsx` | 2.4 | пункти `ActionSheet` задачі для Огляду й Завдань |
 | `TaskRow` `testIDPrefix` / `soonDays` / `spaced`, `TaskFormSheet` `title` / `withCategory` | — | 2.4 | рядок і форма задачі на Завданнях |
 | `src/ui/select.tsx` `onOpen`, `src/components/cabinet/swipeable-row.tsx` `rowBackground` | — | 2.4 | сумісні пропи: сховати клавіатуру перед шторкою; фон під заокругленим рядком |
+| `src/screens/notifications/notifications-screen.tsx` | `notifications-page.tsx` (≤767px) | 2.7 | FlashList з групами, довантаження при скролі, pull-to-refresh, порожньо / помилка |
+| `src/components/notifications/notification-card.tsx` | `.notif-item` | 2.7 | `NotificationCard`, `NotificationSkeletonRow`; дані — `use-notifications.ts`, переходи — `notification-route.ts` (тести) |
+| `src/components/notifications/notification-bell.tsx` `NotificationBell` | `.cabinet-bell` | 2.7 | дзвіночок з лічильником «9+» на Огляді |
+| `src/icons/notification-icons.tsx` | `notifications/notification-icons.tsx` | 2.7 | іконки в колі та порожній стан |

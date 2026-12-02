@@ -72,7 +72,7 @@
 - `DELETE /api/notifications/push-token` — при виході з акаунту.
 - Відправка через Expo Push API у `NotificationsService.sendPush`. Канал push вмикається в налаштуваннях (`GET/PATCH /api/notifications/prefs`, поле `push`).
 - Список і стан: `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/:id/read`, `POST /api/notifications/read-all`.
-- **Увага:** веб-шар `apps/web/src/lib/notifications-api.ts` ще ходить на старий `/api/notifications/summary` (UI нової системи у вебі не зроблено). Для мобілки цей шар не реюзаємо, доки його не оновлять, а беремо нові ендпоінти.
+- Веб і апка ходять на ці ендпоінти через спільний `apps/web/src/lib/notifications-api.ts` (з кроку 2.7). Налаштування сповіщень (форма prefs) у вебі ще стара.
 - **Відкрити до кроку 2.8:** перевірити, чи payload пуша містить достатньо даних для переходу на потрібний екран (`type`, id сутності). Якщо ні, сумісно додати поле `data` (наприклад `{ "route": "/checklist", "id": "..." }`).
 
 ## 6. Файли

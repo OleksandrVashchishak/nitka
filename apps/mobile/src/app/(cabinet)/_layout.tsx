@@ -15,6 +15,8 @@ export default function CabinetLayout() {
       ))}
       {/* Розумне планування (2.3): у вебі — оверлей над Завданнями, тут — екран стека */}
       <Stack.Screen name="smart-planning" />
+      {/* Сповіщення (2.7): тап по дзвіночку Огляду */}
+      <Stack.Screen name="notifications" />
     </Stack>
   );
 }

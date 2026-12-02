@@ -10,8 +10,9 @@ import { EmptyState } from "@/components/cabinet/empty-state";
 import { coupleNames, daysUntil } from "@/components/overview/overview";
 import { PostWeddingOverview } from "@/components/overview/post-wedding-overview";
 import { PreWeddingOverview } from "@/components/overview/pre-wedding-overview";
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import { notificationsKeys } from "@/components/notifications/use-notifications";
 import { overviewKeys } from "@/components/overview/query-keys";
-import { BellIcon } from "@/icons/cabinet-icons";
 import { BrandLogo } from "@/icons/brand-logo";
 import { useAuthStore } from "@/lib/auth-store";
 import { getMyWedding } from "@/lib/dashboard-api";
@@ -35,7 +36,9 @@ export function OverviewScreen() {
     setRefreshing(true);
     try {
       await Promise.all(
-        Object.values(overviewKeys).map((queryKey) => queryClient.refetchQueries({ queryKey, type: "active" })),
+        [...Object.values(overviewKeys), notificationsKeys.unread].map((queryKey) =>
+          queryClient.refetchQueries({ queryKey, type: "active" }),
+        ),
       );
     } finally {
       setRefreshing(false);
@@ -101,9 +104,7 @@ export function OverviewScreen() {
       >
         <View style={styles.top}>
           <BrandLogo width={LOGO_WIDTH} height={LOGO_HEIGHT} />
-          <View accessibilityRole="button" accessibilityLabel="Сповіщення" testID="header-bell">
-            <BellIcon size={BELL_WIDTH} />
-          </View>
+          <NotificationBell size={BELL_WIDTH} />
         </View>
         {isPost ? (
           <>

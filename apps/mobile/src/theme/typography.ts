@@ -78,6 +78,21 @@ export const typography = {
   labelS: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
   /** Крок степера реєстрації (12/600, line-height 1) */
   step: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 14 },
+  /** Сповіщення (notifications.scss): текст картки 13/18 */
+  notifText: { fontFamily: families.sansRegular, fontSize: 13, lineHeight: 18 },
+  notifTextStrong: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 18 },
+  /** Час картки, «Це всі сповіщення…» (11/400) */
+  notifTime: { fontFamily: families.sansRegular, fontSize: 11, lineHeight: 14 },
+  /** «СЬОГОДНІ» / «РАНІШЕ» (10/600, tracking 0.6px) */
+  notifGroup: { fontFamily: families.sansSemiBold, fontSize: 10, lineHeight: 12, letterSpacing: 0.6 },
+  /** Кнопка картки й «Прочитати всі» (12/600) */
+  notifButton: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 15 },
+  /** Літера партнера в колі (14/600) */
+  notifLetter: { fontFamily: families.sansSemiBold, fontSize: 14, lineHeight: 17 },
+  /** «Поки тихо» (16/600) */
+  notifEmptyTitle: { fontFamily: families.sansSemiBold, fontSize: 16, lineHeight: 20 },
+  /** Лічильник на дзвіночку (.cabinet-bell-badge: 10/700) */
+  bellBadge: { fontFamily: families.sansBold, fontSize: 10, lineHeight: 12 },
   /** «…вітаємо Вас з одруженням!» (.cabinet-post-title на мобілці: script 600 italic 32/42) */
   script: { fontFamily: families.scriptSemiBoldItalic, fontSize: 32, lineHeight: 42 },
   /** «Ви це зробили!» (.cabinet-overview--post h1 на мобілці: display italic 16, line-height 1) */

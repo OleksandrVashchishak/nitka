@@ -96,6 +96,17 @@ export const cabinet = {
   planCardShadow: "0px 4px 20px 0px rgba(0, 0, 0, 0.04)", // .smart-plan-card (#0000000a)
   // Завдання (couple-checklist-page.tsx)
   bannerText: "#4a4a4a", // .cabinet-smart-banner p
+  // Сповіщення (styles/cabinet/notifications.scss, Figma «Notifications (new)»)
+  notifUnread: "#fcfef4", // фон непрочитаного
+  notifLine: "#f0efea", // роздільники
+  notifMuted: "#7a7a7a", // час, групи, порожній стан
+  notifPressed: "#f7f7f5", // hover у вебі
+  notifSkeleton: "#f0efea",
+  leadPartner: "#b9b9ff", // коло з літерою партнера
+  leadMuted: "#ededed", // партнер неактивний
+  leadOverdue: "#ffe8e0",
+  leadGuests: "#d5e1b2", // гості, розсадка, виконано
+  leadSoft: "#f5f1e8", // сайт, план дня, підказка
 } as const;
 
 export const colors = { ...brand, cabinet } as const;
