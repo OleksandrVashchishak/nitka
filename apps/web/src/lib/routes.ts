@@ -20,6 +20,7 @@ const CABINET_PREFIXES = [
   "/inspiration",
   "/more",
   "/invitations",
+  "/notifications",
 ] as const;
 
 export function isCabinetPath(pathname: string) {

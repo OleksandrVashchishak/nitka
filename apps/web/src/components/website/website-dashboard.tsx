@@ -9,10 +9,6 @@ import { PageLoader } from "@/components/ui-loader";
 import { WebsiteEmptyState } from "@/components/website/website-empty-state";
 import { WebsiteSummary } from "@/components/website/website-summary";
 import { getMyWedding } from "@/lib/dashboard-api";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { getErrorMessage, toast } from "@/lib/toast";
 import {
   getMyWebsite,
@@ -65,7 +61,6 @@ function WebsiteDashboardInner() {
   const [needWedding, setNeedWedding] = useState(false);
   const [mine, setMine] = useState<WebsiteMineResponse | null>(null);
   const [site, setSite] = useState<WeddingWebsite | null>(null);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [profileInitials, setProfileInitials] = useState("П");
   const [origin, setOrigin] = useState("");
 
@@ -73,14 +68,12 @@ function WebsiteDashboardInner() {
     setLoading(true);
     setError(null);
     try {
-      const [websiteRes, wedding, notif] = await Promise.all([
+      const [websiteRes, wedding] = await Promise.all([
         getMyWebsite(),
         getMyWedding().catch(() => null),
-        getNotificationsSummary().catch(() => null),
       ]);
       setMine(websiteRes);
       setSite(websiteRes.site);
-      setSummary(notif);
       setNeedWedding(!wedding);
 
       const one = wedding?.partnerOneName?.trim() || "О";
@@ -182,7 +175,6 @@ function WebsiteDashboardInner() {
         <CabinetPageHeader
           title="Сайт-запрошення"
           showBack
-          summary={summary}
           initials={profileInitials}
         />
         <section className="ws-empty">
@@ -229,7 +221,6 @@ function WebsiteDashboardInner() {
       <CabinetPageHeader
         title="Сайт-запрошення"
         showBack
-        summary={summary}
         initials={profileInitials}
       />
 

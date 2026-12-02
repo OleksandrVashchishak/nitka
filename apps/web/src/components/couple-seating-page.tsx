@@ -17,10 +17,6 @@ import { SeatingGroupsModal } from "@/components/seating-groups-modal";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { getGuestList, type GuestListResponse } from "@/lib/guests-api";
 import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
-import {
   clearSeatingPlan,
   loadSeatingWithMigration,
   saveSeatingDraft,
@@ -56,7 +52,6 @@ function SeatingInner() {
   const [data, setData] = useState<GuestListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [partnerInitials, setPartnerInitials] = useState("П");
   const [partnerOneName, setPartnerOneName] = useState("");
   const [partnerTwoName, setPartnerTwoName] = useState("");
@@ -96,10 +91,6 @@ function SeatingInner() {
         setLoading(false);
       }
     })();
-
-    void getNotificationsSummary()
-      .then(setSummary)
-      .catch(() => setSummary(null));
 
     void getMyWedding()
       .then((wedding) => {
@@ -229,7 +220,6 @@ function SeatingInner() {
       <CabinetPageHeader
         title="Розсадка"
         showBack
-        summary={summary}
         initials={partnerInitials}
       />
 

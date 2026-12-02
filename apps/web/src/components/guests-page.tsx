@@ -71,10 +71,6 @@ import {
   type InviteMethod,
 } from "@/lib/guest-party";
 import { getMyWedding } from "@/lib/dashboard-api";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
 import { uaGuestsOfLabel } from "@/lib/ua-name-case";
@@ -200,7 +196,6 @@ function GuestsInner() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [partnerInitials, setPartnerInitials] = useState("П");
   const [ownerName, setOwnerName] = useState("Наречена");
   const [partnerName, setPartnerName] = useState("Наречений");
@@ -250,9 +245,6 @@ function GuestsInner() {
 
   useEffect(() => {
     void load();
-    void getNotificationsSummary()
-      .then(setSummary)
-      .catch(() => setSummary(null));
     void getMyWedding()
       .then((wedding) => {
         const oneRaw =
@@ -928,7 +920,6 @@ function GuestsInner() {
             ) : null}
           </>
         }
-        summary={summary}
         initials={partnerInitials}
         actions={
           guests.length > 0 ? (

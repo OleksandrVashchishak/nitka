@@ -54,10 +54,6 @@ import {
   getVendorPipeline,
   type ExternalVendor,
 } from "@/lib/dashboard-api";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
 import { uaNameGenitive } from "@/lib/ua-name-case";
@@ -260,7 +256,6 @@ function BudgetInner() {
   const [error, setError] = useState<string | null>(null);
   const [needWedding, setNeedWedding] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [partnerInitials, setPartnerInitials] = useState("П");
   const [ownerName, setOwnerName] = useState("Оля");
   const [partnerName, setPartnerName] = useState("Роман");
@@ -312,9 +307,6 @@ function BudgetInner() {
 
   useEffect(() => {
     void load();
-    void getNotificationsSummary()
-      .then(setSummary)
-      .catch(() => setSummary(null));
     void getMyWedding()
       .then((wedding) => {
         const one =
@@ -873,7 +865,6 @@ function BudgetInner() {
     <div className="cabinet-tasks-page cabinet-budget-page">
       <CabinetPageHeader
         title="Бюджет"
-        summary={summary}
         initials={partnerInitials}
         actions={
           rows.length > 0 ? (

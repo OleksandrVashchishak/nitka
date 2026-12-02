@@ -68,10 +68,6 @@ import {
   type WeddingTask,
 } from "@/lib/dashboard-api";
 import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
-import {
   planCategorySlug,
   pluralTasks,
   smartBannerKey,
@@ -189,7 +185,6 @@ function ChecklistInner() {
   const [wedding, setWedding] = useState<Wedding | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [dueFilter, setDueFilter] = useState<DueFilter>("all");
@@ -234,9 +229,6 @@ function ChecklistInner() {
         setLoading(false);
       }
     })();
-    void getNotificationsSummary()
-      .then(setSummary)
-      .catch(() => setSummary(null));
   }, []);
 
   useEffect(() => {
@@ -929,7 +921,6 @@ function ChecklistInner() {
     <div className="cabinet-tasks-page">
       <CabinetPageHeader
         title="Завдання"
-        summary={summary}
         initials={partnerInitials}
         actions={
           <>

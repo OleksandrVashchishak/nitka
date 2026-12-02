@@ -34,10 +34,6 @@ import {
   type ExternalVendor,
   type VendorPipelineStage,
 } from "@/lib/dashboard-api";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
 import {
@@ -115,7 +111,6 @@ function MyVendorsInner() {
   const [plan, setPlan] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [partnerInitials, setPartnerInitials] = useState("П");
 
   const [planModalOpen, setPlanModalOpen] = useState(false);
@@ -145,9 +140,6 @@ function MyVendorsInner() {
 
   useEffect(() => {
     void load();
-    void getNotificationsSummary()
-      .then(setSummary)
-      .catch(() => setSummary(null));
     void getMyWedding()
       .then((wedding) => {
         const one =
@@ -369,7 +361,6 @@ function MyVendorsInner() {
       <CabinetPageHeader
         title="Підрядники"
         showBack
-        summary={summary}
         initials={partnerInitials}
         actions={
           isEmpty ? null : (

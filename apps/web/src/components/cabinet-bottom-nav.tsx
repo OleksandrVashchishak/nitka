@@ -7,6 +7,7 @@ import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
 import { CabinetMoreMenu } from "@/components/cabinet-more-menu";
 import {
   OPEN_MORE_MENU_EVENT,
+  isCabinetFullScreenRoute,
   isCabinetMoreRoute,
 } from "@/lib/cabinet-more-menu";
 
@@ -48,7 +49,7 @@ export function CabinetBottomNav() {
   const onMoreRoute = isCabinetMoreRoute(pathname);
   const moreActive = moreOpen || onMoreRoute;
   // На сторінках з «Ще» меню немає; з'являється лише разом із відкритою шторкою «Ще»
-  const navHidden = onMoreRoute && !moreOpen;
+  const navHidden = (onMoreRoute && !moreOpen) || isCabinetFullScreenRoute(pathname);
 
   return (
     <>

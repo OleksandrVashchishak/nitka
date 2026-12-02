@@ -11,10 +11,6 @@ import { TextInput } from "@/components/ui/text-input";
 import { PageLoader } from "@/components/ui-loader";
 import { submitContactMessage } from "@/lib/contact-api";
 import { getMyWedding } from "@/lib/dashboard-api";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
 import "@/styles/cabinet/cabinet.scss";
@@ -22,7 +18,6 @@ import "@/styles/cabinet/support.scss";
 
 function SupportInner() {
   const user = useAuthStore((s) => s.user);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [initials, setInitials] = useState("П");
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
@@ -35,12 +30,10 @@ function SupportInner() {
     let cancelled = false;
     void (async () => {
       try {
-        const [weddingData, summaryData] = await Promise.all([
+        const [weddingData] = await Promise.all([
           getMyWedding().catch(() => null),
-          getNotificationsSummary().catch(() => null),
         ]);
         if (cancelled) return;
-        setSummary(summaryData);
 
         const displayName =
           weddingData?.partnerOneName?.trim() || user?.name?.trim() || "";
@@ -94,7 +87,6 @@ function SupportInner() {
     <div className="cabinet-tasks-page cabinet-support-page">
       <CabinetPageHeader
         title="Підтримка"
-        summary={summary}
         initials={initials}
         accountDesktopOnly={false}
         className="cabinet-support-page__desktop-top"

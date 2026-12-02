@@ -1,0 +1,428 @@
+/* Сповіщення кабінету: дропдаун дзвіночка (десктоп) і сторінка /notifications (мобільний адаптив).
+   Макет: Figma «Notifications (new)». */
+
+$notif-ink: #1a1a1a;
+$notif-muted: #7a7a7a;
+$notif-line: #f0efea;
+$notif-unread-bg: #fcfef4;
+$notif-hover-bg: #f7f7f5;
+$notif-dot: #c4cc8e;
+$notif-btn-line: #ebe5d4;
+
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: -16px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  max-height: min(736px, calc(100dvh - 120px));
+  padding: 20px 0 8px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(26 26 26 / 0.07);
+  color: $notif-ink;
+
+  &--expanded {
+    height: min(720px, calc(100dvh - 120px));
+  }
+
+  &__arrow {
+    position: absolute;
+    top: -7px;
+    right: 20px;
+    width: 14px;
+    height: 8px;
+    background: #fff;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  &__footer {
+    padding: 12px 20px 8px;
+  }
+}
+
+.notif-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 16px;
+  border-bottom: 1px solid $notif-line;
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-akzidenz), var(--font-display), sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: normal;
+    color: $notif-ink;
+    white-space: nowrap;
+  }
+
+  &__badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--cab-lime, #f0febb);
+    font-family: var(--font-sans), sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: normal;
+    white-space: nowrap;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  &__settings {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+
+.notif-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: normal;
+  color: var(--cab-link, #08f);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &--more {
+    font-size: 13px;
+  }
+}
+
+.notif-group {
+  &__title {
+    margin: 0;
+    padding: 14px 20px 6px;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: normal;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: $notif-muted;
+  }
+}
+
+.notif-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid $notif-line;
+  background: #fff;
+  cursor: pointer;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
+
+  &:hover,
+  &:focus-visible {
+    background: $notif-hover-bg;
+    outline: none;
+  }
+
+  &--unread {
+    background: $notif-unread-bg;
+  }
+
+  &--done,
+  &--skeleton {
+    cursor: default;
+
+    &:hover {
+      background: #fff;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__text {
+    margin: 0;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    color: $notif-ink;
+    overflow-wrap: anywhere;
+
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  &__time {
+    font-family: var(--font-sans), sans-serif;
+    font-size: 11px;
+    line-height: normal;
+    color: $notif-muted;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 6px;
+    cursor: default;
+  }
+
+  &__undo {
+    @extend .notif-link;
+
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin-top: 4px;
+    border-radius: 50%;
+  }
+
+  &--unread &__dot {
+    background: $notif-dot;
+  }
+}
+
+.notif-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: normal;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard);
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  &--primary {
+    background: $notif-ink;
+    color: var(--cab-lime, #f0febb);
+
+    &:hover {
+      background: #333;
+      color: var(--cab-lime, #f0febb);
+    }
+  }
+
+  &--secondary {
+    border-color: $notif-btn-line;
+    background: #fff;
+    color: $notif-ink;
+
+    &:hover {
+      border-color: #d8d0b8;
+      color: $notif-ink;
+    }
+  }
+}
+
+.notif-lead {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: #f5f1e8;
+
+  &__icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  &__letter {
+    font-family: var(--font-sans), sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    color: $notif-ink;
+  }
+
+  &--partner {
+    background: #b9b9ff;
+  }
+
+  &--partner_muted {
+    background: #ededed;
+
+    .notif-lead__letter {
+      color: $notif-muted;
+    }
+  }
+
+  &--deadline,
+  &--digest,
+  &--setup {
+    background: var(--cab-lime, #f0febb);
+  }
+
+  &--overdue {
+    background: #ffe8e0;
+  }
+
+  &--guests,
+  &--seating,
+  &--done {
+    background: #d5e1b2;
+  }
+
+  &--site,
+  &--dayplan,
+  &--tip {
+    background: #f5f1e8;
+  }
+
+  &--countdown,
+  &--progress {
+    background: #61040f;
+  }
+}
+
+.notif-skeleton {
+  display: block;
+  border-radius: 6px;
+  background: #f0efea;
+
+  &--line {
+    width: 85%;
+    height: 12px;
+    margin-top: 4px;
+  }
+
+  &--short {
+    width: 40%;
+    height: 10px;
+  }
+}
+
+.notif-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 40px 44px;
+  text-align: center;
+
+  &__icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: $notif-ink;
+  }
+
+  &__text {
+    margin: 0;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 13px;
+    line-height: normal;
+    color: $notif-muted;
+  }
+}
+
+.notif-end {
+  margin: 0;
+  padding: 16px 20px 12px;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 11px;
+  line-height: normal;
+  text-align: center;
+  color: $notif-muted;
+}
+
+/* ── Сторінка /notifications (мобільний адаптив) ── */
+
+.notif-page {
+  max-width: 720px;
+  min-height: 100dvh;
+  background: #fff;
+
+  &__head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 8px 24px 8px 12px;
+    background: #fff;
+  }
+
+  &__title {
+    gap: 4px;
+  }
+
+  .notif-item {
+    padding: 14px 24px;
+  }
+
+  .notif-group__title {
+    padding: 14px 24px 6px;
+  }
+
+  &__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 24px;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 11px;
+    color: $notif-muted;
+  }
+
+  &__sentinel {
+    height: 1px;
+  }
+}

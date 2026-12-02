@@ -31,10 +31,6 @@ import {
   fetchDayPlanShare,
   type DayPlanShareState,
 } from "@/lib/day-plan-share-api";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { toast } from "@/lib/toast";
 import "@/styles/cabinet/cabinet.scss";
 import "@/styles/cabinet/day-plan.scss";
@@ -54,7 +50,6 @@ function DayPlanInner() {
   const [events, setEvents] = useState<DayPlanEvent[]>([]);
   const [share, setShare] = useState<DayPlanShareState | null>(null);
   const [shareLoading, setShareLoading] = useState(false);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [partnerInitials, setPartnerInitials] = useState("П");
   const [modal, setModal] = useState<"create" | "edit" | null>(null);
   const [editing, setEditing] = useState<DayPlanEvent | null>(null);
@@ -86,10 +81,6 @@ function DayPlanInner() {
         setLoading(false);
       }
     })();
-
-    void getNotificationsSummary()
-      .then(setSummary)
-      .catch(() => setSummary(null));
   }, [user?.name]);
 
   function persist(next: DayPlanEvent[]) {
@@ -183,7 +174,6 @@ function DayPlanInner() {
     <div className="cabinet-tasks-page cabinet-day-plan-page">
       <CabinetPageHeader
         title="План дня"
-        summary={summary}
         initials={partnerInitials}
         className="cabinet-day-plan-desktop-top"
       />

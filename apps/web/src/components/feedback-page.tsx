@@ -12,10 +12,6 @@ import { TextInput } from "@/components/ui/text-input";
 import { PageLoader } from "@/components/ui-loader";
 import { submitContactMessage } from "@/lib/contact-api";
 import { getMyWedding } from "@/lib/dashboard-api";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
 import "@/styles/cabinet/cabinet.scss";
@@ -58,7 +54,6 @@ const EMPTY_ANSWERS: Record<QuestionKey, string> = {
 
 function FeedbackInner() {
   const user = useAuthStore((s) => s.user);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [initials, setInitials] = useState("П");
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
@@ -72,12 +67,10 @@ function FeedbackInner() {
     let cancelled = false;
     void (async () => {
       try {
-        const [weddingData, summaryData] = await Promise.all([
+        const [weddingData] = await Promise.all([
           getMyWedding().catch(() => null),
-          getNotificationsSummary().catch(() => null),
         ]);
         if (cancelled) return;
-        setSummary(summaryData);
 
         const displayName =
           weddingData?.partnerOneName?.trim() || user?.name?.trim() || "";
@@ -147,7 +140,6 @@ function FeedbackInner() {
     <div className="cabinet-tasks-page cabinet-support-page cabinet-feedback-page">
       <CabinetPageHeader
         title="Відгуки і пропозиції"
-        summary={summary}
         initials={initials}
         accountDesktopOnly={false}
         className="cabinet-feedback-page__desktop-top"

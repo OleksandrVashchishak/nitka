@@ -5,12 +5,10 @@ import type { ReactNode } from "react";
 import { CabinetBackButton } from "@/components/cabinet-back-title";
 import { CabinetNotificationsBell } from "@/components/cabinet-notifications";
 import { CabinetProfileMenu } from "@/components/cabinet-profile-menu";
-import type { NotificationsSummary } from "@/lib/notifications-api";
 
 export type CabinetPageHeaderProps = {
   title: ReactNode;
-  /** When set with `initials`, renders notifications + profile */
-  summary?: NotificationsSummary | null;
+  /** When set, renders notifications + profile */
   initials?: string;
   /** Controls before the account cluster (quick-add, currency chip, …) */
   actions?: ReactNode;
@@ -31,7 +29,6 @@ export type CabinetPageHeaderProps = {
 
 export function CabinetPageHeader({
   title,
-  summary = null,
   initials,
   actions,
   endActions,
@@ -72,7 +69,7 @@ export function CabinetPageHeader({
             <div className={accountClass}>
               {endActions}
               {hideNotifications ? null : (
-                <CabinetNotificationsBell summary={summary} />
+                <CabinetNotificationsBell />
               )}
               <CabinetProfileMenu initials={initials} />
             </div>

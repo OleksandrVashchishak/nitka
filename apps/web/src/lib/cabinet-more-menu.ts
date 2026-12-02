@@ -22,3 +22,8 @@ export function isCabinetMoreRoute(pathname: string) {
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
 }
+
+/** Повноекранні сторінки без нижнього меню на мобілці (не з «Ще»). */
+export function isCabinetFullScreenRoute(pathname: string) {
+  return pathname === "/notifications" || pathname.startsWith("/notifications/");
+}

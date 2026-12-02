@@ -49,10 +49,6 @@ import {
   saveInspirationBoards,
   type InspirationBoard,
 } from "@/lib/inspiration-boards";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { getErrorMessage, toast } from "@/lib/toast";
 import "@/styles/cabinet/cabinet.scss";
 import "@/styles/cabinet/inspiration.scss";
@@ -351,7 +347,6 @@ function useInspirationSession() {
   const [loading, setLoading] = useState(true);
   const [weddingId, setWeddingId] = useState<string | null>(null);
   const [boards, setBoards] = useState<InspirationBoard[]>([]);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [partnerInitials, setPartnerInitials] = useState("П");
 
   useEffect(() => {
@@ -379,10 +374,6 @@ function useInspirationSession() {
         setLoading(false);
       }
     })();
-
-    void getNotificationsSummary()
-      .then(setSummary)
-      .catch(() => setSummary(null));
   }, [user?.name]);
 
   function persist(next: InspirationBoard[]) {
@@ -395,7 +386,6 @@ function useInspirationSession() {
     weddingId,
     boards,
     setBoards,
-    summary,
     partnerInitials,
     persist,
   };
@@ -404,7 +394,7 @@ function useInspirationSession() {
 function InspirationListInner() {
   const staggerRef = useStaggerOnce();
   const router = useRouter();
-  const { loading, boards, summary, partnerInitials, persist } =
+  const { loading, boards, partnerInitials, persist } =
     useInspirationSession();
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [nameModal, setNameModal] = useState<"create" | "rename" | null>(null);
@@ -506,7 +496,6 @@ function InspirationListInner() {
       <div className="cabinet-inspiration-desktop-top">
         <CabinetPageHeader
           title="Дошка натхнення"
-          summary={summary}
           initials={partnerInitials}
         />
         <div className="cabinet-inspiration-toolbar">{addBtn()}</div>
@@ -642,7 +631,7 @@ function InspirationBoardInner() {
   const boardId = params.boardId;
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { loading, boards, summary, partnerInitials, persist } =
+  const { loading, boards, partnerInitials, persist } =
     useInspirationSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [nameModal, setNameModal] = useState(false);
@@ -819,7 +808,6 @@ function InspirationBoardInner() {
         <div className="cabinet-inspiration-desktop-chrome">
           <CabinetPageHeader
             title="Дошка натхнення"
-            summary={summary}
             initials={partnerInitials}
           />
         </div>
@@ -935,7 +923,6 @@ function InspirationBoardInner() {
       <div className="cabinet-inspiration-desktop-chrome">
         <CabinetPageHeader
           title="Дошка натхнення"
-          summary={summary}
           initials={partnerInitials}
         />
 

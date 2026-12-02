@@ -1,36 +1,100 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  formatNotifyRelativeTime,
-  newNotificationsWord,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
+  NotificationEmpty,
+  NotificationGroups,
+  NotificationSkeleton,
+  NOTIFICATIONS_END_TEXT,
+} from "@/components/notifications/notification-list";
+import { NotificationSettingsIcon } from "@/components/notifications/notification-icons";
+import {
+  NOTIFICATIONS_UNREAD_EVENT,
+  useNotificationsFeed,
+} from "@/hooks/use-notifications-feed";
 import { useStaggerOnce } from "@/hooks/use-stagger-once";
+import {
+  bellBadgeText,
+  getNotificationPrefs,
+  getUnreadNotificationsCount,
+  newNotificationsLabel,
+} from "@/lib/notifications-api";
+import { uaNameGenitive } from "@/lib/ua-name-case";
+import "@/styles/cabinet/notifications.scss";
 
-const PREVIEW_LIMIT = 4;
+export const NOTIFICATIONS_SETTINGS_HREF = "/settings?tab=notifications";
+const MOBILE_QUERY = "(max-width: 767px)";
 
-export function CabinetNotificationsBell({
-  summary,
-}: {
-  summary: NotificationsSummary | null;
-}) {
+/** Лічильник непрочитаних для дзвіночка: при монтуванні, поверненні у вкладку і з подій фіду. */
+export function useUnreadNotifications() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      void getUnreadNotificationsCount()
+        .then((res) => {
+          if (!cancelled) setCount(res.unreadCount);
+        })
+        .catch(() => undefined);
+    };
+    const onEvent = (event: Event) => setCount((event as CustomEvent<number>).detail);
+    refresh();
+    window.addEventListener(NOTIFICATIONS_UNREAD_EVENT, onEvent);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(NOTIFICATIONS_UNREAD_EVENT, onEvent);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+
+  return count;
+}
+
+/** Імʼя партнера в родовому для порожнього стану (лише коли список порожній). */
+export function usePartnerGenitive(enabled: boolean) {
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled || name) return;
+    let cancelled = false;
+    void getNotificationPrefs()
+      .then((prefs) => {
+        if (!cancelled && prefs.partnerName) setName(uaNameGenitive(prefs.partnerName));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, name]);
+  return name;
+}
+
+export function CabinetNotificationsBell() {
+  const router = useRouter();
   const staggerRef = useStaggerOnce();
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const unread = useUnreadNotifications();
+  const feed = useNotificationsFeed();
+  const { load } = feed;
+  const isEmpty = feed.status === "ready" && feed.items.length === 0;
+  const partnerGenitive = usePartnerGenitive(open && isEmpty);
+  const badge = bellBadgeText(unread);
 
-  const feed = summary?.feed ?? [];
-  const preview = feed.slice(0, PREVIEW_LIMIT);
-  const newCount = summary?.newCount ?? preview.filter((item) => item.isNew).length;
-  const badgeCount = newCount > 0 ? newCount : summary?.total ?? 0;
-  const moreHref = summary?.moreHref || "/settings?tab=notifications";
+  useEffect(() => {
+    if (!open) return;
+    setExpanded(false);
+    void load();
+  }, [open, load]);
 
   useEffect(() => {
     function onDocClick(event: MouseEvent) {
-      if (!wrapRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
     }
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
@@ -43,22 +107,32 @@ export function CabinetNotificationsBell({
     };
   }, []);
 
+  function onBellClick() {
+    if (window.matchMedia(MOBILE_QUERY).matches) {
+      router.push("/notifications");
+      return;
+    }
+    setOpen((value) => !value);
+  }
+
+  function onShowMore() {
+    setExpanded(true);
+    void feed.loadMore();
+  }
+
+  const close = () => setOpen(false);
+
   return (
     <div className="cabinet-notify-wrap" ref={wrapRef}>
       <button
         type="button"
         className="cabinet-bell"
-        aria-label="Сповіщення"
+        aria-label={unread > 0 ? `Сповіщення: ${newNotificationsLabel(unread)}` : "Сповіщення"}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => setOpen((value) => !value)}
+        onClick={onBellClick}
       >
-        <svg
-          className="cabinet-bell-icon"
-          viewBox="0 0 20 22"
-          fill="none"
-          aria-hidden
-        >
+        <svg className="cabinet-bell-icon" viewBox="0 0 20 22" fill="none" aria-hidden>
           <path
             d="M11.48 19.75C11.3023 20.1149 11.0292 20.4212 10.6873 20.6307C10.3454 20.8403 9.9507 20.9443 9.5513 20.9303C9.152 20.9163 8.7655 20.785 8.4388 20.5522C8.1121 20.3194 7.8598 19.9949 7.71 19.62M15.75 6.75C15.75 5.1587 15.1179 3.63258 13.9926 2.50736C12.8674 1.38214 11.3413 0.75 9.75 0.75C8.1587 0.75 6.63258 1.38214 5.50736 2.50736C4.38214 3.63258 3.75 5.1587 3.75 6.75C3.75 13.75 0.75 15.75 0.75 15.75H18.75C18.75 15.75 15.75 13.75 15.75 6.75Z"
             stroke="currentColor"
@@ -67,83 +141,67 @@ export function CabinetNotificationsBell({
             strokeLinejoin="round"
           />
         </svg>
-        {badgeCount > 0 ? (
-          <span className="cabinet-bell-badge">
-            {badgeCount > 99 ? "99+" : badgeCount}
-          </span>
-        ) : null}
+        {badge ? <span className="cabinet-bell-badge">{badge}</span> : null}
       </button>
 
       {open ? (
         <div
-          className="cabinet-notify-popover"
+          className={expanded ? "notif-dropdown notif-dropdown--expanded" : "notif-dropdown"}
           role="dialog"
           aria-label="Сповіщення"
         >
-          <div className="cabinet-notify-popover-arrow" aria-hidden />
-          <div className="cabinet-notify-header">
-            <h2 className="cabinet-notify-title">Сповіщення</h2>
-            {newCount > 0 ? (
-              <span className="cabinet-notify-pill">
-                {newCount} {newNotificationsWord(newCount)}
-              </span>
+          <span className="notif-dropdown__arrow" aria-hidden />
+          <div className="notif-head">
+            <h2 className="notif-head__title">Сповіщення</h2>
+            {feed.unreadCount > 0 ? (
+              <span className="notif-head__badge">{newNotificationsLabel(feed.unreadCount)}</span>
             ) : null}
-          </div>
-
-          {preview.length ? (
-            <ul ref={staggerRef} className="cabinet-notify-list">
-              {preview.map((item) => (
-                <li key={item.id} className="cabinet-notify-row">
-                  <span
-                    className={
-                      item.isNew
-                        ? "cabinet-notify-dot is-new"
-                        : "cabinet-notify-dot"
-                    }
-                    aria-hidden
-                  />
-                  <div className="cabinet-notify-main">
-                    <Link
-                      href={item.href}
-                      className="cabinet-notify-body"
-                      onClick={() => setOpen(false)}
-                    >
-                      {item.body}
-                    </Link>
-                    {item.actionLabel && item.actionHref ? (
-                      <Link
-                        href={item.actionHref}
-                        className="cabinet-notify-action"
-                        onClick={() => setOpen(false)}
-                      >
-                        {item.actionLabel}
-                      </Link>
-                    ) : null}
-                  </div>
-                  <time
-                    className="cabinet-notify-time"
-                    dateTime={item.createdAt}
-                  >
-                    {formatNotifyRelativeTime(item.createdAt)}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="cabinet-notify-empty">Немає нових сповіщень</p>
-          )}
-
-          <div className="cabinet-notify-footer">
+            <span className="notif-head__spacer" />
+            {feed.unreadCount > 0 ? (
+              <button type="button" className="notif-link" onClick={() => void feed.markAllRead()}>
+                Прочитати всі
+              </button>
+            ) : null}
             <Link
-              href={moreHref}
-              className="cabinet-notify-more"
-              onClick={() => setOpen(false)}
+              href={NOTIFICATIONS_SETTINGS_HREF}
+              className="notif-head__settings"
+              aria-label="Налаштування сповіщень"
+              onClick={close}
             >
-              {preview.length
-                ? "Переглянути більше"
-                : "Переглянути налаштування"}
+              <NotificationSettingsIcon />
             </Link>
           </div>
+
+          <div className="notif-dropdown__body" ref={staggerRef}>
+            {feed.status === "loading" || feed.status === "idle" ? (
+              <NotificationSkeleton />
+            ) : feed.status === "error" ? (
+              <div className="notif-empty">
+                <p className="notif-empty__text">Не вдалося завантажити сповіщення</p>
+                <button type="button" className="notif-link" onClick={() => void load()}>
+                  Спробувати ще
+                </button>
+              </div>
+            ) : isEmpty ? (
+              <NotificationEmpty partnerGenitive={partnerGenitive} />
+            ) : (
+              <>
+                <NotificationGroups feed={feed} onNavigate={close} />
+                {feed.loadingMore ? <NotificationSkeleton /> : null}
+                {!feed.hasMore && !feed.loadingMore ? (
+                  <p className="notif-end">{NOTIFICATIONS_END_TEXT}</p>
+                ) : null}
+              </>
+            )}
+          </div>
+
+          {feed.status === "ready" && feed.hasMore && !feed.loadingMore ? (
+            <div className="notif-dropdown__footer">
+              <button type="button" className="notif-link notif-link--more" onClick={onShowMore}>
+                {expanded ? "Показати ще" : "Показати більше"}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

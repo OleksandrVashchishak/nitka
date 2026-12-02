@@ -14,10 +14,6 @@ import {
 import { CabinetNotificationsBell } from "@/components/cabinet-notifications";
 import { CabinetProfileMenu } from "@/components/cabinet-profile-menu";
 import { BrandLogo } from "@/components/brand-logo";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 
 const USD_RATE = 41;
 
@@ -64,7 +60,6 @@ export function CouplePostWeddingOverview({
   partnerInitials: string;
 }) {
   const [insights, setInsights] = useState<DashboardInsights | null>(null);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [pipeline, setPipeline] = useState<VendorPipeline | null>(null);
   const [spend, setSpend] = useState<number | null>(null);
 
@@ -72,16 +67,14 @@ export function CouplePostWeddingOverview({
     let cancelled = false;
     void (async () => {
       try {
-        const [insightsData, summaryData, pipelineData, budgetData] =
+        const [insightsData, pipelineData, budgetData] =
           await Promise.all([
             getDashboardInsights(),
-            getNotificationsSummary(),
             getVendorPipeline().catch(() => null),
             getBudget().catch(() => null),
           ]);
         if (cancelled) return;
         setInsights(insightsData);
-        setSummary(summaryData);
         setPipeline(pipelineData);
         if (budgetData?.items?.length) {
           setSpend(
@@ -133,7 +126,7 @@ export function CouplePostWeddingOverview({
           <h1>Ви це зробили!</h1>
         </div>
         <div className="cabinet-overview-actions">
-          <CabinetNotificationsBell summary={summary} />
+          <CabinetNotificationsBell />
           <CabinetProfileMenu initials={partnerInitials} />
         </div>
       </div>

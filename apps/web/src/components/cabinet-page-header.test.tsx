@@ -2,13 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/cabinet-notifications", () => ({
-  CabinetNotificationsBell: ({
-    summary,
-  }: {
-    summary: { total?: number } | null;
-  }) => (
+  CabinetNotificationsBell: () => (
     <button type="button" aria-label="Сповіщення">
-      bell:{summary?.total ?? 0}
+      bell
     </button>
   ),
 }));
@@ -38,7 +34,6 @@ describe("CabinetPageHeader", () => {
     const { container } = render(
       <CabinetPageHeader
         title="Завдання"
-        summary={{ total: 2 } as never}
         initials="АК"
         actions={<button type="button">add</button>}
       />,
@@ -58,7 +53,6 @@ describe("CabinetPageHeader", () => {
     const { container } = render(
       <CabinetPageHeader
         title="Налаштування"
-        summary={null}
         initials="АК"
         accountDesktopOnly={false}
       />,
@@ -72,7 +66,6 @@ describe("CabinetPageHeader", () => {
     render(
       <CabinetPageHeader
         title="Бюджет"
-        summary={null}
         initials="АК"
         endActions={<span>currency</span>}
       />,

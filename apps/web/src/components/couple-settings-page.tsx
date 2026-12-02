@@ -37,9 +37,7 @@ import {
 } from "@/lib/dashboard-api";
 import {
   getNotificationPrefs,
-  getNotificationsSummary,
   updateNotificationPrefs,
-  type NotificationsSummary,
 } from "@/lib/notifications-api";
 import { useAuthStore } from "@/lib/auth-store";
 import {
@@ -138,7 +136,6 @@ function CoupleSettingsInner() {
   const user = useAuthStore((s) => s.user);
   const accessToken = useAuthStore((s) => s.accessToken);
   const logout = useAuthStore((s) => s.logout);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [wedding, setWedding] = useState<Wedding | null>(null);
   const [initials, setInitials] = useState("П");
   const [loading, setLoading] = useState(true);
@@ -182,14 +179,12 @@ function CoupleSettingsInner() {
     let cancelled = false;
     void (async () => {
       try {
-        const [weddingData, summaryData, prefsData] = await Promise.all([
+        const [weddingData, prefsData] = await Promise.all([
           getMyWedding(),
-          getNotificationsSummary().catch(() => null),
           getNotificationPrefs().catch(() => null),
         ]);
         if (cancelled) return;
         setWedding(weddingData);
-        setSummary(summaryData);
         if (prefsData) setNotifPrefs(prefsData);
 
         const displayName =
@@ -462,7 +457,6 @@ function CoupleSettingsInner() {
     >
       <CabinetPageHeader
         title={SETTINGS_TAB_TITLES[tab]}
-        summary={summary}
         initials={initials}
         accountDesktopOnly={false}
         hideNotifications

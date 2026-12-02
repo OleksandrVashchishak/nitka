@@ -56,10 +56,6 @@ import { CabinetOverlay } from "@/components/ui/cabinet-overlay";
 import { DateInput } from "@/components/ui/date-input";
 import { Select } from "@/components/ui/select";
 import { TextInput } from "@/components/ui/text-input";
-import {
-  getNotificationsSummary,
-  type NotificationsSummary,
-} from "@/lib/notifications-api";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/lib/toast";
 import { useAnimatedProgress } from "@/lib/use-animated-progress";
@@ -200,7 +196,6 @@ export function CoupleOverview({
 }) {
   const staggerRef = useStaggerOnce();
   const [insights, setInsights] = useState<DashboardInsights | null>(null);
-  const [summary, setSummary] = useState<NotificationsSummary | null>(null);
   const [pipeline, setPipeline] = useState<VendorPipeline | null>(null);
   const [spend, setSpend] = useState<number | null>(null);
   const [dayPlanEvents, setDayPlanEvents] = useState<DayPlanEvent[]>([]);
@@ -306,17 +301,15 @@ export function CoupleOverview({
     let cancelled = false;
     void (async () => {
       try {
-        const [insightsData, summaryData, pipelineData, budgetData, dayPlanData] =
+        const [insightsData, pipelineData, budgetData, dayPlanData] =
           await Promise.all([
             getDashboardInsights(),
-            getNotificationsSummary(),
             getVendorPipeline().catch(() => null),
             getBudget().catch(() => null),
             fetchDayPlan().catch(() => ({ weddingId: "", events: null })),
           ]);
         if (cancelled) return;
         setInsights(insightsData);
-        setSummary(summaryData);
         setPipeline(pipelineData);
         setDayPlanEvents(
           dayPlanData.events?.length
@@ -597,7 +590,7 @@ export function CoupleOverview({
           </p>
         </div>
         <div className="cabinet-overview-actions">
-          <CabinetNotificationsBell summary={summary} />
+          <CabinetNotificationsBell />
           <CabinetProfileMenu initials={partnerInitials} />
         </div>
       </div>

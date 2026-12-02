@@ -8,7 +8,7 @@ import { CabinetBottomNav } from "@/components/cabinet-bottom-nav";
 import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
 import { IconSms } from "@/components/icon-sms";
 import { Button } from "@/components/ui/button";
-import { isCabinetMoreRoute } from "@/lib/cabinet-more-menu";
+import { isCabinetFullScreenRoute, isCabinetMoreRoute } from "@/lib/cabinet-more-menu";
 import { createPartnerInvite, getMyWedding } from "@/lib/dashboard-api";
 import { toast } from "@/lib/toast";
 import { uaNameAccusative } from "@/lib/ua-name-case";
@@ -40,7 +40,7 @@ function activePath(pathname: string, href: string) {
 
 export function CoupleCabinetLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const noBottomNav = isCabinetMoreRoute(pathname);
+  const noBottomNav = isCabinetMoreRoute(pathname) || isCabinetFullScreenRoute(pathname);
 
   return (
     <CabinetCtx.Provider value={true}>
