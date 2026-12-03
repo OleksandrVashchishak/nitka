@@ -211,13 +211,13 @@ export function WebsiteScreen() {
             <>
               <View style={styles.flex}>
                 <Button tone="ghost" size="m" fullWidth testID="website-edit" onPress={editSoon}>
-                  {"Редагувати00a0сайт"}
+                  {"Редагувати сайт"}
                 </Button>
               </View>
               <View style={styles.flex}>
                 {variant === "published" ? (
                   <Button tone="black" size="m" fullWidth testID="website-open" onPress={() => void Linking.openURL(url)}>
-                    {"Перейти00a0на00a0сайт"}
+                    {"Перейти на сайт"}
                   </Button>
                 ) : (
                   <Button
