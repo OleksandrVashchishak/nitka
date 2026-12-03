@@ -107,6 +107,12 @@ export const cabinet = {
   leadOverdue: "#ffe8e0",
   leadGuests: "#d5e1b2", // гості, розсадка, виконано
   leadSoft: "#f5f1e8", // сайт, план дня, підказка
+  // Бюджет (.cabinet-budget-*, .responsible-avatar)
+  budgetCategory: "#f5f5ff", // тег категорії витрати
+  budgetPlanned: "#d8d8d8", // рамка статусу «Заплановано»
+  budgetWarning: "#e05c4a", // .cabinet-budget-duplicate-warning
+  avatarParentsOwner: "#c45b4a", // .is-parents_owner
+  avatarParentsPartner: "#d4a017", // .is-parents_partner
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

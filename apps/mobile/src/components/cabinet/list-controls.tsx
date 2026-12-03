@@ -86,7 +86,7 @@ export function MobileFiltersBar<T extends string>({
   );
 }
 
-export type FilterItem = { id: string; label: string; count: number };
+export type FilterItem = { id: string; label: string; count: number | string };
 
 export function FilterGroup({
   title,

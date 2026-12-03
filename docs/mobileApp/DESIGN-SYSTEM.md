@@ -175,3 +175,7 @@
 | `src/components/notifications/notification-bell.tsx` `NotificationBell` | `.cabinet-bell` | 2.7 | дзвіночок з лічильником «9+» на Огляді |
 | `src/icons/notification-icons.tsx` | `notifications/notification-icons.tsx` | 2.7 | іконки в колі та порожній стан |
 | `src/screens/cabinet/soon-screen.tsx` `SectionSoonScreen` | — (тільки апка) | 2.10 | розділ поза першою версією: `BackTitle` + `EmptyState` «Скоро в апці» |
+| `src/screens/budget/budget-screen.tsx`, `budget-tab-screen.tsx` | `budget-page.tsx` (≤767px) | 2.5 | підсумки, фільтри з сумами, список витрат, форма, меню, видалення |
+| `src/components/budget/budget.ts`, `use-budget-mutations.ts` | логіка в `budget-page.tsx` | 2.5 | суми, нотатки (платник / валюта / підрядник), форма й тіло запиту (тести) |
+| `src/components/budget/budget-row.tsx`, `budget-form-sheet.tsx`, `payer-avatar.tsx` | `.cabinet-budget-row`, дровер витрати, `BudgetPayerAvatar` | 2.5 | картка витрати, шторка форми, аватарка платника |
+| `Select` `variant="outline"`, `PageHeader` `compact`, `ResponsibleAvatar` тони `parents_*`, `FilterItem.count` рядком | — | 2.5 | сумісні доповнення спільних примітивів |

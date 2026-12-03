@@ -1,0 +1,417 @@
+// Бюджет — список (крок 2.5). Еталон: budget-page.tsx на мобілці (≤767px): шапка з валютою,
+// пошуком і «+», три картки підсумків, «Фільтри / сортування», картки витрат.
+// Відмінності від вебу: увесь список у FlashList (без «Показати більше»), pull-to-refresh.
+import { FlashList } from "@shopify/flash-list";
+import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { RefreshControl, StyleSheet, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import {
+  activeFilterCount,
+  budgetTotals,
+  EMPTY_FILTERS,
+  FILTER_PAYERS,
+  filterRows,
+  filterSums,
+  formatMoney,
+  payerLabels,
+  searchRows,
+  SORT_OPTIONS,
+  toRows,
+  type BudgetFilters,
+  type BudgetRowData,
+  type Currency,
+  type SortMode,
+} from "@/components/budget/budget";
+import { BudgetRow } from "@/components/budget/budget-row";
+import { budgetKeys } from "@/components/budget/query-keys";
+import { EmptyState } from "@/components/cabinet/empty-state";
+import {
+  FilterGroup,
+  FiltersSheet,
+  MobileFiltersBar,
+  QuickAddButton,
+  SearchButton,
+} from "@/components/cabinet/list-controls";
+import { PageHeader } from "@/components/cabinet/page-header";
+import { SearchEmpty, SearchScreen } from "@/components/cabinet/search-screen";
+import { SwipeableRow } from "@/components/cabinet/swipeable-row";
+import { CardLink } from "@/components/overview/card-link";
+import { EditIcon, TrashIcon } from "@/icons/row-icons";
+import { getBudget } from "@/lib/budget-api";
+import { CABINET_CATEGORIES } from "@/lib/cabinet-categories";
+import { normalizeSearchText } from "@/lib/list-search";
+import { brand, cabinet, radii, spacing } from "@/theme";
+import { duration, easing, stagger } from "@/theme/motion";
+import { Button } from "@/ui/button";
+import { PageLoader } from "@/ui/page-loader";
+import { Select } from "@/ui/select";
+import { Text } from "@/ui/text";
+
+const emptyArt = require("../../../assets/images/empty-budget.png");
+
+const CURRENCY_OPTIONS = [
+  { value: "UAH", label: "UAH" },
+  { value: "USD", label: "USD" },
+] as const;
+
+const ART = { width: 280, height: 183 };
+const CURRENCY_WIDTH = 86; // .cabinet-budget-currency-chip
+const STAT_HEIGHT = 86;
+const ROW_GAP = 4;
+
+type BudgetScreenProps = {
+  ownerName: string;
+  partnerName: string;
+  currency: Currency;
+  onCurrencyChange: (currency: Currency) => void;
+  onAdd: () => void;
+  onMenu: (row: BudgetRowData) => void;
+  onEdit: (row: BudgetRowData) => void;
+  onDelete: (row: BudgetRowData) => void;
+};
+
+export function BudgetScreen({
+  ownerName,
+  partnerName,
+  currency,
+  onCurrencyChange,
+  onAdd,
+  onMenu,
+  onEdit,
+  onDelete,
+}: BudgetScreenProps) {
+  const query = useQuery({ queryKey: budgetKeys.page, queryFn: getBudget });
+
+  const [filters, setFilters] = useState<BudgetFilters>(EMPTY_FILTERS);
+  const [draft, setDraft] = useState<BudgetFilters>(EMPTY_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>("recent");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+
+  const rows = useMemo(() => toRows(query.data?.items ?? []), [query.data]);
+  const totals = useMemo(() => budgetTotals(rows), [rows]);
+  const sums = useMemo(() => filterSums(rows), [rows]);
+  const filtered = useMemo(() => filterRows(rows, filters, sortMode), [rows, filters, sortMode]);
+  const searchTerm = normalizeSearchText(searchQuery);
+  const results = useMemo(() => searchRows(rows, searchTerm, sortMode), [rows, searchTerm, sortMode]);
+  const labels = payerLabels(ownerName, partnerName);
+  const money = (value: number) => formatMoney(value, currency);
+
+  // Stagger лише на першу появу списку (до 8 рядків).
+  const animateRows = useRef(true);
+  useEffect(() => {
+    if (query.data) animateRows.current = false;
+  }, [query.data]);
+
+  async function refresh() {
+    setRefreshing(true);
+    await query.refetch();
+    setRefreshing(false);
+  }
+
+  function renderRow(row: BudgetRowData, index: number, withStagger: boolean) {
+    const card = (
+      <SwipeableRow
+        testID={`budget-swipe-${row.id}`}
+        rowBackground={cabinet.background}
+        actions={[
+          { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "neutral", onPress: () => onEdit(row) },
+          {
+            key: "delete",
+            label: "Видалити",
+            icon: <TrashIcon color={cabinet.surface} />,
+            tone: "danger",
+            onPress: () => onDelete(row),
+          },
+        ]}
+      >
+        <BudgetRow row={row} currency={currency} ownerName={ownerName} partnerName={partnerName} onMenu={onMenu} />
+      </SwipeableRow>
+    );
+    if (!withStagger || index >= stagger.max) return card;
+    return (
+      <Animated.View entering={FadeInDown.duration(duration.base).easing(easing.enter).delay(index * stagger.step)}>
+        {card}
+      </Animated.View>
+    );
+  }
+
+  if (query.isPending) return <PageLoader label="Завантажуємо бюджет…" />;
+
+  if (!query.data) {
+    const needWedding = query.error?.message.toLowerCase().includes("весілля") ?? false;
+    return (
+      <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-budget">
+        <View style={styles.padded}>
+          <PageHeader title="Бюджет" compact />
+          {needWedding ? (
+            <EmptyState
+              variant="soft"
+              description="Спочатку збережи дату весілля в огляді — тоді відкриється бюджет."
+              actions={<CardLink href="/">До огляду</CardLink>}
+            />
+          ) : (
+            <EmptyState
+              title="Проблеми на сервері"
+              description={query.error?.message}
+              actions={
+                <Button tone="ink" size="m" testID="budget-retry" onPress={() => void query.refetch()}>
+                  Спробувати ще
+                </Button>
+              }
+            />
+          )}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const filtersCount = activeFilterCount(filters);
+  const hasRows = rows.length > 0;
+
+  const header = (
+    <View style={styles.listHeader}>
+      <PageHeader
+        title="Бюджет"
+        compact
+        actions={
+          hasRows ? (
+            <>
+              <View style={styles.currency}>
+                <Select
+                  variant="outline"
+                  label="Валюта"
+                  value={currency}
+                  options={CURRENCY_OPTIONS}
+                  onChange={onCurrencyChange}
+                  testID="budget-currency"
+                />
+              </View>
+              <SearchButton
+                label="Пошук витрат"
+                testID="budget-search"
+                onPress={() => {
+                  setSearchQuery("");
+                  setSearchOpen(true);
+                }}
+              />
+              <QuickAddButton label="Внести витрату" testID="budget-add" onPress={onAdd} />
+            </>
+          ) : null
+        }
+      />
+      {hasRows ? (
+        <>
+          <View style={styles.stats}>
+            <Stat value={money(totals.current)} label="Поточна вартість весілля" testID="budget-total" />
+            <Stat value={money(totals.spent)} label="Витрачено" testID="budget-spent" />
+            <Stat value={money(totals.plannedLeft)} label="Ще до сплати заплановано" testID="budget-left" />
+          </View>
+          <MobileFiltersBar
+            onOpenFilters={() => {
+              setDraft(filters);
+              setFiltersOpen(true);
+            }}
+            activeFilterCount={filtersCount}
+            sortValue={sortMode}
+            onSortChange={setSortMode}
+            sortOptions={SORT_OPTIONS}
+          />
+        </>
+      ) : null}
+    </View>
+  );
+
+  const empty = hasRows ? (
+    <EmptyState variant="soft" description="Немає витрат у цьому фільтрі." />
+  ) : (
+    <EmptyState
+      testID="budget-empty"
+      title="Почнемо рахувати весільні витрати?"
+      description={
+        <View style={styles.emptyBody}>
+          <Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />
+          <Text color={cabinet.textSubtle} style={styles.center}>
+            Додавайте заплановані та фактичні витрати. Ми автоматично покажемо суму, допоможемо розбити платежі по
+            категоріях та підкажемо статус оплати.
+          </Text>
+        </View>
+      }
+      actions={
+        <Button tone="ink" size="m" fullWidth testID="budget-empty-add" onPress={onAdd}>
+          Внести витрати
+        </Button>
+      }
+    />
+  );
+
+  return (
+    <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-budget">
+      <FlashList
+        data={filtered}
+        keyExtractor={(row) => row.id}
+        extraData={`${currency} ${ownerName} ${partnerName}`}
+        renderItem={({ item, index }) => renderRow(item, index, animateRows.current)}
+        ItemSeparatorComponent={RowGap}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void refresh()}
+            tintColor={brand.wine}
+            colors={[brand.wine]}
+          />
+        }
+        testID="budget-list"
+      />
+
+      <SearchScreen
+        open={searchOpen}
+        value={searchQuery}
+        onChange={setSearchQuery}
+        onClose={() => {
+          setSearchQuery("");
+          setSearchOpen(false);
+        }}
+        placeholder="Пошук витрат"
+      >
+        {searchTerm ? (
+          results.length === 0 ? (
+            <SearchEmpty query={searchQuery} itemsLabel="витрат" />
+          ) : (
+            <FlashList
+              data={results}
+              keyExtractor={(row) => row.id}
+              extraData={currency}
+              renderItem={({ item, index }) => renderRow(item, index, false)}
+              ItemSeparatorComponent={RowGap}
+              contentContainerStyle={styles.searchContent}
+              keyboardShouldPersistTaps="handled"
+              testID="search-results"
+            />
+          )
+        ) : null}
+      </SearchScreen>
+
+      <FiltersSheet
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        onApply={() => {
+          setFilters(draft);
+          setFiltersOpen(false);
+        }}
+        onReset={() => setDraft(EMPTY_FILTERS)}
+      >
+        <FilterGroup
+          title="Статус"
+          items={[
+            { id: "all", label: "Всі", count: money(sums.status.all) },
+            { id: "paid", label: "Сплачено", count: money(sums.status.paid) },
+            { id: "unpaid", label: "Ще до сплати", count: money(sums.status.unpaid) },
+          ]}
+          active={draft.status}
+          onChange={(id) => setDraft((d) => ({ ...d, status: id as BudgetFilters["status"] }))}
+        />
+        <FilterGroup
+          title="Категорія"
+          items={[
+            { id: "all", label: "Всі", count: money(sums.category.all) },
+            ...CABINET_CATEGORIES.map(({ id, label }) => ({ id, label, count: money(sums.category[id]) })),
+          ]}
+          active={draft.category}
+          onChange={(id) => setDraft((d) => ({ ...d, category: id as BudgetFilters["category"] }))}
+        />
+        <FilterGroup
+          title="Хто оплачує"
+          items={[
+            { id: "all", label: "Всі", count: money(sums.payer.all) },
+            ...FILTER_PAYERS.map((id) => ({ id, label: labels[id], count: money(sums.payer[id]) })),
+          ]}
+          active={draft.payer}
+          onChange={(id) => setDraft((d) => ({ ...d, payer: id as BudgetFilters["payer"] }))}
+        />
+      </FiltersSheet>
+    </SafeAreaView>
+  );
+}
+
+/** .cabinet-budget-stat: сума в один рядок (зменшується, а не переноситься, як у вебі). */
+function Stat({ value, label, testID }: { value: string; label: string; testID: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text variant="budgetStat" numberOfLines={1} adjustsFontSizeToFit testID={testID}>
+        {value}
+      </Text>
+      <Text variant="segmentS" color={cabinet.black}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function RowGap() {
+  return <View style={styles.rowGap} />;
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: cabinet.background,
+  },
+  padded: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xl,
+  },
+  listHeader: {
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.lg,
+  },
+  currency: {
+    width: CURRENCY_WIDTH,
+    flexDirection: "row",
+  },
+  stats: {
+    flexDirection: "row",
+    gap: spacing.xs,
+    marginTop: spacing.xl,
+  },
+  stat: {
+    flex: 1,
+    minHeight: STAT_HEIGHT,
+    gap: spacing.md,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.ml,
+    borderRadius: radii.lg,
+    backgroundColor: cabinet.postCard,
+    boxShadow: cabinet.cardShadow,
+  },
+  listContent: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.x5,
+  },
+  searchContent: {
+    paddingTop: spacing.x3,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.x6,
+  },
+  rowGap: {
+    height: ROW_GAP,
+  },
+  emptyBody: {
+    alignSelf: "stretch",
+    alignItems: "center",
+    gap: spacing.xl,
+  },
+  center: {
+    alignSelf: "stretch",
+    textAlign: "center",
+  },
+});

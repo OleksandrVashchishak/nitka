@@ -1,7 +1,8 @@
 // Порт apps/web/src/components/ui/select.tsx: замість нативного списку браузера —
 // шторка з варіантами, обраний з галочкою (DESIGN-SYSTEM.md, розділ 4).
 // variant "chip" — тригер як .cabinet-tasks-chip--select (мобільна панель фільтрів);
-// variant "field" — як поле форми l (.fata-select: 47px, рамка #ebe5d4) з підписом.
+// variant "field" — як поле форми l (.fata-select: 47px, рамка #ebe5d4) з підписом;
+// variant "outline" — чіп валюти в шапці Бюджету (40px, темна рамка).
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -19,7 +20,7 @@ export type SelectProps<T extends string> = {
   onChange: (value: T) => void;
   /** Заголовок шторки й підпис для скрінрідера */
   label: string;
-  variant?: "chip" | "field";
+  variant?: "chip" | "field" | "outline";
   /** Підпис над полем (variant "field"); за замовчуванням не показується */
   fieldLabel?: string;
   /** Текст, коли нічого не обрано (напр. «Обрати сторону») */
@@ -36,6 +37,8 @@ export type SelectProps<T extends string> = {
 const CHIP_HEIGHT = 36;
 const FIELD_HEIGHT = 47; // .fata-text-input__control--l / .fata-select
 const OPTION_PADDING_V = 14;
+const OUTLINE_HEIGHT = 40; // .cabinet-budget-currency-chip
+const OUTLINE_BORDER = 1.5;
 
 export function Select<T extends string>({
   value,
@@ -61,7 +64,7 @@ export function Select<T extends string>({
       accessibilityLabel={label}
       accessibilityValue={{ text: shown }}
       testID={testID}
-      style={field ? styles.field : styles.chip}
+      style={field ? styles.field : [styles.chip, variant === "outline" && styles.outline]}
       onPress={() => {
         onOpen?.();
         setOpen(true);
@@ -136,6 +139,11 @@ const styles = StyleSheet.create({
     borderColor: cabinet.chipBorder,
     borderRadius: radii.xs,
     backgroundColor: cabinet.surface,
+  },
+  outline: {
+    height: OUTLINE_HEIGHT,
+    borderWidth: OUTLINE_BORDER,
+    borderColor: cabinet.text,
   },
   field: {
     flexDirection: "row",

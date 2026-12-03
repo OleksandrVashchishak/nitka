@@ -1,0 +1,183 @@
+# Step 2.5: budget tab, with the second seeded account (wedding in the future):
+# -e TEST_EMAIL=<upcoming account> (scripts/LOCAL.md). The flow creates an expense and deletes it
+# again, the seed stays as it was. No Cyrillic in flows.
+# Currency -> filters -> create -> search -> mark paid via the menu -> edit via swipe -> delete.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- evalScript: ${output.stamp = String(Date.now()).slice(-6)}
+- evalScript: ${output.name = 'E2ECost' + output.stamp + '33'}
+- evalScript: ${output.nameRe = '.*' + output.stamp + '33.*'}
+- tapOn:
+    id: "tab-budget"
+- extendedWaitUntil:
+    visible:
+      id: "budget-add"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: 2.5-budget
+# currency
+- tapOn:
+    id: "budget-currency"
+- extendedWaitUntil:
+    visible:
+      id: "budget-currency-USD"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-currency-USD"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "budget-total"
+    text: "\\$.*"
+- tapOn:
+    id: "budget-currency"
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-currency-UAH"
+- waitForAnimationToEnd
+# filters sheet
+- tapOn:
+    id: "filters-open"
+- extendedWaitUntil:
+    visible:
+      id: "filters-apply"
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 2.5-filters
+- tapOn:
+    id: "filter-paid"
+- tapOn:
+    id: "filters-apply"
+- waitForAnimationToEnd
+- tapOn:
+    id: "filters-open"
+- extendedWaitUntil:
+    visible:
+      id: "filters-reset"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "filters-reset"
+- tapOn:
+    id: "filters-apply"
+- waitForAnimationToEnd
+# the list keeps its scroll position after the filters change
+- scrollUntilVisible:
+    element:
+      id: "budget-add"
+    direction: UP
+# create
+- tapOn:
+    id: "budget-add"
+- extendedWaitUntil:
+    visible:
+      id: "budget-form-title"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-form-title"
+- waitForAnimationToEnd
+- inputText: ${output.name}
+- tapOn:
+    id: "budget-form-amount"
+- waitForAnimationToEnd
+- inputText: "1500"
+- pressKey: Enter
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-form-status"
+- extendedWaitUntil:
+    visible:
+      id: "budget-form-status-planned"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-form-status-planned"
+- waitForAnimationToEnd
+- takeScreenshot: 2.5-form
+- tapOn:
+    id: "budget-form-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "budget-form-title"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "budget-search"
+    direction: UP
+# search finds the new expense
+- tapOn:
+    id: "budget-search"
+- extendedWaitUntil:
+    visible:
+      id: "search-input"
+    timeout: 5000
+- waitForAnimationToEnd
+- inputText: ${output.stamp}
+- extendedWaitUntil:
+    visible:
+      text: ${output.nameRe}
+    timeout: 5000
+- tapOn:
+    id: "search-close"
+- waitForAnimationToEnd
+# newest first: the new expense is on top; mark it paid via the row menu
+- tapOn:
+    id: "budget-menu-.*"
+    text: ${output.nameRe}
+- extendedWaitUntil:
+    visible:
+      id: "budget-actions-paid"
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 2.5-menu
+- tapOn:
+    id: "budget-actions-paid"
+- waitForAnimationToEnd
+# edit via swipe (from the menu button: its label holds the title)
+- swipe:
+    from:
+      id: "budget-menu-.*"
+      text: ${output.nameRe}
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-swipe-.*-edit"
+- extendedWaitUntil:
+    visible:
+      id: "budget-form-title"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-form-title"
+- waitForAnimationToEnd
+- inputText: "Ed"
+- pressKey: Enter
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-form-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "budget-form-title"
+    timeout: 10000
+# delete via swipe + confirm
+- swipe:
+    from:
+      id: "budget-menu-.*"
+      text: ${output.nameRe}
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: "budget-swipe-.*-delete"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    notVisible:
+      text: ${output.nameRe}
+    timeout: 15000

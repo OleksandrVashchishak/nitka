@@ -6,7 +6,7 @@ import type { TaskAssignee } from "@/lib/dashboard-api";
 import { brand, cabinet } from "@/theme";
 import { Text } from "@/ui/text";
 
-export type ResponsibleTone = "owner" | "partner" | "other" | "none";
+export type ResponsibleTone = "owner" | "partner" | "other" | "none" | "parents_owner" | "parents_partner";
 
 const SIZE = 18;
 const DUO_OVERLAP = -8.5; // .responsible-avatar-duo .is-partner { margin-left: -8.5px }
@@ -17,6 +17,8 @@ const TONE: Record<ResponsibleTone, { background: string; color: string }> = {
   partner: { background: brand.lavender, color: cabinet.surface }, // #b8b4d8
   other: { background: cabinet.avatarOther, color: cabinet.surface }, // .is-other
   none: { background: cabinet.avatarNone, color: cabinet.text }, // .is-none
+  parents_owner: { background: cabinet.avatarParentsOwner, color: cabinet.surface },
+  parents_partner: { background: cabinet.avatarParentsPartner, color: cabinet.surface },
 };
 
 function initial(name: string) {

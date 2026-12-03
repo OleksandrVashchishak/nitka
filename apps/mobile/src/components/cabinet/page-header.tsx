@@ -15,12 +15,14 @@ type PageHeaderProps = {
   title: string;
   /** Кнопки справа (пошук, додати…) */
   actions?: ReactNode;
+  /** Менший заголовок (24), коли справа багато кнопок («Бюджет») */
+  compact?: boolean;
 };
 
-export function PageHeader({ title, actions }: PageHeaderProps) {
+export function PageHeader({ title, actions, compact }: PageHeaderProps) {
   return (
     <View style={styles.row}>
-      <Text variant="title" accessibilityRole="header" style={styles.flex} numberOfLines={1}>
+      <Text variant={compact ? "heading" : "title"}accessibilityRole="header" style={styles.flex} numberOfLines={1}>
         {title}
       </Text>
       {actions ? <View style={styles.actions}>{actions}</View> : null}

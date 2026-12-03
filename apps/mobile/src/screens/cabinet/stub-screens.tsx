@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { BackTitle, PageHeader } from "@/components/cabinet/page-header";
+import { BackTitle } from "@/components/cabinet/page-header";
 import { useAuthStore } from "@/lib/auth-store";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -16,10 +16,6 @@ function Screen({ header, children, testID }: { header: ReactNode; children?: Re
       <ScrollView contentContainerStyle={styles.body}>{children}</ScrollView>
     </SafeAreaView>
   );
-}
-
-export function TabStubScreen({ title, testID }: { title: string; testID: string }) {
-  return <Screen testID={testID} header={<PageHeader title={title} />} />;
 }
 
 export function SectionStubScreen({ title, testID }: { title: string; testID: string }) {
