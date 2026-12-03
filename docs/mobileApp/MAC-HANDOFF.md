@@ -200,7 +200,7 @@ git fetch && git rebase origin/main
 git switch main && git merge --ff-only mac/2.9-support && git push
 ```
 
-Основна машина робить так само (`win/<крок>`). Перед новим кроком — `git pull` у `main`. Пушить і зливати в `main` — тільки зі згоди власника (Render деплоїть з `main` веб і API).
+Основна машина робить так само (`win/<крок>`). Перед новим кроком — `git pull` у `main`. Після кожної задачі агент сам комітить, зливає в `main` і пушить, не чекаючи прохання (умови — `AGENTS.md`, «Git: після кожної задачі»; Render деплоїть з `main` веб і API).
 
 **Спільні файли — де будуть конфлікти:**
 
@@ -219,5 +219,4 @@ git switch main && git merge --ff-only mac/2.9-support && git push
 ## 6. Що лишається за власником
 
 - Bundle id / package і Apple Developer (`RELEASE.md`, «Що лишилось для кроку 0.7»).
-- Згода на злиття в `main` і пуш.
 - Відкриті питання з `PLAN.md`.
