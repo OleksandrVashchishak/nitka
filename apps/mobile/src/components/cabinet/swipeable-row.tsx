@@ -6,15 +6,15 @@ import { Pressable, StyleSheet, View } from "react-native";
 import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 
 import { haptics } from "@/lib/haptics";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
 export type SwipeAction = {
   key: string;
   label: string;
   icon: ReactNode;
-  /** neutral — лаймова, surface — біла, danger — червона */
-  tone: "neutral" | "surface" | "danger";
+  /** neutral — біла (рішення власника), danger — червона */
+  tone: "neutral" | "danger";
   onPress: () => void;
 };
 
@@ -94,9 +94,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.xs,
   },
   neutral: {
-    backgroundColor: brand.lime,
-  },
-  surface: {
     backgroundColor: cabinet.surface,
   },
   danger: {
