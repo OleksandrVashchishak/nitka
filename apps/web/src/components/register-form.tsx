@@ -240,12 +240,11 @@ export function RegisterForm() {
 
   async function saveWedding() {
     const guests = guestsPayload();
+    // API вимагає дату: поки її немає, шлемо тимчасову й прапорець dateUndecided.
+    const noDate = dateUndecided || !isIsoDate(date);
     await upsertWedding({
-      date: dateUndecided
-        ? fallbackWeddingDate()
-        : isIsoDate(date)
-          ? date
-          : fallbackWeddingDate(),
+      date: noDate ? fallbackWeddingDate() : date,
+      dateUndecided: noDate,
       city: cityUndecided || !city.trim() ? "Ще вирішуємо" : city.trim(),
       guests: guests.guests,
       budget: 0,
