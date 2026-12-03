@@ -8,7 +8,7 @@ import { Block, NestedItem } from "@/components/website/editor-blocks";
 import { ImageField } from "@/components/website/image-field";
 import { TrashIcon } from "@/icons/row-icons";
 import type { WebsiteContent, WebsiteScheduleItem, WebsiteSections } from "@/lib/website-api";
-import { cabinet, spacing } from "@/theme";
+import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { DateInput } from "@/ui/date-input";
 import { Text } from "@/ui/text";
@@ -126,25 +126,34 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
       >
         {content.scheduleItems.map((item, index) => (
           <View key={index} style={styles.event}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Видалити подію ${index + 1}`}
-              testID={`website-event-delete-${index}`}
-              hitSlop={spacing.lg}
-              style={styles.trash}
-              onPress={() => patch({ scheduleItems: content.scheduleItems.filter((_, i) => i !== index) })}
-            >
-              <TrashIcon />
-            </Pressable>
-            <TimeInput label="Час" value={item.time} onChange={(time) => updateEvent(index, { time })} />
-            <TextInput
-              size="m"
-              label="Подія"
-              value={item.title}
-              placeholder="Церемонія"
-              testID={`website-event-title-${index}`}
-              onChangeText={(title) => updateEvent(index, { title })}
-            />
+            <View style={styles.eventHead}>
+              <Text color={cabinet.textMuted}>{`Подія ${index + 1}`}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Видалити подію ${index + 1}`}
+                testID={`website-event-delete-${index}`}
+                hitSlop={spacing.lg}
+                style={styles.trash}
+                onPress={() => patch({ scheduleItems: content.scheduleItems.filter((_, i) => i !== index) })}
+              >
+                <TrashIcon color={brand.blaze} />
+              </Pressable>
+            </View>
+            <View style={styles.eventRow}>
+              <View style={styles.time}>
+                <TimeInput label="Час" value={item.time} onChange={(time) => updateEvent(index, { time })} />
+              </View>
+              <View style={styles.flex}>
+                <TextInput
+                  size="m"
+                  label="Подія"
+                  value={item.title}
+                  placeholder="Церемонія"
+                  testID={`website-event-title-${index}`}
+                  onChangeText={(title) => updateEvent(index, { title })}
+                />
+              </View>
+            </View>
             <TextInput
               size="m"
               label="Локація"
@@ -242,6 +251,10 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
 
 const styles = StyleSheet.create({
   root: { gap: spacing.xl },
-  event: { gap: spacing.lg, paddingBottom: spacing.xl, borderBottomWidth: 1, borderBottomColor: cabinet.lineNeutral },
-  trash: { alignSelf: "flex-end" },
+  event: { gap: spacing.lg, padding: spacing.xl, borderRadius: radii.lg, borderWidth: 1, borderColor: cabinet.editorLine, backgroundColor: cabinet.surface },
+  eventHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  eventRow: { flexDirection: "row", gap: spacing.lg },
+  time: { width: 110 },
+  flex: { flex: 1 },
+  trash: { width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: radii.lg, backgroundColor: cabinet.editorTrash },
 });

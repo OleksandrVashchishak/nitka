@@ -52,7 +52,18 @@ export function DesignTab({ templateId, custom, slug, onSelect, onCustom }: Prop
           >
             <Image source={siteUrl(option.thumb)} style={styles.thumb} contentFit="cover" accessible={false} />
             <View style={styles.cardText}>
-              <Text variant="subheading">{option.name}</Text>
+              <View style={styles.nameRow}>
+                <Text variant="subheading" style={styles.name}>
+                  {option.name}
+                </Text>
+                {active ? (
+                  <View style={styles.badge}>
+                    <Text variant="bellBadge" color={cabinet.surface}>
+                      ОБРАНИЙ
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
               <Text variant="caption" color={cabinet.textSubtle}>
                 {option.description}
               </Text>
@@ -135,9 +146,12 @@ function CustomDesignForm({ slug }: { slug: string }) {
 
 const styles = StyleSheet.create({
   root: { gap: spacing.xl },
-  card: { borderRadius: radii.lg, borderWidth: 2, borderColor: "transparent", backgroundColor: cabinet.surface, overflow: "hidden" },
-  active: { borderColor: brand.ink },
-  thumb: { aspectRatio: THUMB_RATIO, backgroundColor: cabinet.photoBackground },
-  cardText: { gap: spacing.xs, padding: spacing.xl },
+  card: { borderRadius: radii.lg, borderWidth: 2, borderColor: cabinet.lineNeutral, backgroundColor: cabinet.surface, padding: spacing.lg },
+  active: { borderColor: brand.blaze },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  name: { flex: 1 },
+  badge: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: brand.blaze },
+  thumb: { aspectRatio: THUMB_RATIO, borderRadius: radii.lg / 2, backgroundColor: cabinet.photoBackground },
+  cardText: { gap: spacing.xs, paddingTop: spacing.lg },
   form: { gap: spacing.lg, padding: spacing.xl, borderRadius: radii.lg, backgroundColor: cabinet.surface },
 });

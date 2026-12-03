@@ -2,8 +2,9 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Switch, View } from "react-native";
 
+import { ChevronDownIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
 type ToggleProps = { label: string; value: boolean; onChange: (value: boolean) => void; testID?: string };
@@ -14,7 +15,7 @@ function Toggle({ label, value, onChange, testID }: ToggleProps) {
       accessibilityLabel={label}
       testID={testID}
       value={value}
-      trackColor={{ true: brand.ink, false: cabinet.planStepIdle }}
+      trackColor={{ true: cabinet.editorToggleOn, false: cabinet.planStepIdle }}
       thumbColor={cabinet.surface}
       onValueChange={(next) => {
         haptics.selection();
@@ -37,7 +38,7 @@ type BlockProps = {
 export function Block({ id, label, open, onToggleOpen, enabled, onEnabledChange, children }: BlockProps) {
   return (
     <View style={styles.block}>
-      <View style={styles.head}>
+      <View style={[styles.head, styles.row]}>
         {onEnabledChange ? (
           <Toggle label={label} value={Boolean(enabled)} onChange={onEnabledChange} testID={`website-toggle-${id}`} />
         ) : null}
@@ -49,10 +50,14 @@ export function Block({ id, label, open, onToggleOpen, enabled, onEnabledChange,
           style={styles.title}
           onPress={onToggleOpen}
         >
-          <Text variant="subheading" style={styles.flex}>
+          <Text variant="bodyStrong" style={styles.flex}>
             {label}
           </Text>
-          {onToggleOpen ? <Text variant="subheading">{open ? "−" : "+"}</Text> : null}
+          {onToggleOpen ? (
+            <View style={open && styles.chevronOpen}>
+              <ChevronDownIcon />
+            </View>
+          ) : null}
         </Pressable>
       </View>
       {open && children ? <View style={styles.body}>{children}</View> : null}
@@ -77,10 +82,12 @@ export function NestedItem({ label, value, onChange, testID, children }: NestedP
 }
 
 const styles = StyleSheet.create({
-  block: { gap: spacing.xl, padding: spacing.xl, borderRadius: radii.lg, backgroundColor: cabinet.surface },
+  block: { borderRadius: radii.lg, borderWidth: 1, borderColor: cabinet.editorLine, backgroundColor: cabinet.surface },
+  chevronOpen: { transform: [{ rotate: "180deg" }] },
   head: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
   title: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.lg, minHeight: 32 },
   flex: { flex: 1 },
-  body: { gap: spacing.xl },
-  nested: { gap: spacing.lg },
+  row: { minHeight: 48, paddingHorizontal: spacing.xl },
+  body: { gap: spacing.xl, padding: spacing.xl, borderTopWidth: 1, borderColor: cabinet.editorLine, backgroundColor: cabinet.editorInset },
+  nested: { gap: spacing.lg, padding: spacing.xl, borderRadius: radii.lg, borderWidth: 1, borderColor: cabinet.editorLine, backgroundColor: cabinet.surface },
 });

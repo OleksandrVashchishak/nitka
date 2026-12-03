@@ -138,6 +138,11 @@ export const cabinet = {
   settingsDelete: "#c62828", // .cabinet-settings-partner-delete
   settingsDanger: "#fff5f5", // .cabinet-settings-danger, кнопка «Видалити акаунт»
   settingsDangerPressed: "#ffecec", // кнопка «Видалити акаунт» :hover
+  // Редактор сайту (styles/website/editor)
+  editorLine: "#eaeaea", // .we-blocks__block
+  editorInset: "#f9fafb", // .we-blocks__body
+  editorToggleOn: "#34c759", // .we-toggle (увімкнено)
+  editorTrash: "#fff5f2", // .we-trash
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

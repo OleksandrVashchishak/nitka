@@ -35,21 +35,22 @@ export function ImageField({ label, value, onChange, hint, testID }: Props) {
 
   return (
     <View style={styles.root}>
-      <Text variant="label">{label}</Text>
+      <Text color={cabinet.textMuted}>{label}</Text>
       {value ? <Image source={imageUrl(value)} style={styles.photo} contentFit="cover" accessible={false} /> : null}
       <View style={styles.actions}>
         <Button
           tone="ghost"
           size="s"
+          fullWidth
           loading={uploading}
           loadingText="Стискаємо й завантажуємо…"
           testID={testID}
           onPress={() => void pick()}
         >
-          {value ? "Змінити фото" : "Додати фото"}
+          {value ? "Змінити фото" : "Додати фото"}
         </Button>
         {value ? (
-          <Button tone="ghost" size="s" disabled={uploading} onPress={() => onChange("")}>
+          <Button tone="ghost" size="s" fullWidth disabled={uploading} onPress={() => onChange("")}>
             Прибрати
           </Button>
         ) : null}
@@ -66,5 +67,5 @@ export function ImageField({ label, value, onChange, hint, testID }: Props) {
 const styles = StyleSheet.create({
   root: { gap: spacing.md },
   photo: { height: 140, borderRadius: radii.lg, backgroundColor: cabinet.photoBackground },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  actions: { gap: spacing.md },
 });

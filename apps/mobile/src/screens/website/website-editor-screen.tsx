@@ -11,6 +11,7 @@ import { BackTitle } from "@/components/cabinet/page-header";
 import { ContentTab } from "@/components/website/content-tab";
 import { DesignTab } from "@/components/website/design-tab";
 import { EDITOR_TABS, type EditorTab } from "@/components/website/editor";
+import { EditorFooter, EditorHeader, EditorSteps } from "@/components/website/editor-chrome";
 import { SettingsTab } from "@/components/website/settings-tab";
 import { SitePreviewModal } from "@/components/website/site-preview-modal";
 import { useWebsiteEditor } from "@/components/website/use-website-editor";
@@ -18,11 +19,7 @@ import { knownWeddingDate } from "@/lib/known-wedding-date";
 import { siteUrl } from "@/lib/site-url";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
-import { ChoiceChips } from "@/ui/choice-chips";
 import { PageLoader } from "@/ui/page-loader";
-import { Text } from "@/ui/text";
-
-const AUTOSAVE_LABEL = { saved: "Авто-збереження", saving: "Зберігаємо…", error: "Помилка збереження" };
 
 export function WebsiteEditorScreen() {
   const editor = useWebsiteEditor();
@@ -65,21 +62,8 @@ export function WebsiteEditorScreen() {
 
   return (
     <SafeAreaView edges={["top", "bottom"]} style={styles.safe} testID="screen-website-editor">
-      <View style={styles.header}>
-        <BackTitle
-          title="Редактор"
-          end={
-            <Text
-              variant="caption"
-              color={editor.autosave === "error" ? cabinet.error : cabinet.textMuted}
-              testID="website-autosave"
-            >
-              {AUTOSAVE_LABEL[editor.autosave]}
-            </Text>
-          }
-        />
-        <ChoiceChips<EditorTab> label="Крок редактора" testID="website-tabs" value={tab} options={EDITOR_TABS} onChange={setTab} />
-      </View>
+      <EditorHeader error={editor.autosave === "error"} />
+      <EditorSteps active={tab} onChange={setTab} />
       {/* key: кожен крок починається згори */}
       <KeyboardAwareScrollView
         key={tab}
@@ -116,38 +100,16 @@ export function WebsiteEditorScreen() {
           />
         ) : null}
       </KeyboardAwareScrollView>
-      <View style={styles.footer}>
-        <Button tone="ghost" size="s" fullWidth testID="website-preview" onPress={() => setPreview(true)}>
-          Перегляд сайту
-        </Button>
-        {publishStep ? (
-          <Button
-            tone="ink"
-            size="m"
-            fullWidth
-            disabled={editor.slug.trim().length < 2}
-            loading={editor.busy}
-            loadingText="Публікуємо…"
-            testID="website-editor-publish"
-            onPress={() => void editor.setPublished(true)}
-          >
-            Опублікувати
-          </Button>
-        ) : (
-          <View style={styles.nav}>
-            <View style={styles.flex}>
-              <Button tone="ghost" size="m" fullWidth testID="website-back" onPress={() => step(-1)}>
-                Назад
-              </Button>
-            </View>
-            <View style={styles.flex}>
-              <Button tone="ink" size="m" fullWidth testID="website-next" onPress={() => step(1)}>
-                {index >= EDITOR_TABS.length - 1 ? "Готово" : "Далі"}
-              </Button>
-            </View>
-          </View>
-        )}
-      </View>
+      <EditorFooter
+        publish={publishStep}
+        publishing={editor.busy}
+        publishDisabled={editor.slug.trim().length < 2}
+        last={index >= EDITOR_TABS.length - 1}
+        onPreview={() => setPreview(true)}
+        onBack={() => step(-1)}
+        onNext={() => step(1)}
+        onPublish={() => void editor.setPublished(true)}
+      />
       <SitePreviewModal
         open={preview}
         onClose={() => setPreview(false)}
@@ -160,10 +122,7 @@ export function WebsiteEditorScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: cabinet.background },
-  header: { gap: spacing.md, paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.md },
+  safe: { flex: 1, backgroundColor: cabinet.surface },
+  header: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
   content: { padding: spacing.xl },
-  footer: { gap: spacing.lg, padding: spacing.xl, borderTopWidth: 1, borderTopColor: cabinet.lineNeutral },
-  nav: { flexDirection: "row", gap: spacing.lg },
-  flex: { flex: 1 },
 });

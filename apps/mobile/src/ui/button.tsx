@@ -10,7 +10,7 @@ import { duration, easing, scale } from "@/theme/motion";
 import { Text } from "@/ui/text";
 
 export type ButtonSize = "s" | "m" | "l" | "xl";
-export type ButtonTone = "light" | "dark" | "brand" | "outline" | "ghost" | "black" | "ink" | "accent";
+export type ButtonTone = "light" | "dark" | "brand" | "outline" | "ghost" | "black" | "ink" | "accent" | "blaze";
 
 export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   size?: ButtonSize;
@@ -41,6 +41,7 @@ const TONES: Record<ButtonTone, ToneStyle> = {
   black: { background: cabinet.black, pressed: cabinet.blackPressed, color: cabinet.surface },
   ink: { background: brand.ink, pressed: cabinet.inkPressed, color: brand.lime },
   accent: { background: brand.blaze, pressed: cabinet.accentPressed, color: brand.ink },
+  blaze: { background: brand.blaze, pressed: cabinet.accentPressed, color: cabinet.surface },
 };
 
 export function Button({
