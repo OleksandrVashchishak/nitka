@@ -45,6 +45,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-router",
     "expo-secure-store",
     "@react-native-community/datetimepicker",
+    "expo-sharing",
+    [
+      "expo-image-picker",
+      {
+        photosPermission: "fata.studio потрібен доступ до фото, щоб додати їх на дошку натхнення.",
+        cameraPermission: "fata.studio потрібна камера, щоб зробити фото для дошки натхнення.",
+        microphonePermission: false,
+      },
+    ],
     [
       "expo-splash-screen",
       {

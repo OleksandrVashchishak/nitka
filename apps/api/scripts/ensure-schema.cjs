@@ -104,6 +104,7 @@ END $$`,
   `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS vendor_plan JSONB`,
   `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS seating_draft JSONB`,
   `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS seating_plan JSONB`,
+  `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS inspiration_boards JSONB`,
 
   `CREATE TABLE IF NOT EXISTS wedding_members (
   id TEXT PRIMARY KEY,

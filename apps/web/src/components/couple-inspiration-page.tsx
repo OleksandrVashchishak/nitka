@@ -45,23 +45,16 @@ import { getMyWedding } from "@/lib/dashboard-api";
 import {
   imageCountLabel,
   inspirationTileAspect,
-  loadInspirationBoards,
-  saveInspirationBoards,
+  newInspirationBoardId,
   type InspirationBoard,
 } from "@/lib/inspiration-boards";
+import { loadBoards, saveBoards } from "@/lib/inspiration-sync";
 import { getErrorMessage, toast } from "@/lib/toast";
 import "@/styles/cabinet/cabinet.scss";
 import "@/styles/cabinet/inspiration.scss";
 import { useStaggerOnce } from "@/hooks/use-stagger-once";
 
 const TILE_SLOTS = ["tl", "tr", "bl", "br"] as const;
-
-function newBoardId() {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return `board-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
 
 function BoardCollage({ images }: { images: string[] }) {
   function tile(slot: (typeof TILE_SLOTS)[number], src: string | undefined) {
@@ -359,7 +352,7 @@ function useInspirationSession() {
           return;
         }
         setWeddingId(wedding.id);
-        setBoards(loadInspirationBoards(wedding.id));
+        setBoards(await loadBoards(wedding.id));
 
         const oneRaw =
           wedding.partnerOneName?.trim() || user?.name?.trim() || "";
@@ -378,7 +371,15 @@ function useInspirationSession() {
 
   function persist(next: InspirationBoard[]) {
     setBoards(next);
-    if (weddingId) saveInspirationBoards(weddingId, next);
+    if (!weddingId) return;
+    // Помилку вже показав toast з apiFetch — повертаємо те, що є на сервері.
+    void saveBoards(next).catch(async () => {
+      try {
+        setBoards(await loadBoards(weddingId));
+      } catch {
+        /* лишаємо поточний стан */
+      }
+    });
   }
 
   return {
@@ -432,7 +433,7 @@ function InspirationListInner() {
       persist([
         ...boards,
         {
-          id: newBoardId(),
+          id: newInspirationBoardId(),
           title,
           images: [],
         },

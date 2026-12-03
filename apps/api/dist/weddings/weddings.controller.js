@@ -22,6 +22,7 @@ const roles_guard_1 = require("../auth/roles.guard");
 const partner_invite_dto_1 = require("./dto/partner-invite.dto");
 const create_task_dto_1 = require("./dto/create-task.dto");
 const create_smart_plan_tasks_dto_1 = require("./dto/create-smart-plan-tasks.dto");
+const update_inspiration_dto_1 = require("./dto/update-inspiration.dto");
 const update_task_dto_1 = require("./dto/update-task.dto");
 const upsert_wedding_dto_1 = require("./dto/upsert-wedding.dto");
 const weddings_service_1 = require("./weddings.service");
@@ -45,6 +46,12 @@ let WeddingsController = class WeddingsController {
     }
     getInsights(user) {
         return this.weddingsService.getInsights(user.id);
+    }
+    getInspiration(user) {
+        return this.weddingsService.getInspiration(user.id);
+    }
+    saveInspiration(user, dto) {
+        return this.weddingsService.saveInspiration(user.id, dto);
     }
     createPartnerInvite(user, dto) {
         return this.weddingsService.createPartnerInvite(user.id, dto.email);
@@ -110,6 +117,27 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], WeddingsController.prototype, "getInsights", null);
 __decorate([
+    (0, common_1.Get)('me/inspiration'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
+    (0, roles_guard_1.Roles)(client_1.Role.COUPLE),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], WeddingsController.prototype, "getInspiration", null);
+__decorate([
+    (0, common_1.Put)('me/inspiration'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
+    (0, roles_guard_1.Roles)(client_1.Role.COUPLE),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, update_inspiration_dto_1.UpdateInspirationDto]),
+    __metadata("design:returntype", void 0)
+], WeddingsController.prototype, "saveInspiration", null);
+__decorate([
     (0, common_1.Post)('me/partner-invite'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_guard_1.Roles)(client_1.Role.COUPLE),
@@ -156,7 +184,7 @@ __decorate([
     (0, common_1.Post)('tasks/smart-plan'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_guard_1.Roles)(client_1.Role.COUPLE),
-    openapi.ApiResponse({ status: 201, type: Object }),
+    openapi.ApiResponse({ status: 201, type: [Object] }),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),

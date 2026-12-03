@@ -78,7 +78,8 @@
 ## 6. Файли
 
 - `POST /api/uploads` (multipart, поле `file`) → `{ url, provider }`.
-- В апці: `expo-image-picker` → стиснення `expo-image-manipulator` (параметри як у `apps/web/src/lib/compress-image.ts`) → FormData `{ uri, name, type }`.
+- В апці: `expo-image-picker` → стиснення `expo-image-manipulator` (параметри як у `apps/web/src/lib/compress-image.ts`) → FormData з `File` із `expo-file-system` (`expo/fetch` не приймає `{ uri, name, type }`), готовий хелпер — `src/lib/upload-image.ts`.
+- Дошки натхнення: `GET` / `PUT /api/weddings/me/inspiration` → `{ boards }` (`null` — ще не зберігали); `PUT` замінює весь список. Веб-шар — `lib/inspiration-api.ts`.
 
 ## 7. Модулі API, які використовує апка
 

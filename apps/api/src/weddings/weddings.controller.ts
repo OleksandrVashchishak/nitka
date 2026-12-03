@@ -18,6 +18,7 @@ import { Roles, RolesGuard } from '../auth/roles.guard';
 import { PartnerInviteDto } from './dto/partner-invite.dto';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { CreateSmartPlanTasksDto } from './dto/create-smart-plan-tasks.dto';
+import { UpdateInspirationDto } from './dto/update-inspiration.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { UpsertWeddingDto } from './dto/upsert-wedding.dto';
 import { WeddingsService } from './weddings.service';
@@ -58,6 +59,23 @@ export class WeddingsController {
   @Roles(Role.COUPLE)
   getInsights(@CurrentUser() user: AuthUser) {
     return this.weddingsService.getInsights(user.id);
+  }
+
+  @Get('me/inspiration')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.COUPLE)
+  getInspiration(@CurrentUser() user: AuthUser) {
+    return this.weddingsService.getInspiration(user.id);
+  }
+
+  @Put('me/inspiration')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.COUPLE)
+  saveInspiration(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateInspirationDto,
+  ) {
+    return this.weddingsService.saveInspiration(user.id, dto);
   }
 
   @Post('me/partner-invite')

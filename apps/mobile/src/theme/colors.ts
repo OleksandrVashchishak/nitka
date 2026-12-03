@@ -118,6 +118,14 @@ export const cabinet = {
   dayPlanLine: "#d9d9d9", // .cabinet-day-plan-timeline::before
   dayPlanGrip: "#b0a9a5", // .cabinet-day-plan-drag-handle
   dayPlanDrop: "#d5cece", // пунктир на місці перетягуваної картки
+  // Дошка натхнення (styles/cabinet/inspiration.scss)
+  inspirationPlaceholder: "#b0b0b0", // .cabinet-inspiration-upload
+  inspirationMuted: "#8a8a8a", // кількість фото, порожня дошка
+  inspirationAction: "#5b5252", // .cabinet-inspiration-viewer-action
+  dropzone: "#fafafa", // .cabinet-inspiration-dropzone
+  dropzonePressed: "#f5f5f5", // dropzone:active, рядок вибраного фото
+  viewerNav: "rgba(255, 255, 255, 0.85)", // стрілки переглядача
+  viewerCounter: "rgba(26, 26, 26, 0.6)", // лічильник переглядача
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

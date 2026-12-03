@@ -3,6 +3,7 @@ import { AuthUser } from '../auth/current-user.decorator';
 import { PartnerInviteDto } from './dto/partner-invite.dto';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { CreateSmartPlanTasksDto } from './dto/create-smart-plan-tasks.dto';
+import { UpdateInspirationDto } from './dto/update-inspiration.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { UpsertWeddingDto } from './dto/upsert-wedding.dto';
 import { WeddingsService } from './weddings.service';
@@ -22,8 +23,9 @@ export declare class WeddingsController {
         dateUndecided: boolean;
         tasks: ({
             id: string;
-            weddingId: string;
             title: string;
+            weddingId: string;
+            createdAt: Date;
             sortOrder: number;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
@@ -31,13 +33,17 @@ export declare class WeddingsController {
             dueRemindedAt: Date | null;
             isCustom: boolean;
             assignee: string | null;
+            templateId: string | null;
+            source: string | null;
+            isUrgent: boolean;
         } & {
             assignee: null;
             assigneeName: null;
         })[] | ({
             id: string;
-            weddingId: string;
             title: string;
+            weddingId: string;
+            createdAt: Date;
             sortOrder: number;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
@@ -45,6 +51,9 @@ export declare class WeddingsController {
             dueRemindedAt: Date | null;
             isCustom: boolean;
             assignee: string | null;
+            templateId: string | null;
+            source: string | null;
+            isUrgent: boolean;
         } & {
             assignee: "owner" | "partner" | "both" | "none" | "other" | null;
             assigneeName: string | null;
@@ -56,15 +65,15 @@ export declare class WeddingsController {
         members: ({
             user: {
                 id: string;
-                name: string;
                 email: string;
+                name: string;
             };
         } & {
             id: string;
-            userId: string;
             weddingId: string;
-            role: import(".prisma/client").$Enums.WeddingMemberRole;
             createdAt: Date;
+            userId: string;
+            role: import(".prisma/client").$Enums.WeddingMemberRole;
         })[];
         id: string;
         userId: string;
@@ -87,8 +96,9 @@ export declare class WeddingsController {
         dateUndecided: boolean;
         tasks: ({
             id: string;
-            weddingId: string;
             title: string;
+            weddingId: string;
+            createdAt: Date;
             sortOrder: number;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
@@ -96,13 +106,17 @@ export declare class WeddingsController {
             dueRemindedAt: Date | null;
             isCustom: boolean;
             assignee: string | null;
+            templateId: string | null;
+            source: string | null;
+            isUrgent: boolean;
         } & {
             assignee: null;
             assigneeName: null;
         })[] | ({
             id: string;
-            weddingId: string;
             title: string;
+            weddingId: string;
+            createdAt: Date;
             sortOrder: number;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
@@ -110,6 +124,9 @@ export declare class WeddingsController {
             dueRemindedAt: Date | null;
             isCustom: boolean;
             assignee: string | null;
+            templateId: string | null;
+            source: string | null;
+            isUrgent: boolean;
         } & {
             assignee: "owner" | "partner" | "both" | "none" | "other" | null;
             assigneeName: string | null;
@@ -121,15 +138,15 @@ export declare class WeddingsController {
         members: ({
             user: {
                 id: string;
-                name: string;
                 email: string;
+                name: string;
             };
         } & {
             id: string;
-            userId: string;
             weddingId: string;
-            role: import(".prisma/client").$Enums.WeddingMemberRole;
             createdAt: Date;
+            userId: string;
+            role: import(".prisma/client").$Enums.WeddingMemberRole;
         })[];
         id: string;
         userId: string;
@@ -176,6 +193,16 @@ export declare class WeddingsController {
             counts: Record<string, number>;
         };
     } | null>;
+    getInspiration(user: AuthUser): Promise<{
+        boards: any[] | null;
+    }>;
+    saveInspiration(user: AuthUser, dto: UpdateInspirationDto): Promise<{
+        boards: {
+            id: string;
+            title: string;
+            images: string[];
+        }[];
+    }>;
     createPartnerInvite(user: AuthUser, dto: PartnerInviteDto): Promise<{
         token: string;
         expiresAt: Date;
@@ -186,8 +213,9 @@ export declare class WeddingsController {
         dateUndecided: boolean;
         tasks: ({
             id: string;
-            weddingId: string;
             title: string;
+            weddingId: string;
+            createdAt: Date;
             sortOrder: number;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
@@ -195,13 +223,17 @@ export declare class WeddingsController {
             dueRemindedAt: Date | null;
             isCustom: boolean;
             assignee: string | null;
+            templateId: string | null;
+            source: string | null;
+            isUrgent: boolean;
         } & {
             assignee: null;
             assigneeName: null;
         })[] | ({
             id: string;
-            weddingId: string;
             title: string;
+            weddingId: string;
+            createdAt: Date;
             sortOrder: number;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
@@ -209,6 +241,9 @@ export declare class WeddingsController {
             dueRemindedAt: Date | null;
             isCustom: boolean;
             assignee: string | null;
+            templateId: string | null;
+            source: string | null;
+            isUrgent: boolean;
         } & {
             assignee: "owner" | "partner" | "both" | "none" | "other" | null;
             assigneeName: string | null;
@@ -220,15 +255,15 @@ export declare class WeddingsController {
         members: ({
             user: {
                 id: string;
-                name: string;
                 email: string;
+                name: string;
             };
         } & {
             id: string;
-            userId: string;
             weddingId: string;
-            role: import(".prisma/client").$Enums.WeddingMemberRole;
             createdAt: Date;
+            userId: string;
+            role: import(".prisma/client").$Enums.WeddingMemberRole;
         })[];
         id: string;
         userId: string;
@@ -251,8 +286,9 @@ export declare class WeddingsController {
         dateUndecided: boolean;
         tasks: ({
             id: string;
-            weddingId: string;
             title: string;
+            weddingId: string;
+            createdAt: Date;
             sortOrder: number;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
@@ -260,13 +296,17 @@ export declare class WeddingsController {
             dueRemindedAt: Date | null;
             isCustom: boolean;
             assignee: string | null;
+            templateId: string | null;
+            source: string | null;
+            isUrgent: boolean;
         } & {
             assignee: null;
             assigneeName: null;
         })[] | ({
             id: string;
-            weddingId: string;
             title: string;
+            weddingId: string;
+            createdAt: Date;
             sortOrder: number;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
@@ -274,6 +314,9 @@ export declare class WeddingsController {
             dueRemindedAt: Date | null;
             isCustom: boolean;
             assignee: string | null;
+            templateId: string | null;
+            source: string | null;
+            isUrgent: boolean;
         } & {
             assignee: "owner" | "partner" | "both" | "none" | "other" | null;
             assigneeName: string | null;
@@ -285,15 +328,15 @@ export declare class WeddingsController {
         members: ({
             user: {
                 id: string;
-                name: string;
                 email: string;
+                name: string;
             };
         } & {
             id: string;
-            userId: string;
             weddingId: string;
-            role: import(".prisma/client").$Enums.WeddingMemberRole;
             createdAt: Date;
+            userId: string;
+            role: import(".prisma/client").$Enums.WeddingMemberRole;
         })[];
         id: string;
         userId: string;
@@ -330,8 +373,9 @@ export declare class WeddingsController {
     })>;
     createSmartPlanTasks(user: AuthUser, dto: CreateSmartPlanTasksDto): Promise<({
         id: string;
-        weddingId: string;
         title: string;
+        weddingId: string;
+        createdAt: Date;
         sortOrder: number;
         categorySlug: string | null;
         status: import(".prisma/client").$Enums.TaskStatus;
@@ -339,20 +383,9 @@ export declare class WeddingsController {
         dueRemindedAt: Date | null;
         isCustom: boolean;
         assignee: string | null;
-    } & {
-        assignee: null;
-        assigneeName: null;
-    })[] | ({
-        id: string;
-        weddingId: string;
-        title: string;
-        sortOrder: number;
-        categorySlug: string | null;
-        status: import(".prisma/client").$Enums.TaskStatus;
-        dueDate: Date | null;
-        dueRemindedAt: Date | null;
-        isCustom: boolean;
-        assignee: string | null;
+        templateId: string | null;
+        source: string | null;
+        isUrgent: boolean;
     } & {
         assignee: "owner" | "partner" | "both" | "none" | "other" | null;
         assigneeName: string | null;

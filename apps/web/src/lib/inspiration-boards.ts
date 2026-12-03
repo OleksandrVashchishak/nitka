@@ -48,10 +48,6 @@ export const DEFAULT_INSPIRATION_BOARDS: InspirationBoard[] = [
   },
 ];
 
-export function inspirationBoardsStorageKey(weddingId: string) {
-  return `fata-inspiration-boards:v4:${weddingId}`;
-}
-
 export function imageCountLabel(count: number) {
   const n = Math.max(0, Math.round(count));
   const mod100 = n % 100;
@@ -62,76 +58,30 @@ export function imageCountLabel(count: number) {
   return `${n} зображень`;
 }
 
-export function loadInspirationBoards(weddingId: string): InspirationBoard[] {
-  try {
-    const raw = localStorage.getItem(inspirationBoardsStorageKey(weddingId));
-    if (!raw) {
-      return DEFAULT_INSPIRATION_BOARDS.map((b) => ({
-        ...b,
-        images: [...b.images],
-      }));
-    }
-    const parsed = JSON.parse(raw) as InspirationBoard[];
-    if (!Array.isArray(parsed)) {
-      return DEFAULT_INSPIRATION_BOARDS.map((b) => ({
-        ...b,
-        images: [...b.images],
-      }));
-    }
-    return parsed
-      .filter(
-        (b) =>
-          b &&
-          typeof b.id === "string" &&
-          typeof b.title === "string" &&
-          Array.isArray(b.images),
-      )
-      .map((b) => ({
-        id: b.id,
-        title: b.title,
-        images: b.images.filter((src): src is string => typeof src === "string"),
-      }));
-  } catch {
-    return DEFAULT_INSPIRATION_BOARDS.map((b) => ({
-      ...b,
-      images: [...b.images],
-    }));
-  }
-}
-
-export function saveInspirationBoards(
-  weddingId: string,
-  boards: InspirationBoard[],
-) {
-  localStorage.setItem(
-    inspirationBoardsStorageKey(weddingId),
-    JSON.stringify(boards),
-  );
+/** Копія стартових дощок — для пари, яка ще нічого не зберігала. */
+export function defaultInspirationBoards(): InspirationBoard[] {
+  return DEFAULT_INSPIRATION_BOARDS.map((b) => ({
+    ...b,
+    images: [...b.images],
+  }));
 }
 
 const DEFAULT_INSPIRATION_IMAGE_SET = new Set(
   DEFAULT_INSPIRATION_BOARDS.flatMap((b) => b.images),
 );
 
-/** Images the couple uploaded themselves (starter photos excluded). */
-export function userInspirationImages(weddingId: string): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(inspirationBoardsStorageKey(weddingId));
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as InspirationBoard[];
-    if (!Array.isArray(parsed)) return [];
-    return parsed.flatMap((b) =>
-      b && Array.isArray(b.images)
-        ? b.images.filter(
-            (src): src is string =>
-              typeof src === "string" && !DEFAULT_INSPIRATION_IMAGE_SET.has(src),
-          )
-        : [],
-    );
-  } catch {
-    return [];
-  }
+/** Фото для Огляду: власні, а поки їх немає — стартові. */
+export function inspirationShowcase(boards: InspirationBoard[]): string[] {
+  const own = boards.flatMap((b) =>
+    b.images.filter((src) => !DEFAULT_INSPIRATION_IMAGE_SET.has(src)),
+  );
+  return own.length
+    ? own
+    : DEFAULT_INSPIRATION_BOARDS.flatMap((b) => b.images);
+}
+
+export function newInspirationBoardId() {
+  return `board-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 /** Tile aspect ratios from the board-card collage (same grid language). */

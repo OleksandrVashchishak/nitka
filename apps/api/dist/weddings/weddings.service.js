@@ -167,6 +167,25 @@ let WeddingsService = class WeddingsService {
         await this.syncDefaultTasks(access.wedding.id);
         return this.loadWeddingWithMeta(access.wedding.id, userId);
     }
+    async getInspiration(userId) {
+        const { wedding } = await (0, wedding_access_1.requireWeddingForUser)(this.prisma, userId);
+        const rows = await this.prisma.$queryRaw `SELECT inspiration_boards FROM weddings WHERE id = ${wedding.id}`;
+        const boards = rows[0]?.inspiration_boards;
+        return { boards: Array.isArray(boards) ? boards : null };
+    }
+    async saveInspiration(userId, dto) {
+        const { wedding } = await (0, wedding_access_1.requireWeddingForUser)(this.prisma, userId);
+        const boards = dto.boards.map(({ id, title, images }) => ({
+            id,
+            title,
+            images,
+        }));
+        await this.prisma.$executeRaw `
+      UPDATE weddings SET inspiration_boards = ${JSON.stringify(boards)}::jsonb
+      WHERE id = ${wedding.id}
+    `;
+        return { boards };
+    }
     async getInsights(userId) {
         const access = await (0, wedding_access_1.resolveWeddingForUser)(this.prisma, userId);
         if (!access)

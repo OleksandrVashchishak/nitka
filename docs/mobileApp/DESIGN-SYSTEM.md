@@ -181,4 +181,6 @@
 | `Select` `variant="outline"`, `PageHeader` `compact`, `ResponsibleAvatar` тони `parents_*`, `FilterItem.count` рядком | — | 2.5 | сумісні доповнення спільних примітивів |
 | `src/screens/vendors/vendors-screen.tsx` `VendorsScreen` | `couple-my-vendors-page.tsx` (≤767px) | 2.12 | лічильники, список, меню з «Подзвонити» / «Написати SMS», порожній стан з ілюстрацією |
 | `src/components/vendors/vendor-row.tsx`, `vendor-form-sheet.tsx`, `vendor-plan-sheet.tsx`, `sheet-parts.tsx` | `.cabinet-vendors-row`, дровер і модалка підрядників | 2.12 | картки, форма, список типів; `SheetHead` / `SheetActions` (кнопки в ряд); логіка — `vendors.ts` (тести). Довгий список — `Sheet scrollable`: у `fullHeight` він не гортається |
+| `src/screens/inspiration/`, `src/components/inspiration/` | `couple-inspiration-page.tsx` | 2.14 | дошки, дошка, перегляд фото; зміни списку (тести), `BoardCard`, `PhotoColumns`, шторки |
+| `src/lib/upload-image.ts`, `src/lib/image-url.ts` | `compress-image.ts`, `uploadFile` | 2.14 | стиснення до 500 КБ і завантаження; адреса картинки з сервера |
 | `Select` `scrollable`, `EmptyState` `art` | — | 2.12 | сумісні пропи: довгий список варіантів; ілюстрація над заголовком |

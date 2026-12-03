@@ -17,6 +17,9 @@ export default function CabinetLayout() {
       <Stack.Screen name="smart-planning" />
       {/* Сповіщення (2.7): тап по дзвіночку Огляду */}
       <Stack.Screen name="notifications" />
+      {/* Дошка натхнення (2.14): одна дошка й перегляд фото */}
+      <Stack.Screen name="inspiration-board" />
+      <Stack.Screen name="inspiration-photo" />
     </Stack>
   );
 }

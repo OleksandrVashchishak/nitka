@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { CreateSmartPlanTasksDto } from './dto/create-smart-plan-tasks.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { UpdateInspirationDto } from './dto/update-inspiration.dto';
 import { UpsertWeddingDto } from './dto/upsert-wedding.dto';
 import {
   parseTaskAssignee,
@@ -215,6 +216,33 @@ export class WeddingsService {
 
     await this.syncDefaultTasks(access.wedding.id);
     return this.loadWeddingWithMeta(access.wedding.id, userId);
+  }
+
+  /**
+   * Дошки натхнення. `boards: null` — ще не зберігались (клієнт показує стартові).
+   * Сирий SQL, щоб не перегенеровувати vendored Prisma-клієнт для Render.
+   */
+  async getInspiration(userId: string) {
+    const { wedding } = await requireWeddingForUser(this.prisma, userId);
+    const rows = await this.prisma.$queryRaw<
+      Array<{ inspiration_boards: unknown }>
+    >`SELECT inspiration_boards FROM weddings WHERE id = ${wedding.id}`;
+    const boards = rows[0]?.inspiration_boards;
+    return { boards: Array.isArray(boards) ? boards : null };
+  }
+
+  async saveInspiration(userId: string, dto: UpdateInspirationDto) {
+    const { wedding } = await requireWeddingForUser(this.prisma, userId);
+    const boards = dto.boards.map(({ id, title, images }) => ({
+      id,
+      title,
+      images,
+    }));
+    await this.prisma.$executeRaw`
+      UPDATE weddings SET inspiration_boards = ${JSON.stringify(boards)}::jsonb
+      WHERE id = ${wedding.id}
+    `;
+    return { boards };
   }
 
   async getInsights(userId: string) {

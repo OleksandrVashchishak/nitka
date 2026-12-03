@@ -181,6 +181,8 @@ model Wedding {
   vendorPlan      Json?    @map("vendor_plan")
   seatingDraft    Json?    @map("seating_draft")
   seatingPlan     Json?    @map("seating_plan")
+  /// Дошки натхнення [{ id, title, images[] }]; читається сирим SQL.
+  inspirationBoards Json?  @map("inspiration_boards")
 
   user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   members     WeddingMember[]

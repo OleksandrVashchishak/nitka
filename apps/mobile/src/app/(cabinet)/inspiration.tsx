@@ -1,5 +1,3 @@
-import { SectionSoonScreen } from "@/screens/cabinet/soon-screen";
+import { InspirationScreen } from "@/screens/inspiration/inspiration-screen";
 
-export default function Page() {
-  return <SectionSoonScreen title="Дошка натхнення" testID="screen-inspiration" />;
-}
+export default InspirationScreen;

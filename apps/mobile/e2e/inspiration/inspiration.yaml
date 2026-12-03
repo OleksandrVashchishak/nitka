@@ -1,0 +1,103 @@
+# Step 2.14: inspiration boards. Creates a board, checks the add-images sheet, deletes it,
+# then opens a starter board and the photo viewer. Seed data stays as it was.
+# Needs untouched boards (a fresh seed or no own boards). No Cyrillic in flows. Picking a photo uses system UI and is checked by hand.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- evalScript: ${output.stamp = String(Date.now()).slice(-6)}
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-inspiration"
+- extendedWaitUntil:
+    visible:
+      id: "board-add"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: 2.14-boards
+- tapOn:
+    id: "board-add"
+- extendedWaitUntil:
+    visible:
+      id: "board-name-input"
+    timeout: 5000
+- waitForAnimationToEnd
+- inputText: ${'E2EBoard' + output.stamp}
+- pressKey: Enter
+- extendedWaitUntil:
+    notVisible:
+      id: "board-name-input"
+    timeout: 10000
+# starter ids are "bouquets" etc, a board created here gets "board-<time>-..."
+- scrollUntilVisible:
+    element:
+      id: "board-open-board-.*"
+    centerElement: true
+- tapOn:
+    id: "board-open-board-.*"
+- extendedWaitUntil:
+    visible:
+      id: "board-add-image"
+    timeout: 10000
+- tapOn:
+    id: "board-add-image"
+- extendedWaitUntil:
+    visible:
+      id: "add-images-pick"
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 2.14-add
+- tapOn:
+    id: "add-images-cancel"
+- extendedWaitUntil:
+    notVisible:
+      id: "add-images-pick"
+    timeout: 5000
+- tapOn:
+    id: "board-menu"
+- extendedWaitUntil:
+    visible:
+      id: "board-actions-delete"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "board-actions-delete"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    visible:
+      id: "board-add"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "board-open-bouquets"
+    direction: UP
+- tapOn:
+    id: "board-open-bouquets"
+- extendedWaitUntil:
+    visible:
+      id: "photo-0"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 2.14-board
+- tapOn:
+    id: "photo-0"
+- extendedWaitUntil:
+    visible:
+      id: "photo-counter"
+    timeout: 10000
+- tapOn:
+    id: "photo-next"
+- waitForAnimationToEnd
+- takeScreenshot: 2.14-viewer

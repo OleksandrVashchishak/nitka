@@ -21,9 +21,9 @@ import {
   type DayPlanEvent,
 } from "@/lib/day-plan";
 import {
-  DEFAULT_INSPIRATION_BOARDS,
-  userInspirationImages,
+  inspirationShowcase,
 } from "@/lib/inspiration-boards";
+import { loadBoards } from "@/lib/inspiration-sync";
 import {
   CabinetContextMenu,
   CabinetContextMenuDivider,
@@ -234,23 +234,26 @@ export function CoupleOverview({
   }, [wedding.id]);
 
   useEffect(() => {
-    function refreshInspiration() {
-      const own = userInspirationImages(wedding.id);
-      const next = own.length
-        ? own
-        : DEFAULT_INSPIRATION_BOARDS.flatMap((b) => b.images);
+    let active = true;
+    async function refreshInspiration() {
+      let next: string[];
+      try {
+        next = inspirationShowcase(await loadBoards(wedding.id));
+      } catch {
+        return;
+      }
+      if (!active) return;
       setInspirationImages((prev) =>
         prev.length === next.length && prev.every((src, i) => src === next[i])
           ? prev
           : next,
       );
     }
-    refreshInspiration();
+    void refreshInspiration();
     window.addEventListener("focus", refreshInspiration);
-    window.addEventListener("storage", refreshInspiration);
     return () => {
+      active = false;
       window.removeEventListener("focus", refreshInspiration);
-      window.removeEventListener("storage", refreshInspiration);
     };
   }, [wedding.id]);
 
