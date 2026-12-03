@@ -2,10 +2,7 @@
 // а правду каже прапорець dateUndecided.
 import type { upsertWedding, Wedding } from "@/lib/dashboard-api";
 
-/** Справжня дата весілля або null, якщо її ще не обрали. */
-export function knownWeddingDate(wedding: Pick<Wedding, "date" | "dateUndecided">) {
-  return wedding.dateUndecided ? null : wedding.date || null;
-}
+export { knownWeddingDate } from "@/lib/known-wedding-date";
 
 /** Тіло upsertWedding для нової дати — як persistWeddingPatch у couple-settings-page.tsx. */
 export function weddingDatePayload(wedding: Wedding, date: string): Parameters<typeof upsertWedding>[0] {

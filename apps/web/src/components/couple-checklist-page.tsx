@@ -67,6 +67,7 @@ import {
   type Wedding,
   type WeddingTask,
 } from "@/lib/dashboard-api";
+import { knownWeddingDate } from "@/lib/known-wedding-date";
 import {
   planCategorySlug,
   pluralTasks,
@@ -1242,7 +1243,7 @@ function ChecklistInner() {
       {wizardOpen ? (
         <SmartPlanningWizard
           partnerInitials={partnerInitials}
-          weddingDate={wedding.date ? wedding.date.slice(0, 10) : null}
+          weddingDate={knownWeddingDate(wedding)?.slice(0, 10) ?? null}
           existingTemplateIds={existingTemplateIds}
           onClose={() => setWizardOpen(false)}
           onComplete={onSmartPlanComplete}

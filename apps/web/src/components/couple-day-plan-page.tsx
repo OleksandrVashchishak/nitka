@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui-loader";
 import { useAuthStore } from "@/lib/auth-store";
 import { getMyWedding } from "@/lib/dashboard-api";
+import { knownWeddingDate } from "@/lib/known-wedding-date";
 import {
   cloneDefaultDayPlan,
   formatDayPlanDate,
@@ -65,7 +66,7 @@ function DayPlanInner() {
           return;
         }
         setWeddingId(wedding.id);
-        setWeddingDate(wedding.date);
+        setWeddingDate(knownWeddingDate(wedding));
         setEvents(await loadDayPlanWithMigration(wedding.id));
 
         const oneRaw =

@@ -190,7 +190,8 @@ export function CoupleOverview({
   greetingName: string;
   partnerName: string;
   partnerInitials: string;
-  daysLeft: number;
+  /** null — дату ще не обрали */
+  daysLeft: number | null;
   onTaskChange: (task: WeddingTask) => void;
   onTaskRemove: (taskId: string) => void;
 }) {
@@ -411,7 +412,9 @@ export function CoupleOverview({
   );
   const showReadiness = smartPlanningStarted || hasOwnTasks;
   const daysLabel =
-    daysLeft > 0
+    daysLeft === null
+      ? null
+      : daysLeft > 0
       ? `${daysLeft} ${daysWord(daysLeft)}`
       : daysLeft === 0
         ? "сьогодні"
@@ -587,9 +590,17 @@ export function CoupleOverview({
           <h1>Привіт, {greetingName}!</h1>
 
           <p>
-            Ви {partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}одружуєтесь через{" "}
-
-            <strong>{daysLabel}</strong>.
+            {daysLabel === null ? (
+              <Link href="/settings" className="cabinet-overview-add-date">
+                Додайте дату вашого весілля
+              </Link>
+            ) : (
+              <>
+                Ви{" "}
+                {partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}
+                одружуєтесь через <strong>{daysLabel}</strong>.
+              </>
+            )}
           </p>
         </div>
         <div className="cabinet-overview-actions">

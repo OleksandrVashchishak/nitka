@@ -35,6 +35,7 @@ import {
   upsertWedding,
   type Wedding,
 } from "@/lib/dashboard-api";
+import { knownWeddingDate } from "@/lib/known-wedding-date";
 import {
   getNotificationPrefs,
   updateNotificationPrefs,
@@ -191,7 +192,7 @@ function CoupleSettingsInner() {
           weddingData?.partnerOneName?.trim() || user?.name?.trim() || "";
         setName(displayName);
         setSavedName(displayName);
-        const dateValue = weddingData?.date?.slice(0, 10) || "";
+        const dateValue = (weddingData && knownWeddingDate(weddingData)?.slice(0, 10)) || "";
         setWeddingDate(dateValue);
         setSavedWeddingDate(dateValue);
 
@@ -448,7 +449,8 @@ function CoupleSettingsInner() {
   const photoUrl =
     wedding?.couplePhotoUrl?.trim() || "/landing/couple.jpg";
   const names = coupleLabel(wedding, user?.name || "");
-  const dateLabel = wedding?.date ? formatShortDate(wedding.date) : "";
+  const knownDate = wedding ? knownWeddingDate(wedding) : null;
+  const dateLabel = knownDate ? formatShortDate(knownDate) : "";
 
   return (
     <div

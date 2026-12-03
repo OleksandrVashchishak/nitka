@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui-loader";
 import { useAuthStore } from "@/lib/auth-store";
 import { getMyWedding, type Wedding } from "@/lib/dashboard-api";
+import { knownWeddingDate } from "@/lib/known-wedding-date";
 
 function daysUntil(dateIso: string) {
   const target = new Date(dateIso);
@@ -94,7 +95,8 @@ function CoupleDashboardInner() {
     );
   }
 
-  const left = daysUntil(wedding.date);
+  const weddingDate = knownWeddingDate(wedding);
+  const left = weddingDate ? daysUntil(weddingDate) : null;
   const fallbackNames = (user?.name ?? "")
     .split(/\s+(?:і|&|\+)\s+/i)
     .map((name) => name.trim());
@@ -108,7 +110,7 @@ function CoupleDashboardInner() {
       ? `${oneInitial}&${twoInitial}`
       : oneInitial || twoInitial || "П";
 
-  if (left < 0) {
+  if (left !== null && left < 0) {
     return (
       <CouplePostWeddingOverview
         wedding={wedding}
