@@ -1,5 +1,3 @@
-import { SectionSoonScreen } from "@/screens/cabinet/soon-screen";
+import { VendorsScreen } from "@/screens/vendors/vendors-screen";
 
-export default function Page() {
-  return <SectionSoonScreen title="Підрядники" testID="screen-my-vendors" />;
-}
+export default VendorsScreen;

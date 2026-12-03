@@ -7,6 +7,8 @@ import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
 type EmptyStateProps = {
+  /** Ілюстрація над заголовком (.cabinet-empty-art) */
+  art?: ReactNode;
   title?: string;
   description?: ReactNode;
   actions?: ReactNode;
@@ -16,9 +18,10 @@ type EmptyStateProps = {
 
 const CARD_PADDING_V = 48;
 
-export function EmptyState({ title, description, actions, variant = "card", testID }: EmptyStateProps) {
+export function EmptyState({ art, title, description, actions, variant = "card", testID }: EmptyStateProps) {
   return (
     <View style={[styles.base, variant === "card" ? styles.card : styles.soft]} testID={testID}>
+      {art}
       {title ? (
         <Text variant="heading" accessibilityRole="header" style={styles.center}>
           {title}

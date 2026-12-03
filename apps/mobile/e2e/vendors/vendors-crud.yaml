@@ -1,0 +1,176 @@
+# Step 2.12: vendors, with the second seeded account (wedding in the future):
+# -e TEST_EMAIL=<upcoming account> (scripts/LOCAL.md). The flow creates a vendor and a planned
+# type and removes both again, the seed stays as it was. No Cyrillic in flows.
+# Add into an empty type -> menu (call / sms) -> edit via swipe -> delete -> plan sheet -> remove type.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- evalScript: ${output.stamp = String(Date.now()).slice(-6)}
+- evalScript: ${output.name = 'E2EVendor' + output.stamp + '44'}
+- evalScript: ${output.nameRe = '.*' + output.stamp + '44.*'}
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-my-vendors"
+- extendedWaitUntil:
+    visible:
+      id: "vendor-quick-add"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: 2.12-vendors
+# add a booked vendor into the empty "video" type
+- scrollUntilVisible:
+    element:
+      id: "vendor-add-video"
+- tapOn:
+    id: "vendor-add-video"
+- extendedWaitUntil:
+    visible:
+      id: "vendor-form-name"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "vendor-form-name"
+- waitForAnimationToEnd
+- inputText: ${output.name}
+- tapOn:
+    id: "vendor-form-phone"
+- waitForAnimationToEnd
+- inputText: "0671112233"
+- pressKey: Enter
+- waitForAnimationToEnd
+- takeScreenshot: 2.12-form
+- tapOn:
+    id: "vendor-form-status"
+- extendedWaitUntil:
+    visible:
+      id: "vendor-form-status-booked"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "vendor-form-status-booked"
+- waitForAnimationToEnd
+- tapOn:
+    id: "vendor-form-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "vendor-form-name"
+    timeout: 10000
+# menu: call and sms are offered for a phone number
+- scrollUntilVisible:
+    element:
+      id: "vendor-menu-.*"
+      text: ${output.nameRe}
+- tapOn:
+    id: "vendor-menu-.*"
+    text: ${output.nameRe}
+- extendedWaitUntil:
+    visible:
+      id: "vendor-actions-call"
+    timeout: 5000
+- assertVisible:
+    id: "vendor-actions-sms"
+- waitForAnimationToEnd
+- takeScreenshot: 2.12-menu
+- tapOn:
+    id: "vendor-actions-edit"
+- extendedWaitUntil:
+    visible:
+      id: "vendor-form-name"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "vendor-form-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "vendor-form-name"
+    timeout: 10000
+- waitForAnimationToEnd
+# delete via swipe + confirm
+- swipe:
+    from:
+      id: "vendor-menu-.*"
+      text: ${output.nameRe}
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: "vendor-swipe-.*-delete"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
+    notVisible:
+      text: ${output.nameRe}
+    timeout: 15000
+# the category select holds 22 types and scrolls to the last one
+- scrollUntilVisible:
+    element:
+      id: "vendor-quick-add"
+    direction: UP
+- tapOn:
+    id: "vendor-quick-add"
+- extendedWaitUntil:
+    visible:
+      id: "vendor-form-category"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "vendor-form-category"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "vendor-form-category-other"
+- tapOn:
+    id: "vendor-form-category-other"
+- extendedWaitUntil:
+    visible:
+      id: "vendor-form-custom"
+    timeout: 5000
+- tapOn:
+    id: "vendor-form-cancel"
+- extendedWaitUntil:
+    notVisible:
+      id: "vendor-form-name"
+    timeout: 10000
+# plan: add a type, then remove it from the list
+- scrollUntilVisible:
+    element:
+      id: "vendor-edit-plan"
+- tapOn:
+    id: "vendor-edit-plan"
+- extendedWaitUntil:
+    visible:
+      id: "vendor-plan-save"
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 2.12-plan
+- scrollUntilVisible:
+    element:
+      id: "vendor-plan-choreographer"
+- tapOn:
+    id: "vendor-plan-choreographer"
+- tapOn:
+    id: "vendor-plan-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "vendor-plan-save"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "vendor-remove-type-choreographer"
+- tapOn:
+    id: "vendor-remove-type-choreographer"
+- extendedWaitUntil:
+    notVisible:
+      id: "vendor-remove-type-choreographer"
+    timeout: 10000

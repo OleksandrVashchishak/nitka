@@ -151,6 +151,12 @@ export const typography = {
   budgetAmount: { fontFamily: families.sansBold, fontSize: 18, lineHeight: 22 },
   /** Число в картці підсумку (.cabinet-budget-stat-value на мобілці: 16/500) */
   budgetStat: { fontFamily: families.sansMedium, fontSize: 16, lineHeight: 19 },
+  /** Число лічильника підрядників (.cabinet-vendors-stat-value: akzidenz 500 24) */
+  vendorStat: { fontFamily: families.sansMedium, fontSize: 24, lineHeight: 28 },
+  /** «Змінити список типів…» (.cabinet-vendors-edit-plan: 13/600) */
+  linkS: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
+  /** Тип у списку плану (.cabinet-vendors-plan-item на мобілці: 15/500) */
+  planItem: { fontFamily: families.sansMedium, fontSize: 15, lineHeight: 20 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;

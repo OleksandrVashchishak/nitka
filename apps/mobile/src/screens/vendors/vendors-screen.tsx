@@ -1,0 +1,333 @@
+// «Мої підрядники» — крок 2.12. Еталон: couple-my-vendors-page.tsx на мобілці (≤767px):
+// шапка «Підрядники» з «+», три лічильники, картки типів і підрядників, посилання на список
+// типів. Понад веб (PLAN.md): «Подзвонити» / «Написати SMS» у меню, pull-to-refresh.
+import { FlashList } from "@shopify/flash-list";
+import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
+import { useEffect, useRef, useState } from "react";
+import { Linking, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { EmptyState } from "@/components/cabinet/empty-state";
+import { QuickAddButton } from "@/components/cabinet/list-controls";
+import { BackTitle } from "@/components/cabinet/page-header";
+import { SwipeableRow } from "@/components/cabinet/swipeable-row";
+import { vendorKeys } from "@/components/vendors/query-keys";
+import { useVendorMutations } from "@/components/vendors/use-vendor-mutations";
+import { VendorFormSheet } from "@/components/vendors/vendor-form-sheet";
+import { VendorPlanSheet } from "@/components/vendors/vendor-plan-sheet";
+import { VendorCard, VendorTypeRow } from "@/components/vendors/vendor-row";
+import {
+  dialNumber,
+  emptyForm,
+  formFromVendor,
+  lockedSlugs,
+  planDraft,
+  saveBody,
+  togglePlanSlug,
+  validateForm,
+  vendorRows,
+  vendorStats,
+  type VendorForm,
+  type VendorListRow,
+} from "@/components/vendors/vendors";
+import { EditIcon, TrashIcon } from "@/icons/row-icons";
+import { getVendorPipeline, type ExternalVendor } from "@/lib/dashboard-api";
+import { haptics } from "@/lib/haptics";
+import { toast } from "@/lib/toast";
+import { brand, cabinet, radii, spacing } from "@/theme";
+import { duration, easing, stagger } from "@/theme/motion";
+import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
+import { Button } from "@/ui/button";
+import { ConfirmSheet } from "@/ui/confirm-sheet";
+import { PageLoader } from "@/ui/page-loader";
+import { Text } from "@/ui/text";
+
+const emptyArt = require("../../../assets/images/empty-vendors.png");
+
+const ART = { width: 280, height: 183 };
+const STAT_HEIGHT = 97; // .cabinet-vendors-stat
+const ROW_GAP = 4;
+
+export function VendorsScreen() {
+  const query = useQuery({ queryKey: vendorKeys.page, queryFn: getVendorPipeline });
+  const { save, savePlan, removeType, remove } = useVendorMutations();
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [form, setForm] = useState<VendorForm>(() => emptyForm());
+  const [planOpen, setPlanOpen] = useState(false);
+  const [draft, setDraft] = useState<string[]>([]);
+  const [menuTarget, setMenuTarget] = useState<ExternalVendor | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ExternalVendor | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Stagger лише на першу появу списку (до 8 рядків).
+  const animateRows = useRef(true);
+  useEffect(() => {
+    if (query.data) animateRows.current = false;
+  }, [query.data]);
+
+  const manual = query.data?.manual ?? [];
+  const plan = query.data?.plan ?? [];
+  const locked = lockedSlugs(manual);
+  const rows = query.data ? vendorRows(query.data) : [];
+  const stats = vendorStats(rows);
+  const filled = rows.length > 0;
+
+  function openAdd(category = "") {
+    setForm(emptyForm(category));
+    setFormOpen(true);
+  }
+
+  function openEdit(vendor: ExternalVendor) {
+    setForm(formFromVendor(vendor));
+    setFormOpen(true);
+  }
+
+  function openPlan() {
+    setDraft(planDraft(plan, locked));
+    setPlanOpen(true);
+  }
+
+  function onSave() {
+    const error = validateForm(form);
+    if (error) {
+      haptics.error();
+      toast.error(error);
+      return;
+    }
+    save.mutate({ id: form.editingId, body: saveBody(form) }, { onSuccess: () => setFormOpen(false) });
+  }
+
+  function openUrl(url: string) {
+    Linking.openURL(url).catch(() => haptics.error());
+  }
+
+  function menuItems(vendor: ExternalVendor): ActionSheetItem[] {
+    const number = dialNumber(vendor);
+    const contact: ActionSheetItem[] = number
+      ? [
+          { key: "call", label: "Подзвонити", onPress: () => openUrl(`tel:${number}`) },
+          { key: "sms", label: "Написати SMS", onPress: () => openUrl(`sms:${number}`) },
+          { kind: "divider", key: "divider" },
+        ]
+      : [];
+    return [
+      ...contact,
+      { key: "edit", label: "Редагувати", icon: <EditIcon />, onPress: () => openEdit(vendor) },
+      { key: "delete", label: "Видалити", icon: <TrashIcon />, danger: true, onPress: () => setDeleteTarget(vendor) },
+    ];
+  }
+
+  async function refresh() {
+    setRefreshing(true);
+    await query.refetch();
+    setRefreshing(false);
+  }
+
+  function renderRow({ item, index }: { item: VendorListRow; index: number }) {
+    const card =
+      item.kind === "empty" ? (
+        <VendorTypeRow row={item} onAdd={() => openAdd(item.slug)} onRemove={() => removeType.mutate(item.slug)} />
+      ) : (
+        <SwipeableRow
+          testID={`vendor-swipe-${item.vendor.id}`}
+          rowBackground={cabinet.background}
+          actions={[
+            { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "neutral", onPress: () => openEdit(item.vendor) },
+            {
+              key: "delete",
+              label: "Видалити",
+              icon: <TrashIcon color={cabinet.surface} />,
+              tone: "danger",
+              onPress: () => setDeleteTarget(item.vendor),
+            },
+          ]}
+        >
+          <VendorCard row={item} onMenu={() => setMenuTarget(item.vendor)} />
+        </SwipeableRow>
+      );
+    if (!animateRows.current || index >= stagger.max) return card;
+    return (
+      <Animated.View entering={FadeInDown.duration(duration.base).easing(easing.enter).delay(index * stagger.step)}>
+        {card}
+      </Animated.View>
+    );
+  }
+
+  if (query.isPending) return <PageLoader label="Завантажуємо підрядників…" />;
+
+  const header = (
+    <View style={styles.listHeader}>
+      <BackTitle
+        title="Підрядники"
+        end={filled ? <QuickAddButton label="Додати підрядника" testID="vendor-quick-add" onPress={() => openAdd()} /> : null}
+      />
+      {filled ? (
+        <View style={styles.stats}>
+          <Stat value={stats.total} label="Всього підрядників" testID="vendor-total" />
+          <Stat value={stats.booked} label="Заброньовано" testID="vendor-booked" />
+          <Stat value={stats.notBooked} label="Не заброньовано" testID="vendor-not-booked" />
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const empty = !query.data ? (
+    <EmptyState
+      title="Проблеми на сервері"
+      description={query.error?.message}
+      actions={
+        <Button tone="ink" size="m" testID="vendor-retry" onPress={() => void query.refetch()}>
+          Спробувати ще
+        </Button>
+      }
+    />
+  ) : (
+    <EmptyState
+      testID="vendor-empty"
+      art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
+      title="Внесіть своїх підрядників"
+      description="Тримайте усі контакти, ціни, завдатки і процеси в одному місці, а також надсилайте розклад весільного дня та інші деталі весілля усім підрядникам одночасно звідси."
+      actions={
+        <Button tone="ink" size="m" fullWidth testID="vendor-empty-add" onPress={openPlan}>
+          Додати підрядників
+        </Button>
+      }
+    />
+  );
+
+  return (
+    <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-my-vendors">
+      <FlashList
+        data={rows}
+        keyExtractor={(row) => row.key}
+        renderItem={renderRow}
+        ItemSeparatorComponent={RowGap}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        ListFooterComponent={
+          filled ? (
+            <Pressable accessibilityRole="button" testID="vendor-edit-plan" style={styles.editPlan} onPress={openPlan}>
+              <Text variant="linkS" color={cabinet.textMuted} style={styles.underline}>
+                Змінити список типів підрядників
+              </Text>
+            </Pressable>
+          ) : null
+        }
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void refresh()}
+            tintColor={brand.wine}
+            colors={[brand.wine]}
+          />
+        }
+        testID="vendor-list"
+      />
+
+      <VendorPlanSheet
+        open={planOpen}
+        draft={draft}
+        locked={locked}
+        saving={savePlan.isPending}
+        onToggle={(slug) => setDraft((prev) => togglePlanSlug(prev, slug, locked))}
+        onClose={() => setPlanOpen(false)}
+        onSave={() => savePlan.mutate(planDraft(draft, locked), { onSuccess: () => setPlanOpen(false) })}
+      />
+
+      <VendorFormSheet
+        open={formOpen}
+        form={form}
+        saving={save.isPending}
+        onChange={setForm}
+        onClose={() => setFormOpen(false)}
+        onSave={onSave}
+      />
+
+      <ActionSheet
+        open={menuTarget !== null}
+        onClose={() => setMenuTarget(null)}
+        title={menuTarget?.name}
+        testID="vendor-actions"
+        items={menuTarget ? menuItems(menuTarget) : []}
+      />
+
+      <ConfirmSheet
+        open={deleteTarget !== null}
+        title="Видалити підрядника"
+        description={
+          deleteTarget
+            ? `Ви впевнені, що хочете видалити «${deleteTarget.name}»?`
+            : "Ви впевнені, що хочете видалити цього підрядника?"
+        }
+        loading={remove.isPending}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (deleteTarget) remove.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
+        }}
+      />
+    </SafeAreaView>
+  );
+}
+
+function Stat({ value, label, testID }: { value: number; label: string; testID: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text variant="vendorStat" testID={testID}>
+        {String(value)}
+      </Text>
+      <Text variant="segmentS" color={cabinet.black}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function RowGap() {
+  return <View style={styles.rowGap} />;
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: cabinet.background,
+  },
+  listContent: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.x5,
+  },
+  listHeader: {
+    gap: spacing.xl,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
+  },
+  stats: {
+    flexDirection: "row",
+    gap: spacing.xl,
+  },
+  stat: {
+    flex: 1,
+    minHeight: STAT_HEIGHT,
+    justifyContent: "center",
+    gap: spacing.md,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.ml,
+    borderRadius: radii.lg,
+    backgroundColor: cabinet.postCard,
+    boxShadow: cabinet.cardShadow,
+  },
+  rowGap: {
+    height: ROW_GAP,
+  },
+  editPlan: {
+    alignSelf: "center",
+    marginTop: spacing.xl,
+    paddingVertical: spacing.lg,
+  },
+  underline: {
+    textDecorationLine: "underline",
+  },
+});

@@ -32,6 +32,8 @@ export type SelectProps<T extends string> = {
   testID?: string;
   /** Перед відкриттям шторки (напр. сховати клавіатуру у формі) */
   onOpen?: () => void;
+  /** Варіантів більше, ніж влазить на екран: список у шторці прокручується */
+  scrollable?: boolean;
 };
 
 const CHIP_HEIGHT = 36;
@@ -52,6 +54,7 @@ export function Select<T extends string>({
   valueColor,
   testID,
   onOpen,
+  scrollable,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.value === value);
@@ -95,7 +98,12 @@ export function Select<T extends string>({
       ) : (
         trigger
       )}
-      <Sheet open={open} onClose={() => setOpen(false)} testID={testID ? `${testID}-sheet` : undefined}>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        scrollable={scrollable}
+        testID={testID ? `${testID}-sheet` : undefined}
+      >
         <Text variant="heading" accessibilityRole="header" style={styles.title}>
           {label}
         </Text>

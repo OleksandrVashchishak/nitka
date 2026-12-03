@@ -113,6 +113,7 @@ export const cabinet = {
   budgetWarning: "#e05c4a", // .cabinet-budget-duplicate-warning
   avatarParentsOwner: "#c45b4a", // .is-parents_owner
   avatarParentsPartner: "#d4a017", // .is-parents_partner
+  vendorBadge: "#f0f0f0", // .cabinet-vendors-badge: не заброньовано
 } as const;
 
 export const colors = { ...brand, cabinet } as const;
