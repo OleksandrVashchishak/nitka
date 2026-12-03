@@ -1,0 +1,46 @@
+// Чиста логіка «Плану дня» (у вебі — всередині couple-day-plan-page.tsx і day-plan-timeline.tsx).
+// Сортування, перерахунок часів і тексти тривалості — спільні з вебу (@/lib/day-plan).
+import { sortDayPlanEvents, type DayPlanEvent } from "@/lib/day-plan";
+
+export type DayPlanForm = {
+  editingId: string | null;
+  title: string;
+  /** HH:mm */
+  time: string;
+  durationMin: number;
+};
+
+export function emptyEventForm(): DayPlanForm {
+  return { editingId: null, title: "", time: "08:00", durationMin: 60 };
+}
+
+export function formFromEvent(event: DayPlanEvent): DayPlanForm {
+  return { editingId: event.id, title: event.title, time: event.time, durationMin: event.durationMin };
+}
+
+export function canSaveEvent(form: DayPlanForm) {
+  return Boolean(form.title.trim() && form.time);
+}
+
+/** Hermes не має crypto.randomUUID — запасний формат, як у вебі. */
+export function newEventId() {
+  return `day-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+export function saveEvent(events: DayPlanEvent[], form: DayPlanForm, id = newEventId()) {
+  const payload = { title: form.title.trim(), time: form.time, durationMin: form.durationMin };
+  const next = form.editingId
+    ? events.map((e) => (e.id === form.editingId ? { ...e, ...payload } : e))
+    : [...events, { id, ...payload }];
+  return sortDayPlanEvents(next);
+}
+
+export function removeEvent(events: DayPlanEvent[], id: string) {
+  return events.filter((e) => e.id !== id);
+}
+
+/** Куди стане перетягнута картка: усі рядки однакової висоти `step`. */
+export function dropIndex(from: number, offset: number, step: number, count: number) {
+  "worklet";
+  return Math.min(count - 1, Math.max(0, from + Math.round(offset / step)));
+}

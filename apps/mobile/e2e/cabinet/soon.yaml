@@ -11,7 +11,7 @@ appId: ${APP_ID}
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
-    id: "more-day-plan"
+    id: "more-seating"
 - extendedWaitUntil:
     visible:
       id: "section-soon"

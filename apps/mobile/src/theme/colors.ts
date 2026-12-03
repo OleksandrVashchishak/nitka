@@ -114,6 +114,10 @@ export const cabinet = {
   avatarParentsOwner: "#c45b4a", // .is-parents_owner
   avatarParentsPartner: "#d4a017", // .is-parents_partner
   vendorBadge: "#f0f0f0", // .cabinet-vendors-badge: не заброньовано
+  // План дня (.cabinet-day-plan-*)
+  dayPlanLine: "#d9d9d9", // .cabinet-day-plan-timeline::before
+  dayPlanGrip: "#b0a9a5", // .cabinet-day-plan-drag-handle
+  dayPlanDrop: "#d5cece", // пунктир на місці перетягуваної картки
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

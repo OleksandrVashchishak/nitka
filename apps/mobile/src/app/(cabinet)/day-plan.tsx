@@ -1,5 +1,1 @@
-import { SectionSoonScreen } from "@/screens/cabinet/soon-screen";
-
-export default function Page() {
-  return <SectionSoonScreen title="План дня" testID="screen-day-plan" />;
-}
+export { DayPlanScreen as default } from "@/screens/day-plan/day-plan-screen";

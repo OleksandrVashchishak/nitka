@@ -34,11 +34,12 @@ type SheetActionsProps = {
   saving: boolean;
   loadingText?: string;
   testID: string;
+  saveDisabled?: boolean;
   onCancel: () => void;
   onSave: () => void;
 };
 
-export function SheetActions({ saving, loadingText, testID, onCancel, onSave }: SheetActionsProps) {
+export function SheetActions({ saving, loadingText, testID, saveDisabled, onCancel, onSave }: SheetActionsProps) {
   return (
     <View style={styles.actions}>
       <View style={styles.flex}>
@@ -52,6 +53,7 @@ export function SheetActions({ saving, loadingText, testID, onCancel, onSave }: 
           size="m"
           fullWidth
           loading={saving}
+          disabled={saveDisabled}
           loadingText={loadingText}
           testID={`${testID}-save`}
           onPress={onSave}

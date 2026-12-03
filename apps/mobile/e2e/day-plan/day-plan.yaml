@@ -1,0 +1,114 @@
+# Step 2.13: day plan, with the second seeded account (wedding in the future):
+# -e TEST_EMAIL=<upcoming account> (scripts/LOCAL.md). The flow rewrites the seeded plan,
+# run `npm run local:seed` afterwards. No Cyrillic in flows.
+# Add -> edit -> drag to the end -> delete all -> empty state -> ready-made list -> share.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-day-plan"
+- extendedWaitUntil:
+    visible:
+      id: "day-plan-add"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: 2.13-day-plan
+# add: default time 08:00 puts the event first
+- tapOn:
+    id: "day-plan-add"
+- extendedWaitUntil:
+    visible:
+      id: "day-plan-form-title"
+    timeout: 5000
+- waitForAnimationToEnd
+- inputText: "E2EEvent"
+- pressKey: Enter
+- waitForAnimationToEnd
+- takeScreenshot: 2.13-form
+- tapOn:
+    id: "day-plan-form-save"
+- extendedWaitUntil:
+    visible:
+      id: "day-plan-title-0"
+      text: "E2EEvent"
+    timeout: 10000
+# edit: change the duration
+- tapOn:
+    id: "day-plan-edit-0"
+- extendedWaitUntil:
+    visible:
+      id: "day-plan-form-duration"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "day-plan-form-duration"
+- waitForAnimationToEnd
+- tapOn:
+    id: "day-plan-form-duration-30"
+- waitForAnimationToEnd
+- tapOn:
+    id: "day-plan-form-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "day-plan-form-title"
+    timeout: 10000
+- waitForAnimationToEnd
+# drag the first card down by the grip
+- swipe:
+    from:
+      id: "day-plan-grip-0"
+    direction: DOWN
+    duration: 1500
+- waitForAnimationToEnd
+- takeScreenshot: 2.13-reordered
+- assertVisible:
+    id: "day-plan-title-5"
+    text: "E2EEvent"
+# delete everything, then restore the ready-made list
+- repeat:
+    times: 6
+    commands:
+      - tapOn:
+          id: "day-plan-delete-0"
+      - extendedWaitUntil:
+          visible:
+            id: "confirm-yes"
+          timeout: 5000
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "confirm-yes"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: "day-plan-seed"
+    timeout: 10000
+- takeScreenshot: 2.13-empty
+- tapOn:
+    id: "day-plan-seed"
+- extendedWaitUntil:
+    visible:
+      id: "day-plan-title-7"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 2.13-seeded
+# system share sheet, then back
+- tapOn:
+    id: "day-plan-share"
+- extendedWaitUntil:
+    visible:
+      text: ".*day-plan/shared.*"
+    timeout: 15000
+- takeScreenshot: 2.13-share
+- back
+- extendedWaitUntil:
+    visible:
+      id: "day-plan-add"
+    timeout: 10000

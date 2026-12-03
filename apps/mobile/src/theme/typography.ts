@@ -157,6 +157,8 @@ export const typography = {
   linkS: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
   /** Тип у списку плану (.cabinet-vendors-plan-item на мобілці: 15/500) */
   planItem: { fontFamily: families.sansMedium, fontSize: 15, lineHeight: 20 },
+  /** Час події плану дня (.cabinet-day-plan-time на мобілці: 12/700, line-height 16) */
+  dayPlanTime: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 16 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;
