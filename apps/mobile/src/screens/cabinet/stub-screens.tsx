@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackTitle } from "@/components/cabinet/page-header";
+import { WeddingDateField } from "@/components/settings/wedding-date-field";
 import { useAuthStore } from "@/lib/auth-store";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -27,6 +28,7 @@ export function SettingsStubScreen() {
   const logout = useAuthStore((state) => state.logout);
   return (
     <Screen testID="screen-settings" header={<BackTitle title="Налаштування" />}>
+      <WeddingDateField />
       <Button tone="outline" size="m" testID="settings-logout" onPress={() => void logout()}>
         Вийти з акаунту
       </Button>

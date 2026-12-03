@@ -1,18 +1,10 @@
-// Іконки з smart-planning-wizard.tsx: стрілка «Назад до Завдань», шеврон блоку,
+// Іконки з smart-planning-wizard.tsx: шеврон блоку,
 // маленький кошик рядка плану, галочка пройденого кроку.
 import Svg, { Path } from "react-native-svg";
 
 import { cabinet } from "@/theme";
 
 type IconProps = { color?: string };
-
-export function PlanBackIcon({ color = cabinet.text }: IconProps) {
-  return (
-    <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
-      <Path d="M6.99982 2.91602L2.91602 6.99982L6.99982 11.0836M2.91602 6.99982H11.0836" stroke={color} strokeWidth={2} strokeLinecap="round" />
-    </Svg>
-  );
-}
 
 export function PlanChevronIcon({ color = cabinet.planIcon }: IconProps) {
   return (

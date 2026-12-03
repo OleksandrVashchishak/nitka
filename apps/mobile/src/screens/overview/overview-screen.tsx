@@ -16,6 +16,7 @@ import { overviewKeys } from "@/components/overview/query-keys";
 import { BrandLogo } from "@/icons/brand-logo";
 import { useAuthStore } from "@/lib/auth-store";
 import { getMyWedding } from "@/lib/dashboard-api";
+import { knownWeddingDate } from "@/lib/wedding-date";
 import { brand, cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
@@ -92,8 +93,9 @@ export function OverviewScreen() {
   }
 
   const names = coupleNames(wedding.data, userName);
-  const daysLeft = daysUntil(wedding.data.date);
-  const isPost = daysLeft < 0;
+  const weddingDate = knownWeddingDate(wedding.data);
+  const daysLeft = weddingDate ? daysUntil(weddingDate) : null;
+  const isPost = daysLeft !== null && daysLeft < 0;
 
   return (
     <Shell>

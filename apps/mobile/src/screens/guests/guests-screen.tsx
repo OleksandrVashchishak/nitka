@@ -91,7 +91,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
           testID={`guest-swipe-${guest.id}`}
           rowBackground={cabinet.background}
           actions={[
-            { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "neutral", onPress: () => onEdit(guest) },
+            { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "surface", onPress: () => onEdit(guest) },
             {
               key: "delete",
               label: "Видалити",
@@ -179,15 +179,10 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
             title="Внесіть своїх перших гостей"
             testID="guests-empty"
             description={
-              <View style={styles.emptyText}>
-                <Text color={cabinet.textSubtle} style={styles.center}>
-                  Єдиний список гостей для вас обох. Всі контакти, статуси запрошень, деталі щодо гостей - в одному
-                  місці.
-                </Text>
-                <Text variant="captionMedium" color={cabinet.searchPlaceholder} style={styles.center}>
-                  Додайте гостей вручну або імпортуйте список із CSV файлу
-                </Text>
-              </View>
+              <Text color={cabinet.textSubtle} style={styles.center}>
+                Єдиний список гостей для вас обох. Всі контакти, статуси запрошень, деталі щодо гостей - в одному
+                місці.
+              </Text>
             }
             actions={
               onAdd ? (
@@ -329,9 +324,6 @@ const styles = StyleSheet.create({
   },
   rowGap: {
     height: ROW_GAP,
-  },
-  emptyText: {
-    gap: spacing.x3,
   },
   center: {
     textAlign: "center",

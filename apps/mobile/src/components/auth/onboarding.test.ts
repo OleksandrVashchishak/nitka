@@ -109,6 +109,7 @@ describe("weddingPayload", () => {
       partnerOneName: "Марія",
       partnerTwoName: "Андрій",
       planningStage: "PLANNING_WITH_VENUE",
+      dateUndecided: false,
       cityUndecided: false,
       guestsUndecided: false,
     });
@@ -121,6 +122,7 @@ describe("weddingPayload", () => {
     );
     expect(payload).toMatchObject({
       date: "2027-11-30",
+      dateUndecided: true,
       city: "Ще вирішуємо",
       cityUndecided: true,
       guests: 1,

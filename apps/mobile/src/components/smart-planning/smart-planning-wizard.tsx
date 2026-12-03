@@ -8,7 +8,7 @@ import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from
 import Animated, { useReducedMotion, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PlanBackIcon } from "@/icons/smart-plan-icons";
+import { BackIcon } from "@/icons/cabinet-icons";
 import type { Wedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { FLAGS, type FlagId } from "@/lib/smart-planning-config";
@@ -24,6 +24,7 @@ import {
   type PlanTask,
 } from "@/lib/smart-planning";
 import { toast } from "@/lib/toast";
+import { knownWeddingDate } from "@/lib/wedding-date";
 import { cabinet, radii, spacing } from "@/theme";
 import { duration, easing, shift } from "@/theme/motion";
 import { Button } from "@/ui/button";
@@ -35,6 +36,7 @@ import { useSmartPlanSubmit } from "./use-smart-plan-submit";
 
 const FLAG_GROUPS = [1, 2, 3, 4, 5].map((group) => FLAGS.filter((flag) => flag.group === group));
 const UNDO_DURATION = 5000; // toast.action(..., { duration: 5000 })
+const BACK_SIZE = 40; // як BackTitle
 const SUBMIT_FLEX = 1.4; // «Додати завдання до списку» в один рядок на 375
 
 type Step = 1 | 2 | 3;
@@ -59,7 +61,7 @@ export function SmartPlanningWizard({ wedding, onClose }: SmartPlanningWizardPro
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const weddingDate = weddingDateIso(wedding.date);
+  const weddingDate = weddingDateIso(knownWeddingDate(wedding));
   const existing = useMemo(() => templateIdsOf(wedding.tasks), [wedding.tasks]);
   const [today] = useState(() => todayIso());
 
@@ -116,7 +118,9 @@ export function SmartPlanningWizard({ wedding, onClose }: SmartPlanningWizardPro
     <View style={styles.root}>
       <View style={styles.backRow}>
         <Pressable accessibilityRole="button" testID="smart-close" hitSlop={spacing.lg} style={styles.back} onPress={onClose}>
-          <PlanBackIcon />
+          <View style={styles.backIcon}>
+            <BackIcon />
+          </View>
           <Text variant="labelM">Назад до Завдань</Text>
         </Pressable>
       </View>
@@ -282,18 +286,25 @@ const styles = StyleSheet.create({
     backgroundColor: cabinet.background,
   },
   backRow: {
-    paddingTop: spacing.xl,
+    paddingVertical: spacing.xl,
     paddingHorizontal: spacing.xl,
   },
+  // Стрілка — як у BackTitle інших розділів (рішення власника; у вебі тут своя іконка).
   back: {
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    gap: spacing.md,
+    gap: spacing.xs,
+  },
+  backIcon: {
+    width: BACK_SIZE,
+    height: BACK_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
   },
   body: {
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.x3,
   },
   title: {

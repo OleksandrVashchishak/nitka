@@ -64,7 +64,8 @@ type Props = {
   wedding: Wedding;
   greetingName: string;
   partnerName: string;
-  daysLeft: number;
+  /** null — дату ще не обрали */
+  daysLeft: number | null;
 };
 
 export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLeft }: Props) {
@@ -109,10 +110,16 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
     <View testID="overview-pre">
       <View style={styles.greeting}>
         <Text variant="greeting" accessibilityRole="header">{`Привіт, ${greetingName}!`}</Text>
-        <Text style={styles.greetingText}>
-          {`Ви ${partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}одружуєтесь через `}
-          <Text variant="bodyBold">{daysLabel(daysLeft)}</Text>.
-        </Text>
+        {daysLeft === null ? (
+          <CardLink href="/settings" style={styles.addDate} testID="overview-add-date">
+            Додайте дату вашого весілля
+          </CardLink>
+        ) : (
+          <Text style={styles.greetingText}>
+            {`Ви ${partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}одружуєтесь через `}
+            <Text variant="bodyBold">{daysLabel(daysLeft)}</Text>.
+          </Text>
+        )}
       </View>
 
       <View style={styles.body}>
@@ -286,6 +293,10 @@ const styles = StyleSheet.create({
     marginTop: spacing.x6,
   },
   greetingText: {
+    marginTop: spacing.lg,
+  },
+  addDate: {
+    alignSelf: "flex-start",
     marginTop: spacing.lg,
   },
   body: {

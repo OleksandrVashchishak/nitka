@@ -163,8 +163,11 @@ export function weddingPayload(answers: OnboardingAnswers, now = new Date()) {
   const band = GUEST_BANDS.find((item) => item.id === answers.guestBand);
   const guests = !band || band.guests === null ? { guests: 1, guestsUndecided: true } : { guests: band.guests, guestsUndecided: false };
   const cityUndecided = answers.cityUndecided || !answers.city.trim();
+  const dateUndecided = answers.dateUndecided || !isIsoDate(answers.date);
   return {
-    date: !answers.dateUndecided && isIsoDate(answers.date) ? answers.date : fallbackWeddingDate(now),
+    // API вимагає дату: поки її немає, шлемо тимчасову й прапорець dateUndecided.
+    date: dateUndecided ? fallbackWeddingDate(now) : answers.date,
+    dateUndecided,
     city: cityUndecided ? "Ще вирішуємо" : answers.city.trim(),
     guests: guests.guests,
     budget: 0,

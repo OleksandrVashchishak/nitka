@@ -13,7 +13,8 @@ export type SwipeAction = {
   key: string;
   label: string;
   icon: ReactNode;
-  tone: "neutral" | "danger";
+  /** neutral — лаймова, surface — біла, danger — червона */
+  tone: "neutral" | "surface" | "danger";
   onPress: () => void;
 };
 
@@ -59,7 +60,7 @@ export function SwipeableRow({ actions, children, testID, rowBackground }: Swipe
               accessibilityRole="button"
               accessibilityLabel={action.label}
               testID={testID && revealed ? `${testID}-${action.key}` : undefined}
-              style={[styles.action, action.tone === "danger" ? styles.danger : styles.neutral]}
+              style={[styles.action, styles[action.tone]]}
               onPress={() => {
                 ref.current?.close();
                 action.onPress();
@@ -94,6 +95,9 @@ const styles = StyleSheet.create({
   },
   neutral: {
     backgroundColor: brand.lime,
+  },
+  surface: {
+    backgroundColor: cabinet.surface,
   },
   danger: {
     backgroundColor: cabinet.danger,

@@ -1,18 +1,19 @@
 // Банер «Розумне планування весілля» під списком Завдань. Еталон — .cabinet-smart-banner у
 // couple-checklist-page.tsx + cabinet.scss (≤767px: padding 20, кнопка на всю ширину).
+// Відхилення (рішення власника): кнопка — спільна Button, як «Запросити» у банері вище.
 import { Pressable, StyleSheet } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { CloseIcon } from "@/icons/list-icons";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { brand, cabinet, spacing } from "@/theme";
 import { duration, easing } from "@/theme/motion";
+import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 
 const TOP = spacing.xxl; // margin-top: 20px
 const RADIUS = 20;
 const TEXT_RIGHT = 36; // місце під хрестик
 const TITLE_BOTTOM = 10;
-const CTA_HEIGHT = 44;
 const CLOSE_SIZE = 28;
 const CLOSE_OFFSET = spacing.xl; // top/right: 16px
 const PRESSED_OPACITY = 0.85;
@@ -39,16 +40,9 @@ export function SmartBanner({ onStart, onDismiss }: Props) {
         Ми зібрали завдання, які найчастіше виникають під час підготовки до весілля. Оберіть потрібні — і створіть свій
         персональний план без зайвого.
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        testID="checklist-smart-start"
-        style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-        onPress={onStart}
-      >
-        <Text variant="label" color={cabinet.surface}>
-          Почати розумне планування
-        </Text>
-      </Pressable>
+      <Button tone="ink" size="m" fullWidth testID="checklist-smart-start" onPress={onStart}>
+        Почати розумне планування
+      </Button>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Закрити"
@@ -77,13 +71,6 @@ const styles = StyleSheet.create({
   text: {
     marginRight: TEXT_RIGHT,
     marginBottom: spacing.xxl,
-  },
-  cta: {
-    height: CTA_HEIGHT,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radii.pill,
-    backgroundColor: brand.ink,
   },
   close: {
     position: "absolute",

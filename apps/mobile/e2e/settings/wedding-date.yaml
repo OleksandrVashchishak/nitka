@@ -1,0 +1,64 @@
+# Wedding date not chosen yet: overview link -> settings field -> date saved -> countdown is back.
+# Needs an account whose wedding has date_undecided = true (register with "still deciding",
+# or set the flag in the local database). No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- extendedWaitUntil:
+    visible:
+      id: "overview-add-date"
+    timeout: 15000
+- takeScreenshot: wedding-date-1-overview
+# smart planning: no date, so "picked the date" is not done and the plan has no deadlines
+- openLink: fatastudio://smart-planning
+- runFlow: ../_shared/confirm-open-link.yaml
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-1"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn:
+    id: "smart-next"
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-2"
+    timeout: 5000
+- takeScreenshot: wedding-date-2-smart-step2
+- tapOn:
+    id: "smart-next"
+- extendedWaitUntil:
+    visible:
+      id: "smart-step-3"
+    timeout: 5000
+- takeScreenshot: wedding-date-3-smart-step3
+- tapOn:
+    id: "smart-close"
+- tapOn:
+    id: "tab-index"
+- tapOn:
+    id: "overview-add-date"
+- extendedWaitUntil:
+    visible:
+      id: "settings-wedding-date"
+    timeout: 5000
+- takeScreenshot: wedding-date-4-settings
+- tapOn:
+    id: "settings-wedding-date"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "settings-wedding-date-done"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: "android:id/button1"
+- runFlow: ../_shared/back.yaml
+- extendedWaitUntil:
+    notVisible:
+      id: "overview-add-date"
+    timeout: 10000
+- takeScreenshot: wedding-date-5-overview-set
