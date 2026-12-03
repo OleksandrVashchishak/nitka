@@ -174,3 +174,4 @@
 | `src/components/notifications/notification-card.tsx` | `.notif-item` | 2.7 | `NotificationCard`, `NotificationSkeletonRow`; дані — `use-notifications.ts`, переходи — `notification-route.ts` (тести) |
 | `src/components/notifications/notification-bell.tsx` `NotificationBell` | `.cabinet-bell` | 2.7 | дзвіночок з лічильником «9+» на Огляді |
 | `src/icons/notification-icons.tsx` | `notifications/notification-icons.tsx` | 2.7 | іконки в колі та порожній стан |
+| `src/screens/cabinet/soon-screen.tsx` `SectionSoonScreen` | — (тільки апка) | 2.10 | розділ поза першою версією: `BackTitle` + `EmptyState` «Скоро в апці» |

@@ -1,5 +1,5 @@
-import { SectionStubScreen } from "@/screens/cabinet/stub-screens";
+import { SectionSoonScreen } from "@/screens/cabinet/soon-screen";
 
 export default function Page() {
-  return <SectionStubScreen title="Підрядники" testID="screen-my-vendors" />;
+  return <SectionSoonScreen title="Підрядники" testID="screen-my-vendors" />;
 }
