@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { getBudget } from "@/lib/budget-api";
 import { getDashboardInsights, getVendorPipeline, type Wedding } from "@/lib/dashboard-api";
@@ -19,7 +19,6 @@ const CARD_HEIGHT = 110;
 const BUTTON_HEIGHT = 51;
 const CARD_TEXT_GAP = 10;
 const PRESSED_OPACITY = 0.85; // легке затемнення замість hover (DESIGN-SYSTEM.md, розділ 4)
-const FEEDBACK_MAILTO = "mailto:hello@fata.studio?subject=%D0%92%D1%96%D0%B4%D0%B3%D1%83%D0%BA%20%D0%BF%D1%80%D0%BE%20fata.studio";
 const fallbackPhoto = require("../../../assets/images/post-wedding.jpg");
 
 type Props = {
@@ -65,7 +64,7 @@ export function PostWeddingOverview({ wedding, partnerOneFirst, partnerTwoFirst 
       </Text>
 
       <View style={styles.actions}>
-        <PostButton tone="ink" testID="overview-feedback" onPress={() => void Linking.openURL(FEEDBACK_MAILTO)}>
+        <PostButton tone="ink" testID="overview-feedback" onPress={() => router.push("/feedback")}>
           Залишити відгук
         </PostButton>
         <PostButton tone="lime" testID="overview-roi" onPress={() => router.navigate("/budget")}>

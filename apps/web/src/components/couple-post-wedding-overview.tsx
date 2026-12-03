@@ -169,12 +169,12 @@ export function CouplePostWeddingOverview({
         </p>
 
         <div className="cabinet-post-actions">
-          <a
+          <Link
+            href="/feedback"
             className="cabinet-post-btn cabinet-post-btn--ink"
-            href="mailto:hello@fata.studio?subject=%D0%92%D1%96%D0%B4%D0%B3%D1%83%D0%BA%20%D0%BF%D1%80%D0%BE%20fata.studio"
           >
             Залишити відгук
-          </a>
+          </Link>
           <Link
             href="/budget"
             className="cabinet-post-btn cabinet-post-btn--lime"
