@@ -15,6 +15,9 @@ export function notificationRoute(href: string): Href {
   // Без URLSearchParams: у RN він неповний
   if (path === "/checklist" && /(^|&)smart=1(&|$)/.test(query)) return "/smart-planning";
   if (TABS.has(path)) return path as Href;
+  // Підрозділи Налаштувань — окремі екрани (крок 2.6): «/settings?tab=profile» → «/settings/profile»
+  const settingsTab = path === "/settings" ? /(^|&)tab=(profile|security|notifications)(&|$)/.exec(query)?.[2] : undefined;
+  if (settingsTab) return `/settings/${settingsTab}` as Href;
   // «/website/edit» — редактор сайту живе у вебі; в апці — розділ «Сайт-запрошення»
   const section = `/${path.split("/")[1] ?? ""}`;
   if (SECTIONS.has(section)) return section as Href;

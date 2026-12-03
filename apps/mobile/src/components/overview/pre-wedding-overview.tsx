@@ -111,7 +111,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
       <View style={styles.greeting}>
         <Text variant="greeting" accessibilityRole="header">{`Привіт, ${greetingName}!`}</Text>
         {daysLeft === null ? (
-          <CardLink href="/settings" style={styles.addDate} testID="overview-add-date">
+          <CardLink href="/settings/profile" style={styles.addDate} testID="overview-add-date">
             Додайте дату вашого весілля
           </CardLink>
         ) : (

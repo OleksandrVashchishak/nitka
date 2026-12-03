@@ -222,7 +222,7 @@ export function SmartPlanningWizard({ wedding, onClose }: SmartPlanningWizardPro
                     <View style={styles.dateBanner}>
                       <Text style={styles.center}>
                         Вкажіть дату весілля, щоб ми розставили дедлайни.{" "}
-                        <Text variant="bodyStrong" style={styles.underline} onPress={() => router.push("/settings")}>
+                        <Text variant="bodyStrong" style={styles.underline} onPress={() => router.push("/settings/profile")}>
                           Вказати дату
                         </Text>
                       </Text>

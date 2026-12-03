@@ -1,4 +1,4 @@
-# Wedding date not chosen yet: overview link -> settings field -> date saved -> countdown is back.
+# Wedding date not chosen yet: overview link -> settings profile field -> date saved -> countdown is back.
 # Needs an account whose wedding has date_undecided = true (register with "still deciding",
 # or set the flag in the local database). No Cyrillic in flows.
 appId: ${APP_ID}
@@ -56,6 +56,12 @@ appId: ${APP_ID}
     commands:
       - tapOn:
           id: "android:id/button1"
+# Profile -> settings hub (kept under it) -> overview
+- runFlow: ../_shared/back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings-nav-profile"
+    timeout: 5000
 - runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     notVisible:

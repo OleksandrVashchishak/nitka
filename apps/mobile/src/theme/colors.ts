@@ -128,6 +128,17 @@ export const cabinet = {
   viewerCounter: "rgba(26, 26, 26, 0.6)", // лічильник переглядача
   // Підтримка й Відгуки (styles/cabinet/support.scss, feedback.scss)
   supportError: "#c45b4a", // .cabinet-support-error
+  // Налаштування (styles/cabinet/settings.scss)
+  settingsRow: "#f9f9f9", // .cabinet-settings-export-row, -notif-row, -session-row
+  settingsToggleOff: "#d7d7d7", // .cabinet-settings-toggle-track
+  settingsGlow: "rgba(255, 180, 160, 0.35)", // .cabinet-settings-side.is-hub::before (центр)
+  settingsGlowEdge: "rgba(255, 180, 160, 0)", // і край
+  settingsPartnerRow: "#f3f3f3", // .cabinet-settings-partner-row
+  settingsBadgeOk: "#e8f8d8", // .cabinet-settings-partner-badge--ok: фон
+  settingsBadgeOkText: "#3a7a1f", // і текст
+  settingsDelete: "#c62828", // .cabinet-settings-partner-delete
+  settingsDanger: "#fff5f5", // .cabinet-settings-danger, кнопка «Видалити акаунт»
+  settingsDangerPressed: "#ffecec", // кнопка «Видалити акаунт» :hover
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

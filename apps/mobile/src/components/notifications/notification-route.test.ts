@@ -17,7 +17,9 @@ describe("notificationRoute", () => {
     expect(notificationRoute("/my-vendors?vendor=1")).toBe("/my-vendors");
     expect(notificationRoute("/website/edit")).toBe("/website");
     expect(notificationRoute("/day-plan?share=1")).toBe("/day-plan");
-    expect(notificationRoute("/settings?tab=profile&focus=date")).toBe("/settings");
+    expect(notificationRoute("/settings?tab=profile&focus=date")).toBe("/settings/profile");
+    expect(notificationRoute("/settings?tab=notifications")).toBe("/settings/notifications");
+    expect(notificationRoute("/settings")).toBe("/settings");
     expect(notificationRoute("/feedback")).toBe("/feedback");
   });
 

@@ -161,6 +161,10 @@ export const typography = {
   dayPlanTime: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 16 },
   /** Бейдж статусу сайту (.ws-badge: 12/800, uppercase) */
   siteBadge: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 17 },
+  /** Пункт хабу Налаштувань і «Вийти з акаунту» (.cabinet-settings-nav-item на мобілці: 16/500) */
+  settingsItem: { fontFamily: families.sansMedium, fontSize: 16, lineHeight: 20 },
+  /** Бейдж «Підтверджено» (.cabinet-settings-partner-badge: 12/500) */
+  badge: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;

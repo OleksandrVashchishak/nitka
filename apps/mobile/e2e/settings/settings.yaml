@@ -1,0 +1,98 @@
+# Step 2.6: settings hub and its three screens (any couple account, scripts/LOCAL.md).
+# Read-only on purpose: no password change, no account deletion, no partner removal.
+# Hub -> Profile (fields, partner card) -> Security (delete-account sheet: empty password error)
+# -> Notifications (push toggle twice, back to the saved value) -> logout confirm cancelled.
+# No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings-nav-profile"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: 2.6-1-hub
+# --- profile
+- tapOn:
+    id: "settings-nav-profile"
+- extendedWaitUntil:
+    visible:
+      id: "settings-name"
+    timeout: 15000
+- waitForAnimationToEnd
+- assertVisible:
+    id: "settings-email"
+    text: ".*@.*"
+- takeScreenshot: 2.6-2-profile
+- scrollUntilVisible:
+    element:
+      id: "settings-partner"
+    direction: DOWN
+- takeScreenshot: 2.6-3-profile-partner
+- runFlow: ../_shared/back.yaml
+# --- security
+- extendedWaitUntil:
+    visible:
+      id: "settings-nav-security"
+    timeout: 5000
+- tapOn:
+    id: "settings-nav-security"
+- extendedWaitUntil:
+    visible:
+      id: "settings-export-guests"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: 2.6-4-security
+- tapOn:
+    id: "settings-delete-account"
+- extendedWaitUntil:
+    visible:
+      id: "delete-account-password"
+    timeout: 5000
+- tapOn:
+    id: "delete-account-confirm" # empty password: inline error, nothing is sent
+- assertVisible:
+    id: "delete-account-error"
+- takeScreenshot: 2.6-5-delete-account
+- tapOn:
+    id: "delete-account-cancel"
+- waitForAnimationToEnd
+- runFlow: ../_shared/back.yaml
+# --- notifications
+- tapOn:
+    id: "settings-nav-notifications"
+- extendedWaitUntil:
+    visible:
+      id: "settings-channel-push"
+    timeout: 15000
+- takeScreenshot: 2.6-6-notifications
+- tapOn:
+    id: "settings-channel-push"
+- waitForAnimationToEnd
+- tapOn:
+    id: "settings-channel-push"
+- waitForAnimationToEnd
+- runFlow: ../_shared/back.yaml
+# --- logout confirm, cancelled
+- tapOn:
+    id: "settings-logout"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-cancel"
+    timeout: 5000
+- takeScreenshot: 2.6-7-logout
+- tapOn:
+    id: "confirm-cancel"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "screen-settings"

@@ -1,4 +1,4 @@
-// Поле «Дата весілля» — з settings-personal-card.tsx вебу (решта Налаштувань — крок 2.6).
+// Поле «Дата весілля» — з settings-personal-card.tsx вебу, у картці «Особисті дані» Профілю.
 // Зберігається одразу після вибору, як onBlur у вебі.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
