@@ -1,0 +1,112 @@
+# Step 2.16b-d: invitation site editor, second seeded account (scripts/LOCAL.md). The site
+# must exist (website-dashboard.yaml). Leaves the site unpublished. No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-website"
+- extendedWaitUntil:
+    visible:
+      id: "website-edit"
+    timeout: 20000
+- tapOn:
+    id: "website-edit"
+- extendedWaitUntil:
+    visible:
+      id: "website-design-classic-white"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 2.16-design
+- scrollUntilVisible:
+    element:
+      id: "website-design-gentle"
+- tapOn:
+    id: "website-design-gentle"
+- scrollUntilVisible:
+    element:
+      id: "website-design-custom"
+- tapOn:
+    id: "website-design-custom"
+- scrollUntilVisible:
+    element:
+      id: "website-custom-send"
+- takeScreenshot: 2.16-custom
+- tapOn:
+    id: "website-next"
+- extendedWaitUntil:
+    visible:
+      id: "website-bride"
+    timeout: 5000
+- takeScreenshot: 2.16-content
+- scrollUntilVisible:
+    element:
+      id: "website-block-schedule"
+- tapOn:
+    id: "website-block-schedule"
+- scrollUntilVisible:
+    element:
+      id: "website-event-add"
+- takeScreenshot: 2.16-schedule
+- scrollUntilVisible:
+    element:
+      id: "website-block-details"
+- tapOn:
+    id: "website-block-details"
+- scrollUntilVisible:
+    element:
+      id: "website-text-dressCode"
+- tapOn:
+    id: "website-text-dressCode"
+- waitForAnimationToEnd
+- inputText: " e2e"
+- takeScreenshot: 2.16-details
+- hideKeyboard
+- tapOn:
+    id: "website-preview"
+- extendedWaitUntil:
+    visible:
+      id: "website-preview-close"
+    timeout: 5000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 2.16-preview
+- tapOn:
+    id: "website-preview-close"
+- tapOn:
+    id: "website-next"
+- extendedWaitUntil:
+    visible:
+      id: "website-slug"
+    timeout: 5000
+- takeScreenshot: 2.16-settings
+- tapOn:
+    id: "website-editor-publish"
+- extendedWaitUntil:
+    visible:
+      id: "website-settings-unpublish"
+    timeout: 20000
+- takeScreenshot: 2.16-published
+- scrollUntilVisible:
+    element:
+      id: "website-settings-unpublish"
+- tapOn:
+    id: "website-settings-unpublish"
+- extendedWaitUntil:
+    visible:
+      id: "website-editor-publish"
+    timeout: 20000
+- tapOn:
+    id: "header-back"
+- extendedWaitUntil:
+    visible:
+      id: "website-publish"
+    timeout: 20000

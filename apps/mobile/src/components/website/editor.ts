@@ -1,0 +1,91 @@
+// Чиста логіка редактора сайту — порт website-editor.tsx, *-tab.tsx і design-catalog.ts.
+import type { WebsiteContent, WebsiteSections } from "@/lib/website-api";
+
+export type EditorTab = "design" | "content" | "settings";
+
+export const EDITOR_TABS: readonly { id: EditorTab; label: string }[] = [
+  { id: "design", label: "Дизайн" },
+  { id: "content", label: "Наповнення" },
+  { id: "settings", label: "Налаштування" },
+];
+
+export const DESIGNS = [
+  { id: "classic-white", name: "Сучасний", description: "Елегантна типографія з круглими зображеннями", thumb: "/landing/couple.jpg" },
+  { id: "gentle", name: "Ніжний", description: "М’які тони та квіткові візерунки", thumb: "/landing/compare-1.jpg" },
+  { id: "botanical", name: "Ботанічний", description: "Елегантні органічні лінії листя та мінімалізм", thumb: "/landing/feat-1.jpg" },
+  { id: "fashion", name: "Фешенебельний", description: "Вишуканий дизайн у червоному кольорі", thumb: "/landing/feat-2.jpg" },
+] as const;
+
+/** Не тема, а замовлення: замість вибору — форма заявки. */
+export const CUSTOM_DESIGN = {
+  id: "custom",
+  name: "Кастомний дизайн",
+  description: "Ви можете замовити у нас оригінальний дизайн сайту саме для вас",
+  thumb: "/landing/hero-photo.jpg",
+} as const;
+
+export const DOMAIN_SUFFIX = ".fata.studio";
+
+export function splitHeadline(headline: string): [string, string] {
+  const parts = headline.split(/\s+(?:та|і|й|and|&)\s+/i);
+  if (parts.length >= 2) return [parts[0].trim(), parts.slice(1).join(" ").trim()];
+  return [headline.trim(), ""];
+}
+
+export function joinNames(bride: string, groom: string) {
+  const a = bride.trim();
+  const b = groom.trim();
+  if (a && b) return `${a} та ${b}`;
+  return a || b;
+}
+
+/** Як slugFromAddress вебу, але поле без суфікса, тож дефіс у кінці лишаємо, поки друкують. */
+export function slugDraft(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-/, "");
+}
+
+export function dateLabelToIso(label?: string) {
+  const m = label?.match(/(\d{1,2})[./](\d{1,2})[./](\d{2,4})/);
+  if (!m) return "";
+  const year = m[3].length === 2 ? `20${m[3]}` : m[3];
+  return `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+
+export function isoToDateLabel(iso: string) {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : null;
+}
+
+export function setGalleryImage(gallery: string[], index: number, url: string) {
+  const next = [...gallery];
+  while (next.length <= index) next.push("");
+  next[index] = url;
+  while (next.length && !next[next.length - 1]) next.pop();
+  return next;
+}
+
+const DETAIL_KEYS = ["dressCode", "registry", "travel", "gallery", "rsvp", "qa"] as const;
+
+export function detailsOn(sections: WebsiteSections) {
+  return DETAIL_KEYS.some((key) => sections[key]);
+}
+
+/** Головний перемикач «Деталі весілля»: вмикає дрескод і подарунки, вимикає все. */
+export function toggleDetails(sections: WebsiteSections, on: boolean): WebsiteSections {
+  if (on) return { ...sections, dressCode: true, registry: true };
+  return { ...sections, dressCode: false, registry: false, travel: false, gallery: false, rsvp: false, qa: false };
+}
+
+/** «Про наречену…»: увімкнений, але порожній текст веб зберігає як пробіл. */
+export function toggleText(value: string, on: boolean) {
+  if (!on) return "";
+  return value.trim() ? value : " ";
+}
+
+export function shownText(value: string) {
+  return value === " " ? "" : value;
+}
+
+export function setOtherAnswer(items: WebsiteContent["qaItems"], answer: string) {
+  return [{ question: items[0]?.question || "Інша", answer }, ...items.slice(1)];
+}

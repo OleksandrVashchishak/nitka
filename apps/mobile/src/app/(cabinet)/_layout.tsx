@@ -20,6 +20,7 @@ export default function CabinetLayout() {
       {/* Дошка натхнення (2.14): одна дошка й перегляд фото */}
       <Stack.Screen name="inspiration-board" />
       <Stack.Screen name="inspiration-photo" />
+      <Stack.Screen name="website-edit" />
     </Stack>
   );
 }

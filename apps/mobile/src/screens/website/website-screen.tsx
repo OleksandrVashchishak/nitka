@@ -25,7 +25,6 @@ const emptyArt = require("../../../assets/images/empty-website.png");
 
 const ART = { width: 280, height: 202 };
 const KEY = ["website"] as const;
-const EDITOR_SOON = "Редактор в апці ще в роботі. Поки редагуйте сайт на fata.studio.";
 
 async function loadWebsite() {
   const [mine, wedding] = await Promise.all([getMyWebsite(), getMyWedding().catch(() => null)]);
@@ -52,7 +51,10 @@ export function WebsiteScreen() {
         published: false,
         content: mine.defaults,
       }),
-    onSuccess: setSite,
+    onSuccess: (site) => {
+      setSite(site);
+      router.push("/website-edit");
+    },
     onError: () => haptics.error(),
   });
 
@@ -78,7 +80,7 @@ export function WebsiteScreen() {
   const variant = site ? summaryVariant(site) : null;
   const texts = site ? summaryTexts(site) : null;
   const url = site ? siteUrl(site.publicPath) : "";
-  const editSoon = () => toast.success(EDITOR_SOON);
+  const openEditor = () => router.push("/website-edit");
 
   function body() {
     if (!query.data || !mine) {
@@ -203,14 +205,14 @@ export function WebsiteScreen() {
         <View style={styles.bar}>
           {variant === "draft" ? (
             <View style={styles.flex}>
-              <Button tone="black" size="m" fullWidth testID="website-edit" onPress={editSoon}>
+              <Button tone="black" size="m" fullWidth testID="website-edit" onPress={openEditor}>
                 Продовжити створювати сайт
               </Button>
             </View>
           ) : (
             <>
               <View style={styles.flex}>
-                <Button tone="ghost" size="m" fullWidth testID="website-edit" onPress={editSoon}>
+                <Button tone="ghost" size="m" fullWidth testID="website-edit" onPress={openEditor}>
                   {"Редагувати сайт"}
                 </Button>
               </View>
