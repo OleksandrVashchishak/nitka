@@ -126,6 +126,8 @@ export const cabinet = {
   dropzonePressed: "#f5f5f5", // dropzone:active, рядок вибраного фото
   viewerNav: "rgba(255, 255, 255, 0.85)", // стрілки переглядача
   viewerCounter: "rgba(26, 26, 26, 0.6)", // лічильник переглядача
+  // Підтримка й Відгуки (styles/cabinet/support.scss, feedback.scss)
+  supportError: "#c45b4a", // .cabinet-support-error
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

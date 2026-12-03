@@ -159,6 +159,8 @@ npx expo run:ios            # prebuild + pod install + Xcode-збірка + вс
 npx expo start              # далі щодня тільки Metro
 ```
 
+Якщо `pod install` падає з `Unicode Normalization not appropriate for ASCII-8BIT` (буває, коли збірку запускає агент: його оболонка без UTF-8), запусти з `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 npx expo run:ios`.
+
 Перезбирати (`expo run:ios`) треба лише після змін нативної частини: нова бібліотека з нативним кодом, плагіни в `app.config.ts`, оновлення SDK. Папка `apps/mobile/ios` генерується, руками її не правити.
 
 Якщо після «Build Succeeded» `expo run:ios` падає на `osascript … System Events`, термінал (чи агент) не має дозволу macOS на автоматизацію. Апка вже встановлена: запусти `npx expo start --dev-client` і відкрий її в симуляторі.

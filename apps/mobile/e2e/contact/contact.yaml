@@ -1,0 +1,115 @@
+# Step 2.9: support and feedback forms (any couple account, scripts/LOCAL.md).
+# Each send creates one row in ContactMessage (admin inbox); the seed has none to keep.
+# Support: prefilled name/email -> question -> sent toast, field cleared.
+# Feedback: empty send -> error; rating toggles; answer -> sent toast; Cancel goes back.
+# No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- evalScript: ${output.stamp = String(Date.now()).slice(-6)}
+# --- support
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-support"
+- extendedWaitUntil:
+    visible:
+      id: "support-message"
+    timeout: 15000
+- waitForAnimationToEnd
+- assertVisible:
+    id: "support-email"
+    text: ".*@.*"
+- tapOn:
+    id: "support-message"
+- waitForAnimationToEnd
+- inputText: ${'E2E support ' + output.stamp}
+- takeScreenshot: 2.9-support
+# The keyboard half-covers the button (as on the mobile web); people tap its visible part,
+# Maestro taps the centre, so drag the keyboard away on iOS first.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe: # drag the keyboard away (keyboardDismissMode interactive); hideKeyboard is flaky on iOS
+          start: 50%, 30%
+          end: 50%, 90%
+          duration: 400
+      - waitForAnimationToEnd
+- tapOn:
+    id: "support-submit"
+- extendedWaitUntil:
+    visible:
+      id: "toast-.*"
+    timeout: 10000
+- assertNotVisible:
+    text: ${'.*' + output.stamp + '.*'}
+- runFlow: ../_shared/wait-toast.yaml
+- runFlow: ../_shared/back.yaml
+# --- feedback
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-feedback"
+- extendedWaitUntil:
+    visible:
+      id: "feedback-rating-8"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn:
+    id: "feedback-submit"
+- extendedWaitUntil:
+    visible:
+      id: "contact-error"
+    timeout: 5000
+- tapOn:
+    id: "feedback-rating-8"
+- tapOn:
+    id: "feedback-rating-8" # second tap unsets it
+- tapOn:
+    id: "feedback-rating-9"
+- tapOn:
+    id: "feedback-liked"
+- waitForAnimationToEnd
+- inputText: ${'E2E feedback ' + output.stamp}
+- takeScreenshot: 2.9-feedback
+# The bar rides above the keyboard (transform); Maestro on iOS taps its old frame under the
+# keyboard, so drag the keyboard away there first. People tap it fine with the keyboard open.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe: # drag the keyboard away (keyboardDismissMode interactive); hideKeyboard is flaky on iOS
+          start: 50%, 30%
+          end: 50%, 90%
+          duration: 400
+      - waitForAnimationToEnd
+- tapOn:
+    id: "feedback-submit"
+- extendedWaitUntil:
+    visible:
+      id: "toast-.*"
+    timeout: 10000
+- assertNotVisible:
+    id: "contact-error"
+- assertNotVisible:
+    text: ${'.*' + output.stamp + '.*'}
+- runFlow: ../_shared/wait-toast.yaml
+- tapOn:
+    id: "feedback-cancel"
+- extendedWaitUntil:
+    visible:
+      id: "screen-overview"
+    timeout: 5000

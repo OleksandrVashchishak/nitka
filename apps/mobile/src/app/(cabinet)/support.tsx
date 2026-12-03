@@ -1,5 +1,3 @@
-import { SectionStubScreen } from "@/screens/cabinet/stub-screens";
+import { SupportScreen } from "@/screens/contact/support-screen";
 
-export default function Page() {
-  return <SectionStubScreen title="Підтримка" testID="screen-support" />;
-}
+export default SupportScreen;

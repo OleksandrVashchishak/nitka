@@ -184,3 +184,6 @@
 | `src/screens/inspiration/`, `src/components/inspiration/` | `couple-inspiration-page.tsx` | 2.14 | дошки, дошка, перегляд фото; зміни списку (тести), `BoardCard`, `PhotoColumns`, шторки |
 | `src/lib/upload-image.ts`, `src/lib/image-url.ts` | `compress-image.ts`, `uploadFile` | 2.14 | стиснення до 500 КБ і завантаження; адреса картинки з сервера |
 | `Select` `scrollable`, `EmptyState` `art` | — | 2.12 | сумісні пропи: довгий список варіантів; ілюстрація над заголовком |
+| `src/ui/textarea.tsx` `Textarea` | `components/ui/textarea.tsx` (розмір l) | 2.9 | поле на кілька рядків, росте з текстом від `minHeight`; `label`, `hint`, решта props RN TextInput |
+| `src/screens/contact/support-screen.tsx`, `feedback-screen.tsx` | `support-page.tsx`, `feedback-page.tsx` (≤767px) | 2.9 | форми «Підтримка» й «Відгуки і пропозиції»; у Відгуках закріплений низ «Скасувати» / «Надіслати» |
+| `src/components/contact/` | логіка й частини `support-page.tsx`, `feedback-page.tsx` | 2.9 | `ContactShell` (картка форми, низ над клавіатурою, помилка з прокруткою до неї), `ContactFields`, `RatingPicker` (1–10, повторний тап знімає); `useContactForm` — ім'я й email з весілля, надсилання через `@/lib/contact-api`; текст відгуку — `contact-form.ts` (тести) |

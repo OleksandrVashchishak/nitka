@@ -19,10 +19,6 @@ function Screen({ header, children, testID }: { header: ReactNode; children?: Re
   );
 }
 
-export function SectionStubScreen({ title, testID }: { title: string; testID: string }) {
-  return <Screen testID={testID} header={<BackTitle title={title} />} />;
-}
-
 /** У мобільному адаптиві «Вийти з акаунту» живе тільки в Налаштуваннях. */
 export function SettingsStubScreen() {
   const logout = useAuthStore((state) => state.logout);

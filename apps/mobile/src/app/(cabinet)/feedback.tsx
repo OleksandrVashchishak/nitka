@@ -1,5 +1,3 @@
-import { SectionStubScreen } from "@/screens/cabinet/stub-screens";
+import { FeedbackScreen } from "@/screens/contact/feedback-screen";
 
-export default function Page() {
-  return <SectionStubScreen title="Відгуки і пропозиції" testID="screen-feedback" />;
-}
+export default FeedbackScreen;
