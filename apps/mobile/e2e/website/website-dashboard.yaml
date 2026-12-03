@@ -1,0 +1,68 @@
+# Step 2.16a: invitation site dashboard, with the second seeded account (scripts/LOCAL.md).
+# Creates the site if there is none (there is no delete), publishes and unpublishes it.
+# No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-website"
+- extendedWaitUntil:
+    visible:
+      id: "website-create|website-status"
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "website-create"
+    commands:
+      - takeScreenshot: 2.16a-empty
+      - tapOn:
+          id: "website-create"
+- extendedWaitUntil:
+    visible:
+      id: "website-cover"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 2.16a-summary
+# a draft has no publish button (publishing a draft is in the editor); the rest runs
+# when the site was published at least once
+- runFlow:
+    when:
+      visible:
+        id: "website-publish"
+    commands:
+      - tapOn:
+          id: "website-publish"
+      - extendedWaitUntil:
+          visible:
+            id: "website-open"
+          timeout: 10000
+- runFlow:
+    when:
+      visible:
+        id: "website-open"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - takeScreenshot: 2.16a-published
+      - scrollUntilVisible:
+          element:
+            id: "website-unpublish"
+      - tapOn:
+          id: "website-unpublish"
+      - extendedWaitUntil:
+          visible:
+            id: "website-publish"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - takeScreenshot: 2.16a-unpublished

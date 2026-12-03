@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   // Next 16: production build = Turbopack; порожній turbopack глушить конфлікт з optional webpack
   turbopack: {},
   devIndicators: false,
+  // Превʼю сайту в мобільній апці: емулятор і телефон у локальній мережі (лише dev)
+  allowedDevOrigins: ["10.0.2.2", "192.168.*.*"],
   async redirects() {
     return [
       {

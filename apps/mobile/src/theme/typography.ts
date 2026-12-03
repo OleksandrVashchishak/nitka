@@ -159,6 +159,8 @@ export const typography = {
   planItem: { fontFamily: families.sansMedium, fontSize: 15, lineHeight: 20 },
   /** Час події плану дня (.cabinet-day-plan-time на мобілці: 12/700, line-height 16) */
   dayPlanTime: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 16 },
+  /** Бейдж статусу сайту (.ws-badge: 12/800, uppercase) */
+  siteBadge: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 17 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;
