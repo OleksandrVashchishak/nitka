@@ -100,10 +100,12 @@ Windows service: `postgresql-x64-16`.
 ### Щоденне
 
 ```powershell
-emulator -avd fata_pixel                 # з вікном
-emulator -avd fata_pixel -no-window      # без вікна (агентові досить)
-adb wait-for-device; adb devices         # має бути emulator-5554  device
+emulator -avd fata_pixel -gpu host              # з вікном
+emulator -avd fata_pixel -gpu host -no-window   # без вікна (агентові досить)
+adb wait-for-device; adb devices                # має бути emulator-5554  device
 ```
+
+`-gpu host` обов'язковий: без нього емулятор малює графіку процесором (SwiftShader) і флоу Maestro йдуть помітно довше (вхід і вихід: 206 с проти 154 с). Якщо все одно повільно, перевір вільну пам'ять: емулятор займає близько 3,5 ГБ.
 
 Скриншот (агент читає його як картинку):
 
