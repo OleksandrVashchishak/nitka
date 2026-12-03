@@ -71,6 +71,8 @@ export type Wedding = {
   planningStage: string;
 
   cityUndecided: boolean;
+  /** Дату ще не обрали: у `date` тимчасова дата на рік уперед. */
+  dateUndecided?: boolean;
 
   guestsUndecided: boolean;
 
@@ -264,6 +266,7 @@ export function upsertWedding(input: {
   planningStage?: string;
 
   cityUndecided?: boolean;
+  dateUndecided?: boolean;
 
   guestsUndecided?: boolean;
 

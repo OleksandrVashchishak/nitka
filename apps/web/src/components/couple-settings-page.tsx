@@ -220,6 +220,7 @@ function CoupleSettingsInner() {
       partnerTwoName: string;
       couplePhotoUrl: string | null;
       date: string;
+      dateUndecided: boolean;
     }>,
   ) {
     if (!wedding) return null;
@@ -260,7 +261,7 @@ function CoupleSettingsInner() {
     const next = weddingDate.trim();
     if (!next || next === savedWeddingDate.trim()) return;
     try {
-      await persistWeddingPatch({ date: next });
+      await persistWeddingPatch({ date: next, dateUndecided: false });
       setSavedWeddingDate(next);
       toast.success("Дату збережено");
     } catch (err) {
