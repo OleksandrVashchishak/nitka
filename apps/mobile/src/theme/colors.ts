@@ -131,8 +131,7 @@ export const cabinet = {
   // Налаштування (styles/cabinet/settings.scss)
   settingsRow: "#f9f9f9", // .cabinet-settings-export-row, -notif-row, -session-row
   settingsToggleOff: "#d7d7d7", // .cabinet-settings-toggle-track
-  settingsGlow: "rgba(255, 180, 160, 0.35)", // .cabinet-settings-side.is-hub::before (центр)
-  settingsGlowEdge: "rgba(255, 180, 160, 0)", // і край
+  settingsGlow: "#ffb4a0", // .cabinet-settings-side.is-hub::before: rgb(255 180 160 / 0.35) → 0
   settingsPartnerRow: "#f3f3f3", // .cabinet-settings-partner-row
   settingsBadgeOk: "#e8f8d8", // .cabinet-settings-partner-badge--ok: фон
   settingsBadgeOkText: "#3a7a1f", // і текст

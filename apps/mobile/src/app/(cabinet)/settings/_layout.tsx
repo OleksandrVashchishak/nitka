@@ -6,7 +6,7 @@ import { cabinet } from "@/theme";
 
 // Прямий перехід на підрозділ (напр. «Додайте дату» з Огляду → /settings/profile)
 // кладе хаб під ним, щоб «назад» вело туди, як у вебі.
-export const unstable_settings = { initialRouteName: "index" };
+export const unstable_settings = { anchor: "index" };
 
 export default function SettingsLayout() {
   return (

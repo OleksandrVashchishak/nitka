@@ -66,8 +66,16 @@ appId: ${APP_ID}
 - takeScreenshot: 2.6-5-delete-account
 - tapOn:
     id: "delete-account-cancel"
+- extendedWaitUntil:
+    notVisible:
+      id: "delete-account-password"
+    timeout: 5000
 - waitForAnimationToEnd
 - runFlow: ../_shared/back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "settings-nav-notifications"
+    timeout: 5000
 # --- notifications
 - tapOn:
     id: "settings-nav-notifications"

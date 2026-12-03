@@ -28,8 +28,8 @@ import { Text } from "@/ui/text";
 const PHOTO = 208;
 /** .cabinet-settings-photo-edit */
 const PHOTO_EDIT = 40;
-/** .cabinet-settings-side.is-hub::before: еліпс 280×220, top 40 */
-const GLOW = { width: 280, height: 220, top: 40 };
+/** .cabinet-settings-side.is-hub::before: еліпс 280×220, top 40, прозорість 0.35 → 0 на 70% */
+const GLOW = { width: 280, height: 220, top: 40, opacity: 0.35 };
 /** .cabinet-settings-nav: max-width 342 */
 const NAV_MAX = 342;
 /** .cabinet-settings-nav-item на мобілці: min-height 52 */
@@ -91,8 +91,8 @@ export function SettingsHubScreen() {
           <Svg width={GLOW.width} height={GLOW.height} style={styles.glow} pointerEvents="none">
             <Defs>
               <RadialGradient id="settings-glow" cx="50%" cy="50%" rx="50%" ry="50%">
-                <Stop offset="0" stopColor={cabinet.settingsGlow} />
-                <Stop offset="0.7" stopColor={cabinet.settingsGlowEdge} />
+                <Stop offset="0" stopColor={cabinet.settingsGlow} stopOpacity={GLOW.opacity} />
+                <Stop offset="0.7" stopColor={cabinet.settingsGlow} stopOpacity={0} />
               </RadialGradient>
             </Defs>
             <Ellipse cx={GLOW.width / 2} cy={GLOW.height / 2} rx={GLOW.width / 2} ry={GLOW.height / 2} fill="url(#settings-glow)" />
