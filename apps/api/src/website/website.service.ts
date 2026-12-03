@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { slugify } from '../common/slug';
+import { DATE_TBD_LABEL, readDateUndecided } from '../common/wedding-date';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { requireWeddingForUser } from '../weddings/wedding-access';
@@ -161,6 +162,7 @@ function defaultContent(wedding: {
   partnerOneName: string;
   partnerTwoName: string;
   date: Date;
+  dateUndecided: boolean;
   city: string;
 }): WebsiteContent {
   const one = wedding.partnerOneName.trim() || 'Наречена';
@@ -169,7 +171,9 @@ function defaultContent(wedding: {
     headline: `${one} і ${two}`,
     subheadline: 'Запрошуємо розділити наш день',
     dateFormat: 'uk',
-    dateLabel: formatDate(wedding.date, 'uk'),
+    dateLabel: wedding.dateUndecided
+      ? DATE_TBD_LABEL
+      : formatDate(wedding.date, 'uk'),
     cityLabel: wedding.city.trim() || 'Місто уточнюється',
     accentColor: '',
     heroImageUrl: '',
@@ -319,7 +323,12 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
     headline: String(raw.headline ?? fallback.headline),
     subheadline: String(raw.subheadline ?? fallback.subheadline),
     dateFormat,
-    dateLabel: String(raw.dateLabel ?? fallback.dateLabel),
+    // Збережений «Дату ще уточнимо» не тримаємо: щойно дату оберуть, покажемо її.
+    dateLabel: String(
+      raw.dateLabel === DATE_TBD_LABEL
+        ? fallback.dateLabel
+        : (raw.dateLabel ?? fallback.dateLabel),
+    ),
     cityLabel: String(raw.cityLabel ?? fallback.cityLabel),
     accentColor: String(raw.accentColor ?? fallback.accentColor ?? ''),
     heroImageUrl: String(raw.heroImageUrl ?? fallback.heroImageUrl ?? ''),
@@ -391,6 +400,7 @@ function serialize(
     partnerOneName: string;
     partnerTwoName: string;
     date: Date;
+    dateUndecided: boolean;
     city: string;
   },
 ) {
@@ -408,6 +418,7 @@ function serialize(
       partnerOneName: wedding.partnerOneName,
       partnerTwoName: wedding.partnerTwoName,
       date: wedding.date,
+      dateUndecided: wedding.dateUndecided,
       city: wedding.city,
     },
   };
@@ -419,6 +430,13 @@ export class WebsiteService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
   ) {}
+
+  private async withDateFlag<T extends { id: string }>(wedding: T) {
+    return {
+      ...wedding,
+      dateUndecided: await readDateUndecided(this.prisma, wedding.id),
+    };
+  }
 
   private async getPublishedAt(siteId: string): Promise<Date | null> {
     try {
@@ -452,7 +470,8 @@ export class WebsiteService {
   }
 
   async getMine(userId: string) {
-    const { wedding } = await requireWeddingForUser(this.prisma, userId);
+    const access = await requireWeddingForUser(this.prisma, userId);
+    const wedding = await this.withDateFlag(access.wedding);
     const site = await this.prisma.weddingWebsite.findUnique({
       where: { weddingId: wedding.id },
     });
@@ -483,7 +502,8 @@ export class WebsiteService {
   }
 
   async upsertMine(userId: string, dto: UpsertWeddingWebsiteDto) {
-    const { wedding } = await requireWeddingForUser(this.prisma, userId);
+    const access = await requireWeddingForUser(this.prisma, userId);
+    const wedding = await this.withDateFlag(access.wedding);
     const existing = await this.prisma.weddingWebsite.findUnique({
       where: { weddingId: wedding.id },
     });
@@ -576,7 +596,10 @@ export class WebsiteService {
       throw new NotFoundException('Сайт не знайдено');
     }
     const publishedAt = await this.getPublishedAt(site.id);
-    return serialize({ ...site, publishedAt }, site.wedding);
+    return serialize(
+      { ...site, publishedAt },
+      await this.withDateFlag(site.wedding),
+    );
   }
 
   private suggestSlug(wedding: {

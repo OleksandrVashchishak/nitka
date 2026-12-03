@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { TaskStatus, WeddingMemberRole } from '@prisma/client';
+import { readDateUndecided } from '../common/wedding-date';
 import { EmailService } from '../email/email.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -146,15 +147,8 @@ export class WeddingsService {
     `;
   }
 
-  private async readDateUndecided(weddingId: string): Promise<boolean> {
-    try {
-      const rows = await this.prisma.$queryRaw<
-        Array<{ date_undecided: boolean | null }>
-      >`SELECT date_undecided FROM weddings WHERE id = ${weddingId}`;
-      return Boolean(rows[0]?.date_undecided);
-    } catch {
-      return false;
-    }
+  private readDateUndecided(weddingId: string): Promise<boolean> {
+    return readDateUndecided(this.prisma, weddingId);
   }
 
   private async writeDateUndecided(weddingId: string, value: boolean) {

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { DATE_TBD_LABEL, readDateUndecided } from '../common/wedding-date';
 import { PrismaService } from '../prisma/prisma.service';
 import { requireWeddingForUser } from '../weddings/wedding-access';
 import { UpsertWeddingInvitationDto } from './dto/invitation.dto';
@@ -74,7 +75,12 @@ export function normalizeInvitationContent(
     headline: String(data.headline ?? base.headline),
     opener: String(data.opener ?? base.opener),
     body: String(data.body ?? base.body),
-    dateLabel: String(data.dateLabel ?? base.dateLabel),
+    // Збережений «Дату ще уточнимо» не тримаємо: щойно дату оберуть, покажемо її.
+    dateLabel: String(
+      data.dateLabel === DATE_TBD_LABEL
+        ? base.dateLabel || DATE_TBD_LABEL
+        : (data.dateLabel ?? base.dateLabel),
+    ),
     timeLabel: String(data.timeLabel ?? base.timeLabel),
     venue: String(data.venue ?? base.venue),
     address: String(data.address ?? base.address),
@@ -99,7 +105,8 @@ function coupleName(wedding: {
   return wedding.user?.name?.trim() || 'Пара';
 }
 
-function dateLabelUk(date: Date) {
+function dateLabelUk(date: Date, undecided: boolean) {
+  if (undecided) return DATE_TBD_LABEL;
   return new Intl.DateTimeFormat('uk-UA', {
     day: 'numeric',
     month: 'long',
@@ -123,9 +130,10 @@ export class InvitationsService {
     });
 
     const names = coupleName(full);
+    const undecided = await readDateUndecided(this.prisma, full.id);
     const content = normalizeInvitationContent(full.invitation?.content, {
       headline: names,
-      dateLabel: dateLabelUk(full.date),
+      dateLabel: dateLabelUk(full.date, undecided),
       address: full.city,
     });
 
@@ -164,11 +172,12 @@ export class InvitationsService {
     }
 
     const names = coupleName(full);
+    const undecided = await readDateUndecided(this.prisma, full.id);
     const nextContent = normalizeInvitationContent(
       dto.content ?? full.invitation?.content,
       {
         headline: names,
-        dateLabel: dateLabelUk(full.date),
+        dateLabel: dateLabelUk(full.date, undecided),
         address: full.city,
       },
     );

@@ -15,6 +15,7 @@ import {
 } from "@/components/seating-wizard";
 import { SeatingGroupsModal } from "@/components/seating-groups-modal";
 import { getMyWedding } from "@/lib/dashboard-api";
+import { knownWeddingDate } from "@/lib/known-wedding-date";
 import { getGuestList, type GuestListResponse } from "@/lib/guests-api";
 import {
   clearSeatingPlan,
@@ -54,6 +55,7 @@ function SeatingInner() {
   const [error, setError] = useState<string | null>(null);
   const [partnerInitials, setPartnerInitials] = useState("П");
   const [partnerOneName, setPartnerOneName] = useState("");
+  const [weddingDate, setWeddingDate] = useState<string | null>(null);
   const [partnerTwoName, setPartnerTwoName] = useState("");
   const [wizardOpen, setWizardOpen] = useState(false);
   const [groupsModalOpen, setGroupsModalOpen] = useState(false);
@@ -94,6 +96,7 @@ function SeatingInner() {
 
     void getMyWedding()
       .then((wedding) => {
+        setWeddingDate(wedding ? knownWeddingDate(wedding) : null);
         const oneRaw =
           wedding?.partnerOneName?.trim() || user?.name?.trim() || "";
         const twoRaw = wedding?.partnerTwoName?.trim() || "";
@@ -170,7 +173,7 @@ function SeatingInner() {
           initialPlan={plan}
           partnerOneName={partnerOneName}
           partnerTwoName={partnerTwoName}
-          weddingDate={data.wedding.date}
+          weddingDate={weddingDate}
           onEditGuests={() => setGroupsModalOpen(true)}
           onGuestsRefresh={refreshGuests}
           onDetachedKeysChange={(detachedKeys) => {

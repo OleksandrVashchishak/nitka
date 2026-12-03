@@ -33,7 +33,8 @@ export type DayPlanShareState = {
 export type DayPlanPublicPayload = {
   token: string;
   weddingId: string;
-  date: string;
+  /** null — дату ще не обрали */
+  date: string | null;
   partnerOneName: string;
   partnerTwoName: string;
   events: DayPlanEvent[];

@@ -96,6 +96,7 @@ export type WeddingWebsite = {
     partnerOneName: string;
     partnerTwoName: string;
     date: string;
+    dateUndecided?: boolean;
     city: string;
   };
 };

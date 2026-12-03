@@ -26,6 +26,7 @@ import {
   type PreviewMode,
 } from "@/components/website/editor/website-editor-preview";
 import { WebsiteEditorSettingsTab } from "@/components/website/editor/website-editor-settings-tab";
+import { knownWeddingDate } from "@/lib/known-wedding-date";
 import { normalizeWebsiteContent } from "@/lib/normalize-website-content";
 import { getErrorMessage, toast } from "@/lib/toast";
 import {
@@ -393,7 +394,7 @@ function WebsiteEditorInner() {
               templateId={templateId}
               content={content}
               displayUrl={displayUrl}
-              weddingDate={site.wedding.date}
+              weddingDate={knownWeddingDate(site.wedding)}
             />
           </div>
         </div>

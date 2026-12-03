@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DayPlanShareAccess, Prisma } from '@prisma/client';
+import { readDateUndecided } from '../common/wedding-date';
 import { EmailService } from '../email/email.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -106,7 +107,10 @@ export class DayPlanService {
     return {
       token: share.token,
       weddingId: share.wedding.id,
-      date: share.wedding.date,
+      // null — дату ще не обрали
+      date: (await readDateUndecided(this.prisma, share.wedding.id))
+        ? null
+        : share.wedding.date,
       partnerOneName: share.wedding.partnerOneName,
       partnerTwoName: share.wedding.partnerTwoName,
       events: events === null ? [] : this.sortEvents(events),

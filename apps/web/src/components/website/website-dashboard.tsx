@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { PageLoader } from "@/components/ui-loader";
 import { WebsiteEmptyState } from "@/components/website/website-empty-state";
 import { WebsiteSummary } from "@/components/website/website-summary";
+import { knownWeddingDate } from "@/lib/known-wedding-date";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { getErrorMessage, toast } from "@/lib/toast";
 import {
@@ -195,9 +196,8 @@ function WebsiteDashboardInner() {
   const one = site?.wedding.partnerOneName?.trim() || "Пара";
   const two = site?.wedding.partnerTwoName?.trim() || "";
   const names = two ? `${one} & ${two}` : one;
-  const dateLabel = site?.wedding.date
-    ? formatUaDate(site.wedding.date)
-    : "";
+  const weddingDate = site ? knownWeddingDate(site.wedding) : null;
+  const dateLabel = weddingDate ? formatUaDate(weddingDate) : "";
   const description = two
     ? `Запрошення на весілля ${genitiveFirst(one)} і ${genitiveFirst(two)}${
         dateLabel ? ` ${dateLabel}` : ""
@@ -234,7 +234,7 @@ function WebsiteDashboardInner() {
             variant={summaryVariant}
             templateId={site.templateId}
             content={site.content}
-            weddingDate={site.wedding.date}
+            weddingDate={weddingDate}
             names={names}
             description={description}
             displayUrl={displayUrl}

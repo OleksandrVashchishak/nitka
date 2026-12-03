@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { renderWebsiteTemplate } from "@/components/website-templates";
+import { knownWeddingDate } from "@/lib/known-wedding-date";
 import { getPublicWebsite } from "@/lib/website-api";
 
 type Props = {
@@ -35,7 +36,7 @@ export default async function PublicWeddingWebsitePage({ params }: Props) {
   return (
     <main>
       {renderWebsiteTemplate(site.templateId, site.content, {
-        weddingDate: site.wedding.date,
+        weddingDate: knownWeddingDate(site.wedding),
       })}
     </main>
   );
