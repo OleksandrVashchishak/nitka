@@ -12,12 +12,7 @@ import { openCabinetMoreMenu } from "@/lib/cabinet-more-menu";
 import { CabinetBackButton } from "@/components/cabinet-back-title";
 import type { Guest, RsvpStatus } from "@/lib/guests-api";
 import { updateGuest } from "@/lib/guests-api";
-import {
-  childGoesToKidsTable,
-  clusterFlags,
-  highChairHosts,
-  orderDetachedLast,
-} from "@/lib/seating-guests";
+import { clusterFlags, highChairHosts } from "@/lib/seating-guests";
 import type {
   SeatingGuestAssign,
   SeatingGuestsDraft,
@@ -32,12 +27,19 @@ import {
   colorForAssign,
   coupleGuests,
   defaultTableLabel,
+  chainMates,
+  conflictSwapUnits,
   dropMissingGuests,
+  pickableGuests,
+  placeFreeingUnit,
+  seatsWord,
+  type SeatConflict,
   filterPlanGuests,
   flattenPlanGuests,
   guestSeats,
   hydratePlan,
   makeSeats,
+  moveTable,
   planFilterCounts,
   planPayload,
   planUid,
@@ -105,14 +107,6 @@ import "@/styles/seating/plan.scss";
 type MobileTab = "map" | "guests" | "tables";
 
 /** 1 місце, 2–4 місця, 5+ місць. */
-function seatsWord(n: number) {
-  const d10 = n % 10;
-  const d100 = n % 100;
-  if (d10 === 1 && d100 !== 11) return "місце";
-  if (d10 >= 2 && d10 <= 4 && (d100 < 12 || d100 > 14)) return "місця";
-  return "місць";
-}
-
 function firstName(value: string) {
   return value.trim().split(/\s+/)[0] || "";
 }
@@ -271,15 +265,7 @@ export function SeatingPlan({
     tableId: string;
     seatId: string;
   } | null>(null);
-  const [seatConflict, setSeatConflict] = useState<{
-    tableId: string;
-    seatId: string;
-    guestKey: string;
-    /** Ланцюжок, який мав би сісти разом (партнер, діти). */
-    mateKeys: string[];
-    /** Місць для гостя й ланцюжка за столом (разом із цим місцем). */
-    available: number;
-  } | null>(null);
+  const [seatConflict, setSeatConflict] = useState<SeatConflict | null>(null);
   /** Пошук у модалці «Посадити» — окремий від пошуку списку. */
   const [pickQuery, setPickQuery] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
@@ -758,27 +744,28 @@ export function SeatingPlan({
    * «Посадити»: лише гості без місця. Пошук свій (pickQuery); з фільтрів списку
    * діють тільки група й сторона — «Посадка» і «Стіл» тут завжди дали б порожньо.
    */
-  const pickGuests = useMemo(() => {
-    const q = pickQuery.trim().toLowerCase();
-    const shown = visibleFlat.filter((g) => {
-      if (seatOfGuest.has(g.key) || chairHost.has(g.key)) return false;
-      if (q && !g.name.toLowerCase().includes(q)) return false;
-      const assign = draft.guests.assignments[g.key] ?? null;
-      if (groupFilter !== "all" && assign !== groupFilter) return false;
-      if (sideFilter !== "all" && g.side !== sideFilter) return false;
-      return true;
-    });
-    return orderDetachedLast(shown, detachedKeys, (g) => g.clusterKey);
-  }, [
-    visibleFlat,
-    seatOfGuest,
-    chairHost,
-    pickQuery,
-    groupFilter,
-    sideFilter,
-    detachedKeys,
-    draft.guests.assignments,
-  ]);
+  const pickGuests = useMemo(
+    () =>
+      pickableGuests(
+        visibleFlat,
+        pickQuery,
+        { group: groupFilter, side: sideFilter },
+        seatOfGuest,
+        chairHost,
+        draft.guests.assignments,
+        detachedKeys,
+      ),
+    [
+      visibleFlat,
+      seatOfGuest,
+      chairHost,
+      pickQuery,
+      groupFilter,
+      sideFilter,
+      detachedKeys,
+      draft.guests.assignments,
+    ],
+  );
   const pickFiltersCount =
     (groupFilter !== "all" ? 1 : 0) + (sideFilter !== "all" ? 1 : 0);
 
@@ -962,21 +949,14 @@ export function SeatingPlan({
 
   /** Ланцюжок, який пересідає разом із гостем (партнер, родина; діти — лише за дорослим столом). */
   function matesOf(key: string): string[] {
-    const guest = guestMap.get(key);
-    if (!guest || guest.isChild || detachedKeys.has(key)) return [];
-    const kidsTableIds = new Set(
-      tables.filter((t) => t.kind === "kids").map((t) => t.id),
-    );
-    return flat
-      .filter((m) => {
-        if (m.key === key || m.clusterKey !== guest.clusterKey) return false;
-        if (detachedKeys.has(m.key) || chairHost.has(m.key)) return false;
-        if (!m.isChild) return true;
-        const at = seatOfGuest.get(m.key);
-        if (at) return !kidsTableIds.has(at.tableId);
-        return !childGoesToKidsTable(m.isChild, m.childNeed);
-      })
-      .map((m) => m.key);
+    return chainMates(key, {
+      flat,
+      guestMap,
+      tables,
+      seatOf: seatOfGuest,
+      detachedKeys,
+      chairHost,
+    });
   }
 
   function guestName(key: string) {
@@ -1448,14 +1428,10 @@ export function SeatingPlan({
     const dx = (event.clientX - drag.startX) / canvasScale;
     const dy = (event.clientY - drag.startY) / canvasScale;
     if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-    const x = snap(drag.origX + dx);
-    const y = snap(drag.origY + dy);
     scheduleMoveFrame(() => {
       if (dragRef.current !== drag) return;
       setTables((prev) =>
-        prev.some((t) => t.id === drag.id && (t.x !== x || t.y !== y))
-          ? prev.map((t) => (t.id === drag.id ? { ...t, x, y } : t))
-          : prev,
+        moveTable(prev, drag.id, drag.origX + dx, drag.origY + dy),
       );
     });
   }
@@ -2600,28 +2576,7 @@ export function SeatingPlan({
                 : "зв’язаний";
             const tableNo = table.label.replace(/^стіл\s*/i, "") || table.label;
             const available = seatConflict.available;
-            const deficit = 1 + mates.length - available;
-            const busy = new Set([seatConflict.guestKey, ...seatConflict.mateKeys]);
-            const targetKey = table.seats.find(
-              (s) => s.id === seatConflict.seatId,
-            )?.guestKey;
-            if (targetKey) busy.add(targetKey);
-            const here = new Set(table.seats.map((s) => s.guestKey));
-            const seen = new Set<string>();
-            const units: string[][] = [];
-            for (const seat of table.seats) {
-              const k = seat.guestKey;
-              if (!k || seen.has(k) || busy.has(k)) continue;
-              const keys = [
-                k,
-                ...matesOf(k).filter(
-                  (m) => here.has(m) && !busy.has(m) && !seen.has(m),
-                ),
-              ];
-              keys.forEach((x) => seen.add(x));
-              units.push(keys);
-            }
-            const swapUnits = units.filter((u) => u.length >= deficit);
+            const swapUnits = conflictSwapUnits(seatConflict, tables, matesOf);
             const placeWithout = () => {
               const outcome = placeGuest(
                 tables,
@@ -2636,23 +2591,7 @@ export function SeatingPlan({
               closeSeatConflict(true);
             };
             const placeFreeing = (unit: string[]) => {
-              const out = new Set(unit);
-              const cleared = tables.map((t) => ({
-                ...t,
-                seats: t.seats.map((s) =>
-                  s.guestKey && out.has(s.guestKey)
-                    ? { ...s, guestKey: null }
-                    : s,
-                ),
-              }));
-              const outcome = placeGuest(
-                cleared,
-                seatConflict.tableId,
-                seatConflict.seatId,
-                seatConflict.guestKey,
-                seatConflict.mateKeys,
-                { allowSplit: true },
-              );
+              const outcome = placeFreeingUnit(tables, seatConflict, unit);
               if (outcome.status === "placed") {
                 commitPlacement(outcome, seatConflict.guestKey);
                 toast.info(`${unit.map(guestName).join(", ")} тепер без місця`);

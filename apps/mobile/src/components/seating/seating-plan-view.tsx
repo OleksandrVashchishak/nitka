@@ -1,5 +1,6 @@
 // План розсадки (seating-plan.tsx вебу, ≤767px): шапка «Розсадка» / «План розсадки»,
 // «Не збережено» при помилці авто-збереження, три таби — карта, список гостей, столи.
+// На карті гостей і столи перетягують, тап по порожньому місцю — «Посадити».
 // PDF і «Дизайн» (шапка вебу) — крок 2.15e.
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -15,9 +16,11 @@ import {
   colorForAssign,
   filterPlanGuests,
   guestSeats,
+  moveTable,
   planFilterCounts,
   type PlanFilters,
   type PlanFlatGuest,
+  type SeatAt,
 } from "@/lib/seating-plan";
 import { brand, cabinet, spacing } from "@/theme";
 import { Text } from "@/ui/text";
@@ -25,7 +28,11 @@ import { Text } from "@/ui/text";
 import { PlanGuestsTab } from "./plan-guests-tab";
 import { PlanMapTab, type GroupChip } from "./plan-map-tab";
 import { PlanTablesTab } from "./plan-tables-tab";
+import { SeatConflictSheet } from "./seat-conflict-sheet";
+import { SeatPickSheet } from "./seat-pick-sheet";
+import type { GuestDropTarget } from "./seating-plan-canvas";
 import { PLAN_TABS, activeFilterChips, sideLabels, type PlanTab } from "./seating-plan-view-state";
+import { useSeatPlacement } from "./use-seat-placement";
 import { useSeatingPlan } from "./use-seating-plan";
 
 const TAB_LINE = 2;
@@ -42,7 +49,7 @@ type Props = {
 };
 
 export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partnerName, refreshing, onRefresh }: Props) {
-  const { flat, tables, chairHost, detachedKeys, saveFailed } = useSeatingPlan({
+  const { flat, tables, setTables, chairHost, detachedKeys, saveFailed } = useSeatingPlan({
     guests,
     draft,
     initialPlan,
@@ -55,12 +62,15 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
   const [filters, setFilters] = useState<PlanFilters>(NO_PLAN_FILTERS);
   /** Групи, чий колір вимкнено на карті (presidium / kids / id групи). */
   const [hiddenGroups, setHiddenGroups] = useState<Set<string>>(() => new Set());
+  /** Порожнє місце, на яке садимо через «Посадити». */
+  const [seatPick, setSeatPick] = useState<SeatAt | null>(null);
 
   const { assignments, groups } = draft.guests;
   const namedGroups = useMemo(() => groups.filter((g) => g.name.trim()), [groups]);
   const guestMap = useMemo(() => new Map(flat.map((g) => [g.key, g])), [flat]);
   const seatOf = useMemo(() => guestSeats(tables, chairHost), [tables, chairHost]);
   const seatedKeys = useMemo(() => new Set(seatOf.keys()), [seatOf]);
+  const placement = useSeatPlacement({ flat, guestMap, tables, setTables, seatOf, detachedKeys, chairHost });
   const chairKidsOf = useMemo(() => {
     const m = new Map<string, string[]>();
     for (const [kid, host] of chairHost) m.set(host, [...(m.get(host) ?? []), kid]);
@@ -102,6 +112,23 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
     [draft.tables.hasPresidium, draft.tables.hasKidsTable, namedGroups, groups],
   );
 
+  const onSeatPress = useCallback((tableId: string, seatId: string, guestKey: string | null) => {
+    // Шторка гостя на місці — крок 2.15d.
+    if (!guestKey) setSeatPick({ tableId, seatId });
+  }, []);
+  const { placeAt, placeAtTable } = placement;
+  const onGuestDrop = useCallback(
+    (guestKey: string, target: GuestDropTarget) => {
+      if (target.kind === "seat") placeAt(target.tableId, target.seatId, guestKey);
+      else placeAtTable(target.tableId, guestKey);
+    },
+    [placeAt, placeAtTable],
+  );
+  const onTableMove = useCallback(
+    (tableId: string, x: number, y: number) => setTables((cur) => moveTable(cur, tableId, x, y)),
+    [setTables],
+  );
+
   function toggleGroup(id: string) {
     setHiddenGroups((cur) => {
       const next = new Set(cur);
@@ -124,6 +151,9 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         groupChips={groupChips}
         hiddenGroups={hiddenGroups}
         onToggleGroup={toggleGroup}
+        onSeatPress={onSeatPress}
+        onGuestDrop={onGuestDrop}
+        onTableMove={onTableMove}
       />
     );
   } else if (tab === "tables") {
@@ -189,6 +219,45 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         })}
       </View>
       {content}
+      <SeatPickSheet
+        seat={seatPick}
+        flat={flat}
+        seatOf={seatOf}
+        chairHost={chairHost}
+        assignments={assignments}
+        detachedKeys={detachedKeys}
+        clusterRootOf={clusterRootOf}
+        filters={filters}
+        onFiltersChange={setFilters}
+        counts={counts}
+        namedGroups={namedGroups}
+        tablesDraft={draft.tables}
+        tables={tables}
+        sides={sides}
+        ownerName={ownerName}
+        partnerName={partnerName}
+        onPick={(seat, guestKey) => {
+          // Як у вебі: посадили — «Посадити» закривається; конфлікт відкривається поверх.
+          if (placement.placeAt(seat.tableId, seat.seatId, guestKey)) setSeatPick(null);
+        }}
+        onClose={() => setSeatPick(null)}
+      />
+      <SeatConflictSheet
+        conflict={placement.conflict}
+        tables={tables}
+        guestMap={guestMap}
+        matesOf={placement.matesOf}
+        guestName={placement.guestName}
+        onClose={placement.closeConflict}
+        onPlaceWithout={(conflict) => {
+          placement.placeWithoutMates(conflict);
+          setSeatPick(null);
+        }}
+        onPlaceFreeing={(conflict, unit) => {
+          placement.placeFreeing(conflict, unit);
+          setSeatPick(null);
+        }}
+      />
     </View>
   );
 }

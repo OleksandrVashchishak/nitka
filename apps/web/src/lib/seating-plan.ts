@@ -21,7 +21,7 @@ import {
   flattenSeatingGuests,
   orderDetachedLast,
 } from "@/lib/seating-guests";
-import { seatDistance } from "@/lib/seating-place";
+import { placeGuest, seatDistance, type PlaceOutcome } from "@/lib/seating-place";
 
 export const GRID = 24;
 /** Padding past the farthest table edge before canvas ends. */
@@ -816,4 +816,129 @@ export function seatNameIsTop(table: PlanTable, index: number): boolean {
 export function tableListShape(table: PlanTable): "round" | "long" | null {
   if (table.kind === "presidium") return null;
   return isRoundTable(table) ? "round" : "long";
+}
+
+// ───────── Посадка гостя (тап, перетягування, «Посадити»)
+
+export type ChainContext = {
+  flat: PlanFlatGuest[];
+  guestMap: Map<string, PlanFlatGuest>;
+  tables: PlanTable[];
+  seatOf: Map<string, SeatAt>;
+  detachedKeys: Set<string>;
+  chairHost: Map<string, string>;
+};
+
+/** Ланцюжок, який пересідає разом із гостем (партнер, родина; діти — лише за дорослим столом). */
+export function chainMates(key: string, ctx: ChainContext): string[] {
+  const guest = ctx.guestMap.get(key);
+  if (!guest || guest.isChild || ctx.detachedKeys.has(key)) return [];
+  const kidsTableIds = new Set(ctx.tables.filter((t) => t.kind === "kids").map((t) => t.id));
+  return ctx.flat
+    .filter((m) => {
+      if (m.key === key || m.clusterKey !== guest.clusterKey) return false;
+      if (ctx.detachedKeys.has(m.key) || ctx.chairHost.has(m.key)) return false;
+      if (!m.isChild) return true;
+      const at = ctx.seatOf.get(m.key);
+      if (at) return !kidsTableIds.has(at.tableId);
+      return !childGoesToKidsTable(m.isChild, m.childNeed);
+    })
+    .map((m) => m.key);
+}
+
+/** Конфлікт: ланцюжок не вміщається за стіл. */
+export type SeatConflict = {
+  tableId: string;
+  seatId: string;
+  guestKey: string;
+  /** Ланцюжок, який мав би сісти разом (партнер, діти). */
+  mateKeys: string[];
+  /** Місць для гостя й ланцюжка за столом (разом із цим місцем). */
+  available: number;
+};
+
+/**
+ * «Садимо всіх, але пересаджуємо когось іншого»: гості цього стола (зі своїми
+ * ланцюжками), яких можна звільнити, щоб усі вмістилися.
+ */
+export function conflictSwapUnits(
+  conflict: SeatConflict,
+  tables: PlanTable[],
+  matesOf: (key: string) => string[],
+): string[][] {
+  const table = tables.find((t) => t.id === conflict.tableId);
+  if (!table) return [];
+  const deficit = 1 + conflict.mateKeys.length - conflict.available;
+  const busy = new Set([conflict.guestKey, ...conflict.mateKeys]);
+  const targetKey = table.seats.find((s) => s.id === conflict.seatId)?.guestKey;
+  if (targetKey) busy.add(targetKey);
+  const here = new Set(table.seats.map((s) => s.guestKey));
+  const seen = new Set<string>();
+  const units: string[][] = [];
+  for (const seat of table.seats) {
+    const k = seat.guestKey;
+    if (!k || seen.has(k) || busy.has(k)) continue;
+    const keys = [k, ...matesOf(k).filter((m) => here.has(m) && !busy.has(m) && !seen.has(m))];
+    keys.forEach((x) => seen.add(x));
+    units.push(keys);
+  }
+  return units.filter((u) => u.length >= deficit);
+}
+
+/** Звільняємо `unit` і садимо гостя з ланцюжком (скільки влізе). */
+export function placeFreeingUnit(
+  tables: PlanTable[],
+  conflict: SeatConflict,
+  unit: string[],
+): PlaceOutcome<PlanTable> {
+  const out = new Set(unit);
+  const cleared = tables.map((t) => ({
+    ...t,
+    seats: t.seats.map((s) => (s.guestKey && out.has(s.guestKey) ? { ...s, guestKey: null } : s)),
+  }));
+  return placeGuest(cleared, conflict.tableId, conflict.seatId, conflict.guestKey, conflict.mateKeys, {
+    allowSplit: true,
+  });
+}
+
+export function seatsWord(n: number) {
+  const d10 = n % 10;
+  const d100 = n % 100;
+  if (d10 === 1 && d100 !== 11) return "місце";
+  if (d10 >= 2 && d10 <= 4 && (d100 < 12 || d100 > 14)) return "місця";
+  return "місць";
+}
+
+/**
+ * «Посадити»: лише гості без місця. Пошук свій; з фільтрів списку діють тільки
+ * група й сторона — «Посадка» і «Стіл» тут завжди дали б порожньо.
+ */
+export function pickableGuests(
+  flat: PlanFlatGuest[],
+  query: string,
+  filters: Pick<PlanFilters, "group" | "side">,
+  seatOf: Map<string, SeatAt>,
+  chairHost: Map<string, string>,
+  assignments: SeatingGuestsDraft["assignments"],
+  detachedKeys: Set<string>,
+): PlanFlatGuest[] {
+  const q = query.trim().toLowerCase();
+  const shown = flat.filter((g) => {
+    if (seatOf.has(g.key) || chairHost.has(g.key)) return false;
+    if (q && !g.name.toLowerCase().includes(q)) return false;
+    const assign = assignments[g.key] ?? null;
+    if (filters.group !== "all" && assign !== filters.group) return false;
+    if (filters.side !== "all" && g.side !== filters.side) return false;
+    return true;
+  });
+  return orderDetachedLast(shown, detachedKeys, (g) => g.clusterKey);
+}
+
+/** Стіл на нове місце (зі снапом до сітки); той самий масив, якщо нічого не змінилось. */
+export function moveTable(tables: PlanTable[], id: string, x: number, y: number): PlanTable[] {
+  const nx = snap(x);
+  const ny = snap(y);
+  return tables.some((t) => t.id === id && (t.x !== nx || t.y !== ny))
+    ? tables.map((t) => (t.id === id ? { ...t, x: nx, y: ny } : t))
+    : tables;
 }

@@ -6,6 +6,12 @@ import {
   NO_PLAN_FILTERS,
   SEAT_GAP,
   autoSeat,
+  chainMates,
+  conflictSwapUnits,
+  moveTable,
+  pickableGuests,
+  placeFreeingUnit,
+  seatsWord,
   buildTables,
   colorForAssign,
   coupleGuests,
@@ -224,5 +230,103 @@ describe("geometry", () => {
   it("group colours", () => {
     expect(colorForAssign("presidium", [])).toBe("#6B7280");
     expect(colorForAssign(null, [])).toBe("#9CA3AF");
+  });
+});
+
+describe("посадка гостя", () => {
+  const roundTable = (id: string, keys: (string | null)[]): PlanTable => ({
+    id,
+    kind: "round",
+    label: id,
+    x: 0,
+    y: 0,
+    rotation: 0,
+    seats: keys.map((guestKey, i) => ({ id: `${id}-s${i}`, guestKey })),
+  });
+  const kidsTable = (id: string, keys: (string | null)[]): PlanTable => ({ ...roundTable(id, keys), kind: "kids" });
+
+  const flat = [
+    guest("anna", { clusterKey: "c1" }),
+    guest("petro", { clusterKey: "c1" }),
+    guest("kid", { clusterKey: "c1", isChild: true, childNeed: "with_parents" }),
+    guest("baby", { clusterKey: "c1", isChild: true, childNeed: "high_chair" }),
+    guest("olena", { clusterKey: "c2" }),
+    guest("ivan", { clusterKey: "c3" }),
+    guest("maria", { clusterKey: "c3" }),
+  ];
+  const guestMap = new Map(flat.map((g) => [g.key, g]));
+  const ctx = (tables: PlanTable[], over: { detached?: string[] } = {}) => ({
+    flat,
+    guestMap,
+    tables,
+    seatOf: guestSeats(tables, new Map([["baby", "anna"]])),
+    detachedKeys: new Set(over.detached ?? []),
+    chairHost: new Map([["baby", "anna"]]),
+  });
+
+  it("chainMates: партнер і діти без крісла; від’єднаний і дитина — без ланцюжка", () => {
+    const tables = [roundTable("t1", [null, null])];
+    expect(chainMates("anna", ctx(tables))).toEqual(["petro", "kid"]);
+    expect(chainMates("anna", ctx(tables, { detached: ["anna"] }))).toEqual([]);
+    expect(chainMates("anna", ctx(tables, { detached: ["petro"] }))).toEqual(["kid"]);
+    expect(chainMates("kid", ctx(tables))).toEqual([]);
+  });
+
+  it("chainMates: дитина за дитячим столом лишається там", () => {
+    const tables = [roundTable("t1", [null]), kidsTable("k1", ["kid"])];
+    expect(chainMates("anna", ctx(tables))).toEqual(["petro"]);
+  });
+
+  it("conflictSwapUnits: гості стола з ланцюжками, яких вистачить звільнити", () => {
+    const tables = [roundTable("t1", [null, "ivan", "maria", "olena"])];
+    const conflict = { tableId: "t1", seatId: "t1-s0", guestKey: "anna", mateKeys: ["petro", "kid"], available: 1 };
+    const matesOf = (k: string) => chainMates(k, ctx(tables));
+    // Бракує 2 місць: Олена сама — замало, Іван із Марією — якраз.
+    expect(conflictSwapUnits(conflict, tables, matesOf)).toEqual([["ivan", "maria"]]);
+  });
+
+  it("placeFreeingUnit: звільняє групу й садить ланцюжок поруч", () => {
+    const tables = [roundTable("t1", [null, "ivan", "maria", "olena"])];
+    const conflict = { tableId: "t1", seatId: "t1-s0", guestKey: "anna", mateKeys: ["petro", "kid"], available: 1 };
+    const outcome = placeFreeingUnit(tables, conflict, ["ivan", "maria"]);
+    expect(outcome.status).toBe("placed");
+    if (outcome.status !== "placed") return;
+    expect(outcome.tables[0].seats.map((s) => s.guestKey)).toEqual(["anna", "petro", "kid", "olena"]);
+  });
+
+  it("pickableGuests: без місця, без крісла, пошук, група й сторона", () => {
+    const tables = [roundTable("t1", ["anna", null])];
+    const seatOf = guestSeats(tables, new Map([["baby", "anna"]]));
+    const chairHost = new Map([["baby", "anna"]]);
+    const all = pickableGuests(flat, "", { group: "all", side: "all" }, seatOf, chairHost, {}, new Set());
+    expect(all.map((g) => g.key)).toEqual(["petro", "kid", "olena", "ivan", "maria"]);
+    expect(
+      pickableGuests(flat, "MAR", { group: "all", side: "all" }, seatOf, chairHost, {}, new Set()).map((g) => g.key),
+    ).toEqual(["maria"]);
+    expect(
+      pickableGuests(flat, "", { group: "g1", side: "all" }, seatOf, chairHost, { olena: "g1" }, new Set()).map(
+        (g) => g.key,
+      ),
+    ).toEqual(["olena"]);
+    expect(pickableGuests(flat, "", { group: "all", side: "GROOM" }, seatOf, chairHost, {}, new Set())).toEqual([]);
+  });
+
+  it("moveTable: снап до сітки, не нижче нуля; без змін — той самий масив", () => {
+    const tables = [roundTable("t1", [])];
+    const moved = moveTable(tables, "t1", 37, -20);
+    expect(moved[0]).toMatchObject({ x: 48, y: 0 });
+    expect(moveTable(moved, "t1", 50, 5)).toBe(moved);
+  });
+
+  it("seatsWord", () => {
+    expect([1, 2, 5, 11, 21, 22, 12].map(seatsWord)).toEqual([
+      "місце",
+      "місця",
+      "місць",
+      "місць",
+      "місце",
+      "місця",
+      "місць",
+    ]);
   });
 });

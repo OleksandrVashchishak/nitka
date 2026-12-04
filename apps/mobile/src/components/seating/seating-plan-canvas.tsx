@@ -1,7 +1,9 @@
 // Карта розсадки (.seat-plan-canvas на мобілці вебу) на Skia: столи, місця з ініціалами,
 // імена («Показати імена»), дитячі крісла. План «вписаний» в область, поверх — pinch-zoom
 // (1…4), зсув одним пальцем при зумі й подвійний тап (наблизити / повернути).
-// Статичний вміст пишемо в SkPicture; жест міняє лише матрицю групи (без ререндерів React).
+// Палець на гостеві тягне гостя (кружечок з іменем над пальцем, підсвітка місця чи стола),
+// палець на столі — стіл (зі снапом до сітки), тап по місцю — onSeatPress.
+// Статичний вміст пишемо в SkPicture; жест міняє лише матриці груп (без ререндерів React).
 import {
   Montserrat_400Regular,
   Montserrat_500Medium,
@@ -19,21 +21,31 @@ import {
   type SkCanvas,
   type SkFont,
   type SkPaint,
+  type SkPicture,
 } from "@shopify/react-native-skia";
 import { useMemo, useState } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
-import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
+import {
+  GestureDetector,
+  useExclusiveGestures,
+  usePanGesture,
+  usePinchGesture,
+  useSimultaneousGestures,
+  useTapGesture,
+} from "react-native-gesture-handler";
 import { useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
+import { haptics } from "@/lib/haptics";
 import { tableBodyDims } from "@/lib/seat-layout";
 import {
+  GRID,
   SIDE_NAME_MAX,
   SIDE_NAME_MIN,
   canvasContentSize,
   isRoundTable,
   seatInitials,
   seatNamePlacement,
-  seatOffset,
   sideNameRoom,
   type PlanFlatGuest,
   type PlanTable,
@@ -41,7 +53,20 @@ import {
 import { brand, cabinet } from "@/theme";
 import { duration, easing } from "@/theme/motion";
 
-import { clampPan, clampZoom, fitView, truncateText, wrapText, type Size } from "./plan-canvas-geometry";
+import {
+  buildHitTargets,
+  clampPan,
+  clampZoom,
+  fitView,
+  hitTest,
+  screenToPlan,
+  seatCentre,
+  truncateText,
+  wrapText,
+  type HitTarget,
+  type Point,
+  type Size,
+} from "./plan-canvas-geometry";
 
 // Розміри з .seat-plan.is-tab-map і .seat-plan-table / -seat-name (px вебу = pt)
 const SEAT = 24;
@@ -63,8 +88,27 @@ const CHAIR_STEP = 12;
 const CHAIR_BORDER = 1.5;
 const DOUBLE_TAP_ZOOM = 2;
 const RESET_THRESHOLD = 1.01;
+// Перетягування (.is-dragging, .is-drop-target, .seat-plan-drag-ghost)
+const DRAGGED_SEAT_OPACITY = 0.4;
+const DROP_BORDER = 1.5;
+const DROP_GLOW = 3;
+const TABLE_DROP_RING = 2;
+/** Мінімальна зона дотику місця на екрані (місце на вписаному плані дрібне). */
+const SEAT_TOUCH = 28;
+const GHOST_WIDTH = 80;
+const GHOST_DOT = 26;
+const GHOST_GAP = 2;
+const GHOST_LIFT = 64; // кружечок над пальцем: translate(x - 40, y - 64)
+
+const MODE_NONE = 0;
+const MODE_PAN = 1;
+const MODE_GUEST = 2;
+const MODE_TABLE = 3;
 
 type Fonts = { name: SkFont; initials: SkFont; label: SkFont; count: SkFont; chair: SkFont };
+
+/** Куди кинули гостя: місце або стіл (тоді — на перше вільне місце). */
+export type GuestDropTarget = { kind: "seat" | "table"; tableId: string; seatId: string };
 
 export type PlanCanvasProps = {
   tables: PlanTable[];
@@ -73,23 +117,55 @@ export type PlanCanvasProps = {
   colorOf: (guestKey: string) => string;
   chairKidsOf: Map<string, string[]>;
   showNames: boolean;
+  /** Тап по місцю (порожньому — guestKey null). */
+  onSeatPress: (tableId: string, seatId: string, guestKey: string | null) => void;
+  onGuestDrop: (guestKey: string, target: GuestDropTarget) => void;
+  /** Стіл тягнуть: нове положення лівого верхнього кута (без снапу). */
+  onTableMove: (tableId: string, x: number, y: number) => void;
 };
 
-export function SeatingPlanCanvas({ tables, guestMap, colorOf, chairKidsOf, showNames }: PlanCanvasProps) {
+type GuestDrag = { key: string; ghost: SkPicture };
+
+export function SeatingPlanCanvas({
+  tables,
+  guestMap,
+  colorOf,
+  chairKidsOf,
+  showNames,
+  onSeatPress,
+  onGuestDrop,
+  onTableMove,
+}: PlanCanvasProps) {
   const fonts = useFonts();
   const [area, setArea] = useState<Size>({ width: 0, height: 0 });
-  const content = useMemo(() => canvasContentSize(tables), [tables]);
+  const liveContent = useMemo(() => canvasContentSize(tables), [tables]);
+  // Поки тягнуть стіл, розмір плану не міняємо — інакше вигляд «їде» під пальцем.
+  const [frozenContent, setFrozenContent] = useState<Size | null>(null);
+  const content = frozenContent ?? liveContent;
   const fit = useMemo(() => fitView(area, content), [area, content]);
+  const targets = useMemo(() => buildHitTargets(tables), [tables]);
+  const [guestDrag, setGuestDrag] = useState<GuestDrag | null>(null);
+  const [dropIndex, setDropIndex] = useState(-1);
+  const dropTarget = guestDrag && dropIndex >= 0 ? (targets[dropIndex] ?? null) : null;
 
   const picture = useMemo(
     () =>
       fonts
-        ? createPicture((canvas) => drawPlan(canvas, { tables, guestMap, colorOf, chairKidsOf, showNames }, fonts), {
-            width: content.width,
-            height: content.height,
-          })
+        ? createPicture(
+            (canvas) =>
+              drawPlan(
+                canvas,
+                { tables, guestMap, colorOf, chairKidsOf, showNames, draggingKey: guestDrag?.key ?? null },
+                fonts,
+              ),
+            { width: Math.max(content.width, liveContent.width), height: Math.max(content.height, liveContent.height) },
+          )
         : null,
-    [fonts, tables, guestMap, colorOf, chairKidsOf, showNames, content],
+    [fonts, tables, guestMap, colorOf, chairKidsOf, showNames, guestDrag, content, liveContent],
+  );
+  const dropPicture = useMemo(
+    () => (dropTarget ? createPicture((canvas) => drawDropTarget(canvas, dropTarget, tables)) : null),
+    [dropTarget, tables],
   );
 
   // Зум поверх «вписаного» вигляду: k ∈ [1, 4], зсув (x, y) — у пікселях екрана.
@@ -97,11 +173,19 @@ export function SeatingPlanCanvas({ tables, guestMap, colorOf, chairKidsOf, show
   const panX = useSharedValue(0);
   const panY = useSharedValue(0);
   const start = useSharedValue({ k: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
+  /** Що тягне палець: карту, гостя чи стіл; для стола — початкове й останнє (снап) положення. */
+  const drag = useSharedValue({ mode: MODE_NONE, key: "", tableId: "", ox: 0, oy: 0, lastX: 0, lastY: 0, hover: -1 });
+  const ghostX = useSharedValue(0);
+  const ghostY = useSharedValue(0);
 
   const transform = useDerivedValue(() => [
     { translateX: fit.x + panX.get() },
     { translateY: fit.y + panY.get() },
     { scale: fit.scale * k.get() },
+  ]);
+  const ghostTransform = useDerivedValue(() => [
+    { translateX: ghostX.get() - GHOST_WIDTH / 2 },
+    { translateY: ghostY.get() - GHOST_LIFT },
   ]);
 
   const clampTo = (nextK: number, x: number, y: number) => {
@@ -129,6 +213,39 @@ export function SeatingPlanCanvas({ tables, guestMap, colorOf, chairKidsOf, show
     return { x: fx - fit.x - px * fit.scale * toK, y: fy - fit.y - py * fit.scale * toK };
   };
 
+  /** Індекс цілі під точкою екрана; зона місця — не менша за SEAT_TOUCH на екрані. */
+  const targetAt = (sx: number, sy: number) => {
+    "worklet";
+    const p = screenToPlan(sx, sy, fit, k.get(), panX.get(), panY.get());
+    const radius = Math.max(SEAT / 2 + 2, SEAT_TOUCH / 2 / (fit.scale * k.get()));
+    return hitTest(targets, p.x, p.y, radius);
+  };
+
+  function beginGuestDrag(key: string) {
+    const guest = guestMap.get(key);
+    if (!guest || !fonts) return;
+    haptics.drag();
+    setDropIndex(-1);
+    setGuestDrag({ key, ghost: createPicture((canvas) => drawGhost(canvas, guest.name, colorOf(key), fonts)) });
+  }
+
+  function endGuestDrag(key: string, index: number, dropped: boolean) {
+    setGuestDrag(null);
+    setDropIndex(-1);
+    const target = index >= 0 ? targets[index] : undefined;
+    if (dropped && target) onGuestDrop(key, { kind: target.kind, tableId: target.tableId, seatId: target.seatId });
+  }
+
+  function beginTableDrag() {
+    haptics.drag();
+    setFrozenContent(liveContent);
+  }
+
+  function pressTarget(index: number) {
+    const target = targets[index];
+    if (target?.kind === "seat") onSeatPress(target.tableId, target.seatId, target.guestKey);
+  }
+
   const pinch = usePinchGesture({
     onActivate: (e) => {
       start.set({ k: k.get(), x: panX.get(), y: panY.get(), focalX: e.focalX, focalY: e.focalY });
@@ -147,12 +264,64 @@ export function SeatingPlanCanvas({ tables, guestMap, colorOf, chairKidsOf, show
 
   const pan = usePanGesture({
     maxPointers: 1,
-    onActivate: () => {
-      start.set({ ...start.get(), x: panX.get(), y: panY.get() });
+    onBegin: (e) => {
+      const i = targetAt(e.x, e.y);
+      const t = i >= 0 ? targets[i] : null;
+      const base = { key: "", tableId: "", ox: 0, oy: 0, lastX: 0, lastY: 0, hover: -1 };
+      if (t && t.kind === "seat" && t.guestKey) {
+        drag.set({ ...base, mode: MODE_GUEST, key: t.guestKey });
+      } else if (t && t.kind === "table") {
+        const ox = t.x - t.halfW;
+        const oy = t.y - t.halfH;
+        drag.set({ ...base, mode: MODE_TABLE, tableId: t.tableId, ox, oy, lastX: ox, lastY: oy });
+      } else {
+        drag.set({ ...base, mode: MODE_PAN });
+      }
+    },
+    onActivate: (e) => {
+      const d = drag.get();
+      if (d.mode === MODE_GUEST) {
+        ghostX.set(e.x);
+        ghostY.set(e.y);
+        scheduleOnRN(beginGuestDrag, d.key);
+      } else if (d.mode === MODE_TABLE) {
+        scheduleOnRN(beginTableDrag);
+      } else {
+        start.set({ ...start.get(), x: panX.get(), y: panY.get() });
+      }
     },
     onUpdate: (e) => {
+      const d = drag.get();
+      if (d.mode === MODE_GUEST) {
+        ghostX.set(e.x);
+        ghostY.set(e.y);
+        const i = targetAt(e.x, e.y);
+        if (i !== d.hover) {
+          drag.set({ ...d, hover: i });
+          scheduleOnRN(setDropIndex, i);
+        }
+        return;
+      }
+      if (d.mode === MODE_TABLE) {
+        const s = fit.scale * k.get();
+        const x = d.ox + e.translationX / s;
+        const y = d.oy + e.translationY / s;
+        const snapX = Math.max(0, Math.round(x / GRID) * GRID);
+        const snapY = Math.max(0, Math.round(y / GRID) * GRID);
+        if (snapX !== d.lastX || snapY !== d.lastY) {
+          drag.set({ ...d, lastX: snapX, lastY: snapY });
+          scheduleOnRN(onTableMove, d.tableId, x, y);
+        }
+        return;
+      }
       const from = start.get();
       clampTo(k.get(), from.x + e.translationX, from.y + e.translationY);
+    },
+    onDeactivate: (e) => {
+      const d = drag.get();
+      if (d.mode === MODE_GUEST) scheduleOnRN(endGuestDrag, d.key, d.hover, !e.canceled);
+      if (d.mode === MODE_TABLE) scheduleOnRN(setFrozenContent, null);
+      drag.set({ ...d, mode: MODE_NONE });
     },
   });
 
@@ -168,7 +337,15 @@ export function SeatingPlanCanvas({ tables, guestMap, colorOf, chairKidsOf, show
     },
   });
 
-  const gesture = useSimultaneousGestures(pinch, pan, doubleTap);
+  const singleTap = useTapGesture({
+    onActivate: (e) => {
+      const i = targetAt(e.x, e.y);
+      if (i >= 0) scheduleOnRN(pressTarget, i);
+    },
+  });
+
+  const taps = useExclusiveGestures(doubleTap, singleTap);
+  const gesture = useSimultaneousGestures(pinch, pan, taps);
 
   function onLayout(event: LayoutChangeEvent) {
     const { width, height } = event.nativeEvent.layout;
@@ -192,6 +369,12 @@ export function SeatingPlanCanvas({ tables, guestMap, colorOf, chairKidsOf, show
           {picture ? (
             <Group transform={transform}>
               <Picture picture={picture} />
+              {dropPicture ? <Picture picture={dropPicture} /> : null}
+            </Group>
+          ) : null}
+          {guestDrag ? (
+            <Group transform={ghostTransform}>
+              <Picture picture={guestDrag.ghost} />
             </Group>
           ) : null}
         </Canvas>
@@ -214,8 +397,10 @@ function useFonts(): Fonts | null {
 
 // ───────── Малювання
 
-type DrawInput = Pick<PlanCanvasProps, "tables" | "guestMap" | "colorOf" | "chairKidsOf" | "showNames">;
-type Point = { x: number; y: number };
+type DrawInput = Pick<PlanCanvasProps, "tables" | "guestMap" | "colorOf" | "chairKidsOf" | "showNames"> & {
+  /** Гість, якого зараз тягнуть: його місце блідне, порожні місця — блакитні. */
+  draggingKey: string | null;
+};
 
 function paint(color: string, stroke?: number, dash?: number[]): SkPaint {
   const p = Skia.Paint();
@@ -242,13 +427,15 @@ function drawCentered(canvas: SkCanvas, text: string, cx: number, top: number, l
 }
 
 function drawPlan(canvas: SkCanvas, input: DrawInput, fonts: Fonts) {
-  const { tables, guestMap, colorOf, chairKidsOf, showNames } = input;
+  const { tables, guestMap, colorOf, chairKidsOf, showNames, draggingKey } = input;
   const body = paint(cabinet.surface);
   const bodyStroke = paint(cabinet.seatPlanTableStroke, TABLE_STROKE);
   const ink = paint(brand.ink);
   const muted = paint(cabinet.seatMuted);
   const white = paint(cabinet.surface);
-  const emptyStroke = paint(brand.ink, 1, SEAT_DASH);
+  const emptyStroke = paint(draggingKey ? cabinet.seatPlanEmptyDragging : brand.ink, 1, SEAT_DASH);
+  const fade = Skia.Paint();
+  fade.setAlphaf(DRAGGED_SEAT_OPACITY);
   const nameRoom = showNames ? sideNameRoom(tables) : new Map<string, number>();
   const names: (() => void)[] = [];
 
@@ -278,13 +465,15 @@ function drawPlan(canvas: SkCanvas, input: DrawInput, fonts: Fonts) {
     );
 
     table.seats.forEach((seat, index) => {
-      const at = seatCentre(table, index, { w, h }, rotation);
+      const at = seatCentre(table, index);
       const guest = seat.guestKey ? guestMap.get(seat.guestKey) : undefined;
       if (!guest || !seat.guestKey) {
         canvas.drawCircle(at.x, at.y, SEAT_EMPTY / 2, white);
         canvas.drawCircle(at.x, at.y, SEAT_EMPTY / 2, emptyStroke);
         return;
       }
+      const dragged = seat.guestKey === draggingKey;
+      if (dragged) canvas.saveLayer(fade);
       const color = paint(colorOf(seat.guestKey));
       canvas.drawCircle(at.x, at.y, SEAT / 2, color);
       drawCentered(canvas, seatInitials(guest.name), at.x, at.y - SEAT / 2, SEAT, fonts.initials, white);
@@ -296,6 +485,7 @@ function drawPlan(canvas: SkCanvas, input: DrawInput, fonts: Fonts) {
         canvas.drawCircle(chairX, chairY, CHAIR / 2 - CHAIR_BORDER, color);
         if (kid) drawCentered(canvas, seatInitials(kid.name).slice(0, 1), chairX, chairY - CHAIR / 2, CHAIR, fonts.chair, white);
       });
+      if (dragged) canvas.restore();
 
       if (!showNames) return;
       const room = nameRoom.get(`${table.id}:${seat.id}`) ?? SIDE_NAME_MAX;
@@ -305,16 +495,6 @@ function drawPlan(canvas: SkCanvas, input: DrawInput, fonts: Fonts) {
     });
   }
   for (const draw of names) draw();
-}
-
-function seatCentre(table: PlanTable, index: number, body: { w: number; h: number }, rotation: number): Point {
-  const off = seatOffset(table, index);
-  const dx = off.x - body.w / 2;
-  const dy = off.y - body.h / 2;
-  const rad = (rotation * Math.PI) / 180;
-  const cx = table.x + body.w / 2;
-  const cy = table.y + body.h / 2;
-  return { x: cx + dx * Math.cos(rad) - dy * Math.sin(rad), y: cy + dx * Math.sin(rad) + dy * Math.cos(rad) };
 }
 
 function drawTableBody(
@@ -380,6 +560,38 @@ function drawSeatName(
   const gap = placement.alt ? NAME_ALT : NAME_GAP;
   const top = placement.side === "top" ? at.y - SEAT / 2 - gap - line : at.y + SEAT / 2 + gap;
   drawCentered(canvas, text, at.x, top, line, font, p);
+}
+
+/** Підсвітка цілі під гостем: місце — блакитна рамка й ореол, стіл — рамка корпусу. */
+function drawDropTarget(canvas: SkCanvas, target: HitTarget, tables: PlanTable[]) {
+  if (target.kind === "seat") {
+    const r = (target.guestKey ? SEAT : SEAT_EMPTY) / 2;
+    canvas.drawCircle(
+      target.x,
+      target.y,
+      r + DROP_GLOW / 2,
+      paint(target.guestKey ? cabinet.seatPlanDropGlowTaken : cabinet.seatPlanDropGlow, DROP_GLOW),
+    );
+    if (!target.guestKey) canvas.drawCircle(target.x, target.y, r, paint(cabinet.seatPlanDropFill));
+    canvas.drawCircle(target.x, target.y, r - DROP_BORDER / 2, paint(cabinet.seatPlanDrop, DROP_BORDER));
+    return;
+  }
+  const table = tables.find((t) => t.id === target.tableId);
+  if (!table) return;
+  const { w, h, scale } = tableBodyDims(table.kind, table.shape, table.seats.length);
+  canvas.save();
+  canvas.rotate(table.rotation ?? 0, table.x + w / 2, table.y + h / 2);
+  drawTableBody(canvas, table, { w, h, scale: scale ?? 1 }, paint("transparent"), paint(cabinet.seatPlanDrop, TABLE_DROP_RING));
+  canvas.restore();
+}
+
+/** .seat-plan-drag-ghost: кружечок з ініціалами й ім’я під ним, 80pt завширшки. */
+function drawGhost(canvas: SkCanvas, name: string, color: string, fonts: Fonts) {
+  const cx = GHOST_WIDTH / 2;
+  canvas.drawCircle(cx, GHOST_DOT / 2, GHOST_DOT / 2, paint(color));
+  drawCentered(canvas, seatInitials(name), cx, 0, GHOST_DOT, fonts.initials, paint(cabinet.surface));
+  const text = truncateText(name, GHOST_WIDTH, width(fonts.name));
+  drawCentered(canvas, text, cx, GHOST_DOT + GHOST_GAP, fonts.name.getSize() * NAME_LINE, fonts.name, paint(brand.ink));
 }
 
 const styles = StyleSheet.create({

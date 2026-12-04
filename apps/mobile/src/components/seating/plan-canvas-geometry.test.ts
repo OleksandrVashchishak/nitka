@@ -1,4 +1,16 @@
-import { clampPan, clampZoom, fitView, truncateText, wrapText } from "./plan-canvas-geometry";
+import type { PlanTable } from "@/lib/seating-plan";
+
+import {
+  buildHitTargets,
+  clampPan,
+  clampZoom,
+  fitView,
+  hitTest,
+  screenToPlan,
+  seatCentre,
+  truncateText,
+  wrapText,
+} from "./plan-canvas-geometry";
 
 // 1 символ = 1 одиниця ширини
 const measure = (s: string) => s.length;
@@ -31,4 +43,49 @@ test("wrapText переносить по словах і обрізає оста
   expect(wrapText("Анна Коваль", 6, 2, measure)).toEqual(["Анна", "Коваль"]);
   expect(wrapText("Анна Марія Коваль", 6, 2, measure)).toEqual(["Анна", "Марія…"]);
   expect(wrapText("Ян Бо", 10, 2, measure)).toEqual(["Ян Бо"]);
+});
+
+const round = (over: Partial<PlanTable> = {}): PlanTable => ({
+  id: "t1",
+  kind: "round",
+  label: "Стіл 1",
+  x: 100,
+  y: 100,
+  rotation: 0,
+  seats: [
+    { id: "s0", guestKey: "anna" },
+    { id: "s1", guestKey: null },
+    { id: "s2", guestKey: null },
+    { id: "s3", guestKey: null },
+  ],
+  ...over,
+});
+
+test("hitTest: місце в радіусі, інакше стіл, інакше нічого", () => {
+  const targets = buildHitTargets([round()]);
+  const seat = seatCentre(round(), 0);
+  const i = hitTest(targets, seat.x + 3, seat.y - 3, 16);
+  expect(targets[i]).toMatchObject({ kind: "seat", seatId: "s0", guestKey: "anna" });
+  const table = targets.find((t) => t.kind === "table")!;
+  expect(targets[hitTest(targets, table.x, table.y, 16)]).toMatchObject({ kind: "table", tableId: "t1" });
+  expect(hitTest(targets, 0, 0, 16)).toBe(-1);
+});
+
+test("seatCentre повертається разом зі столом", () => {
+  const straight = seatCentre(round({ kind: "long", seats: [{ id: "a", guestKey: null }, { id: "b", guestKey: null }] }), 0);
+  const turned = seatCentre(
+    round({ kind: "long", rotation: 180, seats: [{ id: "a", guestKey: null }, { id: "b", guestKey: null }] }),
+    0,
+  );
+  const t = buildHitTargets([round({ kind: "long", seats: [{ id: "a", guestKey: null }, { id: "b", guestKey: null }] })]).find(
+    (x) => x.kind === "table",
+  )!;
+  expect(turned.x).toBeCloseTo(2 * t.x - straight.x);
+  expect(turned.y).toBeCloseTo(2 * t.y - straight.y);
+});
+
+test("screenToPlan — обернене до вписаного вигляду з зумом", () => {
+  const fit = { scale: 0.5, x: 10, y: 20 };
+  expect(screenToPlan(10 + 50, 20 + 100, fit, 1, 0, 0)).toEqual({ x: 100, y: 200 });
+  expect(screenToPlan(10 + 100 - 30, 20, fit, 2, -30, 0)).toEqual({ x: 100, y: 0 });
 });

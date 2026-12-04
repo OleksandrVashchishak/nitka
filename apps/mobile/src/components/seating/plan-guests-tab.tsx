@@ -133,10 +133,23 @@ type ToolbarProps = {
   groupColor: (groupId: string) => string;
   onOpenFilters: () => void;
   onClearChip: (chip: FilterChip) => void;
+  /** Число на «Фільтри» (за замовчуванням — скільки чипів). */
+  badge?: number;
+  /** Префікс testID: seat-plan (список) / seat-pick («Посадити»). */
+  idPrefix?: string;
 };
 
-function Toolbar({ query, onQueryChange, chips, groupColor, onOpenFilters, onClearChip }: ToolbarProps) {
-  const active = chips.length > 0;
+export function Toolbar({
+  query,
+  onQueryChange,
+  chips,
+  groupColor,
+  onOpenFilters,
+  onClearChip,
+  badge = chips.length,
+  idPrefix = "seat-plan",
+}: ToolbarProps) {
+  const active = badge > 0;
   return (
     <View style={styles.toolbarWrap}>
       <View style={styles.toolbar}>
@@ -151,12 +164,12 @@ function Toolbar({ query, onQueryChange, chips, groupColor, onOpenFilters, onCle
             clearButtonMode="while-editing"
             autoCorrect={false}
             style={styles.searchInput}
-            testID="seat-plan-search"
+            testID={`${idPrefix}-search`}
           />
         </View>
         <Pressable
           accessibilityRole="button"
-          testID="seat-plan-filters"
+          testID={`${idPrefix}-filters`}
           style={[styles.filtersButton, active && styles.filtersButtonActive]}
           onPress={onOpenFilters}
         >
@@ -165,13 +178,13 @@ function Toolbar({ query, onQueryChange, chips, groupColor, onOpenFilters, onCle
           {active ? (
             <View style={styles.badge}>
               <Text variant="avatar" color={cabinet.surface}>
-                {chips.length}
+                {badge}
               </Text>
             </View>
           ) : null}
         </Pressable>
       </View>
-      {active ? (
+      {chips.length > 0 ? (
         <View style={styles.chips}>
           {chips.map((chip) => (
             <Pressable
@@ -202,11 +215,26 @@ type RowProps = {
   color: string;
   ownerName: string;
   partnerName: string;
+  /** Рядок «Посадити»: тап садить гостя. */
+  onPress?: (key: string) => void;
 };
 
-const PlanGuestRow = memo(function PlanGuestRow({ guest, cluster, seated, color, ownerName, partnerName }: RowProps) {
+export const PlanGuestRow = memo(function PlanGuestRow({
+  guest,
+  cluster,
+  seated,
+  color,
+  ownerName,
+  partnerName,
+  onPress,
+}: RowProps) {
+  const Wrap = onPress ? Pressable : View;
   return (
-    <View style={styles.rowWrap} testID={`seat-plan-guest-${guest.key}`}>
+    <Wrap
+      style={styles.rowWrap}
+      testID={`seat-plan-guest-${guest.key}`}
+      {...(onPress ? { accessibilityRole: "button" as const, onPress: () => onPress(guest.key) } : null)}
+    >
       {cluster.linked ? (
         <View
           style={[
@@ -254,11 +282,15 @@ const PlanGuestRow = memo(function PlanGuestRow({ guest, cluster, seated, color,
           )}
         </View>
       </View>
-    </View>
+    </Wrap>
   );
 });
 
+export type FilterSection = keyof PlanFilters;
+
 type SheetGroupsProps = {
+  /** Які групи показати (у «Посадити» — лише групи й сторона). */
+  sections?: FilterSection[];
   draft: PlanFilters;
   onChange: (filters: PlanFilters) => void;
   counts: PlanFilterCounts;
@@ -268,50 +300,98 @@ type SheetGroupsProps = {
   sides: { bride: string; groom: string };
 };
 
-function FilterSheetGroups({ draft, onChange, counts, namedGroups, tablesDraft, tables, sides }: SheetGroupsProps) {
+const ALL_SECTIONS: FilterSection[] = ["seat", "group", "side", "table"];
+
+export function FilterSheetGroups({
+  sections = ALL_SECTIONS,
+  draft,
+  onChange,
+  counts,
+  namedGroups,
+  tablesDraft,
+  tables,
+  sides,
+}: SheetGroupsProps) {
+  const show = (section: FilterSection) => sections.includes(section);
   return (
     <>
-      <FilterGroup
-        title="Посадка"
-        items={[
-          { id: "all", label: "Всі", count: counts.seat.all },
-          { id: "seated", label: "Посаджені", count: counts.seat.seated },
-          { id: "unseated", label: "Не посаджені", count: counts.seat.unseated },
-        ]}
-        active={draft.seat}
-        onChange={(id) => onChange({ ...draft, seat: id as PlanSeatFilter })}
-      />
-      <FilterGroup
-        title="Групи"
-        items={[
-          { id: "all", label: "Всі", count: counts.group.all ?? 0 },
-          ...namedGroups.map((g) => ({ id: g.id, label: g.name, count: counts.group[g.id] ?? 0 })),
-          ...(tablesDraft.hasPresidium ? [{ id: "presidium", label: "Президіум", count: counts.group.presidium ?? 0 }] : []),
-          ...(tablesDraft.hasKidsTable ? [{ id: "kids", label: "Дитячий стіл", count: counts.group.kids ?? 0 }] : []),
-        ]}
-        active={draft.group}
-        onChange={(id) => onChange({ ...draft, group: id })}
-      />
-      <FilterGroup
-        title="Гості"
-        items={[
-          { id: "all", label: "Всі", count: counts.side.all },
-          { id: "BRIDE", label: sides.bride, count: counts.side.BRIDE },
-          { id: "GROOM", label: sides.groom, count: counts.side.GROOM },
-          { id: "BOTH", label: "Спільні", count: counts.side.BOTH },
-        ]}
-        active={draft.side}
-        onChange={(id) => onChange({ ...draft, side: id as PlanSideFilter })}
-      />
-      <FilterGroup
-        title="Столи"
-        items={[
-          { id: "all", label: "Всі", count: counts.table.all ?? 0 },
-          ...tables.map((t, i) => ({ id: t.id, label: t.label || String(i + 1), count: counts.table[t.id] ?? 0 })),
-        ]}
-        active={draft.table}
-        onChange={(id) => onChange({ ...draft, table: id })}
-      />
+      {show("seat") ? (
+        <FilterGroup
+          title="Посадка"
+          items={[
+            { id: "all", label: "Всі", count: counts.seat.all },
+            { id: "seated", label: "Посаджені", count: counts.seat.seated },
+            {
+              id: "unseated",
+              label: "Не посаджені",
+              count: counts.seat.unseated,
+            },
+          ]}
+          active={draft.seat}
+          onChange={(id) => onChange({ ...draft, seat: id as PlanSeatFilter })}
+        />
+      ) : null}
+      {show("group") ? (
+        <FilterGroup
+          title="Групи"
+          items={[
+            { id: "all", label: "Всі", count: counts.group.all ?? 0 },
+            ...namedGroups.map((g) => ({
+              id: g.id,
+              label: g.name,
+              count: counts.group[g.id] ?? 0,
+            })),
+            ...(tablesDraft.hasPresidium
+              ? [
+                  {
+                    id: "presidium",
+                    label: "Президіум",
+                    count: counts.group.presidium ?? 0,
+                  },
+                ]
+              : []),
+            ...(tablesDraft.hasKidsTable
+              ? [
+                  {
+                    id: "kids",
+                    label: "Дитячий стіл",
+                    count: counts.group.kids ?? 0,
+                  },
+                ]
+              : []),
+          ]}
+          active={draft.group}
+          onChange={(id) => onChange({ ...draft, group: id })}
+        />
+      ) : null}
+      {show("side") ? (
+        <FilterGroup
+          title="Гості"
+          items={[
+            { id: "all", label: "Всі", count: counts.side.all },
+            { id: "BRIDE", label: sides.bride, count: counts.side.BRIDE },
+            { id: "GROOM", label: sides.groom, count: counts.side.GROOM },
+            { id: "BOTH", label: "Спільні", count: counts.side.BOTH },
+          ]}
+          active={draft.side}
+          onChange={(id) => onChange({ ...draft, side: id as PlanSideFilter })}
+        />
+      ) : null}
+      {show("table") ? (
+        <FilterGroup
+          title="Столи"
+          items={[
+            { id: "all", label: "Всі", count: counts.table.all ?? 0 },
+            ...tables.map((t, i) => ({
+              id: t.id,
+              label: t.label || String(i + 1),
+              count: counts.table[t.id] ?? 0,
+            })),
+          ]}
+          active={draft.table}
+          onChange={(id) => onChange({ ...draft, table: id })}
+        />
+      ) : null}
     </>
   );
 }
@@ -415,7 +495,10 @@ const styles = StyleSheet.create({
   linkStart: { bottom: -ROW_GAP, borderTopLeftRadius: radii.sm },
   linkMid: { top: -ROW_GAP, bottom: -ROW_GAP },
   linkEnd: { top: -ROW_GAP, borderBottomLeftRadius: radii.sm },
-  linkSingle: { borderTopLeftRadius: radii.sm, borderBottomLeftRadius: radii.sm },
+  linkSingle: {
+    borderTopLeftRadius: radii.sm,
+    borderBottomLeftRadius: radii.sm,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",

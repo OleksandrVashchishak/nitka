@@ -2,7 +2,7 @@
 // Логіка — спільна з вебом (@/lib/seating-plan). Ефекти вебу «нові гості» і «видалені гості»
 // тут — оновлення стану під час рендера, коли змінився список гостей.
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { Guest } from "@/lib/guests-api";
 import { saveSeatingPlan, type SeatingDraftPayload, type SeatingMineResponse, type SeatingPlanPayload } from "@/lib/seating-api";
@@ -93,5 +93,11 @@ export function useSeatingPlan({ guests, draft, initialPlan, partnerOneName, par
     };
   }, [tables, saveRetry, queryClient]);
 
-  return { flat, tables, chairHost, detachedKeys, saveFailed };
+  /** Зміна столів (посадка, перетягування) — далі авто-збереження. */
+  const setTables = useCallback(
+    (update: (tables: PlanTable[]) => PlanTable[]) => setState((cur) => ({ ...cur, tables: update(cur.tables) })),
+    [],
+  );
+
+  return { flat, tables, setTables, chairHost, detachedKeys, saveFailed };
 }

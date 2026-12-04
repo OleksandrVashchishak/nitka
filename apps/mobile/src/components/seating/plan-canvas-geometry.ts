@@ -1,5 +1,8 @@
 // Геометрія полотна плану: «вписати» план у область (mobileFit вебу), межі зсуву при зумі,
-// перенос і обрізання імен (у Skia немає CSS ellipsis / line-clamp).
+// центри місць і пошук місця / стола під пальцем, перенос і обрізання імен
+// (у Skia немає CSS ellipsis / line-clamp).
+import { tableBodyDims } from "@/lib/seat-layout";
+import { isRoundTable, seatOffset, type PlanTable } from "@/lib/seating-plan";
 
 export type Size = { width: number; height: number };
 export type Fit = { scale: number; x: number; y: number };
@@ -33,6 +36,112 @@ export function clampPan(pan: number, fitOffset: number, contentScreen: number, 
   const min = area - contentScreen - fitOffset;
   const max = -fitOffset;
   return Math.min(max, Math.max(min, pan));
+}
+
+export type Point = { x: number; y: number };
+
+/** Центр місця на плані з урахуванням повороту стола. */
+export function seatCentre(table: PlanTable, index: number): Point {
+  const { w, h } = tableBodyDims(table.kind, table.shape, table.seats.length);
+  const off = seatOffset(table, index);
+  const dx = off.x - w / 2;
+  const dy = off.y - h / 2;
+  const rad = ((table.rotation ?? 0) * Math.PI) / 180;
+  const cx = table.x + w / 2;
+  const cy = table.y + h / 2;
+  return { x: cx + dx * Math.cos(rad) - dy * Math.sin(rad), y: cy + dx * Math.sin(rad) + dy * Math.cos(rad) };
+}
+
+/**
+ * Ціль під пальцем: місце (центр) або стіл (центр, половини розмірів, поворот).
+ * Плоский обʼєкт — його читає воркл жесту на UI-потоці.
+ */
+export type HitTarget = {
+  kind: "seat" | "table";
+  tableId: string;
+  /** Для місця — id місця, для стола — "" */
+  seatId: string;
+  guestKey: string | null;
+  x: number;
+  y: number;
+  halfW: number;
+  halfH: number;
+  rotation: number;
+  round: boolean;
+};
+
+export function buildHitTargets(tables: PlanTable[]): HitTarget[] {
+  const out: HitTarget[] = [];
+  for (const table of tables) {
+    const { w, h } = tableBodyDims(table.kind, table.shape, table.seats.length);
+    table.seats.forEach((seat, index) => {
+      const at = seatCentre(table, index);
+      out.push({
+        kind: "seat",
+        tableId: table.id,
+        seatId: seat.id,
+        guestKey: seat.guestKey,
+        x: at.x,
+        y: at.y,
+        halfW: 0,
+        halfH: 0,
+        rotation: 0,
+        round: true,
+      });
+    });
+    out.push({
+      kind: "table",
+      tableId: table.id,
+      seatId: "",
+      guestKey: null,
+      x: table.x + w / 2,
+      y: table.y + h / 2,
+      halfW: w / 2,
+      halfH: h / 2,
+      rotation: table.rotation ?? 0,
+      round: isRoundTable(table),
+    });
+  }
+  return out;
+}
+
+/**
+ * Що під точкою плану: найближче місце в радіусі `seatRadius`, інакше стіл,
+ * у межах якого точка (Т- і П-форми — по габаритах). -1 — нічого.
+ */
+export function hitTest(targets: HitTarget[], x: number, y: number, seatRadius: number): number {
+  "worklet";
+  let best = -1;
+  let bestDist = seatRadius;
+  for (let i = 0; i < targets.length; i += 1) {
+    const t = targets[i];
+    if (t.kind !== "seat") continue;
+    const d = Math.hypot(t.x - x, t.y - y);
+    if (d <= bestDist) {
+      best = i;
+      bestDist = d;
+    }
+  }
+  if (best >= 0) return best;
+  for (let i = targets.length - 1; i >= 0; i -= 1) {
+    const t = targets[i];
+    if (t.kind !== "table") continue;
+    const rad = (-t.rotation * Math.PI) / 180;
+    const dx = x - t.x;
+    const dy = y - t.y;
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+    const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    const inside = t.round ? Math.hypot(lx, ly) <= t.halfW : Math.abs(lx) <= t.halfW && Math.abs(ly) <= t.halfH;
+    if (inside) return i;
+  }
+  return -1;
+}
+
+/** Точка екрана → точка плану (вписаний вигляд + зум k + зсув). */
+export function screenToPlan(sx: number, sy: number, fit: Fit, k: number, panX: number, panY: number): Point {
+  "worklet";
+  const s = fit.scale * k;
+  return { x: (sx - fit.x - panX) / s, y: (sy - fit.y - panY) / s };
 }
 
 const ELLIPSIS = "…";

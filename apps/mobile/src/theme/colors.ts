@@ -166,6 +166,11 @@ export const cabinet = {
   seatPlanSeated: "#3ea635", // SeatedStatusIcon у списку гостей
   seatPlanPending: "#edaf44", // PendingStatusIcon у списку гостей
   seatPlanPanelShadow: "rgba(0, 0, 0, 0.05)", // .seat-plan-map-groups: тінь панелі груп
+  seatPlanDrop: "#0088ff", // .is-drop-target: рамка місця / стола під гостем
+  seatPlanDropFill: "#eef6ff", // .seat-plan-seat.is-drop-target: фон місця
+  seatPlanDropGlow: "rgba(0, 136, 255, 0.22)", // .is-drop-target: ореол порожнього місця
+  seatPlanDropGlowTaken: "rgba(0, 136, 255, 0.35)", // .is-drop-target:not(.is-empty)
+  seatPlanEmptyDragging: "#90caf9", // .is-guest-dragging: рамка порожніх місць
   // Редактор сайту (styles/website/editor)
   editorLine: "#eaeaea", // .we-blocks__block
   editorInset: "#f9fafb", // .we-blocks__body
