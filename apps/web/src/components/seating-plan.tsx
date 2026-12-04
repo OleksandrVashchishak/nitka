@@ -54,7 +54,7 @@ import {
   seatNewGuests,
   seatPosition,
   sideNameRoom,
-  tableBodySize,
+  planPrintBounds,
   tableListShape,
   type PlanFlatGuest,
   type PlanSeatFilter,
@@ -442,28 +442,7 @@ export function SeatingPlan({
       toast.info("Спочатку додай столи на план");
       return;
     }
-    const margin = 80;
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (const table of tables) {
-      const { w, h } = tableBodySize(table);
-      const rot = Math.abs(table.rotation ?? 0) % 180;
-      const rad = (rot * Math.PI) / 180;
-      const bw = Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad));
-      const bh = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
-      const cx = table.x + w / 2;
-      const cy = table.y + h / 2;
-      minX = Math.min(minX, cx - bw / 2);
-      minY = Math.min(minY, cy - bh / 2);
-      maxX = Math.max(maxX, cx + bw / 2);
-      maxY = Math.max(maxY, cy + bh / 2);
-    }
-    const width = Math.ceil(maxX - minX + margin * 2);
-    const height = Math.ceil(maxY - minY + margin * 2);
-    const dx = Math.round(margin - minX);
-    const dy = Math.round(margin - minY);
+    const { width, height, dx, dy } = planPrintBounds(tables);
 
     const style = document.createElement("style");
     style.textContent = `@media print {

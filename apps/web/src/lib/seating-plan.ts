@@ -90,6 +90,42 @@ export function tableBodySize(table: PlanTable): { w: number; h: number } {
   return { w, h };
 }
 
+/** Поле довкола столів у «Зберегти PDF». */
+export const PLAN_PRINT_MARGIN = 80;
+
+/**
+ * Рамка друку плану («Зберегти PDF»): столи з урахуванням повороту + поле.
+ * dx/dy — зсув, на який треба посунути полотно, щоб рамка почалась з (0, 0).
+ */
+export function planPrintBounds(
+  tables: PlanTable[],
+  margin = PLAN_PRINT_MARGIN,
+): { width: number; height: number; dx: number; dy: number } {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const table of tables) {
+    const { w, h } = tableBodySize(table);
+    const rot = Math.abs(table.rotation ?? 0) % 180;
+    const rad = (rot * Math.PI) / 180;
+    const bw = Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad));
+    const bh = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
+    const cx = table.x + w / 2;
+    const cy = table.y + h / 2;
+    minX = Math.min(minX, cx - bw / 2);
+    minY = Math.min(minY, cy - bh / 2);
+    maxX = Math.max(maxX, cx + bw / 2);
+    maxY = Math.max(maxY, cy + bh / 2);
+  }
+  return {
+    width: Math.ceil(maxX - minX + margin * 2),
+    height: Math.ceil(maxY - minY + margin * 2),
+    dx: Math.round(margin - minX),
+    dy: Math.round(margin - minY),
+  };
+}
+
 /** Content box the canvas must cover (tables + seat bleed + pad). */
 export function canvasContentSize(tables: PlanTable[]): { width: number; height: number } {
   let maxRight = 0;

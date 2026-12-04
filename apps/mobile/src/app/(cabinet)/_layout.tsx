@@ -25,6 +25,8 @@ export default function CabinetLayout() {
       <Stack.Screen name="seating-wizard" />
       {/* «Редагувати групи» (2.15d): у вебі — модалка на весь екран */}
       <Stack.Screen name="seating-groups" />
+      {/* «Дизайн іменних карток» (2.15e): у вебі — оверлей на весь екран */}
+      <Stack.Screen name="seating-name-cards" />
     </Stack>
   );
 }

@@ -202,6 +202,18 @@ export const typography = {
   seatPlanAutosave: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
   /** «Додати стіл» (.seat-plan-btn на мобілці: 13/600) */
   seatPlanButton: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
+  /** «Скоро буде!» у меню «Дизайн для друку» (.seat-plan-print-dropdown__badge: 11/600, 1.2) */
+  /** «Оберіть дизайн» іменних карток (.name-cards-editor__title на мобілці: 24/700, 1.2) */
+  nameCardsTitle: { fontFamily: families.sansBold, fontSize: 24, lineHeight: 29 },
+  /** Підводка (.name-cards-editor__lead: 14/500, 1.4) */
+  nameCardsLead: { fontFamily: families.sansMedium, fontSize: 14, lineHeight: 20 },
+  /** Назва дизайну (.name-cards-editor__card-name на мобілці: 18, akzidenz 700 italic, 1) */
+  nameCardsName: { fontFamily: families.akzidenzBoldItalic, fontSize: 18, lineHeight: 20 },
+  /** «Обраний» (.name-cards-editor__badge на мобілці: 11/700, uppercase) */
+  nameCardsBadge: { fontFamily: families.sansBold, fontSize: 11, lineHeight: 13 },
+  /** «Подивитись» (.name-cards-editor__view: 14, akzidenz 700 italic) */
+  nameCardsView: { fontFamily: families.akzidenzBoldItalic, fontSize: 14, lineHeight: 17 },
+  seatPlanBadge: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 13 },
   /** Назва столу в прев’ю (.seat-table-modal-body-label: 12/700) */
   seatTableLabel: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 15 },
   /** Зайнято/місць у прев’ю (.seat-table-modal-body-count: 11/500) */

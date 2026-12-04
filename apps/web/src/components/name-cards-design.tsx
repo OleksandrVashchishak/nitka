@@ -16,6 +16,7 @@ import {
   isNameCardDesignReady,
   type NameCardDesignId,
 } from "@/lib/name-cards";
+import { splitName } from "@/lib/name-cards-html";
 import { toast } from "@/lib/toast";
 import "@/styles/seating/name-cards.scss";
 
@@ -64,12 +65,6 @@ function SparkIcon({ className }: { className: string }) {
       />
     </svg>
   );
-}
-
-/** «Марія Левченко» → ["Марія", "Левченко"]; one word → [word, ""]. */
-function splitName(name: string): [string, string] {
-  const parts = name.trim().split(/\s+/);
-  return [parts[0] ?? "", parts.slice(1).join(" ")];
 }
 
 /** Front face of one tent card (bottom half). */
@@ -157,7 +152,7 @@ function NameCardFace({
   return <span className={`${prefix}name`}>{name.toUpperCase()}</span>;
 }
 
-function NameCardSheet({
+export function NameCardSheet({
   names,
   designId,
   dates,
@@ -202,7 +197,7 @@ function NameCardSheet({
   );
 }
 
-function NameCardThumb({
+export function NameCardThumb({
   name,
   designId,
   dates,

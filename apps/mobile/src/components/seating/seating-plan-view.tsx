@@ -2,7 +2,8 @@
 // «Не збережено» при помилці авто-збереження, три таби — карта, список гостей, столи.
 // На карті гостей і столи перетягують, тап по порожньому місцю — «Посадити», по гостеві —
 // шторка гостя, по столу — картка столу. «Додати стіл», «Редагувати групи», повний стіл.
-// PDF і «Дизайн» (шапка вебу) — крок 2.15e.
+// На табах гостей і столів у шапці — «PDF» (план з іменами в PDF) і «Дизайн ▾» (шторка:
+// «Дизайн посадкової карти» — скоро, «Дизайн іменних карток» — екран seating-name-cards).
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -46,10 +47,12 @@ import { FullTableSheet, type FullTableView } from "./full-table-sheet";
 import { GuestActionsSheet, type GuestSheetKind } from "./guest-actions-sheet";
 import { PlanGuestsTab } from "./plan-guests-tab";
 import { PlanMapTab, type GroupChip } from "./plan-map-tab";
+import { PlanPrintButtons } from "./plan-print-buttons";
 import { PlanTablesTab } from "./plan-tables-tab";
 import { SeatConflictSheet } from "./seat-conflict-sheet";
 import { SeatPickSheet } from "./seat-pick-sheet";
-import type { GuestDropTarget } from "./seating-plan-canvas";
+import { usePlanFonts, type GuestDropTarget } from "./seating-plan-canvas";
+import { sharePlanPdf } from "./seating-print";
 import { PLAN_TABS, activeFilterChips, sideLabels, type PlanTab } from "./seating-plan-view-state";
 import { TableSheet } from "./table-sheet";
 import { useSeatPlacement } from "./use-seat-placement";
@@ -89,6 +92,9 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
   const [tableSheetId, setTableSheetId] = useState<string | null>(null);
   /** «Додати стіл»: меню видів і форма для обраного виду. */
   const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [designMenuOpen, setDesignMenuOpen] = useState(false);
+  const [savingPdf, setSavingPdf] = useState(false);
+  const planFonts = usePlanFonts();
   const [addKind, setAddKind] = useState<SeatTableKind | null>(null);
   /** Шторка гостя: з місця на карті або зі списку. */
   const [guestSheet, setGuestSheet] = useState<{ kind: GuestSheetKind; key: string } | null>(null);
@@ -211,6 +217,25 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
     });
   }
 
+  // «Зберегти PDF» (printCanvas вебу): план з іменами, обрізаний по столах.
+  async function savePdf() {
+    if (tables.length === 0) {
+      toast.info("Спочатку додай столи на план");
+      return;
+    }
+    if (!planFonts || savingPdf) return;
+    haptics.selection();
+    setSavingPdf(true);
+    try {
+      await sharePlanPdf({ tables, guestMap, colorOf, chairKidsOf }, planFonts);
+    } catch (error) {
+      haptics.error();
+      toast.error(error instanceof Error ? error.message : "Не вдалося зберегти PDF");
+    } finally {
+      setSavingPdf(false);
+    }
+  }
+
   let content;
   if (tab === "map") {
     content = (
@@ -274,7 +299,16 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
       <View style={styles.header}>
         <BackTitle
           title={tab === "map" ? "План розсадки" : "Розсадка"}
-          end={saveFailed ? <SaveFailed /> : null}
+          end={
+            saveFailed || tab !== "map" ? (
+              <View style={styles.headerEnd}>
+                {saveFailed ? <SaveFailed /> : null}
+                {tab !== "map" ? (
+                  <PlanPrintButtons saving={savingPdf} onPdf={savePdf} onDesign={() => setDesignMenuOpen(true)} />
+                ) : null}
+              </View>
+            ) : null
+          }
         />
       </View>
       <View style={styles.tabs} accessibilityRole="tablist">
@@ -380,6 +414,16 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         testID="seat-add-kind"
         items={TABLE_KIND_OPTIONS.map(([kind, label]) => ({ key: kind, label, onPress: () => setAddKind(kind) }))}
       />
+      <ActionSheet
+        open={designMenuOpen}
+        onClose={() => setDesignMenuOpen(false)}
+        title="Дизайн для друку"
+        testID="seat-design"
+        items={[
+          { key: "chart", label: "Дизайн посадкової карти", badge: "Скоро буде!", disabled: true, onPress: () => undefined },
+          { key: "name-cards", label: "Дизайн іменних карток", onPress: () => router.push("/seating-name-cards") },
+        ]}
+      />
       <AddTableSheet
         kind={addKind}
         onClose={() => setAddKind(null)}
@@ -437,6 +481,11 @@ function SaveFailed() {
 }
 
 const styles = StyleSheet.create({
+  headerEnd: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
   root: {
     flex: 1,
   },

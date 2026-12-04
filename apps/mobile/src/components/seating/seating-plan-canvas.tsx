@@ -105,7 +105,8 @@ const MODE_PAN = 1;
 const MODE_GUEST = 2;
 const MODE_TABLE = 3;
 
-type Fonts = { name: SkFont; initials: SkFont; label: SkFont; count: SkFont; chair: SkFont };
+export type PlanFonts = { name: SkFont; initials: SkFont; label: SkFont; count: SkFont; chair: SkFont };
+type Fonts = PlanFonts;
 
 /** Куди кинули гостя: місце або стіл (тоді — на перше вільне місце). */
 export type GuestDropTarget = { kind: "seat" | "table"; tableId: string; seatId: string };
@@ -139,7 +140,7 @@ export function SeatingPlanCanvas({
   onGuestDrop,
   onTableMove,
 }: PlanCanvasProps) {
-  const fonts = useFonts();
+  const fonts = usePlanFonts();
   const [area, setArea] = useState<Size>({ width: 0, height: 0 });
   const liveContent = useMemo(() => canvasContentSize(tables), [tables]);
   // Поки тягнуть стіл, розмір плану не міняємо — інакше вигляд «їде» під пальцем.
@@ -387,7 +388,8 @@ export function SeatingPlanCanvas({
   );
 }
 
-function useFonts(): Fonts | null {
+/** Шрифти плану (Montserrat, як .seat-plan-* вебу); null — ще вантажаться. */
+export function usePlanFonts(): Fonts | null {
   const name = useFont(Montserrat_500Medium, 9);
   const initials = useFont(Montserrat_700Bold, 9);
   const label = useFont(Montserrat_600SemiBold, 12);
@@ -397,6 +399,31 @@ function useFonts(): Fonts | null {
     () => (name && initials && label && count && chair ? { name, initials, label, count, chair } : null),
     [name, initials, label, count, chair],
   );
+}
+
+/** Найбільша сторона картинки для PDF: більше — Skia може не дати поверхню. */
+const PRINT_MAX_SIDE = 4096;
+const PRINT_SCALE = 3;
+
+/**
+ * «Зберегти PDF»: план з іменами в PNG (base64) — рамка по столах (planPrintBounds вебу).
+ * Повертає null, якщо Skia не дала поверхню.
+ */
+export function renderPlanPng(
+  input: Pick<PlanCanvasProps, "tables" | "guestMap" | "colorOf" | "chairKidsOf">,
+  fonts: PlanFonts,
+  bounds: { width: number; height: number; dx: number; dy: number },
+): string | null {
+  const scale = Math.min(PRINT_SCALE, PRINT_MAX_SIDE / Math.max(bounds.width, bounds.height));
+  const surface = Skia.Surface.MakeOffscreen(Math.round(bounds.width * scale), Math.round(bounds.height * scale));
+  if (!surface) return null;
+  const canvas = surface.getCanvas();
+  canvas.clear(Skia.Color(cabinet.surface));
+  canvas.scale(scale, scale);
+  canvas.translate(bounds.dx, bounds.dy);
+  drawPlan(canvas, { ...input, showNames: true, draggingKey: null }, fonts);
+  surface.flush();
+  return surface.makeImageSnapshot().encodeToBase64();
 }
 
 // ───────── Малювання

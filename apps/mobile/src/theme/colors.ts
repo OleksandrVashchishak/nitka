@@ -176,6 +176,11 @@ export const cabinet = {
   seatPlanSeatDash: "#bdbdbd", // .seat-table-modal-seat.is-empty: пунктир порожнього крісла
   seatPlanActionLine: "#ebebeb", // .seat-table-modal-col button: роздільник дій
   seatPlanPopLine: "#e9e9e9", // .seat-pop-head / .seat-pop-actions: роздільники шторки гостя
+  nameCardsBack: "#f4f4f5", // .name-cards-editor__back
+  nameCardsLead: "#71717a", // .name-cards-editor__lead на мобілці
+  nameCardsCard: "#fafafa", // .name-cards-editor__card на мобілці
+  nameCardsCardLine: "#eaeaea", // .name-cards-editor__card: рамка
+  nameCardsName: "#18181b", // .name-cards-editor__card-name, __view
   // Редактор сайту (styles/website/editor)
   editorLine: "#eaeaea", // .we-blocks__block
   editorInset: "#f9fafb", // .we-blocks__body

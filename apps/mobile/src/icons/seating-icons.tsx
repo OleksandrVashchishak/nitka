@@ -227,3 +227,21 @@ export function PlanChevronRightIcon() {
     </Svg>
   );
 }
+
+/** «Назад» редактора іменних карток (BackIcon у name-cards-design.tsx: стрілка 18×18). */
+export function NameCardsBackIcon() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 18 18" fill="none">
+      <Path d="M14 9H4m0 0 4.5-4.5M4 9l4.5 4.5" stroke={cabinet.text} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** Шеврон «Подивитись» (ViewChevronIcon у name-cards-design.tsx). */
+export function NameCardsViewChevronIcon() {
+  return (
+    <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
+      <Path d="M5 3.5 9 7l-4 3.5" stroke={cabinet.seatPlanChevron} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

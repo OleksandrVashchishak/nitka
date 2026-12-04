@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { CheckIcon } from "@/icons/list-icons";
-import { cabinet, spacing } from "@/theme";
+import { brand, cabinet, radii, spacing } from "@/theme";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 
@@ -17,6 +17,8 @@ export type ActionSheetItem =
       danger?: boolean;
       active?: boolean;
       disabled?: boolean;
+      /** Плашка справа («Скоро буде!» у меню «Дизайн для друку»). */
+      badge?: string;
       onPress: () => void;
     }
   | { kind: "divider"; key: string }
@@ -67,6 +69,13 @@ export function ActionSheet({ open, onClose, title, items, testID }: ActionSheet
             <Text variant="bodyMedium" color={item.danger ? cabinet.danger : cabinet.text} style={styles.itemText}>
               {item.label}
             </Text>
+            {item.badge ? (
+              <View style={styles.badge}>
+                <Text variant="seatPlanBadge" color={brand.wine}>
+                  {item.badge}
+                </Text>
+              </View>
+            ) : null}
             {item.active ? <CheckIcon size={16} /> : null}
           </Pressable>
         );
@@ -108,6 +117,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   pressed: {
+    backgroundColor: cabinet.surfaceMuted,
+  },
+  // .seat-plan-print-dropdown__badge: 4px 10px, пігулка; у шторці — на світлому фоні.
+  badge: {
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.ml,
+    borderRadius: radii.pill,
     backgroundColor: cabinet.surfaceMuted,
   },
   disabled: {
