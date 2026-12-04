@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { BackIcon } from "@/icons/cabinet-icons";
-import { radii, spacing } from "@/theme";
+import { fontScale, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
 const BACK_SIZE = 40; // .cabinet-back-button
@@ -22,7 +22,14 @@ type PageHeaderProps = {
 export function PageHeader({ title, actions, compact }: PageHeaderProps) {
   return (
     <View style={styles.row}>
-      <Text variant={compact ? "heading" : "title"}accessibilityRole="header" style={styles.flex} numberOfLines={1}>
+      <Text
+        variant={compact ? "heading" : "title"}
+        accessibilityRole="header"
+        style={styles.flex}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={fontScale.headerMin}
+      >
         {title}
       </Text>
       {actions ? <View style={styles.actions}>{actions}</View> : null}
@@ -47,7 +54,14 @@ export function BackTitle({ title, end }: BackTitleProps) {
       >
         <BackIcon />
       </Pressable>
-      <Text variant="heading" accessibilityRole="header" style={styles.flex} numberOfLines={1}>
+      <Text
+        variant="heading"
+        accessibilityRole="header"
+        style={styles.flex}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={fontScale.headerMin}
+      >
         {title}
       </Text>
       {end}

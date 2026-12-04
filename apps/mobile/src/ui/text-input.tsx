@@ -10,7 +10,7 @@ import {
   type TextInputProps as RNTextInputProps,
 } from "react-native";
 
-import { cabinet, families, radii, spacing } from "@/theme";
+import { cabinet, families, fontScale, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
 export type TextInputSize = "xs" | "s" | "m" | "l" | "xl";
@@ -51,6 +51,7 @@ export const TextInput = forwardRef<TextInputInstance, TextInputProps>(function 
       {label ? <Text variant="label">{label}</Text> : null}
       <View>
         <RNTextInput
+          maxFontSizeMultiplier={fontScale.input}
           ref={ref}
           {...rest}
           editable={editable}

@@ -20,11 +20,10 @@ export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   loadingText?: string;
   /** Іконка перед текстом (напр. логотип Google) */
   icon?: ReactNode;
-  /** Довгий напис в один рядок: трохи зменшується, а не переноситься (у вебі на мобілці — менший кегль) */
-  fitText?: boolean;
   children: string;
 };
 
+/** Висота кнопки фіксована, тож напис завжди в один рядок: довгий (чи великий системний шрифт) трохи стискається. */
 const FIT_MIN_SCALE = 0.8;
 
 const SIZES: Record<ButtonSize, { height: number; paddingHorizontal: number; text: TypographyVariant }> = {
@@ -55,7 +54,6 @@ export function Button({
   loading = false,
   loadingText,
   icon,
-  fitText,
   disabled,
   children,
   onPressIn,
@@ -101,10 +99,10 @@ export function Button({
         <Text
           variant={sizeStyle.text}
           color={toneStyle.color}
-          numberOfLines={fitText ? 1 : undefined}
-          adjustsFontSizeToFit={fitText}
-          minimumFontScale={fitText ? FIT_MIN_SCALE : undefined}
-          style={fitText ? styles.fitText : undefined}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={FIT_MIN_SCALE}
+          style={styles.label}
         >
           {loading && loadingText ? loadingText : children}
         </Text>
@@ -132,7 +130,7 @@ const styles = StyleSheet.create({
   disabled: {
     opacity: 0.5,
   },
-  fitText: {
+  label: {
     flexShrink: 1,
   },
 });

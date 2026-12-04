@@ -2,4 +2,4 @@
 export { brand, cabinet, colors } from "./colors";
 export { radii } from "./radii";
 export { spacing } from "./spacing";
-export { families, typography, type TypographyVariant } from "./typography";
+export { families, fontScale, maxFontScaleOf, typography, type TypographyVariant } from "./typography";

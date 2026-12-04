@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { MoreIcon } from "@/icons/list-icons";
 import { TrashIcon } from "@/icons/row-icons";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 
@@ -22,7 +22,7 @@ type FilledRow = Extract<VendorListRow, { kind: "vendor" }>;
 export function VendorTypeRow({ row, onAdd, onRemove }: { row: EmptyRow; onAdd: () => void; onRemove: () => void }) {
   return (
     <View style={[styles.card, styles.emptyCard]}>
-      <Text variant="subheading" style={styles.flex}>
+      <Text variant="subheading" style={styles.flex} maxFontSizeMultiplier={fontScale.display}>
         {row.title}
       </Text>
       <View style={styles.add}>
@@ -48,7 +48,7 @@ export function VendorCard({ row, onMenu }: { row: FilledRow; onMenu: () => void
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text variant="subheading" style={styles.flex}>
+        <Text variant="subheading" style={styles.flex} maxFontSizeMultiplier={fontScale.display}>
           {row.title}
         </Text>
         <View style={[styles.badge, row.booked && styles.badgeBooked]}>

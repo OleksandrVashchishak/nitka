@@ -36,7 +36,7 @@ import { EditIcon, TrashIcon } from "@/icons/row-icons";
 import { getVendorPipeline, type ExternalVendor } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
 import { duration, easing, stagger } from "@/theme/motion";
 import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
@@ -279,7 +279,8 @@ function Stat({ value, label, testID }: { value: number; label: string; testID: 
       <Text variant="vendorStat" testID={testID}>
         {String(value)}
       </Text>
-      <Text variant="segmentS" color={cabinet.black}>
+      {/* Три картки в ряд: довше слово з великим шрифтом рвалося б посередині */}
+      <Text variant="segmentS" color={cabinet.black} maxFontSizeMultiplier={fontScale.fixed}>
         {label}
       </Text>
     </View>

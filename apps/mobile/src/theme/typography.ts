@@ -6,6 +6,24 @@
 // Поки на його місці Montserrat того ж накреслення; підміна — тільки в `families`.
 import type { TextStyle } from "react-native";
 
+/**
+ * Межі масштабу системного шрифту (`maxFontSizeMultiplier`). Звичайний текст росте на весь
+ * стандартний діапазон iOS (до xxxL ≈ 1.35) і трохи далі; великі заголовки, поля фіксованої
+ * висоти й «хром» (таб-бар, таби, кнопки в шапці, чипи) — менше, бо інакше обрізаються.
+ */
+export const fontScale = {
+  text: 1.5,
+  /** Варіанти від `displayFrom` px і більші */
+  display: 1.2,
+  displayFrom: 24,
+  input: 1.3,
+  chrome: 1.2,
+  /** Літери в кружечках, бейджі й підписи таб-бару (як у нативному таб-барі iOS) — не ростуть */
+  fixed: 1,
+  /** Заголовок шапки в один рядок поруч з кнопками: стискається до цієї частки, далі — «…» */
+  headerMin: 0.8,
+} as const;
+
 export const families = {
   sansRegular: "Montserrat_400Regular",
   sansMedium: "Montserrat_500Medium",
@@ -231,3 +249,41 @@ export const typography = {
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;
+
+const FIXED: TypographyVariant[] = [
+  "navLabel",
+  "avatar",
+  "notifLetter",
+  "bellBadge",
+  "badge",
+  "siteBadge",
+  "seatPlanInitials",
+  "seatPlanBadge",
+  "nameCardsBadge",
+  // Таби й кнопки шапки розсадки ділять один рядок
+  "seatPlanTab",
+  "seatPlanTabActive",
+  "seatPlanButton",
+];
+const CHROME: TypographyVariant[] = [
+  "chip",
+  "tag",
+  "rowStatus",
+  "segment",
+  "segmentS",
+  "buttonS",
+  "buttonM",
+  "buttonL",
+  "notifButton",
+  "seatPlanChip",
+  "seatPlanControl",
+  "seatTableChip",
+];
+
+/** Межа масштабу системного шрифту для варіанта (`maxFontSizeMultiplier` у `ui/text.tsx`). */
+export function maxFontScaleOf(variant: TypographyVariant) {
+  if (FIXED.includes(variant)) return fontScale.fixed;
+  if (CHROME.includes(variant)) return fontScale.chrome;
+  if (variant === "input") return fontScale.input;
+  return (typography[variant].fontSize ?? 0) >= fontScale.displayFrom ? fontScale.display : fontScale.text;
+}

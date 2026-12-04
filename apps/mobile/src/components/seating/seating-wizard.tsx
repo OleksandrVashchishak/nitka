@@ -264,7 +264,7 @@ export function SeatingWizard({ guests, ownerName, partnerName, saving, onClose,
               Далі
             </Button>
           ) : (
-            <Button tone="ink" size="m" fullWidth testID="seat-wiz-auto" fitText loading={saving} loadingText="Розсаджуємо…" onPress={finish}>
+            <Button tone="ink" size="m" fullWidth testID="seat-wiz-auto" loading={saving} loadingText="Розсаджуємо…" onPress={finish}>
               Розсадити автоматично
             </Button>
           )}

@@ -5,7 +5,7 @@ import { Modal, Pressable, TextInput as RNTextInput, StyleSheet, View } from "re
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CloseIcon, SearchIcon } from "@/icons/list-icons";
-import { cabinet, radii, spacing, typography } from "@/theme";
+import { cabinet, fontScale, radii, spacing, typography } from "@/theme";
 import { Text } from "@/ui/text";
 
 const FIELD_HEIGHT = 36;
@@ -32,6 +32,7 @@ export function SearchScreen({ open, value, onChange, onClose, placeholder, chil
               <SearchIcon />
             </View>
             <RNTextInput
+              maxFontSizeMultiplier={fontScale.input}
               autoFocus
               value={value}
               onChangeText={onChange}

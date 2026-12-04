@@ -44,7 +44,7 @@ import { EditIcon, TrashIcon } from "@/icons/row-icons";
 import { getBudget } from "@/lib/budget-api";
 import { CABINET_CATEGORIES } from "@/lib/cabinet-categories";
 import { normalizeSearchText } from "@/lib/list-search";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
 import { duration, easing, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
@@ -350,7 +350,8 @@ function Stat({ value, label, testID }: { value: string; label: string; testID: 
       <Text variant="budgetStat" numberOfLines={1} adjustsFontSizeToFit testID={testID}>
         {value}
       </Text>
-      <Text variant="segmentS" color={cabinet.black}>
+      {/* Три картки в ряд: довше слово з великим шрифтом рвалося б посередині */}
+      <Text variant="segmentS" color={cabinet.black} maxFontSizeMultiplier={fontScale.fixed}>
         {label}
       </Text>
     </View>

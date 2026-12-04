@@ -10,7 +10,7 @@ import {
   type TextInputProps as RNTextInputProps,
 } from "react-native";
 
-import { cabinet, families, radii, spacing } from "@/theme";
+import { cabinet, families, fontScale, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
 export type TextareaProps = Omit<RNTextInputProps, "style" | "multiline"> & {
@@ -33,6 +33,7 @@ export const Textarea = forwardRef<TextInputInstance, TextareaProps>(function Te
     <View style={styles.root}>
       {label ? <Text variant="label">{label}</Text> : null}
       <RNTextInput
+        maxFontSizeMultiplier={fontScale.input}
         ref={ref}
         {...rest}
         multiline

@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   card: {
-    height: CARD_HEIGHT,
+    minHeight: CARD_HEIGHT,
     padding: spacing.xl,
     borderRadius: radii.lg,
     backgroundColor: cabinet.postCard,

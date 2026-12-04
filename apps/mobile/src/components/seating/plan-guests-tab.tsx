@@ -21,7 +21,7 @@ import {
   type PlanSideFilter,
   type PlanTable,
 } from "@/lib/seating-plan";
-import { brand, cabinet, families, radii, spacing, typography } from "@/theme";
+import { brand, cabinet, families, fontScale, radii, spacing, typography } from "@/theme";
 import { Text } from "@/ui/text";
 
 import type { FilterChip } from "./seating-plan-view-state";
@@ -160,6 +160,7 @@ export function Toolbar({
         <View style={styles.search}>
           <SearchIcon />
           <TextInput
+            maxFontSizeMultiplier={fontScale.input}
             value={query}
             onChangeText={onQueryChange}
             placeholder="Пошук гостей"
