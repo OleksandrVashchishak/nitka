@@ -1,7 +1,7 @@
 // Крок «Дизайн»: чотири теми й заявка на власний дизайн (website-editor-design-tab / -custom-design).
 import { Image } from "expo-image";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { CUSTOM_DESIGN, DESIGNS } from "@/components/website/editor";
 import { useAuthStore } from "@/lib/auth-store";
@@ -15,6 +15,7 @@ import { Button } from "@/ui/button";
 import { PhoneInput } from "@/ui/phone-input";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { Pressable } from "@/ui/pressable";
 
 const THUMB_RATIO = 361 / 177;
 const FEATURES = ["Дизайн з нуля, без шаблонів", "Про вашу історію та стиль", "Особистий дизайнер на зв’язку"];
@@ -38,7 +39,7 @@ export function DesignTab({ templateId, custom, slug, onSelect, onCustom }: Prop
         const isCustom = option.id === CUSTOM_DESIGN.id;
         const active = isCustom ? custom : !custom && option.id === templateId;
         return (
-          <Pressable
+          <Pressable feedback="scale"
             key={option.id}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}

@@ -2,7 +2,7 @@
 // чипи активних фільтрів, список гостей з аватаркою місця (колір групи + ініціали або пунктир),
 // дитиною, статусом RSVP і стороною. Тап по рядку або ⋮ — шторка дій з гостем.
 import { memo, useMemo, useState } from "react";
-import { FlatList, Pressable, RefreshControl, StyleSheet, TextInput, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, TextInput, View } from "react-native";
 
 import { FilterGroup, FiltersSheet } from "@/components/cabinet/list-controls";
 import { ResponsibleAvatar, ResponsibleAvatarDuo } from "@/components/cabinet/responsible-avatar";
@@ -23,6 +23,7 @@ import {
 } from "@/lib/seating-plan";
 import { brand, cabinet, families, fontScale, radii, spacing, typography } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import type { FilterChip } from "./seating-plan-view-state";
 

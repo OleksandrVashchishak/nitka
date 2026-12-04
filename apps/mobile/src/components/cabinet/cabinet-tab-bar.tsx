@@ -1,7 +1,7 @@
 // Нижнє меню кабінету (cabinet-bottom-nav.tsx): чотири таби + «Ще», що відкриває шторку.
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CABINET_TABS } from "@/components/cabinet/cabinet-nav";
@@ -9,6 +9,7 @@ import { MoreSheet } from "@/components/cabinet/more-sheet";
 import { CabinetNavIcon, type CabinetNavIconName } from "@/icons/cabinet-nav-icon";
 import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const BAR_MIN_HEIGHT = 64;
 const ICON_SIZE = 24;

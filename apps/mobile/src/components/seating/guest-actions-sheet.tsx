@@ -2,7 +2,7 @@
 // і шторка гостя зі списку (GuestListPopover, variant="sheet"); в апці обидва — шторка.
 // Шапка: ім’я, група (для дитини — де сидить) і стіл; внизу — статус відповіді.
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { CloseIcon } from "@/icons/list-icons";
 import { SeatClockIcon, SeatRsvpYesIcon } from "@/icons/seating-icons";
@@ -13,6 +13,7 @@ import { uaNameGenitive, uaNameInstrumental } from "@/lib/ua-name-case";
 import { cabinet, spacing } from "@/theme";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const HIT_SLOP = 12;
 const ACTION_PADDING_V = 14;
@@ -89,7 +90,7 @@ export function GuestActionsSheet({ kind, info, onClose, onFree, onSwap, onSetRs
           {items.length > 0 ? (
             <View style={styles.actions}>
               {items.map((item) => (
-                <Pressable
+                <Pressable feedback="none"
                   key={item.key}
                   accessibilityRole="button"
                   testID={`seat-guest-${item.key}`}

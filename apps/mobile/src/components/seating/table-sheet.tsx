@@ -3,7 +3,7 @@
 // внизу одна кнопка «Зберегти». Правки — у чернетці, на план ідуть по «Зберегти».
 // Тап по кріслу в прев’ю — «Посадити» поверх картки; посадку чернетка підхоплює.
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { CloseIcon } from "@/icons/list-icons";
 import { TrashIcon } from "@/icons/row-icons";
@@ -26,6 +26,7 @@ import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { TablePreview, type PreviewGuest } from "./table-preview";
 
@@ -147,7 +148,7 @@ type ActionProps = { children: string; danger?: boolean; testID: string; onPress
 
 function Action({ children, danger, testID, onPress }: ActionProps) {
   return (
-    <Pressable
+    <Pressable feedback="none"
       accessibilityRole="button"
       testID={testID}
       style={({ pressed }) => [styles.action, pressed && styles.pressed]}

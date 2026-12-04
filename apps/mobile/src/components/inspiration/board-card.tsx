@@ -1,12 +1,13 @@
 // Картка дошки в сітці: колаж із 4 фото (пропорції мобільного вебу) або «Завантажити фото».
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { MoreIcon } from "@/icons/list-icons";
 import { imageUrl } from "@/lib/image-url";
 import { imageCountLabel, type InspirationBoard } from "@/lib/inspiration-boards";
 import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 // .cabinet-inspiration-tile (≤767px): ліва колонка — фото 0 і 2, права — 1 і 3.
 const COLUMNS = [
@@ -35,13 +36,13 @@ export function BoardCard({ board, onOpen, onUpload, onMenu }: BoardCardProps) {
   return (
     <View style={styles.card}>
       {empty ? (
-        <Pressable accessibilityRole="button" testID={`board-upload-${board.id}`} style={styles.upload} onPress={onUpload}>
+        <Pressable feedback="scale" accessibilityRole="button" testID={`board-upload-${board.id}`} style={styles.upload} onPress={onUpload}>
           <Text variant="captionMedium" color={cabinet.inspirationPlaceholder}>
             Завантажити фото
           </Text>
         </Pressable>
       ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel={board.title} onPress={onOpen} style={styles.collage}>
+        <Pressable feedback="scale" accessibilityRole="button" accessibilityLabel={board.title} onPress={onOpen} style={styles.collage}>
           {COLUMNS.map((column) => (
             <View key={column[0].index} style={styles.column}>
               {column.map(({ index, aspect }) => {

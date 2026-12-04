@@ -5,7 +5,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
-import { Pressable, Share, StyleSheet, View } from "react-native";
+import { Share, StyleSheet, View } from "react-native";
 
 import { getBudget } from "@/lib/budget-api";
 import { createPartnerInvite, getDashboardInsights, getVendorPipeline, type Wedding } from "@/lib/dashboard-api";
@@ -16,6 +16,7 @@ import { uaNameInstrumental } from "@/lib/ua-name-case";
 import { DayPlanEmptyIcon } from "@/icons/overview-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { CardLink } from "./card-link";
 import { InspirationCarousel } from "./inspiration-carousel";
@@ -253,7 +254,7 @@ type StatProps = { value: string; label: string; href: Href; width: number; test
 /** Число без картки: по три в ряд по центру (.cabinet-stats .cabinet-stat:not(.is-cta)). */
 function Stat({ value, label, href, width, testID }: StatProps) {
   return (
-    <Pressable
+    <Pressable feedback="scale"
       accessibilityRole="link"
       accessibilityLabel={`${label}: ${value}`}
       testID={testID}

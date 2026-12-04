@@ -7,7 +7,7 @@
 import { Image } from "expo-image";
 import { useFocusEffect } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
-import { BackHandler, Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
+import { BackHandler, StyleSheet, View, type TextInputInstance } from "react-native";
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -46,6 +46,7 @@ import { DateInput } from "@/ui/date-input";
 import { RadioGroup, RadioOption } from "@/ui/radio";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { Pressable } from "@/ui/pressable";
 
 const HIT_SLOP = 12;
 const SKIP_NEXT_WIDTH = 119; // w-[119px] кнопки «Далі» на першому екрані

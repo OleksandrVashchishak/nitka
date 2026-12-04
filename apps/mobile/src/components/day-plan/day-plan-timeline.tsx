@@ -3,7 +3,7 @@
 // Мобільне відчуття замість лінії вставки з вебу: сусідні картки розступаються, а біля
 // краю екрана список сам прокручується.
 import { useLayoutEffect, useState } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   FadeInDown,
@@ -25,6 +25,7 @@ import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { duration, easing, stagger } from "@/theme/motion";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { dropIndex } from "./day-plan";
 

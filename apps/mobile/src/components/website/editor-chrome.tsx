@@ -1,6 +1,6 @@
 // Шапка, кроки й нижня панель редактора на мобілці (.we-header, .we-nav, .we-footer ≤960px).
 import { router } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { EDITOR_TABS, type EditorTab } from "@/components/website/editor";
 import { BrandLogo } from "@/icons/brand-logo";
@@ -9,6 +9,7 @@ import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const HEADER_HEIGHT = 56;
 const BACK_SIZE = 32;

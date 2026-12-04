@@ -1,6 +1,6 @@
 // Форма «Додати / Редагувати гостя» (крок 1.6). Еталон — CabinetOverlay з
 // guests-page.tsx вебу (на мобілці — дровер на весь екран); тут — шторка на всю висоту.
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import {
@@ -29,6 +29,7 @@ import { Select } from "@/ui/select";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { Pressable } from "@/ui/pressable";
 
 const PLUS_ONE_HEIGHT = 44; // .cabinet-guests-plusone
 const REMOVE_WIDTH = 36; // .cabinet-guests-plus-remove на мобілці

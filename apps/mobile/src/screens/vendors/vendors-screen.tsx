@@ -5,7 +5,7 @@ import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useEffect, useRef, useState } from "react";
-import { Linking, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { Linking, RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -43,6 +43,7 @@ import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const emptyArt = require("../../../assets/images/empty-vendors.png");
 

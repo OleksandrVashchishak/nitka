@@ -1,7 +1,7 @@
 // Одна дошка (InspirationBoardInner): шапка «назад / назва / + / меню» і фото у дві колонки.
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AddImagesSheet } from "@/components/inspiration/add-images-sheet";
@@ -20,6 +20,7 @@ import { ActionSheet } from "@/ui/action-sheet";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const BACK_SIZE = 40;
 

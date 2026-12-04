@@ -1,10 +1,11 @@
 // Сегментовані чіпи в капсулі (.cabinet-guests-methods / .cabinet-guests-age-toggle):
 // біла капсула з рамкою, обраний варіант — лаймовий. Якщо не влазить — горизонтальна прокрутка.
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 export type ChoiceChipsProps<T extends string> = {
   value: T;

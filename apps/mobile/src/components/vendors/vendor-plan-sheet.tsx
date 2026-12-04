@@ -1,7 +1,7 @@
 // «Нам будуть потрібні такі підрядники» (модалка на весь екран у вебі) — шторка з прокруткою.
 // Не fullHeight: там вміст не обмежений по висоті й список із 21 типу не гортається.
 // Тип, для якого вже є підрядник, відмічений і заблокований.
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { PlanCheckMark } from "@/components/smart-planning/plan-check-mark";
 import { haptics } from "@/lib/haptics";
@@ -9,6 +9,7 @@ import { VENDOR_MANAGER_CATEGORIES } from "@/lib/vendor-manager";
 import { cabinet, spacing } from "@/theme";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { SheetActions, SheetHead } from "./sheet-parts";
 
@@ -47,7 +48,7 @@ export function VendorPlanSheet({ open, draft, locked, saving, onToggle, onSave,
           const isLocked = locked.has(slug);
           const checked = isLocked || draft.includes(slug);
           return (
-            <Pressable
+            <Pressable feedback="overlay"
               key={slug}
               accessibilityRole="checkbox"
               accessibilityState={{ checked, disabled: isLocked }}

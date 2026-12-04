@@ -1,10 +1,11 @@
 // Фото у дві колонки (CSS column-count: 2): пропорції плиток — як у колажі дошки.
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { imageUrl } from "@/lib/image-url";
 import { inspirationTileAspect } from "@/lib/inspiration-boards";
 import { cabinet, radii, spacing } from "@/theme";
+import { Pressable } from "@/ui/pressable";
 
 import { splitColumns } from "./inspiration";
 
@@ -25,7 +26,7 @@ export function PhotoColumns({ images, hidden, onPress }: PhotoColumnsProps) {
           {column.map((at) => {
             const { src, index } = shown[at];
             return (
-              <Pressable
+              <Pressable feedback="scale"
                 key={`${src}-${index}`}
                 accessibilityRole="imagebutton"
                 accessibilityLabel={`Відкрити зображення ${index + 1}`}

@@ -2,7 +2,7 @@
 // полотно на всю висоту, знизу — панель «Групи» з олівцем («Редагувати групи») і чипами,
 // що вмикають і вимикають колір групи на карті.
 import { useState } from "react";
-import { Pressable, StyleSheet, Switch, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChevronDownIcon } from "@/icons/list-icons";
@@ -10,6 +10,7 @@ import { PlanPencilIcon } from "@/icons/seating-icons";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { AddTableButton } from "./add-table-button";
 import { SeatingPlanCanvas, type PlanCanvasProps } from "./seating-plan-canvas";

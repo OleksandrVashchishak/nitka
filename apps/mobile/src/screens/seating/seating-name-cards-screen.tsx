@@ -4,7 +4,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
@@ -45,6 +45,7 @@ import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const HEADER_HEIGHT = 56;
 const BACK_SIZE = 32;
@@ -132,7 +133,7 @@ function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate:
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Pressable
+        <Pressable feedback="none"
           accessibilityRole="button"
           accessibilityLabel={previewOpen ? "Назад до дизайнів" : "Назад"}
           hitSlop={HIT_SLOP}
@@ -166,7 +167,7 @@ function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate:
               const active = option.id === designId;
               return (
                 <View key={option.id} style={[styles.card, active && styles.cardActive]}>
-                  <Pressable
+                  <Pressable feedback="scale"
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     accessibilityLabel={option.name}
@@ -198,7 +199,7 @@ function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate:
                       ) : null}
                     </View>
                   </Pressable>
-                  <Pressable
+                  <Pressable feedback="none"
                     accessibilityRole="button"
                     testID={`name-cards-view-${option.id}`}
                     style={({ pressed }) => [styles.view, pressed && styles.viewPressed]}

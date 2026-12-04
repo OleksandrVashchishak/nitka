@@ -6,16 +6,7 @@ import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useRef, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  type ScrollViewInstance,
-} from "react-native";
+import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { removeImage } from "@/components/inspiration/inspiration";
@@ -31,6 +22,7 @@ import { brand, cabinet, radii, spacing } from "@/theme";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const HERO_ASPECT = 355 / 262;
 const NAV_SIZE = 32;

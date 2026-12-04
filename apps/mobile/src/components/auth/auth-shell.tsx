@@ -3,13 +3,14 @@
 // Права половина з фото на мобілці прихована. Спільна для входу, відновлення пароля й
 // підтвердження пошти.
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BrandLogo } from "@/icons/brand-logo";
 import { cabinet, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const HIT_SLOP = 12;
 

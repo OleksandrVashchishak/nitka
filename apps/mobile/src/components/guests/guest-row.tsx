@@ -1,6 +1,6 @@
 // Рядок гостя (renderGuestRow у guests-page.tsx + .cabinet-guest-row на мобілці).
 import { memo } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { ResponsibleAvatar, ResponsibleAvatarDuo } from "@/components/cabinet/responsible-avatar";
 import { RSVP_UI } from "@/components/guests/guest-list";
@@ -9,6 +9,7 @@ import { isInvitedGuest, partyHasChild } from "@/lib/guest-party";
 import type { Guest } from "@/lib/guests-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const ROW_MIN_HEIGHT = 48;
 const HIT_SLOP = 12;

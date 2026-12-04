@@ -1,7 +1,7 @@
 // Частини візарда розсадки (seating-wizard.tsx + styles/seating/wizard.scss ≤640px):
 // степер, біла картка, вибір формату столів, рядок групи, рядок гостя з плашкою групи.
 import { memo, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { ResponsibleAvatar, ResponsibleAvatarDuo } from "@/components/cabinet/responsible-avatar";
 import { BabyIcon, ChevronDownIcon, MoreIcon } from "@/icons/list-icons";
@@ -14,6 +14,7 @@ import type { ClusterFlags, SeatingFlatGuest } from "@/lib/seating-guests";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { Pressable } from "@/ui/pressable";
 
 import type { AssignBadge } from "./seating-wizard-state";
 
@@ -105,7 +106,7 @@ export function FormatPicker({ value, onChange }: { value: SeatingFormatId; onCh
       {FORMATS.map((item) => {
         const selected = item.id === value;
         return (
-          <Pressable
+          <Pressable feedback="none"
             key={item.id}
             testID={`seat-format-${item.id}`}
             accessibilityRole="radio"
@@ -154,7 +155,7 @@ export function GroupRow({ index, name, onChange, onRemove }: GroupRowProps) {
           returnKeyType="done"
         />
       </View>
-      <Pressable
+      <Pressable feedback="none"
         testID={`seat-group-remove-${index}`}
         accessibilityRole="button"
         accessibilityLabel="Видалити групу"
@@ -170,7 +171,7 @@ export function GroupRow({ index, name, onChange, onRemove }: GroupRowProps) {
 
 export function AddGroupButton({ onPress }: { onPress: () => void }) {
   return (
-    <Pressable
+    <Pressable feedback="none"
       testID="seat-group-add"
       accessibilityRole="button"
       style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}
@@ -268,7 +269,7 @@ function AssignPill({ badge, name, onPress, testID }: AssignPillProps) {
   const kids = badge.kind === "kids";
 
   return (
-    <Pressable
+    <Pressable feedback="none"
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={`Обрати групу: ${name}`}

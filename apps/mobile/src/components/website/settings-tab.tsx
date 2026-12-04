@@ -1,6 +1,6 @@
 // Крок «Налаштування» — website-editor-settings-tab.tsx. Замість копіювання — «Поділитися».
 import { router } from "expo-router";
-import { Linking, Pressable, Share, StyleSheet, View } from "react-native";
+import { Linking, Share, StyleSheet, View } from "react-native";
 
 import { DOMAIN_SUFFIX, slugDraft } from "@/components/website/editor";
 import { brand, cabinet, spacing } from "@/theme";
@@ -8,6 +8,7 @@ import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Textarea } from "@/ui/textarea";
+import { Pressable } from "@/ui/pressable";
 
 type Props = {
   slug: string;

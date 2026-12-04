@@ -1,11 +1,12 @@
 // Акордеон і перемикачі кроку «Наповнення» (.we-blocks).
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Switch, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
 
 import { ChevronDownIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
 import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 type ToggleProps = { label: string; value: boolean; onChange: (value: boolean) => void; testID?: string };
 

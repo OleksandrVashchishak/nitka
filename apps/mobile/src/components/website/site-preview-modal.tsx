@@ -1,11 +1,12 @@
 // «Перегляд сайту» (.we-editor__preview-wrap--open): повноекранний передогляд.
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, StyleSheet, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import { SiteWeb, type SiteWebProps } from "@/components/website/site-web";
 import { CloseIcon } from "@/icons/list-icons";
 import { cabinet, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 type Props = SiteWebProps & { open: boolean; onClose: () => void };
 

@@ -1,7 +1,7 @@
 // Картка сповіщення (.notif-item у notifications.scss вебу): коло з іконкою, текст з жирними
 // фрагментами, час, кнопки (чорна — головна, біла — другорядна), крапка непрочитаного.
 // Після «Вже зроблено» — підтвердження «Готово!» зі «Скасувати» (≈5 с).
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { NotificationsFeed } from "@/components/notifications/use-notifications";
 import { NOTIFICATION_ICONS } from "@/icons/notification-icons";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/notifications-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const LEAD = 36;
 const DOT = 8;
@@ -111,7 +112,7 @@ export function NotificationCard({ item, feed, onOpen }: NotificationCardProps) 
   }
 
   return (
-    <Pressable
+    <Pressable feedback="none"
       accessibilityRole="button"
       testID={`notification-${item.type}`}
       onPress={() => open(item.href)}
@@ -133,7 +134,7 @@ export function NotificationCard({ item, feed, onOpen }: NotificationCardProps) 
               const primary = action.variant === "primary";
               const disabled = action.action === "complete_task" && !item.taskId;
               return (
-                <Pressable
+                <Pressable feedback="none"
                   key={action.label}
                   accessibilityRole="button"
                   disabled={disabled}

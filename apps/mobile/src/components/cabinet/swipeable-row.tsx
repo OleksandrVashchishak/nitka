@@ -2,12 +2,13 @@
 // «свайп по рядку + ті самі дії в меню»). На порозі відкриття — haptic.
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 
 import { haptics } from "@/lib/haptics";
 import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 export type SwipeAction = {
   key: string;

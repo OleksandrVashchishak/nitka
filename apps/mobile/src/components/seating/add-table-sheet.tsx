@@ -1,7 +1,7 @@
 // «Додати стіл» (seating-add-table-modal.tsx, на мобілці вебу — на весь екран): скільки столів
 // і скільки гостей за кожним. На мобілці вебу без «Скасувати» й підказки, кнопка — «Зберегти».
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
+import { StyleSheet, View, type TextInputInstance } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { CloseIcon } from "@/icons/list-icons";
@@ -12,6 +12,7 @@ import { Button } from "@/ui/button";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { Pressable } from "@/ui/pressable";
 
 import { digitsOnly } from "./seating-wizard-state";
 

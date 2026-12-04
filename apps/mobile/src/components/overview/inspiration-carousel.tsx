@@ -5,7 +5,7 @@
 import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { useInspirationBoards } from "@/components/inspiration/use-inspiration";
@@ -13,6 +13,7 @@ import { imageUrl } from "@/lib/image-url";
 import { inspirationShowcase } from "@/lib/inspiration-boards";
 import { cabinet, radii } from "@/theme";
 import { duration, easing } from "@/theme/motion";
+import { Pressable } from "@/ui/pressable";
 
 const PHOTO_HEIGHT = 278; // .cabinet-photo на мобілці
 const SLIDE_INTERVAL_MS = 4000;
@@ -38,7 +39,7 @@ export function InspirationCarousel() {
   });
 
   return (
-    <Pressable
+    <Pressable feedback="scale"
       accessibilityRole="link"
       accessibilityLabel="Дошка натхнення"
       testID="overview-inspiration"

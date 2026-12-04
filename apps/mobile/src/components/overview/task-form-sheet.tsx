@@ -2,7 +2,7 @@
 // couple-checklist-page.tsx («Додати / Редагувати завдання», з полем «Категорія»)
 // (.cabinet-tasks-drawer на мобілці: на весь екран, кнопки стовпчиком «Зберегти» над «Скасувати»);
 // тут — шторка на всю висоту. Назву шаблонної задачі змінити не можна (як у вебі).
-import { Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { Keyboard, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { ResponsibleAvatar, TaskResponsibleAvatar } from "@/components/cabinet/responsible-avatar";
@@ -16,6 +16,7 @@ import { Select } from "@/ui/select";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { Pressable } from "@/ui/pressable";
 
 import type { TaskEditForm } from "./overview-tasks";
 

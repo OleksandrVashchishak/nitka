@@ -2,7 +2,7 @@
 // навколо столу, поворот сцени, імена гостей біля крісел. Тап по кріслу — «Посадити».
 // Геометрія — спільна з вебом (@/lib/seating-table-edit).
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { isRoundTable, seatInitials } from "@/lib/seating-plan";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/lib/seating-table-edit";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const PREVIEW_PAD_V = 64;
 const PREVIEW_PAD_H = 8;

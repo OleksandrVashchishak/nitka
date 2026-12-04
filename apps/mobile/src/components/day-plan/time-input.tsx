@@ -2,7 +2,7 @@
 // пікером. Android — системний діалог, iOS — барабан у шторці + «Готово» (як DateInput).
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
-import { Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Keyboard, Platform, StyleSheet, View } from "react-native";
 
 import { formatDayPlanTime, parseDayPlanTime } from "@/lib/day-plan";
 import { haptics } from "@/lib/haptics";
@@ -10,6 +10,7 @@ import { cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const CONTROL_HEIGHT = 47; // .fata-text-input__control--l
 

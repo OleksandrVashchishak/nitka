@@ -1,11 +1,12 @@
 // Шапка й низ шторок підрядників: заголовок з ✕ і «Скасувати / Зберегти» в один ряд
 // (.cabinet-vendors-drawer, .cabinet-vendors-plan-modal на ≤767px).
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { CloseIcon } from "@/icons/list-icons";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const HIT_SLOP = 12;
 

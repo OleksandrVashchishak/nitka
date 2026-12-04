@@ -1,6 +1,6 @@
 // Крок «Наповнення» — порт website-editor-content-tab.tsx.
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { TimeInput } from "@/components/day-plan/time-input";
 import * as logic from "@/components/website/editor";
@@ -14,6 +14,7 @@ import { DateInput } from "@/ui/date-input";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Textarea } from "@/ui/textarea";
+import { Pressable } from "@/ui/pressable";
 
 type BlockId = "hero" | "schedule" | "about" | "details";
 type ImageKey = "heroImageUrl" | "coupleImageUrl" | "storyImageUrl" | "brideImageUrl";

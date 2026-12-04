@@ -4,13 +4,14 @@
 // variant "field" — як поле форми l (.fata-select: 47px, рамка #ebe5d4) з підписом;
 // variant "outline" — чіп валюти в шапці Бюджету (40px, темна рамка).
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { CheckIcon, ChevronDownIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
 import { cabinet, radii, spacing } from "@/theme";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 export type SelectOption<T extends string> = { value: T; label: string };
 
@@ -111,7 +112,7 @@ export function Select<T extends string>({
           {options.map((option) => {
             const selected = option.value === value;
             return (
-              <Pressable
+              <Pressable feedback="overlay"
                 key={option.value}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}

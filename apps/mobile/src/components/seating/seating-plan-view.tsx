@@ -6,7 +6,7 @@
 // «Дизайн посадкової карти» — скоро, «Дизайн іменних карток» — екран seating-name-cards).
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { BackTitle } from "@/components/cabinet/page-header";
 import { haptics } from "@/lib/haptics";
@@ -41,6 +41,7 @@ import { toast } from "@/lib/toast";
 import { brand, cabinet, spacing } from "@/theme";
 import { ActionSheet } from "@/ui/action-sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { AddTableSheet } from "./add-table-sheet";
 import { FullTableSheet, type FullTableView } from "./full-table-sheet";

@@ -3,7 +3,7 @@
 // мобільна панель «Фільтри + сортування» (cabinet-mobile-filters-bar.tsx),
 // шторка фільтрів (cabinet-filters-sheet.tsx + cabinet-filter-group.tsx).
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { CloseIcon, FiltersIcon, QuickAddIcon, SearchIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
@@ -12,6 +12,7 @@ import { Button } from "@/ui/button";
 import { Select, type SelectOption } from "@/ui/select";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const ROUND_BUTTON = 36; // .cabinet-search-button
 const QUICK_ADD = 40; // IconQuickAdd size

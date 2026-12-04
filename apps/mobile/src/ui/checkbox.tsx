@@ -2,7 +2,7 @@
 // квадрат, обраний — лаймовий з галочкою. З `label` уся строка — одна зона дотику
 // (у вебі <label> навколо чекбокса).
 import { useEffect } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
@@ -10,6 +10,7 @@ import { haptics } from "@/lib/haptics";
 import { brand, cabinet, spacing } from "@/theme";
 import { duration, easing } from "@/theme/motion";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const BOX = 24;
 const BOX_RADIUS = 7;

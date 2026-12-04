@@ -4,13 +4,14 @@
 // Значення — рядок YYYY-MM-DD, як у вебі; показуємо ДД.ММ.РРРР.
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const CONTROL_HEIGHT = 47; // .fata-text-input__control--l
 const LOCALE = "uk-UA";

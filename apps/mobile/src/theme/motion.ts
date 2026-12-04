@@ -21,6 +21,8 @@ export const easing = {
 
 export const shift = { base: 6, sm: 4 } as const; // --motion-shift / -sm
 export const scale = { press: 0.97 } as const; // --motion-scale
+/** Затемнення натиснутого (замість hover вебу): іконки, посилання, таби. */
+export const opacity = { press: 0.7, card: 0.85 } as const; // card — разом зі scale.press
 export const stagger = { step: 24, max: 8 } as const; // --motion-stagger, до 8 елементів
 
 /** Пружини для шторок і жестів. Підібрані під тривалості вище, перевірити на айфоні. */
@@ -29,4 +31,4 @@ export const spring = {
   snappy: { damping: 30, stiffness: 380, mass: 1 },
 } as const;
 
-export const motion = { duration, easing, shift, scale, stagger, spring } as const;
+export const motion = { duration, easing, shift, scale, opacity, stagger, spring } as const;

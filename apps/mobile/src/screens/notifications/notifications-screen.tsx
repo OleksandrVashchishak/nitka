@@ -6,7 +6,7 @@ import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { useMemo } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { ActivityIndicator, RefreshControl, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackTitle } from "@/components/cabinet/page-header";
@@ -27,6 +27,7 @@ import {
 import { uaNameGenitive } from "@/lib/ua-name-case";
 import { brand, cabinet, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const END_TEXT = "Це всі сповіщення за останні 30 днів";
 const TAB_ROUTES = new Set<string>(["/", "/checklist", "/guests", "/budget"]);

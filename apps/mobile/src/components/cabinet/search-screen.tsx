@@ -1,12 +1,13 @@
 // Мобільний пошук (CabinetSearchScreen + CabinetSearchEmpty з cabinet-search.tsx):
 // повноекранний шар з полем зверху; шукає по всьому списку, без фільтрів.
 import type { ReactNode } from "react";
-import { Modal, Pressable, TextInput as RNTextInput, StyleSheet, View } from "react-native";
+import { Modal, TextInput as RNTextInput, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CloseIcon, SearchIcon } from "@/icons/list-icons";
 import { cabinet, fontScale, radii, spacing, typography } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const FIELD_HEIGHT = 36;
 const FIELD_ICON_SLOT = 40;

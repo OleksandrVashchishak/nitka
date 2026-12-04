@@ -2,7 +2,7 @@
 // styles/auth/login.scss (мобільна колонка; права половина з фото на мобілці прихована).
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
+import { StyleSheet, View, type TextInputInstance } from "react-native";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { EyeIcon, EyeOffIcon, GoogleIcon } from "@/icons/auth-icons";
@@ -13,6 +13,7 @@ import { brand, cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { Pressable } from "@/ui/pressable";
 
 const HIT_SLOP = 12;
 const MIN_PASSWORD = 6; // як minLength у вебі

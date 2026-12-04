@@ -1,10 +1,11 @@
 // Картка витрати (.cabinet-budget-row, @media max-width: 767px): назва й «…», платник і категорія,
 // лінія, статус і сума. Дата в адаптиві прихована.
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { MoreIcon } from "@/icons/list-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { categoryName, formatMoney, payerLabels, type BudgetRowData, type Currency } from "./budget";
 import { PayerAvatar } from "./payer-avatar";

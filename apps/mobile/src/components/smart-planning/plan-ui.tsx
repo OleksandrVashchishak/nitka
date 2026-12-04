@@ -1,7 +1,7 @@
 // Частини візарда розумного планування (smart-planning-wizard.tsx, .smart-plan-* ≤767px):
 // степер, пункт вибору, блок кроку 2 з шевроном, картка категорії кроку 3.
 import { useEffect, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { PlanChevronIcon, PlanStepDoneIcon, PlanTrashIcon } from "@/icons/smart-plan-icons";
@@ -10,6 +10,7 @@ import type { PlanTask } from "@/lib/smart-planning";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { duration, easing } from "@/theme/motion";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { PlanCheckMark } from "./plan-check-mark";
 import { formatDue } from "./smart-plan";
@@ -67,7 +68,7 @@ type PlanOptionProps = {
 
 export function PlanOption({ label, checked, onToggle, testID }: PlanOptionProps) {
   return (
-    <Pressable
+    <Pressable feedback="none"
       testID={testID}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
@@ -111,7 +112,7 @@ export function PlanBlock({ id, title, allOn, someOn, open, onToggleAll, onToggl
   return (
     <View style={styles.card}>
       <View style={styles.blockRow}>
-        <Pressable
+        <Pressable feedback="none"
           testID={`smart-block-${id}`}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: someOn ? "mixed" : allOn }}
@@ -180,7 +181,7 @@ export function PlanResultCard({ title, items, onRemove }: PlanResultCardProps) 
               </View>
             ) : null}
           </View>
-          <Pressable
+          <Pressable feedback="none"
             testID={`smart-trash-${task.id}`}
             accessibilityRole="button"
             accessibilityLabel={`Видалити «${task.labels.step3}»`}

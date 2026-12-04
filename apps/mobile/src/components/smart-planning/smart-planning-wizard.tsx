@@ -4,7 +4,7 @@
 // Кроки «заїжджають» справа з fade (.motion-step у вебі), Reduce Motion — лише fade.
 import { router } from "expo-router";
 import { useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import Animated, { useReducedMotion, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -29,6 +29,7 @@ import { cabinet, radii, spacing } from "@/theme";
 import { duration, easing, shift } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { PlanBlock, PlanCard, PlanOption, PlanResultCard, PlanStepper } from "./plan-ui";
 import { blockState, existingTemplateIds as templateIdsOf, isBlockOpen, toggleBlock, toggleIn, weddingDateIso } from "./smart-plan";

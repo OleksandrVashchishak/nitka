@@ -3,7 +3,7 @@
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { SheetActions, SheetHead } from "@/components/vendors/sheet-parts";
 import { TrashIcon } from "@/icons/row-icons";
@@ -16,6 +16,7 @@ import { ActionSheet } from "@/ui/action-sheet";
 import { Select } from "@/ui/select";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 type Pending = LocalImage & { id: string; name: string };
 
@@ -127,7 +128,7 @@ export function AddImagesSheet({ boardId, boards, onClose, onSave }: AddImagesSh
           onChange={setTarget}
           testID="add-images-board"
         />
-        <Pressable
+        <Pressable feedback="none"
           accessibilityRole="button"
           disabled={saving}
           testID="add-images-pick"

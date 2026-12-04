@@ -1,12 +1,13 @@
 // Картки списку (.cabinet-vendors-row на ≤767px): тип без підрядника («+ Додати», кошик) і
 // доданий підрядник (тип, статус, «…», виконавець, контакт, до сплати й завдаток).
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { MoreIcon } from "@/icons/list-icons";
 import { TrashIcon } from "@/icons/row-icons";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import type { VendorListRow } from "./vendors";
 

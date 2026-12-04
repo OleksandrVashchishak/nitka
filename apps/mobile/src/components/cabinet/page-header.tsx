@@ -3,11 +3,12 @@
 // приховане, тому його тут немає; дзвіночок — тільки на Огляді (крок 2.7).
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { BackIcon } from "@/icons/cabinet-icons";
 import { fontScale, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const BACK_SIZE = 40; // .cabinet-back-button
 

@@ -1,7 +1,7 @@
 // Рядок задачі на Огляді й на Завданнях (.cabinet-task-row, @media max-width: 480px): чекбокс; у першому рядку
 // назва, відповідальний і «…», у другому — тег категорії й дата.
 import { memo } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { TaskResponsibleAvatar } from "@/components/cabinet/responsible-avatar";
 import { MoreIcon } from "@/icons/list-icons";
@@ -10,6 +10,7 @@ import type { WeddingTask } from "@/lib/dashboard-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Checkbox } from "@/ui/checkbox";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 import { formatTaskDate, taskAssignee, taskDateTone } from "./overview-tasks";
 

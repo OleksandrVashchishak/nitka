@@ -1,13 +1,14 @@
 // Дзвіночок у шапці Огляду (.cabinet-bell + .cabinet-bell-badge): лічильник непрочитаних 1–9, далі «9+».
 // Тап відкриває екран сповіщень (у вебі на мобільному адаптиві — /notifications).
 import { router } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useUnreadNotifications } from "@/components/notifications/use-notifications";
 import { BellIcon } from "@/icons/cabinet-icons";
 import { bellBadgeText, newNotificationsLabel } from "@/lib/notifications-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const BADGE = 18;
 

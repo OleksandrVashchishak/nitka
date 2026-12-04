@@ -2,7 +2,7 @@
 // (`@/lib/toast`, zustand). Тост зверху під безпечною зоною, закривається свайпом
 // угору, тапом по ✕ або сам через `duration` (DESIGN-SYSTEM.md, розділ 4).
 import { useEffect } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   FadeInUp,
@@ -18,6 +18,7 @@ import { useToastStore, type ToastItem, type ToastTone } from "@/lib/toast";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { duration, easing } from "@/theme/motion";
 import { Text } from "@/ui/text";
+import { Pressable } from "@/ui/pressable";
 
 const DEFAULT_DURATION = 4200; // як у вебі
 const DISMISS_DISTANCE = 40; // свайп угору, після якого тост закривається
