@@ -1,7 +1,7 @@
 // «Посадити» (.seat-pick-modal вебу, на мобілці — на весь екран): тап по порожньому місцю →
 // список гостей без місця з власним пошуком; з фільтрів списку діють лише група й сторона
-// (їх і показує шторка «Фільтри»). Тап по гостеві садить його на це місце.
-// ⋮ біля гостя (дії з гостем) — крок 2.15d.
+// (їх і показує шторка «Фільтри»). Тап по гостеві садить його на це місце;
+// ⋮ — закриває «Посадити» і відкриває шторку дій з гостем (як у вебі).
 import { useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 
@@ -44,6 +44,7 @@ type Props = {
   ownerName: string;
   partnerName: string;
   onPick: (seat: SeatAt, guestKey: string) => void;
+  onGuestMenu: (guestKey: string) => void;
   onClose: () => void;
 };
 
@@ -64,7 +65,7 @@ export function SeatPickSheet(props: Props) {
 }
 
 function PickBody(props: Props & { seat: SeatAt }) {
-  const { seat, filters, ownerName, partnerName, clusterRootOf, onPick } = props;
+  const { seat, filters, ownerName, partnerName, clusterRootOf, onPick, onGuestMenu } = props;
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [draftFilters, setDraftFilters] = useState(filters);
@@ -118,6 +119,7 @@ function PickBody(props: Props & { seat: SeatAt }) {
             ownerName={ownerName}
             partnerName={partnerName}
             onPress={(key) => onPick(seat, key)}
+            onMenu={onGuestMenu}
           />
         )}
       />

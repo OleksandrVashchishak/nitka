@@ -2,7 +2,7 @@
 // імена («Показати імена»), дитячі крісла. План «вписаний» в область, поверх — pinch-zoom
 // (1…4), зсув одним пальцем при зумі й подвійний тап (наблизити / повернути).
 // Палець на гостеві тягне гостя (кружечок з іменем над пальцем, підсвітка місця чи стола),
-// палець на столі — стіл (зі снапом до сітки), тап по місцю — onSeatPress.
+// палець на столі — стіл (зі снапом до сітки), тап по місцю — onSeatPress, по столу — onTablePress.
 // Статичний вміст пишемо в SkPicture; жест міняє лише матриці груп (без ререндерів React).
 import {
   Montserrat_400Regular,
@@ -119,6 +119,8 @@ export type PlanCanvasProps = {
   showNames: boolean;
   /** Тап по місцю (порожньому — guestKey null). */
   onSeatPress: (tableId: string, seatId: string, guestKey: string | null) => void;
+  /** Тап по столу — картка столу. */
+  onTablePress: (tableId: string) => void;
   onGuestDrop: (guestKey: string, target: GuestDropTarget) => void;
   /** Стіл тягнуть: нове положення лівого верхнього кута (без снапу). */
   onTableMove: (tableId: string, x: number, y: number) => void;
@@ -133,6 +135,7 @@ export function SeatingPlanCanvas({
   chairKidsOf,
   showNames,
   onSeatPress,
+  onTablePress,
   onGuestDrop,
   onTableMove,
 }: PlanCanvasProps) {
@@ -244,6 +247,7 @@ export function SeatingPlanCanvas({
   function pressTarget(index: number) {
     const target = targets[index];
     if (target?.kind === "seat") onSeatPress(target.tableId, target.seatId, target.guestKey);
+    else if (target?.kind === "table") onTablePress(target.tableId);
   }
 
   const pinch = usePinchGesture({

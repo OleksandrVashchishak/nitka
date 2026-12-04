@@ -23,6 +23,8 @@ export default function CabinetLayout() {
       <Stack.Screen name="website-edit" />
       {/* Візард розсадки (2.15a): у вебі — оверлей над «Розсадкою», тут — екран стека */}
       <Stack.Screen name="seating-wizard" />
+      {/* «Редагувати групи» (2.15d): у вебі — модалка на весь екран */}
+      <Stack.Screen name="seating-groups" />
     </Stack>
   );
 }

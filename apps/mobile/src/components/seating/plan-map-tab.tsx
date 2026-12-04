@@ -1,15 +1,17 @@
-// Таб «Карта розсадки» (.seat-plan.is-tab-map вебу): «Показати імена», полотно на всю висоту,
-// знизу — панель «Групи» з чипами, що вмикають і вимикають колір групи на карті.
-// «Додати стіл» і редагування груп (олівець) — крок 2.15d.
+// Таб «Карта розсадки» (.seat-plan.is-tab-map вебу): «Додати стіл» і «Показати імена»,
+// полотно на всю висоту, знизу — панель «Групи» з олівцем («Редагувати групи») і чипами,
+// що вмикають і вимикають колір групи на карті.
 import { useState } from "react";
 import { Pressable, StyleSheet, Switch, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChevronDownIcon } from "@/icons/list-icons";
+import { PlanPencilIcon } from "@/icons/seating-icons";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
+import { AddTableButton } from "./add-table-button";
 import { SeatingPlanCanvas, type PlanCanvasProps } from "./seating-plan-canvas";
 
 const CHIP_HEIGHT = 28;
@@ -28,15 +30,27 @@ type Props = Omit<PlanCanvasProps, "showNames"> & {
   groupChips: GroupChip[];
   hiddenGroups: Set<string>;
   onToggleGroup: (id: string) => void;
+  onAddTable: () => void;
+  onEditGroups: () => void;
 };
 
-export function PlanMapTab({ showNames, onShowNamesChange, groupChips, hiddenGroups, onToggleGroup, ...canvas }: Props) {
+export function PlanMapTab({
+  showNames,
+  onShowNamesChange,
+  groupChips,
+  hiddenGroups,
+  onToggleGroup,
+  onAddTable,
+  onEditGroups,
+  ...canvas
+}: Props) {
   const insets = useSafeAreaInsets();
   const [groupsOpen, setGroupsOpen] = useState(true);
 
   return (
     <View style={styles.root}>
       <View style={styles.bar}>
+        <AddTableButton testID="seat-plan-add-table" onPress={onAddTable} />
         <Pressable
           accessibilityRole="switch"
           accessibilityState={{ checked: showNames }}
@@ -58,50 +72,65 @@ export function PlanMapTab({ showNames, onShowNamesChange, groupChips, hiddenGro
 
       <SeatingPlanCanvas {...canvas} showNames={showNames} />
 
-      {groupChips.length > 0 ? (
-        <View style={[styles.panel, { paddingBottom: spacing.xl + insets.bottom }]}>
+      {/* Панель завжди: з неї відкривається «Редагувати групи», навіть коли груп ще немає. */}
+      <View style={[styles.panel, { paddingBottom: spacing.xl + insets.bottom }]}>
+        <View style={styles.panelHead}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: groupsOpen }}
+            style={styles.flex}
+            onPress={() => setGroupsOpen((v) => !v)}
+          >
+            <Text variant="seatPlanGroupsHead">Групи</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Редагувати групи"
+            testID="seat-plan-edit-groups"
+            hitSlop={spacing.md}
+            onPress={onEditGroups}
+          >
+            <PlanPencilIcon />
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: groupsOpen }}
             accessibilityLabel={groupsOpen ? "Згорнути групи" : "Розгорнути групи"}
-            style={styles.panelHead}
+            hitSlop={spacing.md}
             onPress={() => setGroupsOpen((v) => !v)}
           >
-            <Text variant="seatPlanGroupsHead" style={styles.flex}>
-              Групи
-            </Text>
             <View style={!groupsOpen && styles.collapsed}>
               <ChevronDownIcon />
             </View>
           </Pressable>
-          {groupsOpen ? (
-            <View style={styles.chips}>
-              {groupChips.map((chip) => {
-                const off = hiddenGroups.has(chip.id);
-                return (
-                  <Pressable
-                    key={chip.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: !off }}
-                    accessibilityHint={off ? "Показати колір групи" : "Сховати колір групи"}
-                    testID={`seat-plan-group-${chip.id}`}
-                    style={[styles.chip, off && styles.chipOff]}
-                    onPress={() => {
-                      haptics.selection();
-                      onToggleGroup(chip.id);
-                    }}
-                  >
-                    <View style={[styles.dot, off ? styles.dotOff : { backgroundColor: chip.color }]} />
-                    <Text variant="seatPlanChip" color={off ? cabinet.seatMuted : brand.ink}>
-                      {chip.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
         </View>
-      ) : null}
+        {groupsOpen && groupChips.length > 0 ? (
+          <View style={styles.chips}>
+            {groupChips.map((chip) => {
+              const off = hiddenGroups.has(chip.id);
+              return (
+                <Pressable
+                  key={chip.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: !off }}
+                  accessibilityHint={off ? "Показати колір групи" : "Сховати колір групи"}
+                  testID={`seat-plan-group-${chip.id}`}
+                  style={[styles.chip, off && styles.chipOff]}
+                  onPress={() => {
+                    haptics.selection();
+                    onToggleGroup(chip.id);
+                  }}
+                >
+                  <View style={[styles.dot, off ? styles.dotOff : { backgroundColor: chip.color }]} />
+                  <Text variant="seatPlanChip" color={off ? cabinet.seatMuted : brand.ink}>
+                    {chip.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -112,7 +141,9 @@ const styles = StyleSheet.create({
   },
   bar: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.lg,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
     paddingBottom: spacing.lg,

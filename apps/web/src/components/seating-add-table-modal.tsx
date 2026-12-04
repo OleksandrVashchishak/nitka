@@ -5,6 +5,7 @@ import { CabinetFormActions } from "@/components/cabinet-form-actions";
 import { CabinetOverlay } from "@/components/ui/cabinet-overlay";
 import { TextInput } from "@/components/ui/text-input";
 import type { SeatTableKind } from "@/components/seating-table-modal";
+import { ADD_TABLE_TITLE as KIND_TITLE, parsePositiveInt } from "@/lib/seating-plan";
 
 export type SeatingAddTableResult = {
   kind: SeatTableKind;
@@ -18,21 +19,6 @@ type Props = {
   onClose: () => void;
   onAdd: (result: SeatingAddTableResult) => void;
 };
-
-const KIND_TITLE: Record<SeatTableKind, string> = {
-  long: "Додати довгий стіл",
-  round: "Додати круглий стіл",
-  presidium: "Додати президіум",
-  kids: "Додати дитячий стіл",
-  "t-shape": "Додати Т-форму",
-  "p-shape": "Додати П-форму",
-};
-
-function parsePositiveInt(raw: string): number | null {
-  const n = Number.parseInt(raw.trim(), 10);
-  if (!Number.isFinite(n) || n < 1) return null;
-  return n;
-}
 
 export function SeatingAddTableModal({
   open,

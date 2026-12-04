@@ -1,12 +1,12 @@
 // Таб «Список гостей» плану (.seat-plan-panel на мобілці вебу): пошук, «Фільтри» зі шторкою,
 // чипи активних фільтрів, список гостей з аватаркою місця (колір групи + ініціали або пунктир),
-// дитиною, статусом RSVP і стороною. Дії з гостем (⋮) — крок 2.15d.
+// дитиною, статусом RSVP і стороною. Тап по рядку або ⋮ — шторка дій з гостем.
 import { memo, useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, TextInput, View } from "react-native";
 
 import { FilterGroup, FiltersSheet } from "@/components/cabinet/list-controls";
 import { ResponsibleAvatar, ResponsibleAvatarDuo } from "@/components/cabinet/responsible-avatar";
-import { BabyIcon, FiltersIcon, SearchIcon } from "@/icons/list-icons";
+import { BabyIcon, FiltersIcon, MoreIcon, SearchIcon } from "@/icons/list-icons";
 import { PlanPendingIcon, PlanSeatedIcon } from "@/icons/seating-icons";
 import { haptics } from "@/lib/haptics";
 import type { SeatingGuestGroup, SeatingTablesDraft } from "@/lib/seating-draft";
@@ -56,6 +56,8 @@ type Props = {
   partnerName: string;
   refreshing: boolean;
   onRefresh: () => void;
+  /** Тап по рядку або ⋮ — шторка дій з гостем. */
+  onGuestPress: (key: string) => void;
 };
 
 export function PlanGuestsTab(props: Props) {
@@ -100,6 +102,8 @@ export function PlanGuestsTab(props: Props) {
             color={colorOf(item.guest.key)}
             ownerName={ownerName}
             partnerName={partnerName}
+            onPress={props.onGuestPress}
+            onMenu={props.onGuestPress}
           />
         )}
       />
@@ -215,8 +219,10 @@ type RowProps = {
   color: string;
   ownerName: string;
   partnerName: string;
-  /** Рядок «Посадити»: тап садить гостя. */
+  /** Тап по рядку: у списку — шторка гостя, у «Посадити» — посадка. */
   onPress?: (key: string) => void;
+  /** ⋮ «Дії з гостем». */
+  onMenu?: (key: string) => void;
 };
 
 export const PlanGuestRow = memo(function PlanGuestRow({
@@ -227,6 +233,7 @@ export const PlanGuestRow = memo(function PlanGuestRow({
   ownerName,
   partnerName,
   onPress,
+  onMenu,
 }: RowProps) {
   const Wrap = onPress ? Pressable : View;
   return (
@@ -280,6 +287,17 @@ export const PlanGuestRow = memo(function PlanGuestRow({
           ) : (
             <ResponsibleAvatarDuo ownerName={ownerName} partnerName={partnerName} />
           )}
+          {onMenu ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Дії з гостем"
+              testID={`seat-plan-guest-more-${guest.key}`}
+              hitSlop={spacing.md}
+              onPress={() => onMenu(guest.key)}
+            >
+              <MoreIcon size={14} />
+            </Pressable>
+          ) : null}
         </View>
       </View>
     </Wrap>

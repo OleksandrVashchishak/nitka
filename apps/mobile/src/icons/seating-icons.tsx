@@ -195,3 +195,35 @@ export function PlanPendingIcon() {
     </Svg>
   );
 }
+
+// ───────── План: «Додати стіл», олівець груп, шеврон рядка столу (seating-plan.tsx)
+
+export function PlanAddIcon({ color = cabinet.surface }: { color?: string }) {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 16 16" fill="none">
+      <Circle cx={8} cy={8} r={7} stroke={color} strokeWidth={1.3} />
+      <Path d="M8 5v6M5 8h6" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function PlanPencilIcon({ color = cabinet.text }: { color?: string }) {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 16 16" fill="none">
+      <Path
+        d="M8.66602 13.9985H13.9998M14.1158 4.54023C14.4683 4.18785 14.6664 3.70989 14.6664 3.21149C14.6665 2.71309 14.4685 2.23508 14.1161 1.88261C13.7637 1.53014 13.2857 1.33209 12.7872 1.33203C12.2888 1.33197 11.8107 1.5299 11.4582 1.88228L2.5601 10.7815C2.4053 10.9358 2.29082 11.1258 2.22673 11.3348L1.34599 14.2361C1.32876 14.2937 1.32746 14.355 1.34222 14.4133C1.35699 14.4716 1.38727 14.5249 1.42986 14.5674C1.47245 14.6099 1.52575 14.6401 1.58412 14.6548C1.64248 14.6694 1.70373 14.668 1.76136 14.6507L4.66362 13.7707C4.87242 13.7072 5.06244 13.5935 5.217 13.4394L14.1158 4.54023Z"
+        stroke={color}
+        strokeWidth={1.5}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function PlanChevronRightIcon() {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 16 16" fill="none">
+      <Path d="M6 3.5 10.5 8 6 12.5" stroke={cabinet.seatPlanChevron} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

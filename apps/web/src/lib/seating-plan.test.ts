@@ -5,8 +5,18 @@ import {
   COUPLE_KEYS,
   NO_PLAN_FILTERS,
   SEAT_GAP,
+  addPlanTables,
   autoSeat,
   chainMates,
+  detachTarget,
+  freeGuestAtTable,
+  freeGuestCluster,
+  groupLabelFor,
+  guestPopoverInfo,
+  parsePositiveInt,
+  replaceAtTable,
+  swapSeatGuests,
+  tableNumber,
   conflictSwapUnits,
   moveTable,
   pickableGuests,
@@ -328,5 +338,93 @@ describe("посадка гостя", () => {
       "місця",
       "місць",
     ]);
+  });
+});
+
+describe("дії зі столами й гостями", () => {
+  const roundTable = (id: string, keys: (string | null)[], over: Partial<PlanTable> = {}): PlanTable => ({
+    id,
+    kind: "round",
+    label: id,
+    x: 0,
+    y: 0,
+    rotation: 0,
+    seats: keys.map((guestKey, i) => ({ id: `${id}-s${i}`, guestKey })),
+    ...over,
+  });
+  const flat = [
+    guest("anna", { clusterKey: "c1", linkedKey: null, name: "Анна Мельник" }),
+    guest("petro", { clusterKey: "c1", linkedKey: "anna", isPlusOne: true, name: "Петро Мельник" }),
+    guest("olena", { clusterKey: "c2", name: "Олена Коваль" }),
+    guest("ivan", { clusterKey: "c3", name: "Іван Бойко" }),
+    guest("baby", { clusterKey: "c1", isChild: true, childNeed: "high_chair", name: "Соня" }),
+  ];
+  const guestMap = new Map(flat.map((g) => [g.key, g]));
+
+  it("addPlanTables: номери далі за наявні, без повторів назв", () => {
+    const tables = [roundTable("a", [], { label: "Стіл 1" }), roundTable("b", [], { label: "Стіл 3" })];
+    const next = addPlanTables(tables, "round", 2, 6);
+    expect(next.slice(2).map((t) => t.label)).toEqual(["Стіл 4", "Стіл 5"]);
+    expect(next[2].seats).toHaveLength(6);
+    expect(addPlanTables([], "kids", 1, 4)[0]).toMatchObject({ label: "Дитячий стіл", shape: "round" });
+    expect(parsePositiveInt(" 7 ")).toBe(7);
+    expect(parsePositiveInt("0")).toBeNull();
+    expect(parsePositiveInt("")).toBeNull();
+  });
+
+  it("freeGuestAtTable: ланцюжок встає лише зі свого стола; від’єднаний — сам", () => {
+    const tables = [roundTable("t1", ["anna", "petro", "olena"]), roundTable("t2", ["ivan"])];
+    expect(freeGuestAtTable(tables, "anna", flat, new Set())[0].seats.map((s) => s.guestKey)).toEqual([null, null, "olena"]);
+    expect(freeGuestAtTable(tables, "anna", flat, new Set(["anna"]))[0].seats.map((s) => s.guestKey)).toEqual([
+      null,
+      "petro",
+      "olena",
+    ]);
+    expect(freeGuestAtTable(tables, "nobody", flat, new Set())).toBe(tables);
+    const split = [roundTable("t1", ["anna"]), roundTable("t2", ["petro"])];
+    expect(freeGuestCluster(split, "anna", flat, new Set()).flatMap((t) => t.seats.map((s) => s.guestKey))).toEqual([
+      null,
+      null,
+    ]);
+  });
+
+  it("swapSeatGuests і replaceAtTable", () => {
+    const tables = [roundTable("t1", ["anna", "olena"]), roundTable("t2", ["ivan"])];
+    expect(swapSeatGuests(tables, "anna", "ivan").map((t) => t.seats[0].guestKey)).toEqual(["ivan", "anna"]);
+    const out = replaceAtTable(tables, "t1", "olena", "ivan");
+    expect(out?.tables.map((t) => t.seats.map((s) => s.guestKey))).toEqual([["anna", "ivan"], [null]]);
+    expect(replaceAtTable(tables, "t1", "petro", "ivan")).toBeNull();
+    expect(tableNumber(roundTable("x", [], { label: "Стіл 3" }))).toBe("3");
+    expect(tableNumber(roundTable("x", [], { label: "Президіум" }))).toBe("Президіум");
+  });
+
+  it("guestPopoverInfo: група, стіл, сусіди для обміну, зв’язок, крісло", () => {
+    const tables = [roundTable("t1", ["anna", "olena", "ivan"], { label: "Стіл 1" })];
+    const chairHost = new Map([["baby", "anna"]]);
+    const ctx = {
+      guestMap,
+      tables,
+      seatOf: guestSeats(tables, chairHost),
+      detachedKeys: new Set<string>(),
+      chairHost,
+      guests: guestsDraft({ assignments: { olena: "g1", petro: "presidium" } }),
+    };
+    const olena = guestPopoverInfo("olena", ctx);
+    expect(olena).toMatchObject({ groupLabel: "Друзі", tableLabel: "Стіл 1", linkedName: null });
+    expect(olena?.swapCandidates.map((c) => c.key)).toEqual(["anna", "ivan"]);
+    // круглий стіл замикається: сусіди Анни — Іван і Олена
+    expect(guestPopoverInfo("anna", ctx)?.swapCandidates.map((c) => c.key)).toEqual(["ivan", "olena"]);
+    const petro = guestPopoverInfo("petro", ctx);
+    expect(petro).toMatchObject({ tableLabel: null, linkedName: "Анна Мельник", groupLabel: "Президіум" });
+    expect(guestPopoverInfo("baby", ctx)).toMatchObject({
+      inHighChair: true,
+      childSeatLabel: "дитяче крісло біля Анна Мельник",
+      swapCandidates: [],
+    });
+    expect(guestPopoverInfo("petro", { ...ctx, detachedKeys: new Set(["petro"]) })?.linkedName).toBeNull();
+    expect(groupLabelFor("ivan", ctx.guests)).toBeNull();
+    expect(detachTarget(guestMap.get("petro")!)).toBe("petro");
+    expect(detachTarget(guest("x", { linkedKey: "y" }))).toBe("y");
+    expect(detachTarget(guestMap.get("anna")!)).toBeNull();
   });
 });

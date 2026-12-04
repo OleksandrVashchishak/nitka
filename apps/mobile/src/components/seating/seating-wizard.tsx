@@ -1,8 +1,8 @@
 // Візард розсадки — порт seating-wizard.tsx (мобільний вигляд ≤640px: без шапки з лого,
 // рожеве сяйво згори, степер, заголовок по центру, білий низ із кнопками).
 // Крок 1 «Столи» → крок 2 «Гості» → «Розсадити автоматично» віддає чернетку екрану.
-// Список гостей і ланцюжки — тільки flattenSeatingGuests / applyLinkedAssign (@/lib/seating-guests).
-import { useCallback, useMemo, useRef, useState } from "react";
+// Групи й гості (крок 2) — GroupsEditor, спільний із «Редагувати групи».
+import { useMemo, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import Animated, { useReducedMotion, withTiming } from "react-native-reanimated";
@@ -13,29 +13,17 @@ import type { Guest } from "@/lib/guests-api";
 import { haptics } from "@/lib/haptics";
 import type { SeatingDraftPayload } from "@/lib/seating-api";
 import { formatNeedsLong, formatNeedsRound, type SeatingGuestAssign, type SeatingGuestGroup } from "@/lib/seating-draft";
-import { applyLinkedAssign, clusterFlags, flattenSeatingGuests, orderDetachedLast, type SeatingFlatGuest } from "@/lib/seating-guests";
+import { flattenSeatingGuests } from "@/lib/seating-guests";
 import { cabinet, spacing } from "@/theme";
 import { duration, easing, shift } from "@/theme/motion";
-import { ActionSheet } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { RadioGroup, RadioOption } from "@/ui/radio";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 
-import { GuestMenuSheet } from "./guest-menu-sheet";
-import {
-  assignBadge,
-  assignOptions,
-  clearGroupAssignments,
-  digitsOnly,
-  emptyTablesForm,
-  fillDefaultAssignments,
-  groupId,
-  showAssign,
-  toTablesDraft,
-  type TablesForm,
-} from "./seating-wizard-state";
-import { AddGroupButton, FormatPicker, GroupRow, SeatingStepper, WizardCard, WizardGuestRow } from "./wizard-parts";
+import { GroupsEditor } from "./groups-editor";
+import { digitsOnly, emptyTablesForm, fillDefaultAssignments, toTablesDraft, type TablesForm } from "./seating-wizard-state";
+import { FormatPicker, SeatingStepper, WizardCard } from "./wizard-parts";
 
 type Step = 1 | 2;
 
@@ -74,12 +62,8 @@ export function SeatingWizard({ guests, ownerName, partnerName, saving, onClose,
   const [groups, setGroups] = useState<SeatingGuestGroup[]>([]);
   const [storedAssignments, setAssignments] = useState<Record<string, SeatingGuestAssign>>({});
   const [detachedKeys, setDetachedKeys] = useState<Set<string>>(() => new Set());
-  const [assignRow, setAssignRow] = useState<SeatingFlatGuest | null>(null);
-  const [menuRow, setMenuRow] = useState<SeatingFlatGuest | null>(null);
 
   const flatGuests = useMemo(() => flattenSeatingGuests(guests), [guests]);
-  const namedGroups = useMemo(() => groups.filter((group) => group.name.trim()), [groups]);
-  const shownGuests = useMemo(() => orderDetachedLast(flatGuests, detachedKeys), [flatGuests, detachedKeys]);
 
   // Гостям без призначення — початкове (дитина за дитячий стіл): обчислюємо, а не пишемо в стан ефектом.
   const assignments = useMemo(
@@ -104,17 +88,6 @@ export function SeatingWizard({ guests, ownerName, partnerName, saving, onClose,
       guests: { groups, assignments, detachedKeys: Array.from(detachedKeys) },
     });
   }
-
-  function removeGroup(id: string) {
-    setGroups((prev) => prev.filter((group) => group.id !== id));
-    setAssignments(clearGroupAssignments(assignments, id));
-  }
-
-  const openAssign = useCallback((row: SeatingFlatGuest) => setAssignRow(row), []);
-  const openMenu = useCallback((row: SeatingFlatGuest) => setMenuRow(row), []);
-
-  const menuLinkedName =
-    menuRow?.linkedTo && !detachedKeys.has(menuRow.key) ? (flatGuests.find((g) => g.key === menuRow.linkedTo)?.name ?? null) : null;
 
   const contentWidth = Math.min(CONTENT_MAX, width - spacing.x5);
   const showRound = formatNeedsRound(tables.format);
@@ -261,58 +234,20 @@ export function SeatingWizard({ guests, ownerName, partnerName, saving, onClose,
               </WizardCard>
             </>
           ) : (
-            <>
-              <WizardCard
-                title="Створіть групи гостей"
-                lead="Створіть групи гостей (наприклад, друзі, колеги ітд), щоб було зручніше розсаджувати гостей та орієнтуватися в розсадці. Автоматична розсадка посадить усіх по групах."
-              >
-                {groups.length > 0 ? (
-                  <View style={styles.groups}>
-                    {groups.map((group, index) => (
-                      <GroupRow
-                        key={group.id}
-                        index={index}
-                        name={group.name}
-                        onChange={(name) => setGroups((prev) => prev.map((g) => (g.id === group.id ? { ...g, name } : g)))}
-                        onRemove={() => removeGroup(group.id)}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-                <AddGroupButton onPress={() => setGroups((prev) => [...prev, { id: groupId(), name: "" }])} />
-              </WizardCard>
-
-              <WizardCard
-                title="Гості"
-                lead="Додайте гостей в групи. Перегляньте гостей, якщо деякі з них пов’язані, вони будуть посаджені завжди разом. Ви можете їх роз’єднати, натиснувши на 3 крапки і вибравши опцію “Від’єднати”."
-              >
-                {flatGuests.length === 0 ? (
-                  <Text variant="seatLead" color={cabinet.seatMuted}>
-                    Список гостей порожній.
-                  </Text>
-                ) : (
-                  <View style={styles.guests}>
-                    {shownGuests.map((row, index) => {
-                      const linked = Boolean(row.linkedTo) && !detachedKeys.has(row.key);
-                      const cluster = clusterFlags(shownGuests, index, (r) => (detachedKeys.has(r.key) ? null : (r.linkedTo ?? r.key)));
-                      const value = assignments[row.key] ?? null;
-                      return (
-                        <WizardGuestRow
-                          key={row.key}
-                          row={row}
-                          cluster={cluster}
-                          badge={showAssign(row, linked, assignments) ? assignBadge(value, namedGroups) : null}
-                          ownerName={ownerName}
-                          partnerName={partnerName}
-                          onAssign={openAssign}
-                          onMenu={openMenu}
-                        />
-                      );
-                    })}
-                  </View>
-                )}
-              </WizardCard>
-            </>
+            <GroupsEditor
+              flatGuests={flatGuests}
+              groups={groups}
+              onGroupsChange={setGroups}
+              assignments={assignments}
+              onAssignmentsChange={setAssignments}
+              detachedKeys={detachedKeys}
+              onDetach={(key) => setDetachedKeys((prev) => new Set(prev).add(key))}
+              hasPresidium={tables.hasPresidium}
+              hasKidsTable={tables.hasKidsTable}
+              ownerName={ownerName}
+              partnerName={partnerName}
+              groupsLead="Створіть групи гостей (наприклад, друзі, колеги ітд), щоб було зручніше розсаджувати гостей та орієнтуватися в розсадці. Автоматична розсадка посадить усіх по групах."
+            />
           )}
         </Animated.View>
       </KeyboardAwareScrollView>
@@ -336,32 +271,6 @@ export function SeatingWizard({ guests, ownerName, partnerName, saving, onClose,
         </View>
       </View>
 
-      <ActionSheet
-        open={assignRow !== null}
-        onClose={() => setAssignRow(null)}
-        title={assignRow?.name}
-        testID="seat-assign"
-        items={
-          assignRow
-            ? assignOptions(namedGroups, tables.hasPresidium, tables.hasKidsTable).map((option) => ({
-                key: option.value ?? "none",
-                label: option.label,
-                active: (assignments[assignRow.key] ?? null) === option.value,
-                onPress: () => setAssignments(applyLinkedAssign(assignments, flatGuests, detachedKeys, assignRow.key, option.value)),
-              }))
-            : []
-        }
-      />
-
-      <GuestMenuSheet
-        guest={menuRow ? { name: menuRow.name, status: menuRow.rsvpStatus, linkedName: menuLinkedName } : null}
-        onClose={() => setMenuRow(null)}
-        onDetach={() => {
-          if (!menuRow) return;
-          const key = menuRow.key;
-          setDetachedKeys((prev) => new Set(prev).add(key));
-        }}
-      />
     </View>
   );
 }
@@ -418,12 +327,6 @@ const styles = StyleSheet.create({
   },
   fields: {
     gap: spacing.xl,
-  },
-  groups: {
-    gap: spacing.xxl,
-  },
-  guests: {
-    gap: spacing.xs,
   },
   footer: {
     flexDirection: "row",

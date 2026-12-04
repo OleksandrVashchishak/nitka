@@ -7,6 +7,7 @@ import { placeGuest, type PlaceOutcome } from "@/lib/seating-place";
 import {
   chainMates,
   placeFreeingUnit,
+  replaceAtTable,
   type PlanFlatGuest,
   type PlanTable,
   type SeatAt,
@@ -26,6 +27,8 @@ type Args = {
 
 export function useSeatPlacement({ flat, guestMap, tables, setTables, seatOf, detachedKeys, chairHost }: Args) {
   const [conflict, setConflict] = useState<SeatConflict | null>(null);
+  /** Гостя кинули на повний стіл — «За столом N більше немає місця». */
+  const [fullTable, setFullTable] = useState<{ tableId: string; guestKey: string } | null>(null);
 
   const matesOf = useCallback(
     (key: string) => chainMates(key, { flat, guestMap, tables, seatOf, detachedKeys, chairHost }),
@@ -57,11 +60,24 @@ export function useSeatPlacement({ flat, guestMap, tables, setTables, seatOf, de
     return false;
   }
 
-  /** Гостя кинули на стіл — на перше вільне місце. Повний стіл (вибір, кого замінити) — крок 2.15d. */
+  /** Гостя кинули на стіл — на перше вільне місце; стіл повний — питаємо, кого замінити. */
   function placeAtTable(tableId: string, key: string) {
     const guestKey = chairHost.get(key) ?? key;
-    const empty = tables.find((t) => t.id === tableId)?.seats.find((s) => !s.guestKey);
+    const table = tables.find((t) => t.id === tableId);
+    const empty = table?.seats.find((s) => !s.guestKey);
     if (empty) placeAt(tableId, empty.id, guestKey);
+    else if (table && !table.seats.some((s) => s.guestKey === guestKey)) setFullTable({ tableId, guestKey });
+  }
+
+  /** Повний стіл: `occupantKey` стає без місця, гість сідає на його місце. */
+  function replaceAtFullTable(occupantKey: string) {
+    const target = fullTable;
+    setFullTable(null);
+    if (!target) return;
+    const outcome = replaceAtTable(tables, target.tableId, occupantKey, target.guestKey);
+    if (!outcome) return;
+    commit(outcome, target.guestKey);
+    toast.info(`${guestName(occupantKey)} тепер без місця`);
   }
 
   /** «Садимо … без …» — лише сам гість. */
@@ -85,6 +101,9 @@ export function useSeatPlacement({ flat, guestMap, tables, setTables, seatOf, de
     guestName,
     placeAt,
     placeAtTable,
+    fullTable,
+    closeFullTable: () => setFullTable(null),
+    replaceAtFullTable,
     placeWithoutMates,
     placeFreeing,
   };

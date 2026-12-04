@@ -23,10 +23,18 @@ import {
   HIDDEN_GROUP_COLOR,
   SIDE_NAME_MAX,
   SIDE_NAME_MIN,
+  addPlanTables,
   canvasContentSize,
   colorForAssign,
+  detachTarget,
+  freeGuestAtTable,
+  freeGuestCluster as freeGuestClusterFrom,
+  guestPopoverInfo,
+  replaceAtTable,
+  swapSeatGuests,
+  TABLE_KIND_OPTIONS,
+  tableNumber,
   coupleGuests,
-  defaultTableLabel,
   chainMates,
   conflictSwapUnits,
   dropMissingGuests,
@@ -38,17 +46,14 @@ import {
   flattenPlanGuests,
   guestSeats,
   hydratePlan,
-  makeSeats,
   moveTable,
   planFilterCounts,
   planPayload,
-  planUid,
   seatInitials,
   seatNameClass,
   seatNewGuests,
   seatPosition,
   sideNameRoom,
-  snap,
   tableBodySize,
   tableListShape,
   type PlanFlatGuest,
@@ -56,10 +61,10 @@ import {
   type PlanSideFilter,
   type PlanTable,
 } from "@/lib/seating-plan";
+import { applyTableDraft } from "@/lib/seating-table-edit";
 import {
   GuestListPopover,
   GuestSeatPopover,
-  childSeatLabel,
   type GuestPopoverInfo,
 } from "@/components/seating-plan-popovers";
 import {
@@ -113,19 +118,9 @@ function firstName(value: string) {
 
 const GUEST_DRAG_MIME = "application/x-fata-guest-key";
 
-const TABLE_KIND_OPTIONS = [
-  ["round", "Круглий"],
-  ["long", "Довгий"],
-  ["presidium", "Президіум"],
-  ["kids", "Дитячий"],
-  ["t-shape", "Т-форма"],
-  ["p-shape", "П-форма"],
-] as const;
-
 type FlatGuest = PlanFlatGuest;
 type SeatFilter = PlanSeatFilter;
 type SideFilter = PlanSideFilter;
-const uid = planUid;
 const initials = seatInitials;
 const flattenGuests = flattenPlanGuests;
 
@@ -699,8 +694,8 @@ export function SeatingPlan({
   /** Від’єднати супутника від пари/сім’ї і зберегти це в чернетку. */
   function detachLinked(key: string) {
     const guest = guestMap.get(key);
-    if (!guest?.linkedKey) return;
-    const target = guest.isPlusOne ? key : guest.linkedKey;
+    const target = guest ? detachTarget(guest) : null;
+    if (!target) return;
     const next = new Set(detachedKeys);
     next.add(target);
     setDetachedKeys(next);
@@ -884,65 +879,15 @@ export function SeatingPlan({
     setDraftTableFilter("all");
   }
 
-  function groupLabelFor(key: string) {
-    const assign = draft.guests.assignments[key] ?? null;
-    if (assign === "presidium") return "Президіум";
-    if (assign === "kids") return "Діти";
-    if (typeof assign === "string") {
-      return draft.guests.groups.find((g) => g.id === assign)?.name ?? null;
-    }
-    return null;
-  }
-
   function buildPopoverInfo(key: string): GuestPopoverInfo | null {
-    const guest = guestMap.get(key);
-    if (!guest) return null;
-    const seatInfo = seatOfGuest.get(key);
-    const table = seatInfo
-      ? tables.find((t) => t.id === seatInfo.tableId)
-      : null;
-    const swapCandidates: Array<{ key: string; name: string }> = [];
-    const hostKey = chairHost.get(key);
-    if (table && seatInfo && !hostKey) {
-      const n = table.seats.length;
-      const idx = table.seats.findIndex((s) => s.id === seatInfo.seatId);
-      const wraps =
-        table.kind === "round" ||
-        (table.kind === "kids" && table.shape !== "long");
-      const neighborIdx = [idx - 1, idx + 1]
-        .map((i) => (wraps ? (i + n) % n : i))
-        .filter((i) => i >= 0 && i < n && i !== idx);
-      for (const i of new Set(neighborIdx)) {
-        const nKey = table.seats[i].guestKey;
-        const g = nKey ? guestMap.get(nKey) : null;
-        if (g && g.key !== key) swapCandidates.push({ key: g.key, name: g.name });
-      }
-    }
-
-    const linked =
-      guest.linkedKey &&
-      !detachedKeys.has(guest.key) &&
-      !detachedKeys.has(guest.linkedKey)
-        ? guestMap.get(guest.linkedKey)
-        : null;
-
-    return {
-      key,
-      guestId: guest.guestId,
-      name: guest.name,
-      groupLabel: groupLabelFor(key),
-      childSeatLabel: hostKey
-        ? `дитяче крісло біля ${guestName(hostKey)}`
-        : guest.isChild
-          ? childSeatLabel(guest.childNeed)
-          : null,
-      tableLabel: table?.label ?? null,
-      inHighChair: Boolean(hostKey),
-      rsvpStatus: guest.rsvpStatus,
-      isPlusOne: guest.isPlusOne,
-      linkedName: linked?.name ?? null,
-      swapCandidates,
-    };
+    return guestPopoverInfo(key, {
+      guestMap,
+      tables,
+      seatOf: seatOfGuest,
+      detachedKeys,
+      chairHost,
+      guests: draft.guests,
+    });
   }
 
   const activePopover = popover ? buildPopoverInfo(popover.key) : null;
@@ -1034,27 +979,8 @@ export function SeatingPlan({
     const target = fullTable;
     setFullTable(null);
     if (!target) return;
-    const table = tables.find((t) => t.id === target.tableId);
-    const seat = table?.seats.find((s) => s.guestKey === occupantKey);
-    if (!seat) return;
-    const cleared = tables.map((t) =>
-      t.id === target.tableId
-        ? {
-            ...t,
-            seats: t.seats.map((s) =>
-              s.id === seat.id ? { ...s, guestKey: null } : s,
-            ),
-          }
-        : t,
-    );
-    const outcome = placeGuest(
-      cleared,
-      target.tableId,
-      seat.id,
-      target.guestKey,
-      [],
-    );
-    if (outcome.status !== "placed") return;
+    const outcome = replaceAtTable(tables, target.tableId, occupantKey, target.guestKey);
+    if (!outcome) return;
     commitPlacement(outcome, target.guestKey);
     toast.info(`${guestName(occupantKey)} тепер без місця`);
   }
@@ -1264,67 +1190,18 @@ export function SeatingPlan({
    * і від’єднані лишаються на місцях.
    */
   function freeGuest(key: string) {
-    const self = guestMap.get(key);
-    const keys = new Set([key]);
-    if (self && !detachedKeys.has(key)) {
-      for (const g of flat) {
-        if (!detachedKeys.has(g.key) && g.clusterKey === self.clusterKey) {
-          keys.add(g.key);
-        }
-      }
-    }
-    setTables((prev) => {
-      const home = prev.find((t) => t.seats.some((s) => s.guestKey === key));
-      if (!home) return prev;
-      return prev.map((table) =>
-        table.id !== home.id
-          ? table
-          : {
-              ...table,
-              seats: table.seats.map((s) =>
-                s.guestKey && keys.has(s.guestKey)
-                  ? { ...s, guestKey: null }
-                  : s,
-              ),
-            },
-      );
-    });
+    setTables((prev) => freeGuestAtTable(prev, key, flat, detachedKeys));
     closePopover();
   }
 
   /** Лише для «Від’єднати» (поведінку поки не міняємо). */
   function freeGuestCluster(key: string) {
-    const self = guestMap.get(key);
-    const keys = new Set([key]);
-    if (self && !detachedKeys.has(key)) {
-      for (const g of flat) {
-        if (!detachedKeys.has(g.key) && g.clusterKey === self.clusterKey) {
-          keys.add(g.key);
-        }
-      }
-    }
-    setTables((prev) =>
-      prev.map((table) => ({
-        ...table,
-        seats: table.seats.map((s) =>
-          s.guestKey && keys.has(s.guestKey) ? { ...s, guestKey: null } : s,
-        ),
-      })),
-    );
+    setTables((prev) => freeGuestClusterFrom(prev, key, flat, detachedKeys));
     closePopover();
   }
 
   function swapGuests(a: string, b: string) {
-    setTables((prev) =>
-      prev.map((table) => ({
-        ...table,
-        seats: table.seats.map((s) => {
-          if (s.guestKey === a) return { ...s, guestKey: b };
-          if (s.guestKey === b) return { ...s, guestKey: a };
-          return s;
-        }),
-      })),
-    );
+    setTables((prev) => swapSeatGuests(prev, a, b));
     closePopover();
   }
 
@@ -1346,34 +1223,7 @@ export function SeatingPlan({
   }
 
   function addTables({ kind, tableCount, seatsPerTable }: SeatingAddTableResult) {
-    const labeledKinds = new Set(["round", "long", "t-shape", "p-shape"]);
-    setTables((prev) => {
-      let numbered = prev.filter((t) => labeledKinds.has(t.kind)).length;
-      const next = [...prev];
-      const usedLabels = new Set(prev.map((t) => t.label));
-      for (let i = 0; i < tableCount; i += 1) {
-        numbered += 1;
-        while (
-          labeledKinds.has(kind) &&
-          usedLabels.has(defaultTableLabel(kind, numbered))
-        ) {
-          numbered += 1;
-        }
-        const label = defaultTableLabel(kind, numbered);
-        usedLabels.add(label);
-        next.push({
-          id: uid(kind),
-          kind,
-          shape: kind === "kids" ? "round" : undefined,
-          label,
-          x: snap(100 + (numbered % 3) * 200),
-          y: snap(480 + Math.floor(numbered / 3) * 40),
-          rotation: 0,
-          seats: makeSeats(seatsPerTable),
-        });
-      }
-      return next;
-    });
+    setTables((prev) => addPlanTables(prev, kind, tableCount, seatsPerTable));
     setAddKind(null);
   }
 
@@ -1384,20 +1234,7 @@ export function SeatingPlan({
   }
 
   function saveTableDraft(next: SeatTableDraft) {
-    setTables((prev) =>
-      prev.map((t) =>
-        t.id === next.id
-          ? {
-              ...t,
-              kind: next.kind,
-              shape: next.shape,
-              label: next.label,
-              rotation: next.rotation,
-              seats: next.seats,
-            }
-          : t,
-      ),
-    );
+    setTables((prev) => applyTableDraft(prev, next));
     setEditingTableId(null);
   }
 
@@ -2701,7 +2538,7 @@ export function SeatingPlan({
           <SeatingFullTableModal
             open={Boolean(table && guest)}
             tableNo={
-              table ? table.label.replace(/^стіл\s*/i, "") || table.label : ""
+              table ? tableNumber(table) : ""
             }
             guestName={guest?.name ?? ""}
             occupants={(table?.seats ?? []).flatMap((s) =>

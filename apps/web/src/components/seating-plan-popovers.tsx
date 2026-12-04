@@ -1,34 +1,12 @@
 "use client";
 
 import { IconClose } from "@/components/icon-close";
-import type { ChildNeed } from "@/lib/guest-party";
 import type { RsvpStatus } from "@/lib/guests-api";
 import { uaNameGenitive, uaNameInstrumental } from "@/lib/ua-name-case";
 import { rsvpFooterLabel } from "@/lib/seating-guests";
+import { childSeatLabel, type GuestPopoverInfo } from "@/lib/seating-plan";
 
-/** Де сидить дитина; без вибору — за дитячий стіл (як у розсадці). */
-export function childSeatLabel(need: ChildNeed | null) {
-  if (need === "high_chair") return "дитяче крісло";
-  if (need === "with_parents") return "дорослий стіл";
-  return "дитячий стіл";
-}
-
-export type GuestPopoverInfo = {
-  key: string;
-  guestId: string;
-  name: string;
-  groupLabel: string | null;
-  /** Лише для дітей: «дитячий стіл» / «дорослий стіл» / «дитяче крісло». */
-  childSeatLabel?: string | null;
-  tableLabel: string | null;
-  rsvpStatus: RsvpStatus;
-  isPlusOne: boolean;
-  linkedName: string | null;
-  swapCandidates: Array<{ key: string; name: string }>;
-  /** Дитина в дитячому кріслі — місця не займає, пересідає з дорослим. */
-  inHighChair?: boolean;
-};
-
+export { childSeatLabel, type GuestPopoverInfo };
 export { rsvpFooterLabel };
 
 export function GuestSeatPopover({

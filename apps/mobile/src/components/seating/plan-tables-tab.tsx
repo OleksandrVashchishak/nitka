@@ -1,43 +1,58 @@
-// Таб «Столи» плану (.seat-plan-tables-mobile вебу): назва, зайнято/місць, значок форми.
-// «Додати стіл» і картка столу по тапу — крок 2.15d.
-import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
+// Таб «Столи» плану (.seat-plan-tables-mobile вебу): «Додати стіл» на всю ширину, далі рядки —
+// назва, зайнято/місць, значок форми, шеврон. Тап по рядку — картка столу.
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 
+import { PlanChevronRightIcon } from "@/icons/seating-icons";
 import { tableListShape, type PlanTable } from "@/lib/seating-plan";
 import { brand, cabinet, spacing } from "@/theme";
 import { Text } from "@/ui/text";
+
+import { AddTableButton } from "./add-table-button";
 
 const ROW_MIN = 67;
 const ROUND = 18;
 const LONG = { width: 39, height: 19 };
 
-type Props = { tables: PlanTable[]; refreshing: boolean; onRefresh: () => void };
+type Props = {
+  tables: PlanTable[];
+  refreshing: boolean;
+  onRefresh: () => void;
+  onAddTable: () => void;
+  onTablePress: (id: string) => void;
+};
 
-export function PlanTablesTab({ tables, refreshing, onRefresh }: Props) {
+export function PlanTablesTab({ tables, refreshing, onRefresh, onAddTable, onTablePress }: Props) {
   return (
     <FlatList
       data={tables}
       keyExtractor={(table) => table.id}
       contentContainerStyle={styles.list}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      ListHeaderComponent={
+        <View style={styles.add}>
+          <AddTableButton fullWidth testID="seat-plan-tables-add" onPress={onAddTable} />
+        </View>
+      }
       ListEmptyComponent={
         <Text variant="body" color={cabinet.seatMuted} style={styles.empty}>
           Столів ще немає.
         </Text>
       }
-      renderItem={({ item }) => <TableRow table={item} />}
+      renderItem={({ item }) => <TableRow table={item} onPress={onTablePress} />}
     />
   );
 }
 
-function TableRow({ table }: { table: PlanTable }) {
+function TableRow({ table, onPress }: { table: PlanTable; onPress: (id: string) => void }) {
   const filled = table.seats.filter((s) => s.guestKey).length;
   const shape = tableListShape(table);
   return (
-    <View
-      style={styles.row}
+    <Pressable
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       testID={`seat-plan-table-${table.id}`}
-      accessible
+      accessibilityRole="button"
       accessibilityLabel={`${table.label}: зайнято ${filled} з ${table.seats.length}`}
+      onPress={() => onPress(table.id)}
     >
       <Text variant="seatPlanTableName" numberOfLines={1} style={styles.name}>
         {table.label}
@@ -46,11 +61,23 @@ function TableRow({ table }: { table: PlanTable }) {
         {filled}/{table.seats.length}
       </Text>
       {shape ? <View style={[styles.shape, shape === "round" ? styles.round : styles.long]} /> : null}
-    </View>
+      <View style={styles.chevron}>
+        <PlanChevronRightIcon />
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  add: {
+    marginBottom: spacing.lg,
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+  chevron: {
+    marginLeft: "auto",
+  },
   list: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,

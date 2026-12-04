@@ -200,6 +200,22 @@ export const typography = {
   seatPlanGroupsHead: { fontFamily: families.sansSemiBold, fontSize: 18, lineHeight: 22 },
   /** «Не збережено» (.seat-plan-autosave: 12/500) */
   seatPlanAutosave: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
+  /** «Додати стіл» (.seat-plan-btn на мобілці: 13/600) */
+  seatPlanButton: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
+  /** Назва столу в прев’ю (.seat-table-modal-body-label: 12/700) */
+  seatTableLabel: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 15 },
+  /** Зайнято/місць у прев’ю (.seat-table-modal-body-count: 11/500) */
+  seatTableCount: { fontFamily: families.sansMedium, fontSize: 11, lineHeight: 13 },
+  /** Ініціали крісла в прев’ю (.seat-table-modal-chip на мобілці: 11/700) */
+  seatTableChip: { fontFamily: families.sansBold, fontSize: 11, lineHeight: 13 },
+  /** Ім’я біля крісла в прев’ю (.seat-table-modal-name на мобілці: 13/500, 1.2) */
+  seatTableName: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
+  /** Заголовок «Додати … стіл» (.seat-add-table-modal h2 на мобілці: Akzidenz 700 italic 28) */
+  seatSheetTitle: { fontFamily: families.akzidenzBoldItalic, fontSize: 28, lineHeight: 31 },
+  /** Ім’я в шторці гостя (.seat-pop--sheet .seat-pop-name: 16/700) */
+  seatPopName: { fontFamily: families.sansBold, fontSize: 16, lineHeight: 20 },
+  /** Група й стіл під іменем (.seat-pop-meta: 11 italic) */
+  seatPopMeta: { fontFamily: families.akzidenzItalic, fontSize: 11, lineHeight: 14 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;

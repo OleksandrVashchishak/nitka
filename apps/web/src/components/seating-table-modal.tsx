@@ -6,24 +6,28 @@ import { IconTrash } from "@/components/icon-trash";
 import { CabinetFormActions } from "@/components/cabinet-form-actions";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
 import { CabinetOverlay } from "@/components/ui/cabinet-overlay";
-import { shapedSeatPosition } from "@/lib/seat-layout";
+import type { SeatTableKind } from "@/lib/seat-layout";
+import { isRoundTable, seatInitials as initials } from "@/lib/seating-plan";
+import {
+  TABLE_ROTATIONS as ROTATIONS,
+  addDraftSeat,
+  canToggleShape as canToggleKind,
+  clearDraftSeats,
+  isShapedKind,
+  mergeSeatChanges,
+  previewNameSide as nameSide,
+  previewRadialDir as radialDir,
+  previewSeatPosition,
+  previewSeatScale,
+  previewStage,
+  removeDraftSeat,
+  rotateDraft,
+  toggleDraftShape,
+  type SeatTableDraft,
+} from "@/lib/seating-table-edit";
 
-export type SeatTableKind =
-  | "presidium"
-  | "round"
-  | "long"
-  | "kids"
-  | "t-shape"
-  | "p-shape";
-
-export type SeatTableDraft = {
-  id: string;
-  kind: SeatTableKind;
-  shape?: "round" | "long";
-  label: string;
-  rotation: number;
-  seats: { id: string; guestKey: string | null }[];
-};
+export type { SeatTableKind };
+export type { SeatTableDraft };
 
 type GuestInfo = {
   key: string;
@@ -40,87 +44,6 @@ type Props = {
   onDelete: (id: string) => void;
   onSeatClick?: (tableId: string, seatId: string) => void;
 };
-
-const ROTATIONS = [30, 60, 90, 180] as const;
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-}
-
-function uid(prefix: string) {
-  return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function seatPosition(
-  kind: SeatTableKind,
-  index: number,
-  total: number,
-  shape?: "round" | "long",
-): { left: string; top: string } {
-  if (kind === "t-shape" || kind === "p-shape") {
-    return shapedSeatPosition(kind, index, total);
-  }
-
-  const asRound = kind === "round" || (kind === "kids" && shape !== "long");
-  if (asRound) {
-    const angle = (Math.PI * 2 * index) / Math.max(total, 1) - Math.PI / 2;
-    const r = kind === "kids" ? 42 : 48;
-    return {
-      left: `${50 + Math.cos(angle) * r}%`,
-      top: `${50 + Math.sin(angle) * r}%`,
-    };
-  }
-
-  if (kind === "presidium") {
-    const t = total <= 1 ? 0.5 : index / (total - 1);
-    return { left: `${12 + t * 76}%`, top: "0%" };
-  }
-
-  const half = Math.ceil(total / 2);
-  if (index < half) {
-    const t = half <= 1 ? 0.5 : index / (half - 1);
-    return { left: `${10 + t * 80}%`, top: "0%" };
-  }
-  const j = index - half;
-  const bottom = Math.max(total - half, 1);
-  const t = bottom <= 1 ? 0.5 : j / (bottom - 1);
-  return { left: `${10 + t * 80}%`, top: "100%" };
-}
-
-function nameSide(
-  kind: SeatTableKind,
-  index: number,
-  total: number,
-  shape?: "round" | "long",
-): "top" | "bottom" | "radial" {
-  const asRound = kind === "round" || (kind === "kids" && shape !== "long");
-  if (asRound) return "radial";
-  if (kind === "presidium") return "top";
-  if (kind === "t-shape" || kind === "p-shape") {
-    const half = Math.ceil(total / 2);
-    return index < Math.min(half, 8) ? "top" : "bottom";
-  }
-  const half = Math.ceil(total / 2);
-  return index < half ? "top" : "bottom";
-}
-
-function radialDir(
-  index: number,
-  total: number,
-  rotation: number,
-): "left" | "right" | "top" | "bottom" {
-  const angle =
-    (Math.PI * 2 * index) / Math.max(total, 1) -
-    Math.PI / 2 +
-    (rotation * Math.PI) / 180;
-  const x = Math.cos(angle);
-  const y = Math.sin(angle);
-  if (Math.abs(x) > 0.5) return x > 0 ? "right" : "left";
-  return y < 0 ? "top" : "bottom";
-}
 
 function TableShapeSilhouette({ kind }: { kind: SeatTableKind }) {
   if (kind === "t-shape") {
@@ -172,27 +95,7 @@ export function SeatingTableModal({
     const prev = lastTableRef.current;
     lastTableRef.current = table;
     if (prev === table || prev.id !== table.id) return;
-    const before = new Map(prev.seats.map((s) => [s.id, s.guestKey]));
-    const changed = new Map<string, string | null>();
-    for (const s of table.seats) {
-      if (!before.has(s.id) || before.get(s.id) !== s.guestKey) {
-        changed.set(s.id, s.guestKey);
-      }
-    }
-    if (changed.size === 0) return;
-    const incoming = new Set(
-      [...changed.values()].filter((k): k is string => Boolean(k)),
-    );
-    setDraft((d) => ({
-      ...d,
-      seats: d.seats.map((s) => {
-        if (changed.has(s.id)) return { ...s, guestKey: changed.get(s.id)! };
-        if (s.guestKey && incoming.has(s.guestKey)) {
-          return { ...s, guestKey: null };
-        }
-        return s;
-      }),
-    }));
+    setDraft((d) => mergeSeatChanges(d, prev, table));
   }, [table]);
 
   const [previewEl, setPreviewEl] = useState<HTMLDivElement | null>(null);
@@ -214,90 +117,35 @@ export function SeatingTableModal({
   }, [previewEl]);
 
   const filled = draft.seats.filter((s) => s.guestKey).length;
-  const isRoundVisual =
-    draft.kind === "round" ||
-    (draft.kind === "kids" && draft.shape !== "long");
-  const isShaped = draft.kind === "t-shape" || draft.kind === "p-shape";
-  const canToggleShape =
-    draft.kind === "round" ||
-    draft.kind === "long" ||
-    draft.kind === "kids";
+  const isRoundVisual = isRoundTable(draft);
+  const isShaped = isShapedKind(draft.kind);
+  const canToggleShape = canToggleKind(draft.kind);
 
   function toggleShape() {
-    setDraft((prev) => {
-      if (prev.kind === "round") {
-        return { ...prev, kind: "long" };
-      }
-      if (prev.kind === "long") {
-        return { ...prev, kind: "round" };
-      }
-      if (prev.kind === "kids") {
-        return {
-          ...prev,
-          shape: prev.shape === "long" ? "round" : "long",
-        };
-      }
-      return prev;
-    });
+    setDraft(toggleDraftShape);
   }
 
   function addSeat() {
-    setDraft((prev) => ({
-      ...prev,
-      seats: [...prev.seats, { id: uid("seat"), guestKey: null }],
-    }));
+    setDraft(addDraftSeat);
   }
 
   function removeSeat() {
-    setDraft((prev) => {
-      let idx = -1;
-      for (let i = prev.seats.length - 1; i >= 0; i--) {
-        if (!prev.seats[i].guestKey) {
-          idx = i;
-          break;
-        }
-      }
-      if (idx < 0) return prev;
-      return { ...prev, seats: prev.seats.filter((_, i) => i !== idx) };
-    });
+    setDraft(removeDraftSeat);
   }
 
   function clearTable() {
-    setDraft((prev) => ({
-      ...prev,
-      seats: prev.seats.map((s) => ({ ...s, guestKey: null })),
-    }));
+    setDraft(clearDraftSeats);
   }
 
   function rotateBy(deg: number) {
-    setDraft((prev) => ({
-      ...prev,
-      rotation: ((prev.rotation + deg) % 360 + 360) % 360,
-    }));
+    setDraft((prev) => rotateDraft(prev, deg));
   }
 
-  const seatCount = draft.seats.length;
-  const seatScale = (() => {
-    if (!isShaped) return 1;
-    const free = 12;
-    return seatCount <= free ? 1 : Math.max(0.5, Math.pow(free / seatCount, 0.65));
-  })();
+  const seatScale = previewSeatScale(draft.kind, draft.seats.length);
 
   // Стіл росте під кількість місць (щоб крісла не злипались),
   // а потім уся сцена зменшується під ширину модалки.
-  const SEAT_PITCH = 36;
-  const baseW = isRoundVisual ? 220 : isShaped ? 240 : 280;
-  const baseH = isRoundVisual ? 220 : isShaped ? 180 : 160;
-  const needW = isShaped
-    ? baseW
-    : isRoundVisual
-      ? Math.ceil((seatCount * SEAT_PITCH) / (Math.PI * 0.96))
-      : Math.ceil((Math.ceil(seatCount / 2) * SEAT_PITCH) / 0.8);
-  const stageW = Math.max(baseW, needW);
-  const stageH = isRoundVisual ? stageW : baseH;
-  const grown = stageW > baseW;
-  const fit =
-    availW > 0 ? Math.min(1, availW / Math.max(stageW, stageH)) : 1;
+  const { width: stageW, height: stageH, grown, fit } = previewStage(draft, availW);
 
   const shapeLabel = isRoundVisual ? "Зробити довгим" : "Зробити круглим";
   const previewMod = isRoundVisual
@@ -368,12 +216,13 @@ export function SeatingTableModal({
             const guest = seat.guestKey
               ? guests.get(seat.guestKey)
               : undefined;
-            const pos = seatPosition(
+            const at = previewSeatPosition(
               draft.kind,
               index,
               draft.seats.length,
               draft.shape,
             );
+            const pos = { left: `${at.left}%`, top: `${at.top}%` };
             const side = nameSide(
               draft.kind,
               index,

@@ -4,6 +4,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -30,6 +31,15 @@ export function SeatingScreen() {
   const guests = useQuery({ queryKey: guestsQueryKey, queryFn: getGuestList });
   const seating = useSeating();
   const { ownerName, partnerName } = useCoupleNames();
+  // Перезбір візардом видаляє план (plan → null) — тоді план збирається наново (key, як planEpoch
+  // у вебі). Зміна груп чи «Від’єднати» міняє лише чернетку: план лишається змонтованим.
+  const plan = seating.data?.plan;
+  const [epoch, setEpoch] = useState(0);
+  const [prevPlan, setPrevPlan] = useState(plan);
+  if (plan !== prevPlan) {
+    setPrevPlan(plan);
+    if (plan === null && prevPlan) setEpoch((n) => n + 1);
+  }
 
   const refreshing = guests.isRefetching || seating.isRefetching;
   function refresh() {
@@ -57,11 +67,11 @@ export function SeatingScreen() {
     );
   } else if (seating.data.draft) {
     const { draft } = seating.data;
-    // Новий візард (нова чернетка) — план збирається наново, як key у вебі.
+    // Нові столи з візарда теж збирають план наново.
     return (
       <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-seating">
         <SeatingPlanView
-          key={JSON.stringify(draft)}
+          key={`${epoch}:${JSON.stringify(draft.tables)}`}
           guests={guests.data.guests}
           draft={draft}
           initialPlan={seating.data.plan}

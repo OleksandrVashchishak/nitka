@@ -1,7 +1,9 @@
 // План розсадки (seating-plan.tsx вебу, ≤767px): шапка «Розсадка» / «План розсадки»,
 // «Не збережено» при помилці авто-збереження, три таби — карта, список гостей, столи.
-// На карті гостей і столи перетягують, тап по порожньому місцю — «Посадити».
+// На карті гостей і столи перетягують, тап по порожньому місцю — «Посадити», по гостеві —
+// шторка гостя, по столу — картка столу. «Додати стіл», «Редагувати групи», повний стіл.
 // PDF і «Дизайн» (шапка вебу) — крок 2.15e.
+import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -9,22 +11,39 @@ import { BackTitle } from "@/components/cabinet/page-header";
 import { haptics } from "@/lib/haptics";
 import type { Guest } from "@/lib/guests-api";
 import type { SeatingDraftPayload, SeatingPlanPayload } from "@/lib/seating-api";
+import type { SeatTableKind } from "@/lib/seat-layout";
 import {
+  COUPLE_GUEST_ID,
   HIDDEN_GROUP_COLOR,
   KIDS_COLOR,
   NO_PLAN_FILTERS,
+  TABLE_KIND_OPTIONS,
+  addPlanTables,
   colorForAssign,
+  detachTarget,
   filterPlanGuests,
+  freeGuestAtTable,
+  freeGuestCluster,
+  guestPopoverInfo,
   guestSeats,
   moveTable,
   planFilterCounts,
+  swapSeatGuests,
+  tableNumber,
   type PlanFilters,
   type PlanFlatGuest,
+  type PlanTable,
   type SeatAt,
 } from "@/lib/seating-plan";
+import { applyTableDraft } from "@/lib/seating-table-edit";
+import { toast } from "@/lib/toast";
 import { brand, cabinet, spacing } from "@/theme";
+import { ActionSheet } from "@/ui/action-sheet";
 import { Text } from "@/ui/text";
 
+import { AddTableSheet } from "./add-table-sheet";
+import { FullTableSheet, type FullTableView } from "./full-table-sheet";
+import { GuestActionsSheet, type GuestSheetKind } from "./guest-actions-sheet";
 import { PlanGuestsTab } from "./plan-guests-tab";
 import { PlanMapTab, type GroupChip } from "./plan-map-tab";
 import { PlanTablesTab } from "./plan-tables-tab";
@@ -32,7 +51,9 @@ import { SeatConflictSheet } from "./seat-conflict-sheet";
 import { SeatPickSheet } from "./seat-pick-sheet";
 import type { GuestDropTarget } from "./seating-plan-canvas";
 import { PLAN_TABS, activeFilterChips, sideLabels, type PlanTab } from "./seating-plan-view-state";
+import { TableSheet } from "./table-sheet";
 import { useSeatPlacement } from "./use-seat-placement";
+import { useSetGuestRsvp, useUpdateSeatingDraft } from "./use-seating";
 import { useSeatingPlan } from "./use-seating-plan";
 
 const TAB_LINE = 2;
@@ -64,6 +85,15 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
   const [hiddenGroups, setHiddenGroups] = useState<Set<string>>(() => new Set());
   /** Порожнє місце, на яке садимо через «Посадити». */
   const [seatPick, setSeatPick] = useState<SeatAt | null>(null);
+  /** Картка столу. */
+  const [tableSheetId, setTableSheetId] = useState<string | null>(null);
+  /** «Додати стіл»: меню видів і форма для обраного виду. */
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [addKind, setAddKind] = useState<SeatTableKind | null>(null);
+  /** Шторка гостя: з місця на карті або зі списку. */
+  const [guestSheet, setGuestSheet] = useState<{ kind: GuestSheetKind; key: string } | null>(null);
+  const updateDraft = useUpdateSeatingDraft();
+  const setRsvp = useSetGuestRsvp();
 
   const { assignments, groups } = draft.guests;
   const namedGroups = useMemo(() => groups.filter((g) => g.name.trim()), [groups]);
@@ -113,9 +143,10 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
   );
 
   const onSeatPress = useCallback((tableId: string, seatId: string, guestKey: string | null) => {
-    // Шторка гостя на місці — крок 2.15d.
-    if (!guestKey) setSeatPick({ tableId, seatId });
+    if (guestKey) setGuestSheet({ kind: "seat", key: guestKey });
+    else setSeatPick({ tableId, seatId });
   }, []);
+  const openGuest = useCallback((key: string) => setGuestSheet({ kind: "list", key }), []);
   const { placeAt, placeAtTable } = placement;
   const onGuestDrop = useCallback(
     (guestKey: string, target: GuestDropTarget) => {
@@ -128,6 +159,48 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
     (tableId: string, x: number, y: number) => setTables((cur) => moveTable(cur, tableId, x, y)),
     [setTables],
   );
+
+  const editingTable = tableSheetId ? (tables.find((t) => t.id === tableSheetId) ?? null) : null;
+  const previewGuest = useCallback(
+    (key: string) => {
+      const g = guestMap.get(key);
+      return g ? { name: g.name, color: colorForAssign(assignments[key] ?? null, groups) } : null;
+    },
+    [guestMap, assignments, groups],
+  );
+  // Шторки порівнюють об’єкти (показ під час закриття), тож тримаємо їх стабільними.
+  const guestInfo = useMemo(
+    () =>
+      guestSheet
+        ? guestPopoverInfo(guestSheet.key, { guestMap, tables, seatOf, detachedKeys, chairHost, guests: draft.guests })
+        : null,
+    [guestSheet, guestMap, tables, seatOf, detachedKeys, chairHost, draft.guests],
+  );
+  const fullTarget = placement.fullTable;
+  const fullTableView = useMemo(() => fullTableOf(fullTarget, tables, guestMap), [fullTarget, tables, guestMap]);
+
+  function closeGuestSheet() {
+    setGuestSheet(null);
+  }
+
+  function freeGuest(key: string) {
+    setTables((cur) => freeGuestAtTable(cur, key, flat, detachedKeys));
+    closeGuestSheet();
+  }
+
+  /** «Від’єднати від …»: супутник стає окремим гостем і встає з місця разом із ланцюжком. */
+  function detachLinked(key: string) {
+    const guest = guestMap.get(key);
+    const target = guest ? detachTarget(guest) : null;
+    if (!target) return;
+    setTables((cur) => freeGuestCluster(cur, target, flat, detachedKeys));
+    updateDraft.mutate({
+      ...draft,
+      guests: { ...draft.guests, detachedKeys: [...detachedKeys, target] },
+    });
+    toast.success("Від’єднано");
+    closeGuestSheet();
+  }
 
   function toggleGroup(id: string) {
     setHiddenGroups((cur) => {
@@ -152,12 +225,23 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         hiddenGroups={hiddenGroups}
         onToggleGroup={toggleGroup}
         onSeatPress={onSeatPress}
+        onTablePress={setTableSheetId}
         onGuestDrop={onGuestDrop}
         onTableMove={onTableMove}
+        onAddTable={() => setAddMenuOpen(true)}
+        onEditGroups={() => router.push("/seating-groups")}
       />
     );
   } else if (tab === "tables") {
-    content = <PlanTablesTab tables={tables} refreshing={refreshing} onRefresh={onRefresh} />;
+    content = (
+      <PlanTablesTab
+        tables={tables}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onAddTable={() => setAddMenuOpen(true)}
+        onTablePress={setTableSheetId}
+      />
+    );
   } else {
     content = (
       <PlanGuestsTab
@@ -180,6 +264,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         partnerName={partnerName}
         refreshing={refreshing}
         onRefresh={onRefresh}
+        onGuestPress={openGuest}
       />
     );
   }
@@ -240,6 +325,10 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
           // Як у вебі: посадили — «Посадити» закривається; конфлікт відкривається поверх.
           if (placement.placeAt(seat.tableId, seat.seatId, guestKey)) setSeatPick(null);
         }}
+        onGuestMenu={(key) => {
+          setSeatPick(null);
+          openGuest(key);
+        }}
         onClose={() => setSeatPick(null)}
       />
       <SeatConflictSheet
@@ -258,8 +347,82 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
           setSeatPick(null);
         }}
       />
+      <FullTableSheet view={fullTableView} onClose={placement.closeFullTable} onReplace={placement.replaceAtFullTable} />
+      <TableSheet
+        table={editingTable}
+        guestOf={previewGuest}
+        onClose={() => setTableSheetId(null)}
+        onSave={(next) => {
+          setTables((cur) => applyTableDraft(cur, next));
+          setTableSheetId(null);
+        }}
+        onDelete={(id) => {
+          setTables((cur) => cur.filter((t) => t.id !== id));
+          setTableSheetId(null);
+          toast.success("Стіл видалено");
+        }}
+        onSeatPress={(tableDraft, seatId) => {
+          // Щойно додане в картці крісло ще не в плані — додаємо його, щоб на нього посадити.
+          setTables((cur) =>
+            cur.map((t) =>
+              t.id === tableDraft.id && !t.seats.some((s) => s.id === seatId)
+                ? { ...t, seats: [...t.seats, { id: seatId, guestKey: null }] }
+                : t,
+            ),
+          );
+          setSeatPick({ tableId: tableDraft.id, seatId });
+        }}
+      />
+      <ActionSheet
+        open={addMenuOpen}
+        onClose={() => setAddMenuOpen(false)}
+        title="Додати стіл"
+        testID="seat-add-kind"
+        items={TABLE_KIND_OPTIONS.map(([kind, label]) => ({ key: kind, label, onPress: () => setAddKind(kind) }))}
+      />
+      <AddTableSheet
+        kind={addKind}
+        onClose={() => setAddKind(null)}
+        onAdd={(kind, count, seats) => {
+          setTables((cur) => addPlanTables(cur, kind, count, seats));
+          setAddKind(null);
+        }}
+      />
+      <GuestActionsSheet
+        kind={guestSheet?.kind ?? "list"}
+        info={guestInfo}
+        onClose={closeGuestSheet}
+        onFree={() => guestInfo && freeGuest(guestInfo.key)}
+        onSwap={(otherKey) => {
+          if (guestInfo) setTables((cur) => swapSeatGuests(cur, guestInfo.key, otherKey));
+          closeGuestSheet();
+        }}
+        onSetRsvp={(status) => {
+          if (!guestInfo || guestInfo.guestId === COUPLE_GUEST_ID) return;
+          setRsvp.mutate({ guestId: guestInfo.guestId, status }, { onSuccess: closeGuestSheet });
+        }}
+        onDetach={() => guestInfo && detachLinked(guestInfo.key)}
+      />
     </View>
   );
+}
+
+/** Тексти «За столом N більше немає місця»: номер стола, гість і хто вже сидить. */
+function fullTableOf(
+  target: { tableId: string; guestKey: string } | null,
+  tables: PlanTable[],
+  guestMap: Map<string, PlanFlatGuest>,
+): FullTableView | null {
+  const table = target ? tables.find((t) => t.id === target.tableId) : null;
+  const guest = target ? guestMap.get(target.guestKey) : null;
+  if (!table || !guest) return null;
+  return {
+    tableNo: tableNumber(table),
+    guestName: guest.name,
+    occupants: table.seats.flatMap((s) =>
+      s.guestKey ? [{ key: s.guestKey, name: guestMap.get(s.guestKey)?.name ?? "Гість" }] : [],
+    ),
+  };
 }
 
 function SaveFailed() {

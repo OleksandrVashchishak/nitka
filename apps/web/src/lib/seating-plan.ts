@@ -942,3 +942,230 @@ export function moveTable(tables: PlanTable[], id: string, x: number, y: number)
     ? tables.map((t) => (t.id === id ? { ...t, x: nx, y: ny } : t))
     : tables;
 }
+
+// ───────── Дії зі столами й гостями (модалки й поповери)
+
+export const TABLE_KIND_OPTIONS = [
+  ["round", "Круглий"],
+  ["long", "Довгий"],
+  ["presidium", "Президіум"],
+  ["kids", "Дитячий"],
+  ["t-shape", "Т-форма"],
+  ["p-shape", "П-форма"],
+] as const satisfies ReadonlyArray<readonly [SeatTableKind, string]>;
+
+export const ADD_TABLE_TITLE: Record<SeatTableKind, string> = {
+  long: "Додати довгий стіл",
+  round: "Додати круглий стіл",
+  presidium: "Додати президіум",
+  kids: "Додати дитячий стіл",
+  "t-shape": "Додати Т-форму",
+  "p-shape": "Додати П-форму",
+};
+
+/** Ціле число ≥ 1 з поля вводу, інакше null. */
+export function parsePositiveInt(raw: string): number | null {
+  const n = Number.parseInt(raw.trim(), 10);
+  if (!Number.isFinite(n) || n < 1) return null;
+  return n;
+}
+
+/** «Додати стіл»: нові столи з номерами далі за наявні, під планом. */
+export function addPlanTables(
+  tables: PlanTable[],
+  kind: SeatTableKind,
+  tableCount: number,
+  seatsPerTable: number,
+): PlanTable[] {
+  const labeledKinds = new Set<SeatTableKind>(["round", "long", "t-shape", "p-shape"]);
+  let numbered = tables.filter((t) => labeledKinds.has(t.kind)).length;
+  const next = [...tables];
+  const usedLabels = new Set(tables.map((t) => t.label));
+  for (let i = 0; i < tableCount; i += 1) {
+    numbered += 1;
+    while (labeledKinds.has(kind) && usedLabels.has(defaultTableLabel(kind, numbered))) numbered += 1;
+    const label = defaultTableLabel(kind, numbered);
+    usedLabels.add(label);
+    next.push({
+      id: planUid(kind),
+      kind,
+      shape: kind === "kids" ? "round" : undefined,
+      label,
+      x: snap(100 + (numbered % 3) * 200),
+      y: snap(480 + Math.floor(numbered / 3) * 40),
+      rotation: 0,
+      seats: makeSeats(seatsPerTable),
+    });
+  }
+  return next;
+}
+
+/** Гість разом із ланцюжком (якщо не від’єднаний). */
+function clusterKeys(key: string, flat: PlanFlatGuest[], detachedKeys: Set<string>): Set<string> {
+  const self = flat.find((g) => g.key === key);
+  const keys = new Set([key]);
+  if (self && !detachedKeys.has(key)) {
+    for (const g of flat) {
+      if (!detachedKeys.has(g.key) && g.clusterKey === self.clusterKey) keys.add(g.key);
+    }
+  }
+  return keys;
+}
+
+/**
+ * «Звільнити місце» / «Залишити без місця» — гість разом із родиною (ланцюжком),
+ * що сидить за тим самим столом. Діти за дитячим столом і від’єднані лишаються на місцях.
+ */
+export function freeGuestAtTable(
+  tables: PlanTable[],
+  key: string,
+  flat: PlanFlatGuest[],
+  detachedKeys: Set<string>,
+): PlanTable[] {
+  const keys = clusterKeys(key, flat, detachedKeys);
+  const home = tables.find((t) => t.seats.some((s) => s.guestKey === key));
+  if (!home) return tables;
+  return tables.map((table) =>
+    table.id !== home.id
+      ? table
+      : {
+          ...table,
+          seats: table.seats.map((s) => (s.guestKey && keys.has(s.guestKey) ? { ...s, guestKey: null } : s)),
+        },
+  );
+}
+
+/** «Від’єднати»: гість і його ланцюжок встають з усіх столів. */
+export function freeGuestCluster(
+  tables: PlanTable[],
+  key: string,
+  flat: PlanFlatGuest[],
+  detachedKeys: Set<string>,
+): PlanTable[] {
+  const keys = clusterKeys(key, flat, detachedKeys);
+  return tables.map((table) => ({
+    ...table,
+    seats: table.seats.map((s) => (s.guestKey && keys.has(s.guestKey) ? { ...s, guestKey: null } : s)),
+  }));
+}
+
+export function swapSeatGuests(tables: PlanTable[], a: string, b: string): PlanTable[] {
+  return tables.map((table) => ({
+    ...table,
+    seats: table.seats.map((s) => {
+      if (s.guestKey === a) return { ...s, guestKey: b };
+      if (s.guestKey === b) return { ...s, guestKey: a };
+      return s;
+    }),
+  }));
+}
+
+/** Повний стіл: звільняємо місце `occupantKey` (він стає без місця) і садимо туди гостя. */
+export function replaceAtTable(
+  tables: PlanTable[],
+  tableId: string,
+  occupantKey: string,
+  guestKey: string,
+): Extract<PlaceOutcome<PlanTable>, { status: "placed" }> | null {
+  const table = tables.find((t) => t.id === tableId);
+  const seat = table?.seats.find((s) => s.guestKey === occupantKey);
+  if (!seat) return null;
+  const cleared = tables.map((t) =>
+    t.id === tableId
+      ? { ...t, seats: t.seats.map((s) => (s.id === seat.id ? { ...s, guestKey: null } : s)) }
+      : t,
+  );
+  const outcome = placeGuest(cleared, tableId, seat.id, guestKey, []);
+  return outcome.status === "placed" ? outcome : null;
+}
+
+/** Номер столу для заголовків («За столом 3 …»). */
+export function tableNumber(table: PlanTable) {
+  return table.label.replace(/^стіл\s*/i, "") || table.label;
+}
+
+/** Де сидить дитина; без вибору — за дитячий стіл (як у розсадці). */
+export function childSeatLabel(need: ChildNeed | null) {
+  if (need === "high_chair") return "дитяче крісло";
+  if (need === "with_parents") return "дорослий стіл";
+  return "дитячий стіл";
+}
+
+export type GuestPopoverInfo = {
+  key: string;
+  guestId: string;
+  name: string;
+  groupLabel: string | null;
+  /** Лише для дітей: «дитячий стіл» / «дорослий стіл» / «дитяче крісло». */
+  childSeatLabel?: string | null;
+  tableLabel: string | null;
+  rsvpStatus: RsvpStatus;
+  isPlusOne: boolean;
+  linkedName: string | null;
+  swapCandidates: Array<{ key: string; name: string }>;
+  /** Дитина в дитячому кріслі — місця не займає, пересідає з дорослим. */
+  inHighChair?: boolean;
+};
+
+export function groupLabelFor(key: string, guests: SeatingGuestsDraft): string | null {
+  const assign = guests.assignments[key] ?? null;
+  if (assign === "presidium") return "Президіум";
+  if (assign === "kids") return "Діти";
+  if (typeof assign === "string") return guests.groups.find((g) => g.id === assign)?.name ?? null;
+  return null;
+}
+
+/** Шапка й дії поповера гостя: група, стіл, сусіди для обміну, з ким зв’язаний. */
+export function guestPopoverInfo(
+  key: string,
+  ctx: Omit<ChainContext, "flat"> & { guests: SeatingGuestsDraft },
+): GuestPopoverInfo | null {
+  const guest = ctx.guestMap.get(key);
+  if (!guest) return null;
+  const seatInfo = ctx.seatOf.get(key);
+  const table = seatInfo ? ctx.tables.find((t) => t.id === seatInfo.tableId) : null;
+  const swapCandidates: Array<{ key: string; name: string }> = [];
+  const hostKey = ctx.chairHost.get(key);
+  if (table && seatInfo && !hostKey) {
+    const n = table.seats.length;
+    const idx = table.seats.findIndex((s) => s.id === seatInfo.seatId);
+    const wraps = isRoundTable(table);
+    const neighborIdx = [idx - 1, idx + 1]
+      .map((i) => (wraps ? (i + n) % n : i))
+      .filter((i) => i >= 0 && i < n && i !== idx);
+    for (const i of new Set(neighborIdx)) {
+      const nKey = table.seats[i].guestKey;
+      const g = nKey ? ctx.guestMap.get(nKey) : null;
+      if (g && g.key !== key) swapCandidates.push({ key: g.key, name: g.name });
+    }
+  }
+
+  const linked =
+    guest.linkedKey && !ctx.detachedKeys.has(guest.key) && !ctx.detachedKeys.has(guest.linkedKey)
+      ? ctx.guestMap.get(guest.linkedKey)
+      : null;
+
+  return {
+    key,
+    guestId: guest.guestId,
+    name: guest.name,
+    groupLabel: groupLabelFor(key, ctx.guests),
+    childSeatLabel: hostKey
+      ? `дитяче крісло біля ${ctx.guestMap.get(hostKey)?.name ?? "Гість"}`
+      : guest.isChild
+        ? childSeatLabel(guest.childNeed)
+        : null,
+    tableLabel: table?.label ?? null,
+    inHighChair: Boolean(hostKey),
+    rsvpStatus: guest.rsvpStatus,
+    isPlusOne: guest.isPlusOne,
+    linkedName: linked?.name ?? null,
+    swapCandidates,
+  };
+}
+
+/** Кого від’єднуємо: супутника (+1) — його самого, інакше того, з ким він зв’язаний. */
+export function detachTarget(guest: PlanFlatGuest): string | null {
+  if (!guest.linkedKey) return null;
+  return guest.isPlusOne ? guest.key : guest.linkedKey;
+}
