@@ -152,6 +152,20 @@ export const cabinet = {
   seatGlow: "#ffe2dc", // фон візарда на мобілці: radial-gradient rgb(255 226 220 / 0.82)
   seatRsvpYes: "#4caf7a", // RsvpYesIcon у меню гостя
   seatRsvpPending: "#c47a3a", // ClockIcon у меню гостя
+  // Розсадка: план (styles/seating/plan.scss, .seat-plan-* ≤767px)
+  seatPlanTabLine: "rgba(26, 26, 26, 0.05)", // .seat-plan-mobile-tabs: лінія під табами
+  seatPlanBorder: "#d2d2d2", // --seat-plan-border: кнопка «Фільтри», чипи груп
+  seatPlanChipBorder: "#d0d0d0", // .seat-plan-active-chip
+  seatPlanTableLine: "#d8d8d8", // .seat-plan-tables-item: роздільник
+  seatPlanCount: "#737373", // .seat-plan-tables-item-count
+  seatPlanTableStroke: "#cfcfcf", // .seat-plan-table-body: рамка столу
+  seatPlanSwitchOn: "#3ecf6a", // .seat-plan-switch увімкнено; крапка авто-збереження
+  seatPlanSwitchOff: "#bababa", // .seat-plan-switch на карті
+  seatPlanError: "#c62828", // .seat-plan-autosave.is-error
+  seatPlanErrorDot: "#e53935", // крапка «Не збережено»
+  seatPlanSeated: "#3ea635", // SeatedStatusIcon у списку гостей
+  seatPlanPending: "#edaf44", // PendingStatusIcon у списку гостей
+  seatPlanPanelShadow: "rgba(0, 0, 0, 0.05)", // .seat-plan-map-groups: тінь панелі груп
   // Редактор сайту (styles/website/editor)
   editorLine: "#eaeaea", // .we-blocks__block
   editorInset: "#f9fafb", // .we-blocks__body

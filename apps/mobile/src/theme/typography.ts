@@ -183,6 +183,23 @@ export const typography = {
   seatAdd: { fontFamily: families.akzidenzBoldItalic, fontSize: 14, lineHeight: 17 },
   /** «Статус» у меню гостя (.seat-wiz-more-status__label: 11/700, uppercase) */
   seatMenuLabel: { fontFamily: families.sansBold, fontSize: 11, lineHeight: 13, letterSpacing: 0.22 },
+  /** Таб плану (.seat-plan-mobile-tab: 13/500, активний 600) */
+  seatPlanTab: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
+  seatPlanTabActive: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
+  /** Імʼя в списку плану (.seat-plan-guest-name на мобілці: 15/500) */
+  seatPlanGuest: { fontFamily: families.sansMedium, fontSize: 15, lineHeight: 18 },
+  /** Ініціали в аватарці гостя (.seat-plan-guest-avatar-initials: 12/600) */
+  seatPlanInitials: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 14 },
+  /** «Фільтри», чипи, «Показати імена» (13/500) */
+  seatPlanControl: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
+  /** Активний фільтр і чип групи (.seat-plan-active-chip, .seat-plan-chip: 12/500) */
+  seatPlanChip: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 15 },
+  /** Назва столу в табі «Столи» (.seat-plan-tables-item-name: Akzidenz 700 italic 18) */
+  seatPlanTableName: { fontFamily: families.akzidenzBoldItalic, fontSize: 18, lineHeight: 20 },
+  /** «Групи» над чипами на карті (.seat-plan-groups-head на мобілці: 18/600) */
+  seatPlanGroupsHead: { fontFamily: families.sansSemiBold, fontSize: 18, lineHeight: 22 },
+  /** «Не збережено» (.seat-plan-autosave: 12/500) */
+  seatPlanAutosave: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;

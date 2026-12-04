@@ -1,6 +1,5 @@
 // «Розсадка» (couple-seating-page.tsx). Без чернетки — порожній стан: є гості → «Розпочати
-// розсадку» (візард), немає → «Додати гостей». З чернеткою у вебі відкривається план — в апці
-// він з'явиться у 2.15b, до того лишається «Скоро в апці».
+// розсадку» (візард), немає → «Додати гостей». З чернеткою — план (SeatingPlanView).
 // «Імпорт CSV» з вебу не переносимо: імпорту в апці немає (список гостей — крок 1.5).
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
@@ -12,7 +11,9 @@ import { EmptyState } from "@/components/cabinet/empty-state";
 import { BackTitle } from "@/components/cabinet/page-header";
 import { guestsQueryKey } from "@/components/guests/query-keys";
 import { guestsPhrase } from "@/components/seating/seating-wizard-state";
+import { SeatingPlanView } from "@/components/seating/seating-plan-view";
 import { useSeating } from "@/components/seating/use-seating";
+import { useCoupleNames } from "@/hooks/use-couple-names";
 import { PlusCircleIcon } from "@/icons/day-plan-icons";
 import { getGuestList } from "@/lib/guests-api";
 import { brand, cabinet, spacing } from "@/theme";
@@ -28,6 +29,7 @@ const ART_MAX_SHARE = 0.78;
 export function SeatingScreen() {
   const guests = useQuery({ queryKey: guestsQueryKey, queryFn: getGuestList });
   const seating = useSeating();
+  const { ownerName, partnerName } = useCoupleNames();
 
   const refreshing = guests.isRefetching || seating.isRefetching;
   function refresh() {
@@ -53,6 +55,23 @@ export function SeatingScreen() {
         />
       </View>
     );
+  } else if (seating.data.draft) {
+    const { draft } = seating.data;
+    // Новий візард (нова чернетка) — план збирається наново, як key у вебі.
+    return (
+      <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-seating">
+        <SeatingPlanView
+          key={JSON.stringify(draft)}
+          guests={guests.data.guests}
+          draft={draft}
+          initialPlan={seating.data.plan}
+          ownerName={ownerName}
+          partnerName={partnerName}
+          refreshing={guests.isRefetching}
+          onRefresh={() => void guests.refetch()}
+        />
+      </SafeAreaView>
+    );
   } else {
     const guestCount = guests.data.stats.total;
     content = (
@@ -60,15 +79,7 @@ export function SeatingScreen() {
         contentContainerStyle={styles.body}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
       >
-        {seating.data.draft ? (
-          <EmptyState
-            testID="section-soon"
-            title="Скоро в апці"
-            description="Ми ще готуємо цей розділ для апки. Поки що він доступний на сайті fata.studio."
-          />
-        ) : (
-          <SeatingEmpty guestCount={guestCount} />
-        )}
+        <SeatingEmpty guestCount={guestCount} />
       </ScrollView>
     );
   }

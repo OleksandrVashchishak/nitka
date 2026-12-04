@@ -167,3 +167,31 @@ export function SeatClockIcon({ size = 14 }: { size?: number }) {
     </Svg>
   );
 }
+
+/** Підтвердив прихід — у списку гостей плану (SeatedStatusIcon у seating-plan.tsx). */
+export function PlanSeatedIcon() {
+  return (
+    <Svg width={13} height={13} viewBox="0 0 13 13" fill="none">
+      <Circle cx={6.5} cy={6.5} r={6} stroke={cabinet.seatPlanSeated} />
+      <Path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M8.77976 4.08567C9.00861 4.24021 9.06886 4.551 8.91433 4.77985L6.21332 8.77981C6.12592 8.90925 5.98306 8.9904 5.82713 8.9992C5.67119 9.008 5.5201 8.94343 5.4187 8.82465L4.11974 7.3032C3.94045 7.09318 3.96534 6.77759 4.17535 6.59829C4.38537 6.41899 4.70096 6.44389 4.88026 6.6539L5.75242 7.67546L8.08559 4.22024C8.24012 3.99139 8.55091 3.93114 8.77976 4.08567Z"
+        fill={cabinet.seatPlanSeated}
+      />
+    </Svg>
+  );
+}
+
+/** Ще немає відповіді — у списку гостей плану (PendingStatusIcon у seating-plan.tsx). */
+export function PlanPendingIcon() {
+  return (
+    <Svg width={14} height={15} viewBox="0 0 14 15" fill="none">
+      <Path
+        d="M7 4.4V8L9.4 9.2M13 8C13 11.3137 10.3137 14 7 14C3.68629 14 1 11.3137 1 8C1 4.68629 3.68629 2 7 2C10.3137 2 13 4.68629 13 8Z"
+        stroke={cabinet.seatPlanPending}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}

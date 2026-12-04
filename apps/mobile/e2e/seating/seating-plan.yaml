@@ -1,0 +1,59 @@
+# Step 2.15b: seating plan view (tabs, search, filters, map, show names).
+# Needs an account with a seating draft: run seating-wizard.yaml first
+# (then `npm run local:seed`). The plan autosaves. No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-seating"
+- extendedWaitUntil:
+    visible:
+      id: "seat-plan"
+    timeout: 10000
+# guests tab (default): search and filters
+- assertVisible:
+    id: "seat-plan-search"
+- takeScreenshot: 2.15b-guests
+- tapOn:
+    id: "seat-plan-filters"
+- extendedWaitUntil:
+    visible:
+      id: "filters-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "filter-unseated"
+- tapOn:
+    id: "filters-apply"
+- waitForAnimationToEnd
+- assertVisible:
+    id: "seat-plan-chip-seat"
+- tapOn:
+    id: "seat-plan-chip-seat"
+- assertNotVisible:
+    id: "seat-plan-chip-seat"
+# tables tab
+- tapOn:
+    id: "seat-plan-tab-tables"
+- assertVisible:
+    id: "seat-plan-table-.*"
+- takeScreenshot: 2.15b-tables
+# map tab: canvas, names toggle
+- tapOn:
+    id: "seat-plan-tab-map"
+- extendedWaitUntil:
+    visible:
+      id: "seat-plan-canvas"
+    timeout: 5000
+- takeScreenshot: 2.15b-map
+- tapOn:
+    id: "seat-plan-show-names"
+- takeScreenshot: 2.15b-map-no-names

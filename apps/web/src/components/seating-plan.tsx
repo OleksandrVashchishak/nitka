@@ -13,10 +13,8 @@ import { CabinetBackButton } from "@/components/cabinet-back-title";
 import type { Guest, RsvpStatus } from "@/lib/guests-api";
 import { updateGuest } from "@/lib/guests-api";
 import {
-  SEATING_GROUP_COLORS,
   childGoesToKidsTable,
   clusterFlags,
-  flattenSeatingGuests,
   highChairHosts,
   orderDetachedLast,
 } from "@/lib/seating-guests";
@@ -24,14 +22,44 @@ import type {
   SeatingGuestAssign,
   SeatingGuestsDraft,
   SeatingTablesDraft,
-} from "@/components/seating-wizard";
+} from "@/lib/seating-draft";
+import {
+  COUPLE_GUEST_ID,
+  HIDDEN_GROUP_COLOR,
+  SIDE_NAME_MAX,
+  SIDE_NAME_MIN,
+  canvasContentSize,
+  colorForAssign,
+  coupleGuests,
+  defaultTableLabel,
+  dropMissingGuests,
+  filterPlanGuests,
+  flattenPlanGuests,
+  guestSeats,
+  hydratePlan,
+  makeSeats,
+  planFilterCounts,
+  planPayload,
+  planUid,
+  seatInitials,
+  seatNameClass,
+  seatNewGuests,
+  seatPosition,
+  sideNameRoom,
+  snap,
+  tableBodySize,
+  tableListShape,
+  type PlanFlatGuest,
+  type PlanSeatFilter,
+  type PlanSideFilter,
+  type PlanTable,
+} from "@/lib/seating-plan";
 import {
   GuestListPopover,
   GuestSeatPopover,
   childSeatLabel,
   type GuestPopoverInfo,
 } from "@/components/seating-plan-popovers";
-import type { ChildNeed } from "@/lib/guest-party";
 import {
   SeatingAddTableModal,
   type SeatingAddTableResult,
@@ -61,12 +89,8 @@ import {
   saveSeatingPlan,
   type SeatingPlanPayload,
 } from "@/lib/seating-api";
-import {
-  shapedSeatPosition,
-  defaultShapedSeatCount,
-  tableBodyDims,
-} from "@/lib/seat-layout";
-import { placeGuest, seatDistance, type PlaceOutcome } from "@/lib/seating-place";
+import { tableBodyDims } from "@/lib/seat-layout";
+import { placeGuest, type PlaceOutcome } from "@/lib/seating-place";
 import { toast } from "@/lib/toast";
 import {
   detectUaNameGender,
@@ -93,13 +117,7 @@ function firstName(value: string) {
   return value.trim().split(/\s+/)[0] || "";
 }
 
-const GROUP_COLORS = SEATING_GROUP_COLORS;
 const GUEST_DRAG_MIME = "application/x-fata-guest-key";
-const GRID = 24;
-/** Padding past the farthest table edge before canvas ends. */
-const CANVAS_PAD = 48;
-/** Seats stick out past the table body. */
-const SEAT_BLEED = 28;
 
 const TABLE_KIND_OPTIONS = [
   ["round", "Круглий"],
@@ -110,82 +128,14 @@ const TABLE_KIND_OPTIONS = [
   ["p-shape", "П-форма"],
 ] as const;
 
-type FlatGuest = {
-  key: string;
-  guestId: string;
-  name: string;
-  isPlusOne: boolean;
-  isChild: boolean;
-  childNeed: ChildNeed | null;
-  side: Guest["side"];
-  rsvpStatus: RsvpStatus;
-  linkedKey: string | null;
-  /** Ключ кластера (корінь групи) — для смуги зліва у списку. */
-  clusterKey: string;
-};
-
-type SeatSpot = {
-  id: string;
-  guestKey: string | null;
-};
-
-type PlanTable = {
-  id: string;
-  kind: "presidium" | "round" | "long" | "kids" | "t-shape" | "p-shape";
-  /** Visual layout for kids tables (round vs long). */
-  shape?: "round" | "long";
-  label: string;
-  x: number;
-  y: number;
-  /** Degrees clockwise. */
-  rotation?: number;
-  seats: SeatSpot[];
-};
+type FlatGuest = PlanFlatGuest;
+type SeatFilter = PlanSeatFilter;
+type SideFilter = PlanSideFilter;
+const uid = planUid;
+const initials = seatInitials;
+const flattenGuests = flattenPlanGuests;
 
 type PlacedOutcome = Extract<PlaceOutcome<PlanTable>, { status: "placed" }>;
-
-function snap(n: number) {
-  return Math.max(0, Math.round(n / GRID) * GRID);
-}
-
-function tableBodySize(table: PlanTable): { w: number; h: number } {
-  const { w, h } = tableBodyDims(table.kind, table.shape, table.seats.length);
-  return { w, h };
-}
-
-/** Content box the canvas must cover (tables + seat bleed + pad). */
-function canvasContentSize(tables: PlanTable[]): { width: number; height: number } {
-  let maxRight = 0;
-  let maxBottom = 0;
-  for (const table of tables) {
-    const { w, h } = tableBodySize(table);
-    const rot = Math.abs(table.rotation ?? 0) % 180;
-    if (rot > 5 && rot < 175) {
-      const rad = (rot * Math.PI) / 180;
-      const bw = Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad));
-      const bh = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
-      const cx = table.x + w / 2;
-      const cy = table.y + h / 2;
-      maxRight = Math.max(maxRight, cx + bw / 2 + SEAT_BLEED);
-      maxBottom = Math.max(maxBottom, cy + bh / 2 + SEAT_BLEED);
-    } else {
-      maxRight = Math.max(maxRight, table.x + w + SEAT_BLEED);
-      maxBottom = Math.max(maxBottom, table.y + h + SEAT_BLEED);
-    }
-  }
-  return {
-    width: Math.ceil(maxRight + CANVAS_PAD),
-    height: Math.ceil(maxBottom + CANVAS_PAD),
-  };
-}
-
-function defaultTableLabel(kind: PlanTable["kind"], numbered: number) {
-  if (kind === "presidium") return "Президіум";
-  if (kind === "kids") return "Дитячий стіл";
-  if (kind === "t-shape") return `Т-форма ${numbered}`;
-  if (kind === "p-shape") return `П-форма ${numbered}`;
-  return `Стіл ${numbered}`;
-}
 
 type Props = {
   weddingId: string;
@@ -204,512 +154,10 @@ type Props = {
   onDetachedKeysChange?: (keys: string[]) => void;
 };
 
-type SeatFilter = "all" | "seated" | "unseated";
-type SideFilter = "all" | "BRIDE" | "GROOM" | "BOTH";
 type PopoverState =
   | { kind: "seat"; key: string }
   | { kind: "list"; key: string }
   | null;
-
-function uid(prefix: string) {
-  return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-}
-
-/** Рядки плану зі спільного списку: голова ланцюжка посилається на першого члена, решта — на голову. */
-function flattenGuests(guests: Guest[]): FlatGuest[] {
-  const rows = flattenSeatingGuests(guests);
-  const firstMate = new Map<string, string>();
-  for (const r of rows) {
-    if (r.linkedTo && !firstMate.has(r.linkedTo)) firstMate.set(r.linkedTo, r.key);
-  }
-  return rows.map((r) => ({
-    key: r.key,
-    guestId: r.guestId,
-    name: r.name,
-    isPlusOne: r.isPlusOne,
-    isChild: r.isChild,
-    childNeed: r.childNeed,
-    side: r.side,
-    rsvpStatus: r.rsvpStatus,
-    linkedKey: r.linkedTo ?? firstMate.get(r.key) ?? null,
-    clusterKey: r.linkedTo ?? r.key,
-  }));
-}
-
-/** Наречені не є гостями в БД — віртуальні рядки, щоб саджати їх за президіум. */
-const COUPLE_GUEST_ID = "__couple__";
-const COUPLE_KEYS = ["__couple__:1", "__couple__:2"] as const;
-
-function coupleGuests(partnerOneName: string, partnerTwoName: string): FlatGuest[] {
-  const one = partnerOneName.trim() || "Наречена";
-  const two = partnerTwoName.trim() || "Наречений";
-  const rows: Pick<FlatGuest, "key" | "name" | "side" | "linkedKey">[] = [
-    { key: COUPLE_KEYS[0], name: one, side: "BRIDE", linkedKey: COUPLE_KEYS[1] },
-    { key: COUPLE_KEYS[1], name: two, side: "GROOM", linkedKey: COUPLE_KEYS[0] },
-  ];
-  return rows.map((g) => ({
-    ...g,
-    clusterKey: COUPLE_KEYS[0],
-    guestId: COUPLE_GUEST_ID,
-    isPlusOne: false,
-    isChild: false,
-    childNeed: null,
-    rsvpStatus: "YES" as RsvpStatus,
-  }));
-}
-
-/** Free presidium seats ordered from the centre outward. */
-function presidiumCentreSeats(table: PlanTable): SeatSpot[] {
-  const mid = (table.seats.length - 1) / 2;
-  return table.seats
-    .map((seat, i) => ({ seat, d: Math.abs(i - mid), i }))
-    .filter(({ seat }) => !seat.guestKey)
-    .sort((a, b) => a.d - b.d || a.i - b.i)
-    .map(({ seat }) => seat);
-}
-
-/** Садить наречених за президіум (по центру), якщо вони ще ніде не сидять. */
-function seatCoupleAtPresidium(tables: PlanTable[]): PlanTable[] {
-  const seatedKeys = new Set(
-    tables.flatMap((t) => t.seats.map((s) => s.guestKey).filter(Boolean)),
-  );
-  const missing = COUPLE_KEYS.filter((k) => !seatedKeys.has(k));
-  const presIndex = tables.findIndex((t) => t.kind === "presidium");
-  if (!missing.length || presIndex < 0) return tables;
-
-  const pres = {
-    ...tables[presIndex],
-    seats: tables[presIndex].seats.map((s) => ({ ...s })),
-  };
-  const free = presidiumCentreSeats(pres);
-  for (const key of missing) {
-    const seat = free.shift();
-    if (seat) seat.guestKey = key;
-    else pres.seats.push({ id: uid(`seat-${pres.seats.length}`), guestKey: key });
-  }
-  return tables.map((t, i) => (i === presIndex ? pres : t));
-}
-
-function hashStr(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
-
-const HIDDEN_GROUP_COLOR = "#D9D9D9";
-
-function colorForAssign(
-  assign: SeatingGuestAssign,
-  groups: SeatingGuestsDraft["groups"],
-) {
-  if (assign === "presidium") return "#6B7280";
-  if (assign === "kids") return "#E07A9A";
-  if (typeof assign === "string") {
-    const idx = groups.findIndex((g) => g.id === assign);
-    return GROUP_COLORS[(idx >= 0 ? idx : hashStr(assign)) % GROUP_COLORS.length];
-  }
-  return "#9CA3AF";
-}
-
-function makeSeats(count: number): SeatSpot[] {
-  return Array.from({ length: Math.max(0, count) }, (_, i) => ({
-    id: uid(`seat-${i}`),
-    guestKey: null,
-  }));
-}
-
-function buildTables(tables: SeatingTablesDraft): PlanTable[] {
-  const result: PlanTable[] = [];
-  let y = 40;
-
-  if (tables.hasPresidium) {
-    result.push({
-      id: uid("pres"),
-      kind: "presidium",
-      label: "Президіум",
-      x: 260,
-      y,
-      seats: makeSeats(tables.presidiumSeats || 6),
-    });
-    y += 140;
-  }
-
-  const roundCount = Math.max(0, Number.parseInt(tables.roundTableCount, 10) || 0);
-  const roundSeats = Math.max(0, Number.parseInt(tables.roundSeatsPerTable, 10) || 10);
-  const needsRound =
-    tables.format === "round" ||
-    tables.format === "mixed" ||
-    roundCount > 0;
-
-  if (needsRound) {
-    const n = roundCount > 0 ? roundCount : 3;
-    for (let i = 0; i < n; i += 1) {
-      result.push({
-        id: uid("round"),
-        kind: "round",
-        label: `Стіл ${result.filter((t) => t.kind !== "presidium" && t.kind !== "kids").length + 1}`,
-        x: 80 + i * 260,
-        y,
-        seats: makeSeats(roundSeats || 10),
-      });
-    }
-    y += 220;
-  }
-
-  const longCount = Math.max(0, Number.parseInt(tables.longTableCount, 10) || 0);
-  const longSeats = Math.max(0, Number.parseInt(tables.longSeatsPerTable, 10) || 18);
-  const needsLong =
-    tables.format === "long" ||
-    tables.format === "mixed" ||
-    longCount > 0;
-
-  if (needsLong) {
-    const n =
-      longCount > 0
-        ? longCount
-        : tables.format === "long" || tables.format === "mixed"
-          ? 2
-          : 0;
-    for (let i = 0; i < n; i += 1) {
-      result.push({
-        id: uid("long"),
-        kind: "long",
-        label: `Стіл ${result.filter((t) => t.kind !== "presidium" && t.kind !== "kids").length + 1}`,
-        x: 120 + (i % 2) * 340,
-        y: y + Math.floor(i / 2) * 120,
-        seats: makeSeats(longSeats || 18),
-      });
-    }
-    if (n > 0) y += Math.ceil(n / 2) * 120 + 40;
-  }
-
-  if (tables.format === "p-shape") {
-    result.push({
-      id: uid("p"),
-      kind: "p-shape",
-      label: "П-форма",
-      x: 200,
-      y,
-      seats: makeSeats(defaultShapedSeatCount("p-shape")),
-    });
-    y += 260;
-  }
-
-  if (tables.format === "t-shape") {
-    result.push({
-      id: uid("t"),
-      kind: "t-shape",
-      label: "Т-форма",
-      x: 200,
-      y,
-      seats: makeSeats(defaultShapedSeatCount("t-shape")),
-    });
-    y += 260;
-  }
-
-  if (tables.hasKidsTable) {
-    const kidsCount = Math.max(
-      1,
-      Number.parseInt(tables.kidsTableCount, 10) || 1,
-    );
-    const kidsShape = tables.kidsTableShape === "long" ? "long" : "round";
-    const kidsSeats = 8;
-    for (let i = 0; i < kidsCount; i += 1) {
-      result.push({
-        id: uid("kids"),
-        kind: "kids",
-        shape: kidsShape,
-        label:
-          kidsCount === 1 ? "Дитячий стіл" : `Дитячий стіл ${i + 1}`,
-        x: 80 + (i % 4) * 240,
-        y: y + Math.floor(i / 4) * (kidsShape === "long" ? 120 : 160),
-        seats: makeSeats(kidsSeats),
-      });
-    }
-  }
-
-  // Relabel numbered tables sequentially
-  let num = 1;
-  return result.map((t) => {
-    if (t.kind === "presidium" || t.kind === "kids") return t;
-    return { ...t, label: `Стіл ${num++}` };
-  });
-}
-
-function autoSeat(
-  tables: PlanTable[],
-  flat: FlatGuest[],
-  draft: SeatingGuestsDraft,
-  /** Якщо задано — існуючі місця не чіпаємо, саджаємо лише ці ключі. */
-  only?: Set<string>,
-): PlanTable[] {
-  const next = tables.map((t) => ({
-    ...t,
-    seats: t.seats.map((s) => ({
-      ...s,
-      guestKey: only ? s.guestKey : (null as string | null),
-    })),
-  }));
-
-  const seated = new Set<string>(COUPLE_KEYS);
-  if (only) {
-    for (const t of next)
-      for (const s of t.seats) if (s.guestKey) seated.add(s.guestKey);
-  }
-
-  function fill(kind: PlanTable["kind"] | "any", keys: string[]) {
-    for (const key of keys) {
-      if (seated.has(key)) continue;
-      if (only && !only.has(key)) continue;
-      const table = next.find(
-        (t) =>
-          (kind === "any" ? t.kind !== "presidium" && t.kind !== "kids" : t.kind === kind) &&
-          t.seats.some((s) => !s.guestKey),
-      );
-      if (!table) continue;
-      const seat = table.seats.find((s) => !s.guestKey);
-      if (!seat) continue;
-      seat.guestKey = key;
-      seated.add(key);
-    }
-  }
-
-  const byAssign = (value: SeatingGuestAssign) =>
-    flat
-      .filter((g) => (draft.assignments[g.key] ?? null) === value)
-      .map((g) => g.key);
-
-  // Наречені — в центр президіуму, решта президіуму довкола.
-  const pres = next.find((t) => t.kind === "presidium");
-  if (pres && !only) {
-    const centre = presidiumCentreSeats(pres);
-    for (const key of COUPLE_KEYS) {
-      const seat = centre.shift();
-      if (seat) seat.guestKey = key;
-    }
-  }
-
-  // Нові гості (only): сідає сам лише дитина за дитячий стіл. Дорослих не
-  // розсаджуємо — інакше пару розкидає по різних столах; їх садить пара сама.
-  if (only) {
-    fill(
-      "kids",
-      flat
-        .filter((g) => {
-          const assign = draft.assignments[g.key] ?? null;
-          return (
-            assign === "kids" ||
-            (assign === null && childGoesToKidsTable(g.isChild, g.childNeed))
-          );
-        })
-        .map((g) => g.key),
-    );
-    // Дитина за дорослим столом (з батьками / дитяче крісло, або дитячого столу
-    // немає) сідає на вільне місце поруч із дорослим зі свого ланцюжка.
-    // Поруч зайнято — не сідає.
-    const hasKidsTable = next.some((t) => t.kind === "kids");
-    const detached = new Set(draft.detachedKeys ?? []);
-    for (const child of flat) {
-      if (!child.isChild || !only.has(child.key) || seated.has(child.key)) continue;
-      if (detached.has(child.key)) continue;
-      const assign = draft.assignments[child.key] ?? null;
-      if (assign === "kids" && hasKidsTable) continue;
-      const adults = flat.filter(
-        (g) =>
-          !g.isChild &&
-          g.key !== child.key &&
-          g.clusterKey === child.clusterKey &&
-          !detached.has(g.key),
-      );
-      for (const adult of adults) {
-        const table = next.find((t) =>
-          t.kind !== "kids" && t.seats.some((s) => s.guestKey === adult.key),
-        );
-        if (!table) continue;
-        const from = table.seats.findIndex((s) => s.guestKey === adult.key);
-        const seat = table.seats
-          .map((s, i) => ({ s, d: seatDistance(table, from, i) }))
-          .filter(({ s, d }) => !s.guestKey && d <= 1)
-          .sort((a, b) => a.d - b.d)[0]?.s;
-        if (!seat) continue;
-        seat.guestKey = child.key;
-        seated.add(child.key);
-        break;
-      }
-    }
-    return next;
-  }
-
-  fill("presidium", byAssign("presidium"));
-  fill("kids", byAssign("kids"));
-
-  for (const group of draft.groups) {
-    fill("any", byAssign(group.id));
-  }
-
-  fill(
-    "any",
-    flat
-      .filter((g) => !seated.has(g.key))
-      .map((g) => g.key),
-  );
-
-  return next;
-}
-
-/** Відступ центру стільця від краю столу (стілець 26px + зазор). */
-const SEAT_GAP = 22;
-
-function seatPosition(
-  kind: PlanTable["kind"],
-  index: number,
-  total: number,
-  shape?: "round" | "long",
-): { left: string; top: string } {
-  if (kind === "t-shape" || kind === "p-shape") {
-    return shapedSeatPosition(kind, index, total);
-  }
-
-  const asRound =
-    kind === "round" || (kind === "kids" && shape !== "long");
-  if (asRound) {
-    const angle = (Math.PI * 2 * index) / Math.max(total, 1) - Math.PI / 2;
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    return {
-      left: `calc(50% + ${cos} * (50% + ${SEAT_GAP}px))`,
-      top: `calc(50% + ${sin} * (50% + ${SEAT_GAP}px))`,
-    };
-  }
-
-  if (kind === "presidium") {
-    const t = total <= 1 ? 0.5 : index / (total - 1);
-    return { left: `${10 + t * 80}%`, top: `-${SEAT_GAP}px` };
-  }
-
-  const half = Math.ceil(total / 2);
-  if (index < half) {
-    const t = half <= 1 ? 0.5 : index / (half - 1);
-    return { left: `${10 + t * 80}%`, top: `-${SEAT_GAP}px` };
-  }
-  const j = index - half;
-  const bottom = Math.max(total - half, 1);
-  const t = bottom <= 1 ? 0.5 : j / (bottom - 1);
-  return { left: `${10 + t * 80}%`, top: `calc(100% + ${SEAT_GAP}px)` };
-}
-
-/** Seat name class: outer side of the table; linear rows stagger every other name. */
-function seatNameClass(table: PlanTable, index: number): string {
-  const total = table.seats.length;
-  const rotation = table.rotation ?? 0;
-  const asRound =
-    table.kind === "round" || (table.kind === "kids" && table.shape !== "long");
-  if (asRound) {
-    const angle =
-      (Math.PI * 2 * index) / Math.max(total, 1) -
-      Math.PI / 2 +
-      (rotation * Math.PI) / 180;
-    const x = Math.cos(angle);
-    const y = Math.sin(angle);
-    if (Math.abs(x) > 0.5) return x > 0 ? " is-right is-wrap" : " is-left is-wrap";
-    return y < 0 ? " is-top" : "";
-  }
-  return `${seatNameIsTop(table, index) ? " is-top" : ""}${
-    index % 2 === 1 ? " is-alt" : ""
-  }`;
-}
-
-/** Ширина імені збоку від місця за замовчуванням (як у CSS). */
-const SIDE_NAME_MAX = 64;
-/** Вужче — ім’я не показуємо (лишається підказка при наведенні). */
-const SIDE_NAME_MIN = 22;
-const SEAT_RADIUS = 13;
-
-/**
- * Скільки px є для імені збоку від місця за круглим столом, щоб не налазити
- * на сусідній стіл. Ключ — `${table.id}:${seat.id}`; лише для бічних імен.
- * Простір до круглого сусіда ділимо навпіл — його імена теж ростуть назустріч.
- */
-function sideNameRoom(tables: PlanTable[]): Map<string, number> {
-  const room = new Map<string, number>();
-  const geo = tables.map((t) => {
-    const { w, h } = tableBodySize(t);
-    const round = t.kind === "round" || (t.kind === "kids" && t.shape !== "long");
-    const rot = Math.abs(t.rotation ?? 0) % 180;
-    const rad = (rot * Math.PI) / 180;
-    const bw = round ? w : Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad));
-    const bh = round ? h : Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
-    return {
-      t,
-      round,
-      cx: t.x + w / 2,
-      cy: t.y + h / 2,
-      ring: w / 2 + SEAT_GAP,
-      bw,
-      bh,
-    };
-  });
-  const halfText = 11; // до двох рядків по 9px
-  for (const g of geo) {
-    if (!g.round) continue;
-    const n = g.t.seats.length;
-    g.t.seats.forEach((seat, i) => {
-      const angle =
-        (Math.PI * 2 * i) / Math.max(n, 1) -
-        Math.PI / 2 +
-        ((g.t.rotation ?? 0) * Math.PI) / 180;
-      const cos = Math.cos(angle);
-      if (Math.abs(cos) <= 0.5) return;
-      const dir = cos > 0 ? 1 : -1;
-      const sx = g.cx + cos * g.ring;
-      const sy = g.cy + Math.sin(angle) * g.ring;
-      const edge = sx + dir * SEAT_RADIUS;
-      const start = edge + dir * 4;
-      let best = SIDE_NAME_MAX;
-      for (const o of geo) {
-        if (o === g) continue;
-        let near: number | null = null;
-        if (o.round) {
-          const r = o.ring + SEAT_RADIUS;
-          const dy = Math.max(0, Math.abs(sy - o.cy) - halfText);
-          if (dy >= r) continue;
-          const half = Math.sqrt(r * r - dy * dy);
-          near = dir > 0 ? o.cx - half : o.cx + half;
-          if ((near - edge) * dir <= 0) continue;
-          near = (edge + near) / 2;
-        } else {
-          const top = o.cy - o.bh / 2 - SEAT_BLEED - 14;
-          const bottom = o.cy + o.bh / 2 + SEAT_BLEED + 14;
-          if (sy + halfText <= top || sy - halfText >= bottom) continue;
-          near = dir > 0 ? o.cx - o.bw / 2 - SEAT_BLEED : o.cx + o.bw / 2 + SEAT_BLEED;
-          if ((near - edge) * dir <= 0) continue;
-          near -= dir * 4;
-        }
-        best = Math.min(best, (near - start) * dir);
-      }
-      if (best < SIDE_NAME_MAX) room.set(`${g.t.id}:${seat.id}`, Math.floor(best));
-    });
-  }
-  return room;
-}
-
-function seatNameIsTop(table: PlanTable, index: number): boolean {
-  const total = table.seats.length;
-  let top: boolean;
-  if (table.kind === "presidium") top = true;
-  else if (table.kind === "t-shape" || table.kind === "p-shape") {
-    top = index < Math.min(Math.ceil(total / 2), 8);
-  } else top = index < Math.ceil(total / 2);
-  const rot = (((table.rotation ?? 0) % 360) + 360) % 360;
-  return rot > 90 && rot < 270 ? !top : top;
-}
 
 function bodyStyle(table: PlanTable): React.CSSProperties {
   const { w, h, scale } = tableBodyDims(
@@ -1128,30 +576,9 @@ export function SeatingPlan({
   }, [mobileFiltersOpen]);
 
   useEffect(() => {
-    let fromStored = false;
-    if (initialPlan?.tables?.length) {
-      const stored = seatCoupleAtPresidium(initialPlan.tables as PlanTable[]);
-      // Старі плани без knownKeys: відомі = ті, хто вже сидить.
-      const known = new Set<string>(
-        initialPlan.knownKeys ??
-          stored.flatMap((t) =>
-            t.seats.flatMap((s) => (s.guestKey ? [s.guestKey] : [])),
-          ),
-      );
-      knownKeysRef.current = known;
-      const fresh = new Set(
-        flat.filter((g) => !known.has(g.key)).map((g) => g.key),
-      );
-      for (const k of fresh) known.add(k);
-      setTables(
-        fresh.size ? autoSeat(stored, seatableFlat, draft.guests, fresh) : stored,
-      );
-      fromStored = true;
-    }
-    if (!fromStored) {
-      knownKeysRef.current = new Set(flat.map((g) => g.key));
-      setTables(autoSeat(buildTables(draft.tables), seatableFlat, draft.guests));
-    }
+    const initial = hydratePlan(initialPlan, flat, seatableFlat, draft);
+    knownKeysRef.current = initial.known;
+    setTables(initial.tables);
     setHydrated(true);
     // Only hydrate once per mount (key resets when plan cleared).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
@@ -1166,12 +593,7 @@ export function SeatingPlan({
         knownKeysRef.current = new Set(flat.map((g) => g.key));
         return prev;
       }
-      const fresh = new Set(
-        flat.filter((g) => !known.has(g.key)).map((g) => g.key),
-      );
-      if (!fresh.size) return prev;
-      for (const k of fresh) known.add(k);
-      return autoSeat(prev, seatableFlat, draft.guests, fresh);
+      return seatNewGuests(prev, flat, seatableFlat, draft.guests, known);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- лише при зміні гостей
   }, [flat, hydrated]);
@@ -1179,21 +601,7 @@ export function SeatingPlan({
   useEffect(() => {
     if (!hydrated) return;
     // Прибираємо з місць видалених гостей і дітей у дитячому кріслі.
-    const present = new Set(seatableFlat.map((g) => g.key));
-    setTables((prev) => {
-      const stale = prev.some((t) =>
-        t.seats.some((s) => s.guestKey && !present.has(s.guestKey)),
-      );
-      if (!stale) return prev;
-      return prev.map((t) => ({
-        ...t,
-        seats: t.seats.map((s) =>
-          s.guestKey && !present.has(s.guestKey)
-            ? { ...s, guestKey: null }
-            : s,
-        ),
-      }));
-    });
+    setTables((prev) => dropMissingGuests(prev, seatableFlat));
   }, [seatableFlat, hydrated]);
 
   const saveFailedRef = useRef(false);
@@ -1201,17 +609,7 @@ export function SeatingPlan({
     if (!hydrated) return;
     let retryTimer: number | undefined;
     const t = window.setTimeout(() => {
-      // Видалені гості з knownKeys прибираємо — інакше масив лише росте.
-      const present = new Set(flat.map((g) => g.key));
-      const known = knownKeysRef.current;
-      if (known) {
-        for (const k of known) if (!present.has(k)) known.delete(k);
-      }
-      saveSeatingPlan({
-        tables: tables as SeatingPlanPayload["tables"],
-        knownKeys: [...(known ?? [])],
-        savedAt: Date.now(),
-      })
+      saveSeatingPlan(planPayload(tables, knownKeysRef.current ?? new Set(), flat))
         .then(() => {
           saveFailedRef.current = false;
           setSaveFailed(false);
@@ -1302,20 +700,10 @@ export function SeatingPlan({
 
   const visibleFlat = useMemo(() => flat, [flat]);
 
-  const seatOfGuest = useMemo(() => {
-    const m = new Map<string, { tableId: string; seatId: string }>();
-    for (const table of tables) {
-      for (const seat of table.seats) {
-        if (seat.guestKey) m.set(seat.guestKey, { tableId: table.id, seatId: seat.id });
-      }
-    }
-    // Дитина в кріслі «сидить» там, де її дорослий.
-    for (const [kid, host] of chairHost) {
-      const at = m.get(host);
-      if (at) m.set(kid, at);
-    }
-    return m;
-  }, [tables, chairHost]);
+  const seatOfGuest = useMemo(
+    () => guestSeats(tables, chairHost),
+    [tables, chairHost],
+  );
 
   const nameRoom = useMemo(() => sideNameRoom(tables), [tables]);
 
@@ -1338,45 +726,33 @@ export function SeatingPlan({
   const clusterRootOf = (g: FlatGuest) =>
     detachedKeys.has(g.key) ? null : g.clusterKey;
 
-  const filteredGuests = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const shown = visibleFlat.filter((g) => {
-      if (q && !g.name.toLowerCase().includes(q)) return false;
-      const seated = seatOfGuest.has(g.key);
-      if (seatFilter === "seated" && !seated) return false;
-      if (seatFilter === "unseated" && seated) return false;
-      const assign = draft.guests.assignments[g.key] ?? null;
-      if (groupFilter !== "all") {
-        if (groupFilter === "presidium" && assign !== "presidium") return false;
-        else if (groupFilter === "kids" && assign !== "kids") return false;
-        else if (
-          groupFilter !== "presidium" &&
-          groupFilter !== "kids" &&
-          assign !== groupFilter
-        ) {
-          return false;
-        }
-      }
-      if (sideFilter !== "all" && g.side !== sideFilter) return false;
-      if (tableFilter !== "all") {
-        const info = seatOfGuest.get(g.key);
-        if (!info || info.tableId !== tableFilter) return false;
-      }
-      return true;
-    });
-    // Відʼєднаний — у кінець свого ланцюжка, щоб смуга решти (діти з мамою) не рвалась.
-    return orderDetachedLast(shown, detachedKeys, (g) => g.clusterKey);
-  }, [
-    visibleFlat,
-    detachedKeys,
-    query,
-    seatFilter,
-    groupFilter,
-    sideFilter,
-    tableFilter,
-    seatOfGuest,
-    draft.guests.assignments,
-  ]);
+  const filteredGuests = useMemo(
+    () =>
+      filterPlanGuests(
+        visibleFlat,
+        query,
+        {
+          seat: seatFilter,
+          group: groupFilter,
+          side: sideFilter,
+          table: tableFilter,
+        },
+        seatOfGuest,
+        draft.guests.assignments,
+        detachedKeys,
+      ),
+    [
+      visibleFlat,
+      detachedKeys,
+      query,
+      seatFilter,
+      groupFilter,
+      sideFilter,
+      tableFilter,
+      seatOfGuest,
+      draft.guests.assignments,
+    ],
+  );
 
   /**
    * «Посадити»: лише гості без місця. Пошук свій (pickQuery); з фільтрів списку
@@ -1416,49 +792,25 @@ export function SeatingPlan({
     "нареченого",
   );
 
-  const filterCounts = useMemo(() => {
-    const seat = { all: 0, seated: 0, unseated: 0 };
-    const side = { all: 0, BRIDE: 0, GROOM: 0, BOTH: 0 };
-    const group: Record<string, number> = { all: 0 };
-    for (const g of namedGroups) group[g.id] = 0;
-    if (draft.tables.hasPresidium) group.presidium = 0;
-    if (draft.tables.hasKidsTable) group.kids = 0;
-    const table: Record<string, number> = { all: 0 };
-    for (const t of tables) table[t.id] = 0;
-
-    for (const g of visibleFlat) {
-      const seated = seatOfGuest.has(g.key);
-      seat.all += 1;
-      if (seated) seat.seated += 1;
-      else seat.unseated += 1;
-
-      side.all += 1;
-      if (g.side === "BRIDE") side.BRIDE += 1;
-      else if (g.side === "GROOM") side.GROOM += 1;
-      else if (g.side === "BOTH") side.BOTH += 1;
-
-      const assign = draft.guests.assignments[g.key] ?? null;
-      group.all += 1;
-      if (typeof assign === "string" && assign in group) {
-        group[assign] = (group[assign] ?? 0) + 1;
-      }
-
-      table.all += 1;
-      const info = seatOfGuest.get(g.key);
-      if (info && info.tableId in table) {
-        table[info.tableId] = (table[info.tableId] ?? 0) + 1;
-      }
-    }
-    return { seat, side, group, table };
-  }, [
-    visibleFlat,
-    seatOfGuest,
-    namedGroups,
-    tables,
-    draft.guests.assignments,
-    draft.tables.hasPresidium,
-    draft.tables.hasKidsTable,
-  ]);
+  const filterCounts = useMemo(
+    () =>
+      planFilterCounts(
+        visibleFlat,
+        seatOfGuest,
+        draft.guests.assignments,
+        namedGroups,
+        tables,
+        draft.tables,
+      ),
+    [
+      visibleFlat,
+      seatOfGuest,
+      namedGroups,
+      tables,
+      draft.guests.assignments,
+      draft.tables,
+    ],
+  );
 
   const activeFilterChips = useMemo(() => {
     const chips: Array<{ id: string; label: string; onClear: () => void }> = [];
@@ -3620,13 +2972,6 @@ function PendingStatusIcon() {
       />
     </svg>
   );
-}
-
-function tableListShape(table: PlanTable): "round" | "long" | null {
-  if (table.kind === "presidium") return null;
-  if (table.kind === "round") return "round";
-  if (table.kind === "kids" && table.shape !== "long") return "round";
-  return "long";
 }
 
 function ChevronRightIcon() {
