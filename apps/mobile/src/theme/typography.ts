@@ -165,6 +165,24 @@ export const typography = {
   settingsItem: { fontFamily: families.sansMedium, fontSize: 16, lineHeight: 20 },
   /** Бейдж «Підтверджено» (.cabinet-settings-partner-badge: 12/500) */
   badge: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
+  /** Розсадка: заголовок порожнього стану (.cabinet-seating-empty h2: Akzidenz 700, прямий, 24) */
+  seatEmptyTitle: { fontFamily: families.sansBold, fontSize: 24, lineHeight: 28 },
+  /** Розсадка: заголовок кроку візарда (.seat-wiz-title на мобілці: Akzidenz 500 italic 24, line-height 1) */
+  seatTitle: { fontFamily: families.akzidenzMediumItalic, fontSize: 24, lineHeight: 28 },
+  /** Підпис і цифра неактивного кроку (.seat-wiz-step-label на мобілці: 11/600) */
+  seatStep: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 13 },
+  /** Заголовок картки (.seat-wiz-card-title на мобілці: 18/600, 1.5) */
+  seatCardTitle: { fontFamily: families.sansSemiBold, fontSize: 18, lineHeight: 27 },
+  /** Підводка картки (.seat-wiz-card-lead: 14/500, 1.5) */
+  seatLead: { fontFamily: families.sansMedium, fontSize: 14, lineHeight: 21 },
+  /** Підпис формату столів (.seat-wiz-format-label: 12/600, 1.2) */
+  seatFormat: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 14 },
+  /** Плашка групи гостя (.seat-wiz-assign: 10/600, uppercase, 0.02em) */
+  seatAssign: { fontFamily: families.sansSemiBold, fontSize: 10, lineHeight: 12, letterSpacing: 0.2 },
+  /** «Додати групу» (.seat-wiz-add-btn: 14/700 italic) */
+  seatAdd: { fontFamily: families.akzidenzBoldItalic, fontSize: 14, lineHeight: 17 },
+  /** «Статус» у меню гостя (.seat-wiz-more-status__label: 11/700, uppercase) */
+  seatMenuLabel: { fontFamily: families.sansBold, fontSize: 11, lineHeight: 13, letterSpacing: 0.22 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;

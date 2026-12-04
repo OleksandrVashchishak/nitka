@@ -1,0 +1,169 @@
+// Іконки розсадки: силуети форматів столів (FormatIcon* у seating-wizard.tsx вебу, артборд 140×70)
+// і позначки статусу в меню гостя (seating-plan-popovers.tsx).
+import type { ReactElement } from "react";
+import Svg, { Circle, G, Path, Rect } from "react-native-svg";
+
+import type { SeatingFormatId } from "@/lib/seating-draft";
+import { cabinet } from "@/theme";
+
+const W = 140;
+const H = 70;
+const LINE = 0.8;
+const CHAIR_LINE = 0.6;
+const FILL = cabinet.surface;
+
+function ChairH({ x, y, color }: { x: number; y: number; color: string }) {
+  return <Rect x={x} y={y} width={3.4} height={2.9} rx={1.2} fill={FILL} stroke={color} strokeWidth={CHAIR_LINE} />;
+}
+
+function ChairV({ x, y, color }: { x: number; y: number; color: string }) {
+  return <Rect x={x} y={y} width={2.9} height={3.4} rx={1.2} fill={FILL} stroke={color} strokeWidth={CHAIR_LINE} />;
+}
+
+type RoundProps = { cx: number; cy: number; r: number; chairs: [number, number][]; color: string };
+
+function RoundTable({ cx, cy, r, chairs, color }: RoundProps) {
+  return (
+    <G>
+      <Circle cx={cx} cy={cy} r={r} fill={FILL} stroke={color} strokeWidth={LINE} />
+      {chairs.map(([x, y]) => (
+        <ChairH key={`${x}-${y}`} x={x} y={y} color={color} />
+      ))}
+    </G>
+  );
+}
+
+type LongProps = { x: number; y: number; w: number; h: number; seatXs: number[]; color: string };
+
+const LONG_GAP = 2.7;
+
+function LongTable({ x, y, w, h, seatXs, color }: LongProps) {
+  return (
+    <G>
+      <Rect x={x} y={y} width={w} height={h} rx={1.1} fill={FILL} stroke={color} strokeWidth={LINE} />
+      {seatXs.map((sx) => (
+        <G key={sx}>
+          <ChairH x={sx} y={y - LONG_GAP - 2.9} color={color} />
+          <ChairH x={sx} y={y + h + LONG_GAP} color={color} />
+        </G>
+      ))}
+    </G>
+  );
+}
+
+function FormatRound({ color }: { color: string }) {
+  return (
+    <>
+      <RoundTable cx={45.39} cy={23.75} r={7.6} color={color} chairs={[[43.69, 10.3], [54.09, 16.3], [54.09, 28.3], [43.69, 34.3], [33.3, 28.3], [33.3, 16.3]]} />
+      <RoundTable cx={95.39} cy={20.75} r={7.6} color={color} chairs={[[93.69, 7.3], [104.09, 13.3], [104.09, 25.3], [93.69, 31.3], [83.3, 25.3], [83.3, 13.3]]} />
+      <RoundTable cx={70.39} cy={48.75} r={7.6} color={color} chairs={[[68.69, 35.3], [79.09, 41.3], [79.09, 53.3], [68.69, 59.3], [58.3, 53.3], [58.3, 41.3]]} />
+    </>
+  );
+}
+
+const LONG_XS = [25.52, 37.75, 49.97, 62.19, 74.41, 86.63, 98.86, 111.08];
+
+function FormatLong({ color }: { color: string }) {
+  return (
+    <>
+      {[8.4, 30.4, 52.4].map((y) => (
+        <LongTable key={y} x={15.4} y={y} w={109.2} h={5.2} seatXs={LONG_XS} color={color} />
+      ))}
+    </>
+  );
+}
+
+function FormatMixed({ color }: { color: string }) {
+  return (
+    <>
+      <LongTable x={21.4} y={12.9} w={44.2} h={4.2} seatXs={[28.3, 37.3, 46.3, 55.3]} color={color} />
+      <LongTable x={74.4} y={12.9} w={44.2} h={4.2} seatXs={[81.3, 90.3, 99.3, 108.3]} color={color} />
+      <RoundTable cx={35} cy={42} r={6.6} color={color} chairs={[[33.3, 29.55], [42.83, 35.05], [42.83, 46.05], [33.3, 51.55], [23.78, 46.05], [23.78, 35.05]]} />
+      <RoundTable cx={70} cy={48} r={6.6} color={color} chairs={[[68.3, 35.55], [77.83, 41.05], [77.83, 52.05], [68.3, 57.55], [58.78, 52.05], [58.78, 41.05]]} />
+      <RoundTable cx={105} cy={42} r={6.6} color={color} chairs={[[103.3, 29.55], [112.83, 35.05], [112.83, 46.05], [103.3, 51.55], [93.78, 46.05], [93.78, 35.05]]} />
+    </>
+  );
+}
+
+function FormatP({ color }: { color: string }) {
+  const outer = [20.3, 28.3, 36.3, 44.3, 52.3];
+  const inner = [28.3, 36.3, 44.3, 52.3];
+  return (
+    <>
+      <Rect x={45.4} y={14.4} width={48.2} height={5.2} rx={1.6} fill={FILL} stroke={color} strokeWidth={LINE} />
+      <Rect x={44.9} y={14.4} width={5.2} height={47.2} rx={1.1} fill={FILL} stroke={color} strokeWidth={LINE} />
+      <Rect x={88.9} y={14.4} width={5.2} height={47.2} rx={1.1} fill={FILL} stroke={color} strokeWidth={LINE} />
+      {[50.3, 61.55, 72.8, 84.05].map((x) => (
+        <ChairH key={`t-${x}`} x={x} y={9.3} color={color} />
+      ))}
+      {outer.map((y) => (
+        <ChairV key={`lo-${y}`} x={39.3} y={y} color={color} />
+      ))}
+      {inner.map((y) => (
+        <ChairV key={`li-${y}`} x={52.8} y={y} color={color} />
+      ))}
+      {inner.map((y) => (
+        <ChairV key={`ri-${y}`} x={83.3} y={y} color={color} />
+      ))}
+      {outer.map((y) => (
+        <ChairV key={`ro-${y}`} x={96.8} y={y} color={color} />
+      ))}
+    </>
+  );
+}
+
+function FormatT({ color }: { color: string }) {
+  const side = [24.3, 32.3, 40.3, 48.3, 56.3];
+  return (
+    <>
+      <Rect x={28.4} y={9.4} width={86.2} height={5.2} rx={1.6} fill={FILL} stroke={color} strokeWidth={LINE} />
+      <Rect x={67.4} y={18.4} width={5.2} height={47.2} rx={1.1} fill={FILL} stroke={color} strokeWidth={LINE} />
+      {[32.3, 42.3, 53.3, 63.3, 74.3, 84.3, 95.3, 106.3].map((x) => (
+        <ChairH key={`t-${x}`} x={x} y={4.3} color={color} />
+      ))}
+      {side.map((y) => (
+        <ChairV key={`l-${y}`} x={61.8} y={y} color={color} />
+      ))}
+      {side.map((y) => (
+        <ChairV key={`r-${y}`} x={75.3} y={y} color={color} />
+      ))}
+    </>
+  );
+}
+
+const FORMAT_ART: Record<SeatingFormatId, (props: { color: string }) => ReactElement> = {
+  round: FormatRound,
+  long: FormatLong,
+  mixed: FormatMixed,
+  "p-shape": FormatP,
+  "t-shape": FormatT,
+};
+
+export function SeatingFormatIcon({ format, color, width = W }: { format: SeatingFormatId; color: string; width?: number }) {
+  const Art = FORMAT_ART[format];
+  return (
+    <Svg width={width} height={(width * H) / W} viewBox={`0 0 ${W} ${H}`} fill="none">
+      <Art color={color} />
+    </Svg>
+  );
+}
+
+/** Гість прийде (RsvpYesIcon). */
+export function SeatRsvpYesIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+      <Circle cx={8} cy={8} r={8} fill={cabinet.seatRsvpYes} />
+      <Path d="M4.8 8.2 6.9 10.2 11.2 5.8" stroke={cabinet.surface} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** Відповіді ще немає (ClockIcon). */
+export function SeatClockIcon({ size = 14 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 14 14" fill="none">
+      <Circle cx={7} cy={7} r={5.25} stroke={cabinet.seatRsvpPending} strokeWidth={1.3} />
+      <Path d="M7 4.2V7l1.8 1.2" stroke={cabinet.seatRsvpPending} strokeWidth={1.3} strokeLinecap="round" />
+    </Svg>
+  );
+}

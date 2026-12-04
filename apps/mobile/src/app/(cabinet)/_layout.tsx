@@ -21,6 +21,8 @@ export default function CabinetLayout() {
       <Stack.Screen name="inspiration-board" />
       <Stack.Screen name="inspiration-photo" />
       <Stack.Screen name="website-edit" />
+      {/* Візард розсадки (2.15a): у вебі — оверлей над «Розсадкою», тут — екран стека */}
+      <Stack.Screen name="seating-wizard" />
     </Stack>
   );
 }

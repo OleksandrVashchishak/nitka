@@ -138,6 +138,20 @@ export const cabinet = {
   settingsDelete: "#c62828", // .cabinet-settings-partner-delete
   settingsDanger: "#fff5f5", // .cabinet-settings-danger, кнопка «Видалити акаунт»
   settingsDangerPressed: "#ffecec", // кнопка «Видалити акаунт» :hover
+  // Розсадка: візард (styles/seating/wizard.scss, .seat-wiz-* ≤640px)
+  seatMuted: "#8c8582", // --seat-wiz-muted: неактивний крок, підводки карток
+  seatStepLine: "#eae5e0", // .seat-wiz-step-line і рамка неактивної крапки на мобілці
+  seatStepLineOn: "#1e1819", // лінія до активного / пройденого кроку
+  seatStepDone: "#252525", // .seat-wiz-step.is-done .seat-wiz-step-dot
+  seatLimeDot: "#f0fcba", // --seat-wiz-lime-dot: активний крок, «Додати групу»
+  seatFormatIcon: "#f5f5f2", // .seat-wiz-format-icon: фон
+  seatFormatInk: "#808080", // .seat-wiz-format-icon: лінії (обраний — wine)
+  seatGuestRow: "#f5f5f5", // .seat-wiz-guest-row
+  seatLinked: "#c9cbe3", // смуга ланцюжка зліва
+  seatKids: "#f0a8e4", // .seat-wiz-assign.is-kids
+  seatGlow: "#ffe2dc", // фон візарда на мобілці: radial-gradient rgb(255 226 220 / 0.82)
+  seatRsvpYes: "#4caf7a", // RsvpYesIcon у меню гостя
+  seatRsvpPending: "#c47a3a", // ClockIcon у меню гостя
   // Редактор сайту (styles/website/editor)
   editorLine: "#eaeaea", // .we-blocks__block
   editorInset: "#f9fafb", // .we-blocks__body

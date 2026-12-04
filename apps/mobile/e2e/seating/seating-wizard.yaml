@@ -1,0 +1,93 @@
+# Step 2.15a: seating empty state and wizard (tables -> guests -> auto seating).
+# Needs an account with guests and no seating draft. The flow saves a draft,
+# so run `npm run local:seed` afterwards. No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../_shared/login.yaml
+- tapOn:
+    id: "tab-more"
+    retryTapIfNoChange: false # toggle: a retry would close the sheet
+- extendedWaitUntil:
+    visible:
+      id: "more-sheet"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-seating"
+- extendedWaitUntil:
+    visible:
+      id: "seating-empty"
+    timeout: 10000
+- takeScreenshot: 2.15a-empty
+- tapOn:
+    id: "seating-start"
+- extendedWaitUntil:
+    visible:
+      id: "seat-wiz-step-1"
+    timeout: 10000
+# step 1: presidium, mixed format, table counts
+- tapOn:
+    id: "seat-presidium-yes"
+- assertVisible:
+    id: "seat-presidium-seats"
+- tapOn:
+    id: "seat-format-mixed"
+- assertVisible:
+    id: "seat-long-count"
+- tapOn:
+    id: "seat-round-count"
+- waitForAnimationToEnd
+- inputText: "3"
+- hideKeyboard
+- takeScreenshot: 2.15a-step1
+- scrollUntilVisible:
+    element:
+      id: "seat-wiz-next"
+- tapOn:
+    id: "seat-wiz-next"
+- extendedWaitUntil:
+    visible:
+      id: "seat-wiz-step-2"
+    timeout: 5000
+# step 2: add a group and assign the first guest
+- tapOn:
+    id: "seat-group-add"
+- tapOn:
+    id: "seat-group-0"
+- waitForAnimationToEnd
+- inputText: "Friends"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "seat-assign-.*"
+- tapOn:
+    id: "seat-assign-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "seat-assign"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn: "Friends"
+- waitForAnimationToEnd
+- takeScreenshot: 2.15a-step2
+# back to step 1 keeps the answers
+- tapOn:
+    id: "seat-wiz-back"
+- extendedWaitUntil:
+    visible:
+      id: "seat-wiz-step-1"
+    timeout: 5000
+- assertVisible:
+    id: "seat-presidium-seats"
+- tapOn:
+    id: "seat-wiz-next"
+- tapOn:
+    id: "seat-wiz-auto"
+- runFlow: ../_shared/wait-toast.yaml
+- extendedWaitUntil:
+    visible:
+      id: "screen-seating"
+    timeout: 10000
+- assertVisible:
+    id: "section-soon"

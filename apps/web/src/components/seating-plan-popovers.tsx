@@ -4,7 +4,7 @@ import { IconClose } from "@/components/icon-close";
 import type { ChildNeed } from "@/lib/guest-party";
 import type { RsvpStatus } from "@/lib/guests-api";
 import { uaNameGenitive, uaNameInstrumental } from "@/lib/ua-name-case";
-
+import { rsvpFooterLabel } from "@/lib/seating-guests";
 
 /** Де сидить дитина; без вибору — за дитячий стіл (як у розсадці). */
 export function childSeatLabel(need: ChildNeed | null) {
@@ -29,12 +29,7 @@ export type GuestPopoverInfo = {
   inHighChair?: boolean;
 };
 
-export function rsvpFooterLabel(status: RsvpStatus) {
-  if (status === "YES") return "Прийде";
-  if (status === "NO") return "Не прийде";
-  if (status === "MAYBE") return "Можливо прийде";
-  return "Ще немає відповіді";
-}
+export { rsvpFooterLabel };
 
 export function GuestSeatPopover({
   info,

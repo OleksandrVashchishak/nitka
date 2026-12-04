@@ -3,7 +3,7 @@ import {
   normalizeSeatingFormat,
   type SeatingGuestsDraft,
   type SeatingTablesDraft,
-} from "@/components/seating-wizard";
+} from "@/lib/seating-draft";
 
 export type SeatingDraftPayload = {
   tables: SeatingTablesDraft;

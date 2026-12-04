@@ -1,5 +1,3 @@
-import { SectionSoonScreen } from "@/screens/cabinet/soon-screen";
+import { SeatingScreen } from "@/screens/seating/seating-screen";
 
-export default function Page() {
-  return <SectionSoonScreen title="Розсадка" testID="screen-seating" />;
-}
+export default SeatingScreen;

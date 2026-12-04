@@ -9,7 +9,8 @@ import { Text } from "@/ui/text";
 type EmptyStateProps = {
   /** Ілюстрація над заголовком (.cabinet-empty-art) */
   art?: ReactNode;
-  title?: string;
+  /** Рядок — заголовок шторки (heading); вузол — власний заголовок (напр. з акцентом). */
+  title?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   variant?: "card" | "soft";
@@ -22,11 +23,13 @@ export function EmptyState({ art, title, description, actions, variant = "card",
   return (
     <View style={[styles.base, variant === "card" ? styles.card : styles.soft]} testID={testID}>
       {art}
-      {title ? (
+      {typeof title === "string" ? (
         <Text variant="heading" accessibilityRole="header" style={styles.center}>
           {title}
         </Text>
-      ) : null}
+      ) : (
+        title
+      )}
       {typeof description === "string" ? (
         <Text color={cabinet.textSubtle} style={styles.center}>
           {description}

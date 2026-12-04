@@ -251,3 +251,11 @@ export function applyLinkedAssign<T extends string | null>(
 
 /** Єдина палітра груп гостей: бейджі у візарді/модалці та легенда плану. */
 export const SEATING_GROUP_COLORS = ["#8B7CC8", "#5B8DEF", "#4CAF7A", "#C47A3A", "#E07A9A"];
+
+/** Підпис статусу відповіді гостя в меню розсадки. */
+export function rsvpFooterLabel(status: RsvpStatus) {
+  if (status === "YES") return "Прийде";
+  if (status === "NO") return "Не прийде";
+  if (status === "MAYBE") return "Можливо прийде";
+  return "Ще немає відповіді";
+}
