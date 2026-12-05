@@ -186,6 +186,9 @@ export const cabinet = {
   editorInset: "#f9fafb", // .we-blocks__body
   editorToggleOn: "#34c759", // .we-toggle (увімкнено)
   editorTrash: "#fff5f2", // .we-trash
+  editorBack: "#5c1a1a", // .we-settings__back
+  editorLiveDivider: "rgba(26, 26, 26, 0.12)", // .we-settings__live-divider
+  editorMuted: "#71717a", // .we-settings__copy
 } as const;
 
 export const colors = { ...brand, cabinet } as const;

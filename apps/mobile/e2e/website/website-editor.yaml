@@ -124,3 +124,4 @@ appId: ${APP_ID}
     visible:
       id: "website-publish"
     timeout: 20000
+- takeScreenshot: 2.16-dashboard

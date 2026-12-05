@@ -39,9 +39,24 @@ export function joinNames(bride: string, groom: string) {
   return a || b;
 }
 
-/** Як slugFromAddress вебу, але поле без суфікса, тож дефіс у кінці лишаємо, поки друкують. */
+/** Латиниця, цифри й дефіси; дефіс у кінці лишаємо, поки друкують. */
 export function slugDraft(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-/, "");
+}
+
+/**
+ * Поле адреси показує `slug.fata.studio`, як у вебі (slugFromAddress у website-editor-settings-tab.tsx).
+ * Відмінності: дефіс у кінці лишаємо, поки людина пише, а літери, надруковані після суфікса
+ * (каретка в RN після зміни значення стрибає в кінець), дописуємо до адреси.
+ */
+export function slugFromAddress(value: string) {
+  const address = value.trim().toLowerCase().replace(/^https?:\/\//, "");
+  const at = address.indexOf(DOMAIN_SUFFIX);
+  const slug =
+    at >= 0
+      ? address.slice(0, at) + address.slice(at + DOMAIN_SUFFIX.length)
+      : (address.replace(/\/.*$/, "").split(".")[0] ?? address);
+  return slugDraft(slug);
 }
 
 export function dateLabelToIso(label?: string) {

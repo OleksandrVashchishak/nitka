@@ -92,7 +92,7 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
 
   return (
     <View style={styles.root}>
-      <Text variant="heading">Оберіть блоки для сайту</Text>
+      <Text variant="editorTitle">Оберіть блоки для сайту</Text>
       <Text color={cabinet.textSubtle}>Оберіть що ви хочете показувати на вашому запрошенні</Text>
 
       <Block id="hero" label="Перший екран" open={open.hero} onToggleOpen={toggleOpen("hero")}>

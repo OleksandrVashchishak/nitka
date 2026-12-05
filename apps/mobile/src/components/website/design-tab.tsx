@@ -31,7 +31,7 @@ type Props = {
 export function DesignTab({ templateId, custom, slug, onSelect, onCustom }: Props) {
   return (
     <View style={styles.root}>
-      <Text variant="heading">Оберіть дизайн</Text>
+      <Text variant="editorTitle">Оберіть дизайн</Text>
       <Text color={cabinet.textSubtle}>
         Оберіть вигляд для вашого весільного сайту. Зміни можна робити в будь-який момент.
       </Text>

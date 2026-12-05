@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/cabinet/empty-state";
 import { BackTitle } from "@/components/cabinet/page-header";
 import { SiteCover } from "@/components/website/site-cover";
 import { formatEditDate, summaryTexts, summaryVariant } from "@/components/website/website";
+import { LinkIcon } from "@/icons/website-icons";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
@@ -161,7 +162,14 @@ export function WebsiteScreen() {
           )}
           {published ? (
             <>
-              <Button tone="ghost" size="s" fullWidth testID="website-share" onPress={() => void Share.share({ message: url })}>
+              <Button
+                tone="ghost"
+                size="s"
+                fullWidth
+                icon={<LinkIcon />}
+                testID="website-share"
+                onPress={() => void Share.share({ message: url })}
+              >
                 Поділитися
               </Button>
               <Pressable
@@ -206,7 +214,7 @@ export function WebsiteScreen() {
         <View style={styles.bar}>
           {variant === "draft" ? (
             <View style={styles.flex}>
-              <Button tone="black" size="m" fullWidth testID="website-edit" onPress={openEditor}>
+              <Button tone="ink" size="m" fullWidth testID="website-edit" onPress={openEditor}>
                 Продовжити створювати сайт
               </Button>
             </View>
@@ -219,12 +227,12 @@ export function WebsiteScreen() {
               </View>
               <View style={styles.flex}>
                 {variant === "published" ? (
-                  <Button tone="black" size="m" fullWidth testID="website-open" onPress={() => void Linking.openURL(url)}>
+                  <Button tone="ink" size="m" fullWidth testID="website-open" onPress={() => void Linking.openURL(url)}>
                     {"Перейти на сайт"}
                   </Button>
                 ) : (
                   <Button
-                    tone="black"
+                    tone="ink"
                     size="m"
                     fullWidth
                     loading={publish.isPending}

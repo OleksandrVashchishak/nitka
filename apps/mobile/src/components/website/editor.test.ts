@@ -1,4 +1,4 @@
-import { dateLabelToIso, isoToDateLabel, joinNames, setGalleryImage, slugDraft, splitHeadline } from "./editor";
+import { dateLabelToIso, isoToDateLabel, joinNames, setGalleryImage, slugDraft, slugFromAddress, splitHeadline } from "./editor";
 
 test("headline and names", () => {
   expect(splitHeadline("Олена та Тарас")).toEqual(["Олена", "Тарас"]);
@@ -7,6 +7,15 @@ test("headline and names", () => {
 
 test("slug keeps a trailing dash while typing", () => {
   expect(slugDraft("Olena_")).toBe("olena-");
+});
+
+test("slug from the full address", () => {
+  expect(slugFromAddress("olena-taras.fata.studio")).toBe("olena-taras");
+  expect(slugFromAddress("olena-tara.fata.studio")).toBe("olena-tara");
+  expect(slugFromAddress("olena-taras-.fata.studio")).toBe("olena-taras-");
+  expect(slugFromAddress("o.fata.studiol")).toBe("ol");
+  expect(slugFromAddress("https://Olena.fata.studi")).toBe("olena");
+  expect(slugFromAddress("")).toBe("");
 });
 
 test("date label both ways", () => {

@@ -246,6 +246,10 @@ export const typography = {
   seatPopName: { fontFamily: families.sansBold, fontSize: 16, lineHeight: 20 },
   /** Група й стіл під іменем (.seat-pop-meta: 11 italic) */
   seatPopMeta: { fontFamily: families.akzidenzItalic, fontSize: 11, lineHeight: 14 },
+  /** Заголовок кроку редактора сайту (.we-catalog__title, .we-blocks__title, .we-settings__title: 20/700, 1.5) */
+  editorTitle: { fontFamily: families.sansBold, fontSize: 20, lineHeight: 30 },
+  /** «Опубліковано» (.we-settings__live-title: 22/600, line-height 1) */
+  editorLiveTitle: { fontFamily: families.sansSemiBold, fontSize: 22, lineHeight: 26 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;
