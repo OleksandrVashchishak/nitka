@@ -19,7 +19,8 @@ const GENERATED = path.resolve(__dirname, "../src/lib/name-cards-css.ts");
 
 /** Що зараз лежить у згенерованому файлі (для тесту синхронізації). */
 function generatedModule() {
-  return require("node:fs").readFileSync(GENERATED, "utf8");
+  // На Windows git видає файл із CRLF, а генератор пише LF
+  return require("node:fs").readFileSync(GENERATED, "utf8").replace(/\r\n/g, "\n");
 }
 
 module.exports = { GENERATED, nameCardsCssModule, generatedModule };
