@@ -2,11 +2,11 @@
 // couple-checklist-page.tsx + cabinet.scss (≤767px: padding 20, кнопка на всю ширину).
 // Відхилення (рішення власника): кнопка — спільна Button, як «Запросити» у банері вище.
 import { Pressable, StyleSheet } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 import { CloseIcon } from "@/icons/list-icons";
 import { brand, cabinet, spacing } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { enterFade, exitFade } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 
@@ -27,8 +27,8 @@ type Props = {
 export function SmartBanner({ onStart, onDismiss }: Props) {
   return (
     <Animated.View
-      entering={FadeIn.duration(duration.base).easing(easing.enter)}
-      exiting={FadeOut.duration(duration.exit).easing(easing.exit)}
+      entering={enterFade()}
+      exiting={exitFade()}
       style={styles.banner}
       accessibilityLabel="Розумне планування"
       testID="checklist-smart-banner"

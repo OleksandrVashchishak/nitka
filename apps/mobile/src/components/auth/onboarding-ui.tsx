@@ -1,14 +1,14 @@
 // Дрібні частини онбордингу реєстрації (register-form.tsx, мобільний вигляд):
 // степер, чіп варіанта, поле міста з підказками (city-autocomplete.tsx + filterUaCities).
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { StepCheckIcon } from "@/icons/auth-icons";
 import { SearchIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
 import { filterUaCities } from "@/lib/ua-cities";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { scale } from "@/theme/motion";
+import { Pressable } from "@/ui/pressable";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 
@@ -59,7 +59,8 @@ export function OnboardingChip({ selected, onPress, children, testID }: ChipProp
         if (!selected) haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && styles.pressed]}
+      feedback="scale"
+      style={[styles.chip, selected && styles.selected]}
     >
       <Text color={cabinet.text}>{children}</Text>
     </Pressable>
@@ -106,7 +107,7 @@ export function CityField({ city, undecided, onCityChange, onToggleUndecided }: 
       {suggestions.length > 0 ? (
         <View style={styles.suggestions} accessibilityRole="list">
           {suggestions.map((item) => (
-            <Pressable
+            <Pressable feedback="none"
               key={item}
               accessibilityRole="button"
               style={({ pressed }) => [styles.suggestion, pressed && styles.suggestionPressed]}
@@ -129,7 +130,8 @@ export function CityField({ city, undecided, onCityChange, onToggleUndecided }: 
           haptics.selection();
           onToggleUndecided();
         }}
-        style={({ pressed }) => [styles.undecided, undecided && styles.selected, pressed && styles.pressed]}
+        feedback="scale"
+        style={[styles.undecided, undecided && styles.selected]}
       >
         <Text color={cabinet.text}>Ще не знаємо</Text>
       </Pressable>
@@ -179,9 +181,6 @@ const styles = StyleSheet.create({
   selected: {
     borderColor: brand.wine,
     backgroundColor: brand.lime,
-  },
-  pressed: {
-    transform: [{ scale: scale.press }],
   },
   city: {
     gap: spacing.md,

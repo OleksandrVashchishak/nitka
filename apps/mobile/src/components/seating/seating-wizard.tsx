@@ -15,7 +15,7 @@ import type { SeatingDraftPayload } from "@/lib/seating-api";
 import { formatNeedsLong, formatNeedsRound, type SeatingGuestAssign, type SeatingGuestGroup } from "@/lib/seating-draft";
 import { flattenSeatingGuests } from "@/lib/seating-guests";
 import { cabinet, spacing } from "@/theme";
-import { duration, easing, shift } from "@/theme/motion";
+import { duration, easing, keepFade, shift } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { RadioGroup, RadioOption } from "@/ui/radio";
 import { Text } from "@/ui/text";
@@ -34,7 +34,7 @@ const FOOTER_BUTTON_MIN = 88;
 function stepEntering(reduceMotion: boolean) {
   return () => {
     "worklet";
-    const config = { duration: duration.slow, easing: easing.enter };
+    const config = { duration: duration.slow, easing: easing.enter, ...keepFade };
     return {
       initialValues: { opacity: 0, transform: [{ translateX: reduceMotion ? 0 : shift.base * 2 }] },
       animations: { opacity: withTiming(1, config), transform: [{ translateX: withTiming(0, config) }] },

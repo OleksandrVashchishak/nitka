@@ -3,7 +3,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
@@ -19,7 +19,7 @@ import { haptics } from "@/lib/haptics";
 import { newInspirationBoardId, type InspirationBoard } from "@/lib/inspiration-boards";
 import { toast } from "@/lib/toast";
 import { brand, cabinet, spacing } from "@/theme";
-import { duration, easing, stagger } from "@/theme/motion";
+import { duration, enterDown, stagger } from "@/theme/motion";
 import { ActionSheet } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
@@ -27,6 +27,7 @@ import { PageLoader } from "@/ui/page-loader";
 
 export function InspirationScreen() {
   const query = useInspirationBoards();
+  const reduceMotion = useReducedMotion();
   const change = useChangeBoards();
 
   const [nameOpen, setNameOpen] = useState(false);
@@ -98,9 +99,7 @@ export function InspirationScreen() {
             {boards.map((board, index) => (
               <Animated.View
                 key={board.id}
-                entering={FadeInDown.duration(duration.base)
-                  .easing(easing.enter)
-                  .delay(Math.min(index, stagger.max) * stagger.step)}
+                entering={enterDown(reduceMotion, duration.base, Math.min(index, stagger.max) * stagger.step)}
                 style={styles.cell}
               >
                 <BoardCard

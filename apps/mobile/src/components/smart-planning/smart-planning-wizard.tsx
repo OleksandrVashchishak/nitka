@@ -26,7 +26,7 @@ import {
 import { toast } from "@/lib/toast";
 import { knownWeddingDate } from "@/lib/wedding-date";
 import { cabinet, radii, spacing } from "@/theme";
-import { duration, easing, shift } from "@/theme/motion";
+import { duration, easing, keepFade, shift } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -45,7 +45,7 @@ type Step = 1 | 2 | 3;
 function stepEntering(reduceMotion: boolean) {
   return () => {
     "worklet";
-    const config = { duration: duration.slow, easing: easing.enter };
+    const config = { duration: duration.slow, easing: easing.enter, ...keepFade };
     return {
       initialValues: { opacity: 0, transform: [{ translateX: reduceMotion ? 0 : shift.base * 2 }] },
       animations: { opacity: withTiming(1, config), transform: [{ translateX: withTiming(0, config) }] },

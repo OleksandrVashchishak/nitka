@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
@@ -45,7 +45,7 @@ import { getBudget } from "@/lib/budget-api";
 import { CABINET_CATEGORIES } from "@/lib/cabinet-categories";
 import { normalizeSearchText } from "@/lib/list-search";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
-import { duration, easing, stagger } from "@/theme/motion";
+import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
 import { Select } from "@/ui/select";
@@ -105,6 +105,7 @@ export function BudgetScreen({
 
   // Stagger лише на першу появу списку (до 8 рядків).
   const animateRows = useRef(true);
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (query.data) animateRows.current = false;
   }, [query.data]);
@@ -136,7 +137,7 @@ export function BudgetScreen({
     );
     if (!withStagger || index >= stagger.max) return card;
     return (
-      <Animated.View entering={FadeInDown.duration(duration.base).easing(easing.enter).delay(index * stagger.step)}>
+      <Animated.View entering={enterDown(reduceMotion, duration.base, index * stagger.step)}>
         {card}
       </Animated.View>
     );

@@ -6,10 +6,9 @@ import { useLayoutEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
-  FadeInDown,
-  FadeOut,
   scrollTo,
   useAnimatedStyle,
+  useReducedMotion,
   useFrameCallback,
   useSharedValue,
   withTiming,
@@ -23,7 +22,7 @@ import { TrashIcon } from "@/icons/row-icons";
 import { formatDurationUk, type DayPlanEvent } from "@/lib/day-plan";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { duration, easing, stagger } from "@/theme/motion";
+import { duration, easing, enterDown, exitFade, stagger } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -137,6 +136,7 @@ type RowProps = Pick<TimelineProps, "onEdit" | "onDelete" | "onReorder"> & {
 };
 
 function TimelineRow({ event, index, count, delay, drag, scrollOffset, onEdit, onDelete, onReorder }: RowProps) {
+  const reduceMotion = useReducedMotion();
   function commit(target: number) {
     if (target === index) {
       drag.from.set(-1);
@@ -184,7 +184,7 @@ function TimelineRow({ event, index, count, delay, drag, scrollOffset, onEdit, o
     const from = drag.from.get();
     const to = drag.to.get();
     if (from === index) {
-      return { transform: [{ translateY: drag.offset.get() }, { scale: LIFT_SCALE }] };
+      return { transform: [{ translateY: drag.offset.get() }, { scale: reduceMotion ? 1 : LIFT_SCALE }] };
     }
     const shift = from >= 0 && from < index && to >= index ? -STEP : from > index && to <= index ? STEP : 0;
     return {
@@ -201,8 +201,8 @@ function TimelineRow({ event, index, count, delay, drag, scrollOffset, onEdit, o
 
   return (
     <Animated.View
-      entering={FadeInDown.duration(duration.slow).easing(easing.enter).delay(delay)}
-      exiting={FadeOut.duration(duration.exit).easing(easing.exit)}
+      entering={enterDown(reduceMotion, duration.slow, delay)}
+      exiting={exitFade()}
       style={raisedStyle}
     >
       <View style={styles.row}>

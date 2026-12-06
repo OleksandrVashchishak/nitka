@@ -3,12 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { getBudget } from "@/lib/budget-api";
 import { getDashboardInsights, getVendorPipeline, type Wedding } from "@/lib/dashboard-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { scale } from "@/theme/motion";
+import { Pressable } from "@/ui/pressable";
 import { Text } from "@/ui/text";
 
 import { formatMoneyUsd, guestPhrase, postWeddingHeadline, postWeddingStats, vendorPhrase } from "./overview";
@@ -18,7 +18,6 @@ const PHOTO_HEIGHT = 128; // .cabinet-post-photo на мобілці
 const CARD_HEIGHT = 110;
 const BUTTON_HEIGHT = 51;
 const CARD_TEXT_GAP = 10;
-const PRESSED_OPACITY = 0.85; // легке затемнення замість hover (DESIGN-SYSTEM.md, розділ 4)
 const fallbackPhoto = require("../../../assets/images/post-wedding.jpg");
 
 type Props = {
@@ -94,10 +93,11 @@ type PostButtonProps = { tone: "ink" | "lime"; onPress: () => void; children: st
 function PostButton({ tone, onPress, children, testID }: PostButtonProps) {
   return (
     <Pressable
+      feedback="scale"
       testID={testID}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.button, tone === "ink" ? styles.ink : styles.lime, pressed && styles.pressed]}
+      style={[styles.button, tone === "ink" ? styles.ink : styles.lime]}
     >
       <Text variant="buttonPost" color={tone === "ink" ? cabinet.surface : brand.ink}>
         {children}
@@ -154,9 +154,5 @@ const styles = StyleSheet.create({
   },
   lime: {
     backgroundColor: brand.lime,
-  },
-  pressed: {
-    opacity: PRESSED_OPACITY,
-    transform: [{ scale: scale.press }],
   },
 });

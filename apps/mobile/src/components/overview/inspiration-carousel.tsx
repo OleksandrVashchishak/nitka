@@ -6,13 +6,13 @@ import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { useInspirationBoards } from "@/components/inspiration/use-inspiration";
 import { imageUrl } from "@/lib/image-url";
 import { inspirationShowcase } from "@/lib/inspiration-boards";
 import { cabinet, radii } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { duration, easing, keepFade } from "@/theme/motion";
 import { Pressable } from "@/ui/pressable";
 
 const PHOTO_HEIGHT = 278; // .cabinet-photo на мобілці
@@ -53,12 +53,11 @@ export function InspirationCarousel() {
 }
 
 function Slide({ uri, instant }: { uri: string; instant: boolean }) {
-  const reduceMotion = useReducedMotion();
   const opacity = useSharedValue(instant ? 1 : 0);
 
   useEffect(() => {
-    opacity.set(reduceMotion ? 1 : withTiming(1, { duration: duration.crossfade, easing: easing.ease }));
-  }, [opacity, reduceMotion]);
+    opacity.set(withTiming(1, { duration: duration.crossfade, easing: easing.ease, ...keepFade }));
+  }, [opacity]);
 
   const style = useAnimatedStyle(() => ({ opacity: opacity.get() }));
 

@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
@@ -42,7 +42,7 @@ import { EditIcon, TrashIcon } from "@/icons/row-icons";
 import { getMyWedding, type WeddingTask } from "@/lib/dashboard-api";
 import { normalizeSearchText } from "@/lib/list-search";
 import { brand, cabinet, spacing } from "@/theme";
-import { duration, easing, stagger } from "@/theme/motion";
+import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
 import { Text } from "@/ui/text";
@@ -98,6 +98,7 @@ export function ChecklistScreen({
 
   // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
   const animateRows = useRef(true);
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (query.data) animateRows.current = false;
   }, [query.data]);
@@ -145,7 +146,7 @@ export function ChecklistScreen({
     );
     if (!withStagger || index >= stagger.max) return row;
     return (
-      <Animated.View entering={FadeInDown.duration(duration.base).easing(easing.enter).delay(index * stagger.step)}>
+      <Animated.View entering={enterDown(reduceMotion, duration.base, index * stagger.step)}>
         {row}
       </Animated.View>
     );

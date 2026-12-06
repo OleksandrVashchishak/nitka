@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay
 
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { duration, easing, keepFade } from "@/theme/motion";
 import { Text } from "@/ui/text";
 
 const MARK = 20;
@@ -23,7 +23,7 @@ export function Radio({ checked }: { checked: boolean }) {
   const progress = useSharedValue(checked ? 1 : 0);
 
   useEffect(() => {
-    progress.set(checked ? withDelay(DOT_DELAY, withTiming(1, { duration: duration.slow, easing: easing.enter })) : withTiming(0, { duration: duration.fast }));
+    progress.set(checked ? withDelay(DOT_DELAY, withTiming(1, { duration: duration.slow, easing: easing.enter, ...keepFade })) : withTiming(0, { duration: duration.fast, ...keepFade }));
   }, [checked, progress]);
 
   const dotStyle = useAnimatedStyle(() => ({

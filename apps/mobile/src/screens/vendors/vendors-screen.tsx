@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useEffect, useRef, useState } from "react";
 import { Linking, RefreshControl, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
@@ -37,7 +37,7 @@ import { getVendorPipeline, type ExternalVendor } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
-import { duration, easing, stagger } from "@/theme/motion";
+import { duration, enterDown, stagger } from "@/theme/motion";
 import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
@@ -65,6 +65,7 @@ export function VendorsScreen() {
 
   // Stagger лише на першу появу списку (до 8 рядків).
   const animateRows = useRef(true);
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (query.data) animateRows.current = false;
   }, [query.data]);
@@ -151,7 +152,7 @@ export function VendorsScreen() {
       );
     if (!animateRows.current || index >= stagger.max) return card;
     return (
-      <Animated.View entering={FadeInDown.duration(duration.base).easing(easing.enter).delay(index * stagger.step)}>
+      <Animated.View entering={enterDown(reduceMotion, duration.base, index * stagger.step)}>
         {card}
       </Animated.View>
     );

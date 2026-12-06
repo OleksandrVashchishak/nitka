@@ -5,9 +5,8 @@ import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
-  FadeInUp,
-  FadeOutUp,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
@@ -16,7 +15,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { useToastStore, type ToastItem, type ToastTone } from "@/lib/toast";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { duration, easing, enterFromTop, exitToTop } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -49,6 +48,7 @@ export function ToastViewport() {
 function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
   const tone = TONES[item.tone];
   const dragY = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const timer = setTimeout(onDismiss, item.duration ?? DEFAULT_DURATION);
@@ -77,8 +77,8 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
     // Появу/зникнення і свайп тримаємо на різних view: інакше layout-анімація
     // перетирає opacity/transform свайпу (попередження Reanimated).
     <Animated.View
-      entering={FadeInUp.duration(duration.slow).easing(easing.enter)}
-      exiting={FadeOutUp.duration(duration.exit).easing(easing.exit)}
+      entering={enterFromTop(reduceMotion)}
+      exiting={exitToTop(reduceMotion)}
     >
       <GestureDetector gesture={pan}>
       <Animated.View

@@ -6,7 +6,7 @@ import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
@@ -38,7 +38,7 @@ import { getGuestList, type Guest } from "@/lib/guests-api";
 import { normalizeSearchText } from "@/lib/list-search";
 import { uaGuestsOfLabel } from "@/lib/ua-name-case";
 import { brand, cabinet, spacing } from "@/theme";
-import { duration, easing, stagger } from "@/theme/motion";
+import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
 import { Text } from "@/ui/text";
@@ -74,6 +74,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
 
   // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
   const animateRows = useRef(true);
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (query.data) animateRows.current = false;
   }, [query.data]);
@@ -108,7 +109,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
       );
     if (!withStagger || index >= stagger.max) return row;
     return (
-      <Animated.View entering={FadeInDown.duration(duration.base).easing(easing.enter).delay(index * stagger.step)}>
+      <Animated.View entering={enterDown(reduceMotion, duration.base, index * stagger.step)}>
         {row}
       </Animated.View>
     );

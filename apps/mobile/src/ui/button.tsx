@@ -3,7 +3,7 @@
 // press-стан: scale.press + темніший фон (DESIGN-SYSTEM.md, розділ 4).
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { brand, cabinet, radii, spacing, type TypographyVariant } from "@/theme";
 import { duration, easing, scale } from "@/theme/motion";
@@ -63,6 +63,7 @@ export function Button({
   const sizeStyle = SIZES[size];
   const toneStyle = TONES[tone];
   const pressScale = useSharedValue(1);
+  const reduceMotion = useReducedMotion();
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: pressScale.get() }] }));
   const inactive = disabled || loading;
 
@@ -74,7 +75,7 @@ export function Button({
         accessibilityState={{ disabled: inactive, busy: loading }}
         disabled={inactive}
         onPressIn={(event) => {
-          pressScale.set(withTiming(scale.press, { duration: duration.fast, easing: easing.standard }));
+          if (!reduceMotion) pressScale.set(withTiming(scale.press, { duration: duration.fast, easing: easing.standard }));
           onPressIn?.(event);
         }}
         onPressOut={(event) => {

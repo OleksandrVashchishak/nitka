@@ -9,7 +9,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay
 import Svg, { Path } from "react-native-svg";
 
 import { brand, cabinet } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { duration, easing, keepFade } from "@/theme/motion";
 
 const BOX = 24;
 const BOX_RADIUS = 7;
@@ -31,8 +31,8 @@ export function PlanCheckMark({ checked, indeterminate = false }: PlanCheckMarkP
   useEffect(() => {
     progress.set(
       on
-        ? withDelay(MARK_DELAY, withTiming(1, { duration: duration.base, easing: easing.enter }))
-        : withTiming(0, { duration: duration.fast }),
+        ? withDelay(MARK_DELAY, withTiming(1, { duration: duration.base, easing: easing.enter, ...keepFade }))
+        : withTiming(0, { duration: duration.fast, ...keepFade }),
     );
   }, [on, progress]);
 

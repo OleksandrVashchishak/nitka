@@ -1,5 +1,5 @@
 // apps/web/src/styles/ui/_motion.scss 1:1 + пружини для жестів (у вебі немає).
-import { Easing } from "react-native-reanimated";
+import { Easing, FadeIn, FadeInDown, FadeInUp, FadeOut, FadeOutUp, ReduceMotion } from "react-native-reanimated";
 
 export const duration = {
   fast: 120, // --motion-duration-fast: перемикач, чекбокс
@@ -32,3 +32,36 @@ export const spring = {
 } as const;
 
 export const motion = { duration, easing, shift, scale, opacity, stagger, spring } as const;
+
+// Reduce Motion (DESIGN-SYSTEM.md): зсув і scale зникають, fade лишається. Reanimated із
+// ReduceMotion.System (типово) вимикає анімацію цілком — тож fade позначаємо Never, а зсув
+// і scale прибираємо самі (`useReducedMotion`).
+
+/** Для withTiming прозорості: fade грає й з Reduce Motion. */
+export const keepFade = { reduceMotion: ReduceMotion.Never } as const;
+
+/** Поява знизу (стагер списків): з Reduce Motion — тільки fade, без зсуву й затримки. */
+export function enterDown(reduce: boolean, ms: number = duration.base, delay = 0) {
+  if (reduce) return FadeIn.duration(ms).easing(easing.enter).reduceMotion(ReduceMotion.Never);
+  return FadeInDown.duration(ms).easing(easing.enter).delay(delay);
+}
+
+/** Поява згори (тост): з Reduce Motion — тільки fade. */
+export function enterFromTop(reduce: boolean, ms: number = duration.slow) {
+  if (reduce) return FadeIn.duration(ms).easing(easing.enter).reduceMotion(ReduceMotion.Never);
+  return FadeInUp.duration(ms).easing(easing.enter);
+}
+
+/** Зникнення вгору (тост): з Reduce Motion — тільки fade. */
+export function exitToTop(reduce: boolean, ms: number = duration.exit) {
+  if (reduce) return FadeOut.duration(ms).easing(easing.exit).reduceMotion(ReduceMotion.Never);
+  return FadeOutUp.duration(ms).easing(easing.exit);
+}
+
+/** Поява й зникнення без зсуву: fade однаковий з Reduce Motion і без. */
+export function enterFade(ms: number = duration.base) {
+  return FadeIn.duration(ms).easing(easing.enter).reduceMotion(ReduceMotion.Never);
+}
+export function exitFade(ms: number = duration.exit) {
+  return FadeOut.duration(ms).easing(easing.exit).reduceMotion(ReduceMotion.Never);
+}

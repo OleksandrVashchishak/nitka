@@ -8,7 +8,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, spacing } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { duration, easing, keepFade } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -36,7 +36,7 @@ function Mark({ checked }: { checked: boolean }) {
 
   useEffect(() => {
     progress.set(
-      checked ? withDelay(MARK_DELAY, withTiming(1, { duration: duration.base, easing: easing.enter })) : withTiming(0, { duration: duration.fast }),
+      checked ? withDelay(MARK_DELAY, withTiming(1, { duration: duration.base, easing: easing.enter, ...keepFade })) : withTiming(0, { duration: duration.fast, ...keepFade }),
     );
   }, [checked, progress]);
 
