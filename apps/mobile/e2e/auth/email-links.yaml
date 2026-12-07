@@ -1,0 +1,41 @@
+# Step 4.5a: links from emails open the app (verify-email, reset-password).
+# Only the "invalid link" states: real tokens come from emails. Signed out. No Cyrillic.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true # iOS keeps the session in the Keychain after a reinstall
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 60000
+
+# Reset link without a token -> "link is invalid" -> "restore password" opens the forgot form.
+- openLink: fatastudio://reset-password
+- runFlow: ../_shared/confirm-open-link.yaml
+- extendedWaitUntil:
+    visible:
+      id: "reset-password-invalid"
+    timeout: 10000
+- takeScreenshot: 4.5a-reset-invalid
+- tapOn:
+    id: "reset-password-forgot"
+- extendedWaitUntil:
+    visible:
+      id: "forgot-email"
+    timeout: 5000
+
+# Verify link with a broken token -> API refuses -> "send a new letter" opens confirm-email.
+- openLink: fatastudio://verify-email?flow=register&email=nobody%40example.com&token=broken
+- runFlow: ../_shared/confirm-open-link.yaml
+- extendedWaitUntil:
+    visible:
+      id: "verify-email-failed"
+    timeout: 20000
+- takeScreenshot: 4.5a-verify-failed
+- tapOn:
+    id: "verify-email-resend"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-email-screen"
+    timeout: 5000

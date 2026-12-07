@@ -1,5 +1,5 @@
 // «Забули пароль?» (крок 2.1). Еталон — apps/web/src/components/forgot-password-form.tsx.
-// Посилання з листа (новий пароль) у першій версії відкриває сайт (PLAN.md, 2.1 / 4.5).
+// Посилання з листа (новий пароль) відкриває екран `reset-password` (крок 4.5a).
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";

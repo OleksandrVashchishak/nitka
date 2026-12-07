@@ -108,6 +108,9 @@ export default function RootLayout() {
         <Stack.Protected guard={!inCabinet}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
+        {/* Посилання з листів (4.5a) відкриваються за будь-якого стану сесії, як у вебі */}
+        <Stack.Screen name="verify-email" options={{ contentStyle: { backgroundColor: cabinet.surface } }} />
+        <Stack.Screen name="reset-password" options={{ contentStyle: { backgroundColor: cabinet.surface } }} />
       </Stack>
       {showHint ? <UpdateHint storeUrl={storeUrl} onDismiss={dismissHint} /> : null}
     </Providers>

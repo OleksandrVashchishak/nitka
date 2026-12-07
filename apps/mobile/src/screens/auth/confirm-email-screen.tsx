@@ -1,6 +1,6 @@
 // «Підтвердіть свою електронну пошту» (крок 2.1). Еталон — apps/web/src/components/confirm-email-form.tsx.
 // Два сценарії: flow=forgot (після «Забули пароль?») і flow=register (вхід з непідтвердженою
-// поштою). Посилання з листа в першій версії відкриває сайт (PLAN.md, 2.1 / 4.5).
+// поштою). Посилання з листа відкриває екран `verify-email` (крок 4.5a).
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
