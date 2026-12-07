@@ -113,6 +113,12 @@ export default function RootLayout() {
         <Stack.Screen name="reset-password" options={{ contentStyle: { backgroundColor: cabinet.surface } }} />
         {/* Запрошення партнера (4.5b): реєстрація / вхід і прийняття на одному екрані */}
         <Stack.Screen name="partner-invite/[token]" options={{ contentStyle: { backgroundColor: cabinet.cream } }} />
+        {/* План дня (4.5c): запрошення з листа і спільне посилання; переглядати план можна й без акаунта */}
+        <Stack.Screen name="day-plan/invite/[token]" options={{ contentStyle: { backgroundColor: cabinet.surface } }} />
+        <Stack.Screen
+          name="day-plan/shared/[token]"
+          options={{ contentStyle: { backgroundColor: cabinet.dayPlanSharedBg } }}
+        />
       </Stack>
       {showHint ? <UpdateHint storeUrl={storeUrl} onDismiss={dismissHint} /> : null}
     </Providers>

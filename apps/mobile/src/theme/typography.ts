@@ -29,6 +29,7 @@ export const families = {
   sansMedium: "Montserrat_500Medium",
   sansSemiBold: "Montserrat_600SemiBold",
   sansBold: "Montserrat_700Bold",
+  sansBoldItalic: "Montserrat_700Bold_Italic",
   /** --font-display (Akzidenz Extended), прямий */
   displayRegular: "Montserrat_400Regular",
   akzidenzItalic: "Montserrat_400Regular_Italic",
@@ -250,6 +251,16 @@ export const typography = {
   editorTitle: { fontFamily: families.sansBold, fontSize: 20, lineHeight: 30 },
   /** «Опубліковано» (.we-settings__live-title: 22/600, line-height 1) */
   editorLiveTitle: { fontFamily: families.sansSemiBold, fontSize: 22, lineHeight: 26 },
+  /** Спільний план дня: «План весільного дня» (.cabinet-day-plan-shared-eyebrow: 12, uppercase, 0.14em) */
+  sharedEyebrow: { fontFamily: families.sansRegular, fontSize: 12, lineHeight: 16, letterSpacing: 1.68 },
+  /** Запрошення до плану дня: «Запрошення до плану дня» (text-xs, 600, uppercase, 0.14em) */
+  inviteEyebrow: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 16, letterSpacing: 1.68 },
+  /** Імена пари на спільному плані (.cabinet-day-plan-shared-head h1: 32/600, 1.15) */
+  sharedTitle: { fontFamily: families.sansSemiBold, fontSize: 32, lineHeight: 37 },
+  /** Імена пари в запрошенні до плану дня (font-display text-3xl: 30/36) */
+  inviteTitle: { fontFamily: families.displayRegular, fontSize: 30, lineHeight: 36 },
+  /** Дата весілля над планом (.cabinet-day-plan-date: 18/700 italic, line-height 1) */
+  dayPlanDate: { fontFamily: families.sansBoldItalic, fontSize: 18, lineHeight: 20 },
 } as const satisfies Record<string, Variant>;
 
 export type TypographyVariant = keyof typeof typography;

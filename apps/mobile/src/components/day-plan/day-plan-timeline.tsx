@@ -63,12 +63,14 @@ type Drag = {
 type TimelineProps = {
   events: DayPlanEvent[];
   scroll: ScrollState;
+  /** Лише перегляд (спільний план без права редагувати): без ручки й кнопок, як readOnly у вебі */
+  readOnly?: boolean;
   onEdit: (event: DayPlanEvent) => void;
   onDelete: (event: DayPlanEvent) => void;
   onReorder: (from: number, to: number) => void;
 };
 
-export function DayPlanTimeline({ events, scroll, onEdit, onDelete, onReorder }: TimelineProps) {
+export function DayPlanTimeline({ events, scroll, readOnly = false, onEdit, onDelete, onReorder }: TimelineProps) {
   const from = useSharedValue(-1);
   const to = useSharedValue(-1);
   const offset = useSharedValue(0);
@@ -117,6 +119,7 @@ export function DayPlanTimeline({ events, scroll, onEdit, onDelete, onReorder }:
           delay={initialIds.has(event.id) ? Math.min(index, stagger.max) * stagger.step : 0}
           drag={drag}
           scrollOffset={scroll.offset}
+          readOnly={readOnly}
           onEdit={onEdit}
           onDelete={onDelete}
           onReorder={onReorder}
@@ -127,6 +130,7 @@ export function DayPlanTimeline({ events, scroll, onEdit, onDelete, onReorder }:
 }
 
 type RowProps = Pick<TimelineProps, "onEdit" | "onDelete" | "onReorder"> & {
+  readOnly: boolean;
   event: DayPlanEvent;
   index: number;
   count: number;
@@ -135,7 +139,18 @@ type RowProps = Pick<TimelineProps, "onEdit" | "onDelete" | "onReorder"> & {
   scrollOffset: SharedValue<number>;
 };
 
-function TimelineRow({ event, index, count, delay, drag, scrollOffset, onEdit, onDelete, onReorder }: RowProps) {
+function TimelineRow({
+  event,
+  index,
+  count,
+  delay,
+  drag,
+  scrollOffset,
+  readOnly,
+  onEdit,
+  onDelete,
+  onReorder,
+}: RowProps) {
   const reduceMotion = useReducedMotion();
   function commit(target: number) {
     if (target === index) {
@@ -215,26 +230,28 @@ function TimelineRow({ event, index, count, delay, drag, scrollOffset, onEdit, o
         <View style={styles.cardSlot}>
           <Animated.View style={[styles.drop, slotStyle]} />
           <Animated.View style={[styles.card, cardStyle]}>
-            <GestureDetector gesture={pan}>
-              <View
-                style={styles.grip}
-                hitSlop={ACTION_HIT_SLOP}
-                collapsable={false}
-                accessible
-                accessibilityLabel={`Пересунути «${event.title}»`}
-                accessibilityActions={[
-                  { name: "increment", label: "Нижче" },
-                  { name: "decrement", label: "Вище" },
-                ]}
-                onAccessibilityAction={({ nativeEvent }) => {
-                  const target = index + (nativeEvent.actionName === "increment" ? 1 : -1);
-                  if (target >= 0 && target < count) onReorder(index, target);
-                }}
-                testID={`day-plan-grip-${index}`}
-              >
-                <GripIcon />
-              </View>
-            </GestureDetector>
+            {readOnly ? null : (
+              <GestureDetector gesture={pan}>
+                <View
+                  style={styles.grip}
+                  hitSlop={ACTION_HIT_SLOP}
+                  collapsable={false}
+                  accessible
+                  accessibilityLabel={`Пересунути «${event.title}»`}
+                  accessibilityActions={[
+                    { name: "increment", label: "Нижче" },
+                    { name: "decrement", label: "Вище" },
+                  ]}
+                  onAccessibilityAction={({ nativeEvent }) => {
+                    const target = index + (nativeEvent.actionName === "increment" ? 1 : -1);
+                    if (target >= 0 && target < count) onReorder(index, target);
+                  }}
+                  testID={`day-plan-grip-${index}`}
+                >
+                  <GripIcon />
+                </View>
+              </GestureDetector>
+            )}
             <View style={styles.main}>
               <Text variant="rowTitle" numberOfLines={1} style={styles.title} testID={`day-plan-title-${index}`}>
                 {event.title}
@@ -245,28 +262,30 @@ function TimelineRow({ event, index, count, delay, drag, scrollOffset, onEdit, o
                 </Text>
               </View>
             </View>
-            <View style={styles.actions}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Редагувати «${event.title}»`}
-                hitSlop={ACTION_HIT_SLOP}
-                style={styles.action}
-                onPress={() => onEdit(event)}
-                testID={`day-plan-edit-${index}`}
-              >
-                <PencilIcon />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Видалити «${event.title}»`}
-                hitSlop={ACTION_HIT_SLOP}
-                style={styles.action}
-                onPress={() => onDelete(event)}
-                testID={`day-plan-delete-${index}`}
-              >
-                <TrashIcon size={16} color={brand.blaze} />
-              </Pressable>
-            </View>
+            {readOnly ? null : (
+              <View style={styles.actions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Редагувати «${event.title}»`}
+                  hitSlop={ACTION_HIT_SLOP}
+                  style={styles.action}
+                  onPress={() => onEdit(event)}
+                  testID={`day-plan-edit-${index}`}
+                >
+                  <PencilIcon />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Видалити «${event.title}»`}
+                  hitSlop={ACTION_HIT_SLOP}
+                  style={styles.action}
+                  onPress={() => onDelete(event)}
+                  testID={`day-plan-delete-${index}`}
+                >
+                  <TrashIcon size={16} color={brand.blaze} />
+                </Pressable>
+              </View>
+            )}
           </Animated.View>
         </View>
       </View>

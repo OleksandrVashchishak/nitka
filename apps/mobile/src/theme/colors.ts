@@ -64,6 +64,10 @@ export const cabinet = {
   errorBox: "#fef2f2", // bg-red-50: блок помилки у формі реєстрації
   errorBoxText: "#b91c1c", // text-red-700
   errorBoxBorder: "#fecaca", // .partner-invite-page__error (border red-200)
+  inviteText: "rgba(26, 26, 26, 0.7)", // text-ink/70 на сторінці запрошення до плану дня
+  inviteHint: "rgba(26, 26, 26, 0.6)", // text-ink/60
+  dayPlanSharedBg: "#fffaf8", // .cabinet-day-plan-shared
+  dayPlanSharedEyebrow: "#6f8f7c", // .cabinet-day-plan-shared-eyebrow
   suggestBorder: "#d5dbd6", // список міст (city-autocomplete.tsx: BORDER)
   suggestPressed: "#e8ebe8", // активний пункт списку міст (HOVER_BG)
   postCard: "rgba(255, 255, 255, 0.18)", // .cabinet-post-card (#ffffff2e)
