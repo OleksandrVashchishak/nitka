@@ -99,6 +99,17 @@ describe("buildTables", () => {
       ["long", 18],
     ]);
   });
+
+  it("puts round tables in rows of five and the kids table below the last row", () => {
+    const tables = buildTables(tablesDraft({ hasPresidium: false, roundTableCount: "12" }));
+    const round = tables.filter((t) => t.kind === "round");
+    expect(round.map((t) => [t.x, t.y])).toEqual([
+      [80, 40], [340, 40], [600, 40], [860, 40], [1120, 40],
+      [80, 300], [340, 300], [600, 300], [860, 300], [1120, 300],
+      [80, 560], [340, 560],
+    ]);
+    expect(tables.find((t) => t.kind === "kids")?.y).toBe(780);
+  });
 });
 
 describe("autoSeat", () => {

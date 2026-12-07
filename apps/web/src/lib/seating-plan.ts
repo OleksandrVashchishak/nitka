@@ -265,6 +265,14 @@ export function makeSeats(count: number): PlanSeat[] {
   }));
 }
 
+/**
+ * Круглі столи — рядами по ROUND_TABLES_PER_ROW: інакше на 50 столах план витягується
+ * в одну смугу ~14 000 px, яку після вписування в екран не прочитати.
+ */
+const ROUND_TABLES_PER_ROW = 5;
+/** Крок між центрами круглих столів (і по горизонталі, і між рядами). */
+const ROUND_TABLE_STEP = 260;
+
 export function buildTables(tables: SeatingTablesDraft): PlanTable[] {
   const result: PlanTable[] = [];
   let y = 40;
@@ -293,12 +301,12 @@ export function buildTables(tables: SeatingTablesDraft): PlanTable[] {
         id: planUid("round"),
         kind: "round",
         label: `Стіл ${result.filter((t) => t.kind !== "presidium" && t.kind !== "kids").length + 1}`,
-        x: 80 + i * 260,
-        y,
+        x: 80 + (i % ROUND_TABLES_PER_ROW) * ROUND_TABLE_STEP,
+        y: y + Math.floor(i / ROUND_TABLES_PER_ROW) * ROUND_TABLE_STEP,
         seats: makeSeats(roundSeats || 10),
       });
     }
-    y += 220;
+    y += (Math.ceil(n / ROUND_TABLES_PER_ROW) - 1) * ROUND_TABLE_STEP + 220;
   }
 
   const longCount = Math.max(0, Number.parseInt(tables.longTableCount, 10) || 0);
