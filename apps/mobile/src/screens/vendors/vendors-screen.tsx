@@ -281,8 +281,16 @@ function Stat({ value, label, testID }: { value: number; label: string; testID: 
       <Text variant="vendorStat" testID={testID}>
         {String(value)}
       </Text>
-      {/* Три картки в ряд: довше слово з великим шрифтом рвалося б посередині */}
-      <Text variant="segmentS" color={cabinet.black} maxFontSizeMultiplier={fontScale.fixed}>
+      {/* Три картки в ряд: довше слово з великим шрифтом рвалося б посередині. У вебі слово
+          виходить за край картки, а RN ламає його по літерах — тож не більше рядка на слово,
+          і шрифт трохи меншає, якщо слово не влазить. */}
+      <Text
+        variant="segmentS"
+        color={cabinet.black}
+        maxFontSizeMultiplier={fontScale.fixed}
+        numberOfLines={label.split(" ").length}
+        adjustsFontSizeToFit
+      >
         {label}
       </Text>
     </View>
