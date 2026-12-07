@@ -257,7 +257,30 @@ export const WizardGuestRow = memo(function WizardGuestRow({ row, cluster, badge
       </View>
     </View>
   );
-});
+}, sameGuestRowProps);
+
+// `cluster` і `badge` батько щоразу збирає заново — порівнюємо їх за значенням, інакше
+// memo не відсікає жодного рядка й кожна зміна перемальовує сотні гостей.
+function sameGuestRowProps(prev: GuestRowProps, next: GuestRowProps) {
+  return (
+    prev.row === next.row &&
+    prev.ownerName === next.ownerName &&
+    prev.partnerName === next.partnerName &&
+    prev.onAssign === next.onAssign &&
+    prev.onMenu === next.onMenu &&
+    sameCluster(prev.cluster, next.cluster) &&
+    sameBadge(prev.badge, next.badge)
+  );
+}
+
+function sameCluster(a: ClusterFlags, b: ClusterFlags) {
+  return a.linked === b.linked && a.start === b.start && a.mid === b.mid && a.end === b.end;
+}
+
+function sameBadge(a: AssignBadge | null, b: AssignBadge | null) {
+  if (a === null || b === null) return a === b;
+  return a.kind === b.kind && a.label === b.label && (a.kind === "group" ? a.color : null) === (b.kind === "group" ? b.color : null);
+}
 
 type AssignPillProps = { badge: AssignBadge; name: string; onPress: () => void; testID?: string };
 

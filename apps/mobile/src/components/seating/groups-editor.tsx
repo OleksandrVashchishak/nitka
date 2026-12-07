@@ -4,6 +4,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { useProgressiveCount } from "@/hooks/use-progressive-count";
 import type { SeatingGuestAssign, SeatingGuestGroup } from "@/lib/seating-draft";
 import { applyLinkedAssign, clusterFlags, orderDetachedLast, type SeatingFlatGuest } from "@/lib/seating-guests";
 import { cabinet, spacing } from "@/theme";
@@ -52,6 +53,8 @@ export function GroupsEditor({
 
   const namedGroups = useMemo(() => groups.filter((group) => group.name.trim()), [groups]);
   const shownGuests = useMemo(() => orderDetachedLast(flatGuests, detachedKeys), [flatGuests, detachedKeys]);
+  // Сотні рядків одним кадром заморожують перехід на крок — монтуємо порціями.
+  const mountedCount = useProgressiveCount(shownGuests.length);
 
   function removeGroup(id: string) {
     onGroupsChange((prev) => prev.filter((group) => group.id !== id));
@@ -93,7 +96,7 @@ export function GroupsEditor({
           </Text>
         ) : (
           <View style={styles.guests}>
-            {shownGuests.map((row, index) => {
+            {shownGuests.slice(0, mountedCount).map((row, index) => {
               const linked = Boolean(row.linkedTo) && !detachedKeys.has(row.key);
               const cluster = clusterFlags(shownGuests, index, (r) => (detachedKeys.has(r.key) ? null : (r.linkedTo ?? r.key)));
               const value = assignments[row.key] ?? null;
