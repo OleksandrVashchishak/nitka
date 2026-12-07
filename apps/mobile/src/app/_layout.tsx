@@ -13,13 +13,12 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, type ReactNode } from "react";
 import { LogBox, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
-import { OfflineBanner } from "@/components/app/offline-banner";
+import { OfflineBannerLayout } from "@/components/app/offline-banner";
 import { UpdateHint } from "@/components/app/update-hint";
 import { useVersionCheck } from "@/hooks/use-version-check";
 import { useAuthStore } from "@/lib/auth-store";
@@ -43,9 +42,7 @@ function Providers({ children }: { children: ReactNode }) {
       <KeyboardProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <BottomSheetModalProvider>
-            <StatusBar style="dark" />
-            {children}
-            <OfflineBanner />
+            <OfflineBannerLayout>{children}</OfflineBannerLayout>
             <ToastViewport />
           </BottomSheetModalProvider>
         </PersistQueryClientProvider>
