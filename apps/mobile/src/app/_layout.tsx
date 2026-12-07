@@ -111,6 +111,8 @@ export default function RootLayout() {
         {/* Посилання з листів (4.5a) відкриваються за будь-якого стану сесії, як у вебі */}
         <Stack.Screen name="verify-email" options={{ contentStyle: { backgroundColor: cabinet.surface } }} />
         <Stack.Screen name="reset-password" options={{ contentStyle: { backgroundColor: cabinet.surface } }} />
+        {/* Запрошення партнера (4.5b): реєстрація / вхід і прийняття на одному екрані */}
+        <Stack.Screen name="partner-invite/[token]" options={{ contentStyle: { backgroundColor: cabinet.cream } }} />
       </Stack>
       {showHint ? <UpdateHint storeUrl={storeUrl} onDismiss={dismissHint} /> : null}
     </Providers>

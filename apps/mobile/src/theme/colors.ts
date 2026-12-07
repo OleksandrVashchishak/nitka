@@ -63,6 +63,7 @@ export const cabinet = {
   stepInactive: "#cfcfcf", // неактивний крок у степері реєстрації
   errorBox: "#fef2f2", // bg-red-50: блок помилки у формі реєстрації
   errorBoxText: "#b91c1c", // text-red-700
+  errorBoxBorder: "#fecaca", // .partner-invite-page__error (border red-200)
   suggestBorder: "#d5dbd6", // список міст (city-autocomplete.tsx: BORDER)
   suggestPressed: "#e8ebe8", // активний пункт списку міст (HOVER_BG)
   postCard: "rgba(255, 255, 255, 0.18)", // .cabinet-post-card (#ffffff2e)
