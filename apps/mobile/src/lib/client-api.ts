@@ -2,10 +2,10 @@
 // веб-шари (`guests-api.ts`…) імпортують її замість веб-версії (metro.config.js).
 // Bearer-токен, один рефреш при 401, при невдачі — вихід. Тексти помилок як у вебі.
 import { refreshRequest } from "@/lib/auth-api";
+import { API_URL } from "@/lib/api-url";
 import { isNetworkError, useAuthStore } from "@/lib/auth-store";
+import { markOffline, markOnline } from "@/lib/connection";
 import { toast } from "@/lib/toast";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3001";
 
 type ApiErrorBody = {
   message?: string | string[];
@@ -86,8 +86,10 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   try {
     res = await fetch(`${API_URL}${path}`, { ...init, headers });
   } catch {
+    markOffline();
     throw offlineError(!silent && isMutation);
   }
+  markOnline();
 
   if (res.status === 401 && !_retried && token) {
     const refreshed = await tryRefreshAccessToken();

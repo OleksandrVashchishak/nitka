@@ -10,7 +10,7 @@ import {
 } from "@expo-google-fonts/montserrat";
 import { CormorantGaramond_600SemiBold_Italic } from "@expo-google-fonts/cormorant-garamond";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -19,11 +19,13 @@ import { LogBox, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
+import { OfflineBanner } from "@/components/app/offline-banner";
 import { UpdateHint } from "@/components/app/update-hint";
 import { useVersionCheck } from "@/hooks/use-version-check";
 import { useAuthStore } from "@/lib/auth-store";
+import { setupConnection } from "@/lib/connection";
 import { useOnboardingStore } from "@/lib/onboarding-store";
-import { queryClient, setupQueryLifecycle } from "@/lib/query-client";
+import { persistOptions, queryClient, setupQueryLifecycle } from "@/lib/query-client";
 import { UpdateRequiredScreen } from "@/screens/update/update-required-screen";
 import { cabinet } from "@/theme";
 import { ToastViewport } from "@/ui/toast";
@@ -39,13 +41,14 @@ function Providers({ children }: { children: ReactNode }) {
   return (
     <GestureHandlerRootView style={styles.root}>
       <KeyboardProvider>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <BottomSheetModalProvider>
             <StatusBar style="dark" />
             {children}
+            <OfflineBanner />
             <ToastViewport />
           </BottomSheetModalProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </KeyboardProvider>
     </GestureHandlerRootView>
   );
@@ -76,7 +79,12 @@ export default function RootLayout() {
   useEffect(() => {
     void useAuthStore.getState().hydrate();
     void useOnboardingStore.getState().hydrate();
-    return setupQueryLifecycle();
+    const cleanupQuery = setupQueryLifecycle();
+    const cleanupConnection = setupConnection();
+    return () => {
+      cleanupQuery();
+      cleanupConnection();
+    };
   }, []);
 
   useEffect(() => {
