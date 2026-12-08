@@ -20,6 +20,8 @@ import { formatTaskDate, taskAssignee, taskDateTone } from "./overview-tasks";
 
 const ROW_MIN_HEIGHT = 52;
 export const TASK_ROW_GAP = 3; // margin-bottom між рядками
+const OVERVIEW_ROW_GAP = 4; // Figma mobile-dashboard: Tasks_List gap 4
+const STARTER_PADDING_V = 14;
 const CHECKBOX_TOP = 1; // .cabinet-task-row > .fata-checkbox { margin-top: 1px }
 const TAG_PADDING_V = 4;
 const HIT_SLOP = 12;
@@ -48,6 +50,11 @@ type TaskRowProps = {
   soonDays?: number;
   /** Відступ під рядком; у списку зі свайпом — false (відступ дає список, інакше в щілині видно кнопки свайпу) */
   spaced?: boolean;
+  /**
+   * Вигляд за Figma mobile-dashboard: `overview` — відступи 12/16, без лінії між рядками;
+   * `starter` — стартові задачі: один рядок без тегу, вищий, з тінню.
+   */
+  look?: "list" | "overview" | "starter";
 };
 
 export const TaskRow = memo(function TaskRow({
@@ -61,7 +68,9 @@ export const TaskRow = memo(function TaskRow({
   testIDPrefix = "overview-task",
   soonDays,
   spaced = true,
+  look = "list",
 }: TaskRowProps) {
+  const onOverview = look !== "list";
   const categoryId = resolveCabinetCategory(task.categorySlug, task.title);
   const category = cabinetCategoryMeta(categoryId);
   // Figma mobile-tasks: тег «Інше» бузковий (у вебі сірий, як «Банкет»)
@@ -70,7 +79,12 @@ export const TaskRow = memo(function TaskRow({
 
   return (
     <View
-      style={[styles.row, spaced && styles.spaced]}
+      style={[
+        styles.row,
+        spaced && (onOverview ? styles.spacedOverview : styles.spaced),
+        onOverview && styles.overview,
+        look === "starter" && styles.starter,
+      ]}
       testID={`${testIDPrefix}-${task.id}`}
     >
       <View style={styles.checkbox}>
@@ -107,27 +121,29 @@ export const TaskRow = memo(function TaskRow({
             <MoreIcon />
           </Pressable>
         </View>
-        <View style={styles.line}>
-          <View style={[styles.tag, { backgroundColor: tag.background }]}>
-            <Text variant="tag" color={tag.color} numberOfLines={1}>
-              {category.label}
-            </Text>
+        {look === "starter" ? null : (
+          <View style={[styles.line, onOverview && styles.metaOverview]}>
+            <View style={[styles.tag, { backgroundColor: tag.background }]}>
+              <Text variant="tag" color={tag.color} numberOfLines={1}>
+                {category.label}
+              </Text>
+            </View>
+            {due ? (
+              <Text
+                variant="taskDate"
+                color={
+                  done
+                    ? cabinet.taskDone
+                    : tone === "normal"
+                      ? cabinet.textMuted
+                      : brand.blaze
+                }
+              >
+                {formatTaskDate(due)}
+              </Text>
+            ) : null}
           </View>
-          {due ? (
-            <Text
-              variant="taskDate"
-              color={
-                done
-                  ? cabinet.taskDone
-                  : tone === "normal"
-                    ? cabinet.textMuted
-                    : brand.blaze
-              }
-            >
-              {formatTaskDate(due)}
-            </Text>
-          ) : null}
-        </View>
+        )}
       </View>
     </View>
   );
@@ -146,6 +162,23 @@ const styles = StyleSheet.create({
   },
   spaced: {
     marginBottom: TASK_ROW_GAP,
+  },
+  spacedOverview: {
+    marginBottom: OVERVIEW_ROW_GAP,
+  },
+  overview: {
+    gap: spacing.ml,
+    paddingHorizontal: spacing.xl,
+    borderBottomWidth: 0,
+  },
+  starter: {
+    alignItems: "center",
+    gap: spacing.lg,
+    paddingVertical: STARTER_PADDING_V,
+    boxShadow: cabinet.liftShadow,
+  },
+  metaOverview: {
+    gap: spacing.ml,
   },
   checkbox: {
     marginTop: CHECKBOX_TOP,

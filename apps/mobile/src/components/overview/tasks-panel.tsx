@@ -19,9 +19,9 @@ import { TaskRow } from "./task-row";
 import { useDoneLinger } from "./use-done-linger";
 import { useTaskMutations } from "./use-task-mutations";
 
-const LIST_TOP = 22; // .cabinet-task-list { margin-top: 22px }
+const LIST_TOP = spacing.xl; // Figma mobile-dashboard
 const LINK_TOP = spacing.xl;
-const LINK_BOTTOM = 25; // .cabinet-panel-link на мобілці
+const LINK_BOTTOM = spacing.x3; // разом з gap тіла — 40 до наступного блоку
 
 type Props = {
   wedding: Wedding;
@@ -82,6 +82,7 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
             partnerName={partnerName}
             onToggle={(item, isDone) => mutations.toggle.mutate({ task: item, done: isDone })}
             onMenu={setMenuTask}
+            look={firstState ? "starter" : "overview"}
           />
         ))}
       </View>

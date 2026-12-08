@@ -1,5 +1,5 @@
-// Банер «Запросіть …». Еталон — partner-invite-banner.tsx і .partner-invite-banner у
-// cabinet.scss (max-width: 767px): вертикальна лаймова картка, хрестик, кнопка на всю ширину.
+// Банер «Запросіть …». Логіка — partner-invite-banner.tsx у вебі, вигляд — Figma mobile-dashboard
+// (стартовий стан): вертикальна лаймова картка, хрестик, кнопка на всю ширину.
 // Лінк запрошення у вебі копіюється в буфер; тут — системне «Поділитися» (DECISIONS.md №10).
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -10,8 +10,8 @@ import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 
-const ICON_SIZE = 20;
-const ICON_GAP = 10;
+const ICON_SIZE = 24;
+const CLOSE_SIZE = 20;
 const TEXT_OPACITY = 0.75;
 const HIT_SLOP = 12;
 const PRESSED_OPACITY = 0.7; // .partner-invite-banner__dismiss:hover
@@ -28,43 +28,46 @@ export function PartnerInviteBanner({ partnerName, busy, onInvite, onDismiss }: 
 
   return (
     <View style={styles.banner} testID="overview-invite">
-      <View style={styles.head}>
-        <View style={styles.title}>
-          <SmsIcon size={ICON_SIZE} />
-          <Text variant="label" color={cabinet.black} style={styles.shrink}>
-            {`Запросіть ${name}`}
-          </Text>
+      <View style={styles.texts}>
+        <View style={styles.head}>
+          <View style={styles.title}>
+            <SmsIcon size={ICON_SIZE} />
+            <Text variant="label" color={cabinet.black} style={styles.shrink}>
+              {`Запросіть ${name}`}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Закрити"
+            hitSlop={HIT_SLOP}
+            testID="overview-invite-dismiss"
+            onPress={onDismiss}
+            style={({ pressed }) => pressed && styles.pressed}
+          >
+            <CloseIcon size={CLOSE_SIZE} />
+          </Pressable>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Закрити"
-          hitSlop={HIT_SLOP}
-          testID="overview-invite-dismiss"
-          onPress={onDismiss}
-          style={({ pressed }) => pressed && styles.pressed}
-        >
-          <CloseIcon size={ICON_SIZE} />
-        </Pressable>
+        <Text variant="caption" color={cabinet.black} style={styles.text}>
+          {`Додайте ${name} до спільного доступу, щоб разом бачити та редагувати ваш дашборд.`}
+        </Text>
       </View>
-      <Text variant="caption" color={cabinet.black} style={styles.text}>
-        {`Додайте ${name} до кабінету — разом ведіть задачі, гостей і бюджет.`}
-      </Text>
-      <View style={styles.actions}>
-        <Button tone="ink" size="s" fullWidth loading={busy} loadingText="…" testID="overview-invite-send" onPress={onInvite}>
-          Запросити
-        </Button>
-      </View>
+      <Button tone="ink" size="s" fullWidth loading={busy} loadingText="…" testID="overview-invite-send" onPress={onInvite}>
+        Запросити
+      </Button>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   banner: {
-    gap: spacing.lg,
+    gap: spacing.xl,
     padding: spacing.xl,
     borderRadius: radii.lg,
     backgroundColor: brand.lime,
-    boxShadow: cabinet.bannerShadow,
+    boxShadow: cabinet.liftShadow,
+  },
+  texts: {
+    gap: spacing.md,
   },
   head: {
     flexDirection: "row",
@@ -75,7 +78,7 @@ const styles = StyleSheet.create({
   title: {
     flexDirection: "row",
     alignItems: "center",
-    gap: ICON_GAP,
+    gap: spacing.md,
     flexShrink: 1,
   },
   shrink: {
@@ -86,8 +89,5 @@ const styles = StyleSheet.create({
   },
   text: {
     opacity: TEXT_OPACITY,
-  },
-  actions: {
-    marginTop: spacing.xs,
   },
 });

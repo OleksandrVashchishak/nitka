@@ -17,7 +17,8 @@ import { duration, easing } from "@/theme/motion";
 import { Text } from "@/ui/text";
 
 const MIN_HEIGHT = 119;
-const BAR_HEIGHT = 6;
+const BAR_HEIGHT = 8; // Figma mobile-dashboard
+const TITLE_GAP = 6;
 
 type Props = { done: number; total: number; remaining: number; progress: number };
 
@@ -79,18 +80,18 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     borderRadius: radii.lg,
     backgroundColor: cabinet.progress,
-    boxShadow: cabinet.cardShadow,
+    boxShadow: cabinet.readinessShadow,
   },
   head: {
     flexDirection: "row",
     alignItems: "baseline",
     justifyContent: "space-between",
-    gap: spacing.md,
+    gap: spacing.xs,
   },
   title: {
     flexDirection: "row",
     alignItems: "baseline",
-    gap: spacing.md,
+    gap: TITLE_GAP,
     flexShrink: 1,
   },
   shrink: {

@@ -99,7 +99,7 @@ export function OverviewScreen() {
   const isPost = daysLeft !== null && daysLeft < 0;
 
   return (
-    <Shell>
+    <Shell post={isPost}>
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} colors={[brand.wine]} tintColor={brand.wine} />}
@@ -129,9 +129,9 @@ export function OverviewScreen() {
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell({ children, post = false }: { children: ReactNode; post?: boolean }) {
   return (
-    <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-overview">
+    <SafeAreaView edges={["top"]} style={[styles.safe, post && styles.post]} testID="screen-overview">
       <ScreenGlow />
       {children}
     </SafeAreaView>
@@ -142,6 +142,10 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: cabinet.background,
+  },
+  /** Figma mobile-post-wedding-dashboard: теплий фон */
+  post: {
+    backgroundColor: cabinet.postBackground,
   },
   content: {
     padding: spacing.xl,
@@ -154,7 +158,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   postGreeting: {
-    marginTop: spacing.xxl,
+    marginTop: spacing.xl,
     textAlign: "center",
   },
   state: {

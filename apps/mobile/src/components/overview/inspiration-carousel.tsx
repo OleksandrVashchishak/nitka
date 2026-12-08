@@ -2,27 +2,35 @@
 // наступне фото проявляється поверх попереднього (opacity, 0.8 с). Власні фото з дошок,
 // а поки їх немає — стартові (inspirationShowcase).
 // Під низом лишається лише попереднє фото, тож у дереві завжди ≤ 2 картинки.
+// Figma mobile-dashboard: власні фото — висота 324; стартові — 278 і кнопка «Побудувати
+// спільну дошку натхнення» внизу.
 import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { useInspirationBoards } from "@/components/inspiration/use-inspiration";
 import { imageUrl } from "@/lib/image-url";
 import { inspirationShowcase } from "@/lib/inspiration-boards";
-import { cabinet, radii } from "@/theme";
+import { cabinet, radii, spacing } from "@/theme";
 import { duration, easing, keepFade } from "@/theme/motion";
 import { Pressable } from "@/ui/pressable";
+import { Text } from "@/ui/text";
 
-const PHOTO_HEIGHT = 278; // .cabinet-photo на мобілці
+const PHOTO_HEIGHT = 324;
+const STARTER_PHOTO_HEIGHT = 278;
+const STARTER_IMAGES = new Set(inspirationShowcase([]));
+const CTA_PADDING_V = 10;
 const SLIDE_INTERVAL_MS = 4000;
 
 type SlideState = { index: number; previous: number | null };
 
 export function InspirationCarousel() {
   const boards = useInspirationBoards().data;
-  const images = inspirationShowcase(boards ?? []).map(imageUrl);
+  const showcase = inspirationShowcase(boards ?? []);
+  const starter = !showcase.some((src) => !STARTER_IMAGES.has(src));
+  const images = showcase.map(imageUrl);
   const count = images.length;
   const [slides, setSlides] = useState<SlideState>({ index: 0, previous: null });
   // Список міг скоротитись (фото видалили) — тримаємось у межах.
@@ -44,10 +52,17 @@ export function InspirationCarousel() {
       accessibilityLabel="Дошка натхнення"
       testID="overview-inspiration"
       onPress={() => router.navigate("/inspiration")}
-      style={styles.photo}
+      style={[styles.photo, starter && styles.starterPhoto]}
     >
       {previous !== null && previous !== index ? <Slide key={images[previous]} uri={images[previous]} instant /> : null}
       <Slide key={images[index]} uri={images[index]} instant={previous === null} />
+      {starter ? (
+        <View style={styles.cta}>
+          <Text variant="link" color={cabinet.link} numberOfLines={1}>
+            Побудувати спільну дошку натхнення
+          </Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -76,7 +91,21 @@ const styles = StyleSheet.create({
     backgroundColor: cabinet.photoBackground,
     boxShadow: cabinet.cardShadow,
   },
+  starterPhoto: {
+    height: STARTER_PHOTO_HEIGHT,
+  },
   image: {
     flex: 1,
+  },
+  cta: {
+    position: "absolute",
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: spacing.lg,
+    alignItems: "center",
+    paddingVertical: CTA_PADDING_V,
+    paddingHorizontal: spacing.x3,
+    borderRadius: radii.x3,
+    backgroundColor: cabinet.surface,
   },
 });

@@ -1,7 +1,7 @@
-// Огляд до весілля. Еталон — apps/web/src/components/couple-overview.tsx і
-// .cabinet-overview / .cabinet-body у cabinet.scss (max-width: 767px), порядок блоків як
-// там: привітання, банер запрошення, готовність, витрати / підрядники / гості,
-// задачі, фото натхнення, гості, план дня.
+// Огляд до весілля. Логіка — apps/web/src/components/couple-overview.tsx, вигляд — Figma
+// mobile-dashboard (стани: стартовий, активний, дуже активний). Порядок: привітання, банер
+// запрошення / готовність, витрати / підрядники / гості, задачі, далі фото натхнення і план дня,
+// а коли є гості — картка гостей, план дня і фото в кінці.
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
@@ -13,7 +13,7 @@ import { fetchDayPlan, sortDayPlanEvents } from "@/lib/day-plan";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
 import { uaNameInstrumental } from "@/lib/ua-name-case";
-import { DayPlanEmptyIcon } from "@/icons/overview-icons";
+import { DayPlanEmptyIcon, HeartIcon } from "@/icons/overview-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -39,26 +39,16 @@ import { ReadinessCard } from "./readiness-card";
 import { TasksPanel } from "./tasks-panel";
 import { useOverviewFlag } from "./use-overview-flag";
 
-const STATS_GAP = spacing.md;
-const STATS_PER_ROW = 3;
-const STAT_CTA_MIN_HEIGHT = 122;
-const DAY_PLAN_MIN_HEIGHT = 200;
-const DAY_PLAN_TEXT_MAX = 329;
+// Figma mobile-dashboard: блоки чисел і закликів стоять за 40 від сусідів (поверх gap 16 тіла).
+const STATS_MARGIN = spacing.x3;
+/** Проміжок між числами: три в ряд — 20, два — 40 */
+const STATS_GAP_THREE = spacing.xxl;
+const STATS_GAP_TWO = spacing.x6;
 const DAY_PLAN_TIME_WIDTH = 48;
-const DAY_PLAN_COLUMN_GAP = 14;
-const DAY_PLAN_ROW_GAP = 13;
+const DAY_PLAN_ROW_GAP = spacing.ml;
 const DAY_PLAN_SEP_HEIGHT = 16;
-const GUESTS_ROW_GAP = 15;
-const BADGE_MIN_WIDTH = 51;
-const BADGE_HEIGHT = 25;
-const STATS_EXTRA_TOP = spacing.xxl; // .cabinet-stats: margin 20px 0 36px поверх gap 16
-const STATS_EXTRA_BOTTOM = 36;
-const GUESTS_PADDING = { top: 30, horizontal: 26, bottom: 18 }; // .cabinet-overview-guests
-const GUESTS_LINK_TOP = 23;
-const DAY_PLAN_PADDING = { top: 21, bottom: 17 }; // .cabinet-overview-day-plan
-const DAY_PLAN_LINK_TOP = 21;
-const DAY_PLAN_LINK_TOP_FILLED = 19;
-const DAY_PLAN_NOTE_TOP = 15;
+const DAY_PLAN_TEXT_OPACITY = 0.75;
+const HEART_GAP = spacing.xs;
 const HAIRLINE = 1;
 
 type Props = {
@@ -81,8 +71,6 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
   const [inviteDismissed, dismissInvite] = useOverviewFlag("invite-dismissed", wedding.id);
   const [smartPlanningStarted, startSmartPlanning] = useOverviewFlag("smart-planning", wedding.id);
   const [inviteBusy, setInviteBusy] = useState(false);
-  const [statsWidth, setStatsWidth] = useState(0);
-  const statWidth = statsWidth ? (statsWidth - STATS_GAP * (STATS_PER_ROW - 1)) / STATS_PER_ROW : 0;
 
   const statsReady = !insights.isPending && !pipeline.isPending && !budget.isPending;
   const spend = overviewSpend(budget.data?.items, insights.data);
@@ -94,6 +82,11 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
   // Поки прапорець не прочитаний зі сховища, банер не показуємо — щоб не блимав.
   const showInvite = inviteDismissed === false && showPartnerInvite(wedding, false);
   const inviteName = partnerName.trim() || "партнера";
+  const showSpendCta = statsReady && spend <= 0;
+  const showVendorsCta = statsReady && vendors.total <= 0;
+  const showGuestsCta = statsReady && guests.inList <= 0;
+  const numbersCount = [showSpendCta, showVendorsCta, showGuestsCta].filter((cta) => !cta).length;
+  const hasGuestsCard = guests.inList > 0;
 
   async function onInvitePartner() {
     setInviteBusy(true);
@@ -137,29 +130,35 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
           <ReadinessCard {...ready} />
         ) : null}
 
-        {/* .cabinet-stats на мобілці: заклики — картки на всю ширину, числа — по три в ряд. */}
-        <View style={styles.stats} onLayout={(event) => setStatsWidth(event.nativeEvent.layout.width)}>
-          {statsReady && spend <= 0 ? (
-            <StatCta title="Тут можна разом контролювати витрати ❤️" link="Внести витрати" href="/budget" testID="overview-stat-spend" />
-          ) : (
-            <Stat value={statsReady ? formatMoneyUsdUk(spend) : "—"} label="Витрат" href="/budget" width={statWidth} testID="overview-stat-spend" />
-          )}
-          {statsReady && vendors.total <= 0 ? (
+        {/* Заклики — картки на всю ширину (підрядники, витрати, гості), числа — в ряд по центру. */}
+        <View style={styles.stats}>
+          {showVendorsCta ? (
             <StatCta title="Чи забронювали ви уже підрядників?" link="Внести підрядників" href="/my-vendors" testID="overview-stat-vendors" />
-          ) : (
-            <Stat
-              value={statsReady ? `${vendors.filled}/${vendors.total}` : "—"}
-              label="Підрядників"
-              href="/my-vendors"
-              width={statWidth}
-              testID="overview-stat-vendors"
-            />
-          )}
-          {statsReady && guests.inList <= 0 ? (
+          ) : null}
+          {showSpendCta ? (
+            <StatCta title="Тут можна разом контролювати витрати" heart link="Внести витрати" href="/budget" testID="overview-stat-spend" />
+          ) : null}
+          {showGuestsCta ? (
             <StatCta title="Давайте внесем сюди список гостей" link="Внести гостей" href="/guests" testID="overview-stat-guests" />
-          ) : (
-            <Stat value={statsReady ? String(guests.count) : "—"} label="Гостей внесено" href="/guests" width={statWidth} testID="overview-stat-guests" />
-          )}
+          ) : null}
+          {numbersCount > 0 ? (
+            <View style={[styles.numbers, { columnGap: numbersCount === 2 ? STATS_GAP_TWO : STATS_GAP_THREE }]}>
+              {showSpendCta ? null : (
+                <Stat value={statsReady ? formatMoneyUsdUk(spend) : "—"} label="Витрат" href="/budget" testID="overview-stat-spend" />
+              )}
+              {showVendorsCta ? null : (
+                <Stat
+                  value={statsReady ? `${vendors.filled}/${vendors.total}` : "—"}
+                  label="Підрядників"
+                  href="/my-vendors"
+                  testID="overview-stat-vendors"
+                />
+              )}
+              {showGuestsCta ? null : (
+                <Stat value={statsReady ? String(guests.count) : "—"} label="Гостей внесено" href="/guests" testID="overview-stat-guests" />
+              )}
+            </View>
+          ) : null}
         </View>
 
         <TasksPanel
@@ -175,22 +174,22 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
           onStartSmartPlanning={startSmartPlanning}
         />
 
-        <InspirationCarousel />
+        {hasGuestsCard ? null : <InspirationCarousel />}
 
-        {guests.inList > 0 ? (
+        {hasGuestsCard ? (
           <View style={styles.guestsCard} testID="overview-guests">
             <View style={styles.cardHead}>
               <Text variant="cardTitle" accessibilityRole="header">
                 Гості
               </Text>
-              <Text variant="label">{`${guests.answered} відповіли`}</Text>
+              <Text variant="label">{`${guests.answered}/${guests.count} відповіли`}</Text>
             </View>
             <View style={styles.guestRows}>
               <GuestRow label="Прийдуть" value={guests.yes} />
               <GuestRow label="Очікуємо відповіді" value={guests.waiting} />
               <GuestRow label="Не прийдуть" value={guests.no} />
             </View>
-            <CardLink href="/guests" style={styles.guestsLink} testID="overview-guests-link">
+            <CardLink href="/guests" style={styles.link} testID="overview-guests-link">
               Перейти до гостей
             </CardLink>
           </View>
@@ -220,11 +219,14 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
               ))}
             </View>
             {plan.unplanned > 0 ? (
-              <Text variant="bodyTight" color={cabinet.textSubtle} style={styles.note}>
-                {unplannedMomentsLabel(plan.unplanned)}
-              </Text>
+              <>
+                <View style={styles.divider} />
+                <Text variant="bodyTight" color={cabinet.textSubtle}>
+                  {unplannedMomentsLabel(plan.unplanned)}
+                </Text>
+              </>
             ) : null}
-            <CardLink href="/day-plan" style={styles.dayPlanLinkFilled} testID="overview-day-plan-link">
+            <CardLink href="/day-plan" style={styles.link} testID="overview-day-plan-link">
               Відкрити план дня
             </CardLink>
           </View>
@@ -233,35 +235,35 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
             <Text variant="cardTitle" accessibilityRole="header">
               План весільного дня
             </Text>
-            <View style={styles.dayPlanIcon}>
-              <DayPlanEmptyIcon />
-            </View>
-            <Text style={styles.dayPlanText}>
+            <DayPlanEmptyIcon />
+            <Text variant="bodyMedium" style={styles.dayPlanText}>
               Розпишіть свій план весільного дня та поділіться ним з вашими підрядниками
             </Text>
-            <CardLink href="/day-plan" style={styles.dayPlanLink} testID="overview-day-plan-link">
-              Додати план
+            <CardLink href="/day-plan" testID="overview-day-plan-link">
+              Внести подію
             </CardLink>
           </View>
         )}
+
+        {hasGuestsCard ? <InspirationCarousel /> : null}
       </View>
     </View>
   );
 }
 
-type StatProps = { value: string; label: string; href: Href; width: number; testID: string };
+type StatProps = { value: string; label: string; href: Href; testID: string };
 
-/** Число без картки: по три в ряд по центру (.cabinet-stats .cabinet-stat:not(.is-cta)). */
-function Stat({ value, label, href, width, testID }: StatProps) {
+/** Число без картки: шириною за вмістом, у ряд по центру. */
+function Stat({ value, label, href, testID }: StatProps) {
   return (
     <Pressable feedback="scale"
       accessibilityRole="link"
       accessibilityLabel={`${label}: ${value}`}
       testID={testID}
       onPress={() => router.navigate(href)}
-      style={[styles.stat, width ? { width } : styles.statFallback]}
+      style={styles.stat}
     >
-      <Text variant="statValue" color={cabinet.black}>
+      <Text variant="statValue" color={cabinet.text}>
         {value}
       </Text>
       <Text variant="labelM" color={cabinet.black} style={styles.statLabel}>
@@ -271,11 +273,20 @@ function Stat({ value, label, href, width, testID }: StatProps) {
   );
 }
 
-function StatCta({ title, link, href, testID }: { title: string; link: string; href: Href; testID: string }) {
+type StatCtaProps = { title: string; link: string; href: Href; testID: string; heart?: boolean };
+
+function StatCta({ title, link, href, testID, heart = false }: StatCtaProps) {
   return (
     <View style={styles.statCta} testID={testID}>
-      <Text variant="ctaTitle">{title}</Text>
-      <CardLink href={href}>{link}</CardLink>
+      <View style={styles.ctaHead}>
+        <Text variant="statCtaTitle" color={cabinet.black} style={styles.shrink}>
+          {title}
+        </Text>
+        {heart ? <HeartIcon /> : null}
+      </View>
+      <CardLink href={href} style={styles.link}>
+        {link}
+      </CardLink>
     </View>
   );
 }
@@ -294,55 +305,56 @@ const styles = StyleSheet.create({
     marginTop: spacing.x6,
   },
   greetingText: {
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
   },
   addDate: {
     alignSelf: "flex-start",
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
   },
   body: {
-    marginTop: spacing.xxl,
+    marginTop: spacing.xl,
     gap: spacing.xl,
   },
   shrink: {
     flexShrink: 1,
   },
+  link: {
+    alignSelf: "flex-start",
+  },
   stats: {
+    gap: spacing.md,
+    marginVertical: STATS_MARGIN,
+  },
+  numbers: {
     flexDirection: "row",
-    flexWrap: "wrap",
     justifyContent: "center",
-    gap: STATS_GAP,
-    marginTop: STATS_EXTRA_TOP,
-    marginBottom: STATS_EXTRA_BOTTOM,
   },
   stat: {
     alignItems: "center",
     justifyContent: "center",
-  },
-  statFallback: {
-    flexGrow: 1,
   },
   statLabel: {
     marginTop: spacing.md,
     textAlign: "center",
   },
   statCta: {
-    width: "100%",
-    minHeight: STAT_CTA_MIN_HEIGHT,
-    justifyContent: "space-between",
-    gap: spacing.lg,
+    gap: spacing.xl,
     padding: spacing.xl,
-    borderRadius: radii.x3,
-    backgroundColor: cabinet.postCard,
-    boxShadow: cabinet.cardShadow,
-  },
-  guestsCard: {
-    paddingTop: GUESTS_PADDING.top,
-    paddingHorizontal: GUESTS_PADDING.horizontal,
-    paddingBottom: GUESTS_PADDING.bottom,
     borderRadius: radii.lg,
     backgroundColor: cabinet.postCard,
     boxShadow: cabinet.cardShadow,
+  },
+  ctaHead: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: HEART_GAP,
+  },
+  guestsCard: {
+    gap: spacing.xl,
+    padding: spacing.x3,
+    borderRadius: radii.lg,
+    backgroundColor: cabinet.postCard,
+    boxShadow: cabinet.guestsCardShadow,
   },
   cardHead: {
     flexDirection: "row",
@@ -351,49 +363,37 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   guestRows: {
-    marginTop: spacing.xxl,
-    gap: GUESTS_ROW_GAP,
+    gap: spacing.lg,
   },
   guestRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     gap: spacing.lg,
   },
-  guestsLink: {
-    marginTop: GUESTS_LINK_TOP,
-    alignSelf: "flex-start",
-  },
   dayPlan: {
-    minHeight: DAY_PLAN_MIN_HEIGHT,
     alignItems: "flex-start",
-    paddingTop: DAY_PLAN_PADDING.top,
-    paddingHorizontal: spacing.xl,
-    paddingBottom: DAY_PLAN_PADDING.bottom,
+    gap: spacing.lg,
+    padding: spacing.xl,
     borderRadius: radii.lg,
     backgroundColor: cabinet.postCard,
     boxShadow: cabinet.cardShadow,
   },
   dayPlanFilled: {
-    minHeight: 0,
     alignItems: "stretch",
   },
   badge: {
-    minWidth: BADGE_MIN_WIDTH,
-    height: BADGE_HEIGHT,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: spacing.ml,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
     borderRadius: radii.sm,
     backgroundColor: brand.lime,
   },
   timeline: {
-    marginTop: spacing.xl,
     gap: DAY_PLAN_ROW_GAP,
   },
   timelineItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: DAY_PLAN_COLUMN_GAP,
+    gap: spacing.lg,
   },
   time: {
     width: DAY_PLAN_TIME_WIDTH,
@@ -403,24 +403,11 @@ const styles = StyleSheet.create({
     height: DAY_PLAN_SEP_HEIGHT,
     backgroundColor: cabinet.line,
   },
-  note: {
-    marginTop: DAY_PLAN_NOTE_TOP,
-    paddingTop: spacing.xl,
-    borderTopWidth: HAIRLINE,
-    borderTopColor: cabinet.line,
-  },
-  dayPlanLinkFilled: {
-    marginTop: DAY_PLAN_LINK_TOP_FILLED,
-    alignSelf: "flex-start",
-  },
-  dayPlanIcon: {
-    marginTop: spacing.lg,
+  divider: {
+    height: HAIRLINE,
+    backgroundColor: cabinet.line,
   },
   dayPlanText: {
-    marginTop: spacing.xxl,
-    maxWidth: DAY_PLAN_TEXT_MAX,
-  },
-  dayPlanLink: {
-    marginTop: DAY_PLAN_LINK_TOP,
+    opacity: DAY_PLAN_TEXT_OPACITY,
   },
 });

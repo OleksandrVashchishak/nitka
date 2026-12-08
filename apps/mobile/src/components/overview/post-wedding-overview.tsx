@@ -17,7 +17,7 @@ import { overviewKeys } from "./query-keys";
 const PHOTO_HEIGHT = 128; // .cabinet-post-photo на мобілці
 const CARD_HEIGHT = 110;
 const BUTTON_HEIGHT = 51;
-const CARD_TEXT_GAP = 10;
+const LIME_BUTTON_HEIGHT = 52; // Figma cta-download
 const fallbackPhoto = require("../../../assets/images/post-wedding.jpg");
 
 type Props = {
@@ -99,7 +99,7 @@ function PostButton({ tone, onPress, children, testID }: PostButtonProps) {
       onPress={onPress}
       style={[styles.button, tone === "ink" ? styles.ink : styles.lime]}
     >
-      <Text variant="buttonPost" color={tone === "ink" ? cabinet.surface : brand.ink}>
+      <Text variant="buttonPost" color={tone === "ink" ? brand.lime : brand.ink}>
         {children}
       </Text>
     </Pressable>
@@ -108,11 +108,11 @@ function PostButton({ tone, onPress, children, testID }: PostButtonProps) {
 
 const styles = StyleSheet.create({
   root: {
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
     alignItems: "stretch",
   },
   headline: {
-    marginBottom: spacing.xl,
+    marginBottom: spacing.x3,
     textAlign: "center",
   },
   photo: {
@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
   },
   stats: {
-    marginTop: spacing.md,
-    gap: spacing.md,
+    marginTop: spacing.x3,
+    gap: spacing.xl,
   },
   card: {
     minHeight: CARD_HEIGHT,
@@ -132,15 +132,15 @@ const styles = StyleSheet.create({
     boxShadow: cabinet.postCardShadow,
   },
   cardText: {
-    marginTop: CARD_TEXT_GAP,
+    marginTop: spacing.md,
   },
   thanks: {
     marginTop: spacing.x3,
     textAlign: "center",
   },
   actions: {
-    marginTop: spacing.xl,
-    gap: spacing.md,
+    marginTop: spacing.x3,
+    gap: spacing.x3,
   },
   button: {
     height: BUTTON_HEIGHT,
@@ -151,8 +151,11 @@ const styles = StyleSheet.create({
   },
   ink: {
     backgroundColor: brand.ink,
+    boxShadow: cabinet.liftShadow,
   },
   lime: {
+    height: LIME_BUTTON_HEIGHT,
     backgroundColor: brand.lime,
+    boxShadow: cabinet.postLimeShadow,
   },
 });
