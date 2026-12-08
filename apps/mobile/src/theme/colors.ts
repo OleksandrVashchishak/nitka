@@ -54,6 +54,8 @@ export const cabinet = {
   statusNo: "#d32f2f", // .is-no
   statusPending: "#e67a00", // .is-maybe / .is-pending
   chipBorder: "#d2d2d2", // .cabinet-tasks-chip
+  glassField: "rgba(255, 255, 255, 0.67)", // поля фільтрів на рожевому градієнті
+  glassFieldBorder: "rgba(255, 255, 255, 0.9)",
   searchScreen: "#f2f2f2", // .cabinet-search-screen
   searchButton: "rgba(255, 255, 255, 0.67)", // .cabinet-search-button
   searchPlaceholder: "#9aa3ad",

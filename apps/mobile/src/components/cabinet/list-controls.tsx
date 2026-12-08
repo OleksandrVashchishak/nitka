@@ -194,9 +194,9 @@ const styles = StyleSheet.create({
     height: CHIP_HEIGHT,
     paddingHorizontal: spacing.lx,
     borderWidth: 1,
-    borderColor: cabinet.chipBorder,
-    borderRadius: radii.xs,
-    backgroundColor: cabinet.surface,
+    borderColor: cabinet.glassFieldBorder,
+    borderRadius: radii.md,
+    backgroundColor: cabinet.glassField,
   },
   chipActive: {
     borderColor: cabinet.text,
