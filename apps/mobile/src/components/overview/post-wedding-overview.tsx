@@ -1,12 +1,11 @@
-// Огляд після весілля: велике фото з привітанням, підсумки одним рядком, «Що далі» й відгук про fata.studio.
+// Огляд після весілля: велике фото з привітанням, підсумки одним рядком і відгук про fata.studio.
 // Основа — apps/web/src/components/couple-post-wedding-overview.tsx, верх і цифри перероблені для мобілки.
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { router, type Href } from "expo-router";
+import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
-import { PlanChevronRightIcon } from "@/icons/seating-icons";
 import { getBudget } from "@/lib/budget-api";
 import { getDashboardInsights, getVendorPipeline, type Wedding } from "@/lib/dashboard-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
@@ -21,12 +20,6 @@ const PHOTO_RATIO = 4 / 5;
 const SHADE_OPACITY = 0.62; // затемнення низу фото під білим текстом
 const BUTTON_HEIGHT = 51;
 const fallbackPhoto = require("../../../assets/images/post-wedding.jpg");
-
-const NEXT_STEPS: { title: string; hint: string; href: Href; testID: string }[] = [
-  { title: "Подякувати гостям", hint: "Усі, хто був поруч, в одному списку", href: "/guests", testID: "overview-post-guests" },
-  { title: "Відгук підрядникам", hint: "Порадьте тих, хто зробив ваш день", href: "/my-vendors", testID: "overview-post-vendors" },
-  { title: "Підсумки бюджету", hint: "Скільки витратили й на що", href: "/budget", testID: "overview-post-budget" },
-];
 
 type Props = {
   wedding: Wedding;
@@ -87,29 +80,6 @@ export function PostWeddingOverview({ wedding, partnerOneFirst, partnerTwoFirst 
         <Stat value={formatMoneyUsd(stats.spend)} caption="бюджет" />
       </View>
 
-      <Text variant="heading" style={styles.nextTitle}>
-        Що далі
-      </Text>
-      <View style={styles.nextCard}>
-        {NEXT_STEPS.map((step, index) => (
-          <Pressable
-            key={step.testID}
-            testID={step.testID}
-            accessibilityRole="button"
-            onPress={() => router.navigate(step.href)}
-            style={[styles.nextRow, index > 0 && styles.nextRowBorder]}
-          >
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">{step.title}</Text>
-              <Text variant="caption" color={cabinet.textSubtle} style={styles.nextHint}>
-                {step.hint}
-              </Text>
-            </View>
-            <PlanChevronRightIcon />
-          </Pressable>
-        ))}
-      </View>
-
       <Text variant="bodyRelaxed" color={cabinet.textSubtle} style={[styles.center, styles.thanks]}>
         Дякуємо, що обрали fata.studio для планування вашого весілля. Бажаємо вам щастя та любові!
       </Text>
@@ -159,9 +129,6 @@ const styles = StyleSheet.create({
   center: {
     textAlign: "center",
   },
-  flex: {
-    flex: 1,
-  },
   hero: {
     width: "100%",
     aspectRatio: PHOTO_RATIO,
@@ -197,29 +164,6 @@ const styles = StyleSheet.create({
     width: StyleSheet.hairlineWidth,
     alignSelf: "stretch",
     backgroundColor: cabinet.divider,
-  },
-  nextTitle: {
-    marginTop: spacing.x5,
-    marginBottom: spacing.lg,
-  },
-  nextCard: {
-    borderRadius: radii.lg,
-    backgroundColor: cabinet.surface,
-    boxShadow: cabinet.postCardShadow,
-  },
-  nextRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.lg,
-    paddingVertical: spacing.lx,
-    paddingHorizontal: spacing.xl,
-  },
-  nextRowBorder: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: cabinet.divider,
-  },
-  nextHint: {
-    marginTop: spacing.xxs,
   },
   thanks: {
     marginTop: spacing.x5,
