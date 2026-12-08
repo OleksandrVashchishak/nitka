@@ -41,7 +41,6 @@ const CHIP_HEIGHT = 36;
 const FIELD_HEIGHT = 47; // .fata-text-input__control--l / .fata-select
 const OPTION_PADDING_V = 14;
 const OUTLINE_HEIGHT = 40; // .cabinet-budget-currency-chip
-const OUTLINE_BORDER = 1.5;
 
 export function Select<T extends string>({
   value,
@@ -151,10 +150,6 @@ const styles = StyleSheet.create({
   },
   outline: {
     height: OUTLINE_HEIGHT,
-    borderWidth: OUTLINE_BORDER,
-    borderColor: cabinet.text,
-    borderRadius: radii.xs,
-    backgroundColor: cabinet.surface,
   },
   field: {
     flexDirection: "row",

@@ -191,9 +191,9 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.sm,
     paddingRight: spacing.ml,
     borderWidth: 1,
-    borderColor: cabinet.seatPlanBorder,
+    borderColor: cabinet.glassFieldBorder,
     borderRadius: radii.pill,
-    backgroundColor: cabinet.surface,
+    backgroundColor: cabinet.glassField,
   },
   chipOff: {
     backgroundColor: "transparent",
