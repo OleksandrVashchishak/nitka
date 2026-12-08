@@ -1,6 +1,7 @@
 // Огляд після весілля: привітання, ілюстрація з нареченими, підсумки одним рядком і відгук про fata.studio.
 // Основа — apps/web/src/components/couple-post-wedding-overview.tsx, верх і цифри перероблені для мобілки.
 import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
@@ -13,9 +14,11 @@ import { Text } from "@/ui/text";
 import { formatMoneyUsd, postWeddingHeadline, postWeddingStats } from "./overview";
 import { guestsCaption, postWeddingMeta, vendorsCaption } from "./post-wedding";
 import { overviewKeys } from "./query-keys";
-import { RELAXING_COUPLE_RATIO, RelaxingCoupleIllustration } from "./relaxing-couple-illustration";
 
 const BUTTON_HEIGHT = 51;
+// Ручна ілюстрація (Figma AI, вузол 2011:14309): наречені цокаються на дивані серед подарунків
+const coupleArt = require("../../../assets/images/post-wedding-couple.jpg");
+const ART_RATIO = 4 / 3;
 
 type Props = {
   wedding: Wedding;
@@ -49,9 +52,12 @@ export function PostWeddingOverview({ wedding, partnerOneFirst, partnerTwoFirst 
         </Text>
       ) : null}
 
-      <View style={styles.art}>
-        <RelaxingCoupleIllustration />
-      </View>
+      <Image
+        source={coupleArt}
+        style={styles.art}
+        contentFit="contain"
+        accessibilityLabel="Наречені цокаються келихами на дивані серед подарунків"
+      />
 
       <View style={styles.stats} testID="overview-post-stats">
         <Stat value={String(stats.guests)} caption={guestsCaption(stats.guests)} />
@@ -115,11 +121,8 @@ const styles = StyleSheet.create({
   },
   art: {
     width: "100%",
-    aspectRatio: RELAXING_COUPLE_RATIO,
-    marginTop: spacing.x3,
-    borderRadius: radii.xl,
-    overflow: "hidden",
-    backgroundColor: cabinet.artSky,
+    aspectRatio: ART_RATIO,
+    marginTop: spacing.xl,
   },
   stats: {
     flexDirection: "row",

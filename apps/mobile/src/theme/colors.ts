@@ -78,17 +78,6 @@ export const cabinet = {
   suggestBorder: "#d5dbd6", // список міст (city-autocomplete.tsx: BORDER)
   suggestPressed: "#e8ebe8", // активний пункт списку міст (HOVER_BG)
   postCard: "rgba(255, 255, 255, 0.18)", // .cabinet-post-card (#ffffff2e)
-  // Ілюстрація «наречені відпочивають у гамаку» на огляді після весілля
-  artSky: "#ffe9e1",
-  artSand: "#f7dcc6",
-  artLeaf: "#9cb87a",
-  artLeafDark: "#7a9a5c",
-  artTrunk: "#b07a52",
-  artSkin: "#f2c4a4",
-  artCheek: "#ff9d86",
-  artHairGroom: "#4a2e22",
-  artHairBride: "#c0703f",
-  artSuit: "#2d2a33",
   postCardShadow: "0px 2px 28.5px 0px rgba(0, 0, 0, 0.06)", // box-shadow .cabinet-post-card
   cardShadow: "0px 2px 25px 0px rgba(0, 0, 0, 0.08)", // картки Огляду (.cabinet-stat.is-light, -side-progress…)
   bannerShadow: "0px 4px 25px 0px rgba(0, 0, 0, 0.08)", // .partner-invite-banner на мобілці
@@ -96,7 +85,7 @@ export const cabinet = {
   readinessShadow: "0px 2px 12.5px 0px rgba(0, 0, 0, 0.08)", // картка готовності
   liftShadow: "0px 4px 12.5px 0px rgba(0, 0, 0, 0.08)", // банер запрошення, стартові задачі, темна кнопка після весілля
   guestsCardShadow: "0px 2px 8px 0px rgba(0, 0, 0, 0.06)", // картка «Гості»
-  postBackground: "#fdfbf7", // фон Огляду після весілля
+  postBackground: "#fbf8ee", // фон огляду після весілля = фон ілюстрації post-wedding-couple.jpg
   progressTrack: "rgba(255, 255, 255, 0.18)", // .cabinet-side-progress-bar
   photoBackground: "#ececec", // .cabinet-photo, поки фото вантажиться
   avatarOther: "#c4b5a0", // .responsible-avatar.is-other
