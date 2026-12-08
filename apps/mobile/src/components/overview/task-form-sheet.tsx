@@ -5,9 +5,12 @@
 import { Keyboard, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
-import { ResponsibleAvatar, TaskResponsibleAvatar } from "@/components/cabinet/responsible-avatar";
+import { TaskResponsibleAvatar } from "@/components/cabinet/responsible-avatar";
 import { CloseIcon } from "@/icons/list-icons";
-import { CABINET_CATEGORIES, type CabinetCategoryId } from "@/lib/cabinet-categories";
+import {
+  CABINET_CATEGORIES,
+  type CabinetCategoryId,
+} from "@/lib/cabinet-categories";
 import type { TaskAssignee } from "@/lib/dashboard-api";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -23,10 +26,11 @@ import type { TaskEditForm } from "./overview-tasks";
 const HIT_SLOP = 12;
 const ACTIONS_GAP = 10;
 
-const CATEGORY_OPTIONS: { value: CabinetCategoryId; label: string }[] = CABINET_CATEGORIES.map(({ id, label }) => ({
-  value: id,
-  label,
-}));
+const CATEGORY_OPTIONS: { value: CabinetCategoryId; label: string }[] =
+  CABINET_CATEGORIES.map(({ id, label }) => ({
+    value: id,
+    label,
+  }));
 
 type TaskFormSheetProps = {
   open: boolean;
@@ -77,7 +81,12 @@ export function TaskFormSheet({
           <Text variant="heading" accessibilityRole="header">
             {title}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onClose}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Закрити"
+            hitSlop={HIT_SLOP}
+            onPress={onClose}
+          >
             <CloseIcon />
           </Pressable>
         </View>
@@ -96,13 +105,23 @@ export function TaskFormSheet({
           >
             Зберегти
           </Button>
-          <Button tone="ghost" size="m" fullWidth testID="task-form-cancel" onPress={onClose}>
+          <Button
+            tone="ghost"
+            size="m"
+            fullWidth
+            testID="task-form-cancel"
+            onPress={onClose}
+          >
             Скасувати
           </Button>
         </View>
       }
     >
-      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" bottomOffset={spacing.x5}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={spacing.x5}
+      >
         <TextInput
           label="Назва завдання"
           value={form.title}
@@ -111,7 +130,13 @@ export function TaskFormSheet({
           editable={titleEditable}
           testID="task-form-title"
         />
-        <DateInput label="Дедлайн" value={form.due} onChange={(due) => set({ due })} placeholder="Оберіть дату" testID="task-form-due" />
+        <DateInput
+          label="Дедлайн"
+          value={form.due}
+          onChange={(due) => set({ due })}
+          placeholder="Оберіть дату"
+          testID="task-form-due"
+        />
         {withCategory ? (
           <Select
             variant="field"
@@ -133,10 +158,13 @@ export function TaskFormSheet({
           options={options}
           onChange={(who) => set({ who })}
           startAdornment={
-            form.who === "none" ? (
-              <ResponsibleAvatar tone="none" letter="—" />
-            ) : (
-              <TaskResponsibleAvatar who={form.who} ownerName={ownerName} partnerName={partnerName} otherName={form.otherName} />
+            form.who === "none" ? undefined : (
+              <TaskResponsibleAvatar
+                who={form.who}
+                ownerName={ownerName}
+                partnerName={partnerName}
+                otherName={form.otherName}
+              />
             )
           }
           onOpen={Keyboard.dismiss}
