@@ -132,7 +132,8 @@ export function OverviewScreen() {
 function Shell({ children, post = false }: { children: ReactNode; post?: boolean }) {
   return (
     <SafeAreaView edges={["top"]} style={[styles.safe, post && styles.post]} testID="screen-overview">
-      <ScreenGlow />
+      {/* на теплому фоні після весілля сяйво дає видиму дугу — прибираємо */}
+      {post ? null : <ScreenGlow />}
       {children}
     </SafeAreaView>
   );

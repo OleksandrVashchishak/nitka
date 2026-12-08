@@ -177,6 +177,8 @@ export const typography = {
   /** Число в картці підсумку (.cabinet-budget-stat-value на мобілці: 16/500) */
   budgetStat: { fontFamily: families.sansMedium, fontSize: 16, lineHeight: 19 },
   /** Число лічильника підрядників (.cabinet-vendors-stat-value: akzidenz 500 24) */
+  /** Цифри підсумків після весілля: гості · підрядники · бюджет в один рядок */
+  postStat: { fontFamily: families.unboundedMedium, fontSize: 22, lineHeight: 28 },
   vendorStat: { fontFamily: families.unboundedMedium, fontSize: 24, lineHeight: 30 },
   /** «Змінити список типів…» (.cabinet-vendors-edit-plan: 13/600) */
   linkS: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
