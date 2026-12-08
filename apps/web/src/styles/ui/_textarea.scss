@@ -32,9 +32,9 @@
     width: 100%;
     min-width: 0;
     margin: 0;
-    border: 1px solid #ebe5d4;
-    border-radius: 5px;
-    background: #fff;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    background: #f4f4f4;
     font-family: var(--font-sans), Montserrat, sans-serif;
     font-weight: 400;
     color: #1a1a1a;
@@ -47,10 +47,17 @@
 
     &:focus {
       border-color: #1a1a1a;
+      background: #fff;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: #e11d48;
+      background: #fff5f6;
     }
 
     &:disabled {
-      opacity: 0.55;
+      background: #f9f9f9;
+      color: #c2c2c2;
       cursor: not-allowed;
     }
 
@@ -75,4 +82,9 @@
       line-height: 1.45;
     }
   }
+}
+
+/* globals.scss ставить усім textarea в кабінеті радіус 16 — тримаємо 12, як в інших полях */
+.cabinet-ui textarea.fata-textarea__control {
+  border-radius: 12px;
 }

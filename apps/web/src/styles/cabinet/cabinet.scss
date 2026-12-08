@@ -2451,8 +2451,10 @@ font-size: 12px;
 .cabinet-tasks-sort .fata-select__control {
   height: 40px;
   padding: 0 44px 0 20px;
+  border-width: 1px;
   border-color: #e8e8e8;
   border-radius: 8px;
+  background: #fff;
   line-height: 40px;
 }
 

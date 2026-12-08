@@ -41,7 +41,6 @@ import { IconEdit } from "@/components/icon-edit";
 import { IconMore } from "@/components/icon-more";
 import { IconTrash } from "@/components/icon-trash";
 import {
-  ResponsibleAvatar,
   TaskResponsibleAvatar,
 } from "@/components/responsible-avatar";
 import { TaskAssigneeMenuBlock } from "@/components/task-assignee-menu";
@@ -1306,9 +1305,7 @@ function ChecklistInner() {
           value={newWho}
           onChange={(e) => setNewWho(e.target.value as TaskWho)}
           startAdornment={
-            newWho === "none" ? (
-              <ResponsibleAvatar tone="none" letter="—" title="Ніхто" aria-hidden />
-            ) : (
+            newWho === "none" ? undefined : (
               <TaskResponsibleAvatar
                 who={newWho}
                 ownerName={ownerShort}

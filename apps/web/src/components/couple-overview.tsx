@@ -48,7 +48,6 @@ import {
 
 
 import {
-  ResponsibleAvatar,
   TaskResponsibleAvatar,
 } from "@/components/responsible-avatar";
 import { CabinetFormActions } from "@/components/cabinet-form-actions";
@@ -989,9 +988,7 @@ export function CoupleOverview({
           value={editWho}
           onChange={(e) => setEditWho(e.target.value as TaskAssignee)}
           startAdornment={
-            editWho === "none" ? (
-              <ResponsibleAvatar tone="none" letter="—" title="Ніхто" aria-hidden />
-            ) : (
+            editWho === "none" ? undefined : (
               <TaskResponsibleAvatar
                 who={editWho}
                 ownerName={greetingName}
