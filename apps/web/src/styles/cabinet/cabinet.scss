@@ -2442,7 +2442,7 @@ font-size: 12px;
 }
 
 .cabinet-tasks-sort {
-  /* Figma Dropdown: 259×40, rx 5, border #D2D2D2 */
+  /* Figma Dropdown: 259×40; рамка світліша й кути 8, як у мобільній апці */
   flex-shrink: 0;
   min-width: 259px;
 }
@@ -2451,9 +2451,15 @@ font-size: 12px;
 .cabinet-tasks-sort .fata-select__control {
   height: 40px;
   padding: 0 44px 0 20px;
-  border-color: #d2d2d2;
-  border-radius: 5px;
+  border-color: #e8e8e8;
+  border-radius: 8px;
   line-height: 40px;
+}
+
+/* Валюта стоїть на сірому фоні сторінки: біле поле без рамки, як картки підсумків */
+.cabinet-ui .cabinet-budget-currency-desktop select.fata-select__control,
+.cabinet-budget-currency-desktop .fata-select__control {
+  border-color: transparent;
 }
 
 .cabinet-tasks-sort .fata-select__chevron {
