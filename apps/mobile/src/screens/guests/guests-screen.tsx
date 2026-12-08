@@ -177,7 +177,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-guests">
       <ScreenGlow />
       {guests.length === 0 ? (
-        <View style={styles.padded}>
+        <View style={styles.emptyPage}>
           {header}
           <EmptyState
             title="Внесіть своїх перших гостей"
@@ -313,6 +313,10 @@ const styles = StyleSheet.create({
   padded: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
+  },
+  /* відступ зверху вже дає listHeader — як у FlashList на інших табах */
+  emptyPage: {
+    paddingHorizontal: spacing.xl,
   },
   listHeader: {
     paddingTop: spacing.xl,
