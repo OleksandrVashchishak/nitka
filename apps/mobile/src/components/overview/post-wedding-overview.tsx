@@ -16,8 +16,8 @@ import { guestsCaption, postWeddingMeta, vendorsCaption } from "./post-wedding";
 import { overviewKeys } from "./query-keys";
 
 const BUTTON_HEIGHT = 51;
-// Ручна ілюстрація (Figma AI, вузол 2012:14309): наречені цокаються на дивані серед подарунків
-const coupleArt = require("../../../assets/images/post-wedding-sketch.jpg");
+// Ручна ілюстрація (Figma AI, вузол 2011:14309): наречені цокаються на дивані серед подарунків
+const coupleArt = require("../../../assets/images/post-wedding-couple.jpg");
 const ART_RATIO = 4 / 3;
 
 type Props = {
