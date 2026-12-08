@@ -17,6 +17,7 @@ export const brand = {
 
 export const cabinet = {
   background: "#f3f3f3", // фон кабінету на мобілці (.cabinet-mobile-sticky)
+  screenGlow: "#ffe2dc", // рожеве сяйво вгорі екранів (Figma: Ellipse 2, #FFE2DC → #F3F3F3, 82%)
   surface: "#ffffff", // картки, шторки, поля
   surfaceMuted: "#f7f5ef", // ghost-кнопка в стані press
   text: "#1a1a1a",
@@ -74,6 +75,12 @@ export const cabinet = {
   postCardShadow: "0px 2px 28.5px 0px rgba(0, 0, 0, 0.06)", // box-shadow .cabinet-post-card
   cardShadow: "0px 2px 25px 0px rgba(0, 0, 0, 0.08)", // картки Огляду (.cabinet-stat.is-light, -side-progress…)
   bannerShadow: "0px 4px 25px 0px rgba(0, 0, 0, 0.08)", // .partner-invite-banner на мобілці
+  // Огляд за Figma mobile-dashboard (drop-shadow 12.5 замість 25 у вебі)
+  readinessShadow: "0px 2px 12.5px 0px rgba(0, 0, 0, 0.08)", // картка готовності
+  liftShadow: "0px 4px 12.5px 0px rgba(0, 0, 0, 0.08)", // банер запрошення, стартові задачі, темна кнопка після весілля
+  guestsCardShadow: "0px 2px 8px 0px rgba(0, 0, 0, 0.06)", // картка «Гості»
+  postLimeShadow: "0px 10px 12px 0px rgba(97, 4, 15, 0.15)", // «Порахувати окупність»
+  postBackground: "#fdfbf7", // фон Огляду після весілля
   progressTrack: "rgba(255, 255, 255, 0.18)", // .cabinet-side-progress-bar
   photoBackground: "#ececec", // .cabinet-photo, поки фото вантажиться
   avatarOther: "#c4b5a0", // .responsible-avatar.is-other

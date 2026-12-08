@@ -72,13 +72,12 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
         Завдання
       </Text>
       <View style={styles.list}>
-        {items.map(({ task, due, done }, index) => (
+        {items.map(({ task, due, done }) => (
           <TaskRow
             key={task.id}
             task={task}
             due={due}
             done={done}
-            last={index === items.length - 1}
             ownerName={ownerName}
             partnerName={partnerName}
             onToggle={(item, isDone) => mutations.toggle.mutate({ task: item, done: isDone })}

@@ -22,6 +22,7 @@ import { uploadImage } from "@/lib/upload-image";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
 /** .cabinet-settings-photo */
@@ -78,6 +79,7 @@ export function SettingsHubScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-settings">
+      <ScreenGlow />
       <View style={styles.header}>
         <BackTitle title="Налаштування" />
       </View>

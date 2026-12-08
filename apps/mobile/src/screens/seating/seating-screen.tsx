@@ -20,6 +20,7 @@ import { getGuestList } from "@/lib/guests-api";
 import { brand, cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
 const emptyArt = require("../../../assets/images/seating-empty.svg");
@@ -70,6 +71,7 @@ export function SeatingScreen() {
     // Нові столи з візарда теж збирають план наново.
     return (
       <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-seating">
+        <ScreenGlow />
         <SeatingPlanView
           key={`${epoch}:${JSON.stringify(draft.tables)}`}
           guests={guests.data.guests}
@@ -96,6 +98,7 @@ export function SeatingScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-seating">
+      <ScreenGlow />
       <View style={styles.header}>
         <BackTitle title="Розсадка" />
       </View>

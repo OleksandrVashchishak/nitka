@@ -48,6 +48,7 @@ import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
 import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Select } from "@/ui/select";
 import { Text } from "@/ui/text";
 
@@ -149,6 +150,7 @@ export function BudgetScreen({
     const needWedding = query.error?.message.toLowerCase().includes("весілля") ?? false;
     return (
       <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-budget">
+        <ScreenGlow />
         <View style={styles.padded}>
           <PageHeader title="Бюджет" compact />
           {needWedding ? (
@@ -254,6 +256,7 @@ export function BudgetScreen({
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-budget">
+      <ScreenGlow />
       <FlashList
         data={filtered}
         keyExtractor={(row) => row.id}

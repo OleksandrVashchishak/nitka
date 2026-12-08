@@ -65,8 +65,10 @@ export const typography = {
   input: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 17 },
   /** Підпис у тості (11/600, uppercase, tracking 0.14em) */
   overline: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 1.5 },
-  /** Підпис табу нижнього меню (.cabinet-bottom-nav-item: 12/700) */
+  /** Підпис активного табу нижнього меню (Figma Tab_Active: 12/700) */
   navLabel: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 14 },
+  /** Підпис неактивного табу (Figma Tab: 12/500) */
+  navLabelInactive: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
   /** Заголовок екрана «Ще» (Figma mobile-more: Montserrat 24/600) */
   moreTitle: { fontFamily: families.sansSemiBold, fontSize: 24, lineHeight: 28 },
   /** Пункт меню «Ще» (.cabinet-more-item: 18/500, 1.2) */
@@ -77,6 +79,8 @@ export const typography = {
   rowStatus: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
   /** Чіп фільтрів / сортування (.cabinet-tasks-chip: 12/600) */
   chip: { fontFamily: families.sansSemiBold, fontSize: 12, lineHeight: 15 },
+  /** Значення в чіпі-дропдауні сортування (Figma Dropdown: Montserrat 12/500) */
+  selectChip: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 15 },
   /** Буква в аватарці сторони (.responsible-avatar: 12/700) */
   avatar: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 14 },
   /** Заголовок групи у шторці фільтрів (14/700, uppercase, tracking 1px) */
@@ -136,6 +140,8 @@ export const typography = {
   link: { fontFamily: families.sansSemiBold, fontSize: 14, lineHeight: 17 },
   /** Число картки витрат / підрядників / гостей (.cabinet-stat-value: 24/600, line-height 1) */
   statValue: { fontFamily: families.sansSemiBold, fontSize: 24, lineHeight: 28 },
+  /** Заклик у картці Огляду (Figma mobile-dashboard: Montserrat 600 14, 1.5) */
+  statCtaTitle: { fontFamily: families.sansSemiBold, fontSize: 14, lineHeight: 21 },
   /** Заклик у картці (.cabinet-stat-cta-title: 16/600, 1.25) */
   ctaTitle: { fontFamily: families.sansSemiBold, fontSize: 16, lineHeight: 20 },
   /** Заголовок картки Огляду (.cabinet-overview-guests-title, -day-plan-title: 22/600) */
@@ -267,6 +273,7 @@ export type TypographyVariant = keyof typeof typography;
 
 const FIXED: TypographyVariant[] = [
   "navLabel",
+  "navLabelInactive",
   "avatar",
   "notifLetter",
   "bellBadge",

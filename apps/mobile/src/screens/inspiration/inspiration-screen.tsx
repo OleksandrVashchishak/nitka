@@ -24,6 +24,7 @@ import { ActionSheet } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 
 export function InspirationScreen() {
   const query = useInspirationBoards();
@@ -70,6 +71,7 @@ export function InspirationScreen() {
 
   return (
     <SafeAreaView edges={["top", "bottom"]} style={styles.safe} testID="screen-inspiration">
+      <ScreenGlow />
       <View style={styles.header}>
         <BackTitle title="Дошка натхнення" />
       </View>

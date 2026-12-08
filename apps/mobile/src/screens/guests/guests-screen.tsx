@@ -41,6 +41,7 @@ import { brand, cabinet, spacing } from "@/theme";
 import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
 const ROW_GAP = spacing.xs; // .cabinet-guests-list gap 4px
@@ -120,6 +121,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
   if (query.isError) {
     return (
       <SafeAreaView edges={["top"]} style={styles.safe}>
+        <ScreenGlow />
         <View style={styles.padded}>
           <PageHeader title="Гості" />
           <EmptyState
@@ -173,6 +175,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-guests">
+      <ScreenGlow />
       {guests.length === 0 ? (
         <View style={styles.padded}>
           {header}

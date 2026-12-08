@@ -19,6 +19,7 @@ import { brand, cabinet, spacing } from "@/theme";
 import { ActionSheet } from "@/ui/action-sheet";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -56,6 +57,7 @@ export function BoardScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-inspiration-board">
+      <ScreenGlow />
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"

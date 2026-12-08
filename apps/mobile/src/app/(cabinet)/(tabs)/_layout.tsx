@@ -10,6 +10,8 @@ export default function TabsLayout() {
       {CABINET_TABS.map((tab) => (
         <Tabs.Screen key={tab.route} name={tab.route} />
       ))}
+      {/* «Ще» — окремий таб-екран (Figma mobile-more), не шторка */}
+      <Tabs.Screen name="more" />
     </Tabs>
   );
 }

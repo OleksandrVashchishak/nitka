@@ -15,7 +15,7 @@ import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
 const ROUND_BUTTON = 36; // .cabinet-search-button
-const QUICK_ADD = 40; // IconQuickAdd size
+const QUICK_ADD = 36; // Figma QuickAdd: 36×36
 const CHIP_HEIGHT = 36;
 const BADGE = 18;
 const HIT_SLOP = 8;
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   },
   bar: {
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.xl,
     marginTop: spacing.xl,
   },
   chip: {

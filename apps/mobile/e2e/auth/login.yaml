@@ -10,10 +10,9 @@ appId: ${APP_ID}
     timeout: 60000 # cold start of a dev build reloads the JS bundle from Metro
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:

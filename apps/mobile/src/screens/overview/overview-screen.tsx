@@ -20,6 +20,7 @@ import { knownWeddingDate } from "@/lib/wedding-date";
 import { brand, cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
 // .cabinet-mobile-brand img: 130×27; дзвіночок 20×22.
@@ -131,6 +132,7 @@ export function OverviewScreen() {
 function Shell({ children }: { children: ReactNode }) {
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-overview">
+      <ScreenGlow />
       {children}
     </SafeAreaView>
   );

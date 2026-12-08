@@ -77,7 +77,7 @@ export function Select<T extends string>({
       <View style={styles.value}>
         {startAdornment}
         <Text
-          variant={field ? "input" : "chip"}
+          variant={field ? "input" : "selectChip"}
           numberOfLines={1}
           color={current ? (valueColor ?? cabinet.text) : cabinet.textSubtle}
           style={styles.valueText}

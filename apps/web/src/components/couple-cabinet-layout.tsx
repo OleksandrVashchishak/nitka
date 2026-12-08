@@ -48,7 +48,9 @@ export function CoupleCabinetLayout({ children }: { children: ReactNode }) {
         className={`cabinet-ui min-h-screen text-ink${noBottomNav ? " cabinet-ui--no-bottom-nav" : ""}`}
       >
         <CoupleSidebar />
-        <div className="cabinet-main min-h-screen">{children}</div>
+        <div className={`cabinet-main min-h-screen${pathname === "/dashboard" ? " cabinet-main--dashboard" : ""}`}>
+          {children}
+        </div>
         <CabinetBottomNav />
       </div>
     </CabinetCtx.Provider>

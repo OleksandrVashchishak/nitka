@@ -5,10 +5,9 @@ appId: ${APP_ID}
 - runFlow: ../_shared/login.yaml
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:

@@ -5,6 +5,11 @@
   font-family: var(--ws-font);
   background: var(--ws-paper);
 
+  /* Десктоп: без власного фону, щоб було видно сяйво .cabinet-main (invitation-* у Figma) */
+  @media (min-width: 1024px) {
+    background: transparent;
+  }
+
   *,
   *::before,
   *::after {

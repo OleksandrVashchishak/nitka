@@ -15,6 +15,7 @@ import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Field } from "@/ui/field";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 
@@ -45,6 +46,7 @@ export function ContactShell({ title, testID, loading, children, footer, keyboar
   }, [error]);
   return (
     <SafeAreaView edges={footer ? ["top"] : ["top", "bottom"]} style={styles.safe} testID={testID}>
+      <ScreenGlow />
       <View style={styles.header}>
         <BackTitle title={title} />
       </View>

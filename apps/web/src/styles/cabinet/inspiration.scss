@@ -653,13 +653,6 @@
 @media (max-width: 767px) {
   .cabinet-inspiration-page {
     padding: 36px 16px calc(140px + env(safe-area-inset-bottom, 0px));
-    background:
-      radial-gradient(
-        ellipse 120% 48% at 50% -8%,
-        rgb(255 214 204 / 0.45),
-        transparent 62%
-      ),
-      #f7f7f7;
   }
 
   .cabinet-inspiration-desktop-top {

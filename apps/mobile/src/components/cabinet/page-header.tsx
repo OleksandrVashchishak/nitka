@@ -22,7 +22,7 @@ type PageHeaderProps = {
 
 export function PageHeader({ title, actions, compact }: PageHeaderProps) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, styles.pageRow]}>
       <Text
         variant={compact ? "heading" : "title"}
         accessibilityRole="header"
@@ -80,13 +80,17 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.md,
   },
+  /* Figma mobile-*: шапка табу має px 24, а вміст під нею — 16; екран дає 16, тут ще 8 */
+  pageRow: {
+    paddingHorizontal: spacing.md,
+  },
   flex: {
     flex: 1,
   },
   actions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.x3,
   },
   back: {
     width: BACK_SIZE,

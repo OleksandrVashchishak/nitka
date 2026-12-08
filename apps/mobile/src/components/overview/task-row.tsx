@@ -5,7 +5,11 @@ import { StyleSheet, View } from "react-native";
 
 import { TaskResponsibleAvatar } from "@/components/cabinet/responsible-avatar";
 import { MoreIcon } from "@/icons/list-icons";
-import { cabinetCategoryMeta, resolveCabinetCategory, type CabinetCategoryTone } from "@/lib/cabinet-categories";
+import {
+  cabinetCategoryMeta,
+  resolveCabinetCategory,
+  type CabinetCategoryTone,
+} from "@/lib/cabinet-categories";
 import type { WeddingTask } from "@/lib/dashboard-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Checkbox } from "@/ui/checkbox";
@@ -18,10 +22,12 @@ const ROW_MIN_HEIGHT = 52;
 export const TASK_ROW_GAP = 3; // margin-bottom між рядками
 const CHECKBOX_TOP = 1; // .cabinet-task-row > .fata-checkbox { margin-top: 1px }
 const TAG_PADDING_V = 4;
-const HAIRLINE = 1;
 const HIT_SLOP = 12;
 
-const TAG_TONE: Record<CabinetCategoryTone, { background: string; color: string }> = {
+const TAG_TONE: Record<
+  CabinetCategoryTone,
+  { background: string; color: string }
+> = {
   lilac: { background: cabinet.tagLilac, color: cabinet.tagLilacText },
   blue: { background: cabinet.tagBlue, color: cabinet.tagBlueText },
   orange: { background: cabinet.tagOrange, color: cabinet.tagOrangeText },
@@ -32,7 +38,6 @@ type TaskRowProps = {
   task: WeddingTask;
   due: string | null;
   done: boolean;
-  last: boolean;
   ownerName: string;
   partnerName: string;
   onToggle: (task: WeddingTask, done: boolean) => void;
@@ -49,7 +54,6 @@ export const TaskRow = memo(function TaskRow({
   task,
   due,
   done,
-  last,
   ownerName,
   partnerName,
   onToggle,
@@ -58,12 +62,17 @@ export const TaskRow = memo(function TaskRow({
   soonDays,
   spaced = true,
 }: TaskRowProps) {
-  const category = cabinetCategoryMeta(resolveCabinetCategory(task.categorySlug, task.title));
-  const tag = TAG_TONE[category.tone];
+  const categoryId = resolveCabinetCategory(task.categorySlug, task.title);
+  const category = cabinetCategoryMeta(categoryId);
+  // Figma mobile-tasks: тег «Інше» бузковий (у вебі сірий, як «Банкет»)
+  const tag = TAG_TONE[categoryId === "other" ? "lilac" : category.tone];
   const tone = taskDateTone(due, done, undefined, soonDays);
 
   return (
-    <View style={[styles.row, spaced && styles.spaced, last && styles.last]} testID={`${testIDPrefix}-${task.id}`}>
+    <View
+      style={[styles.row, spaced && styles.spaced]}
+      testID={`${testIDPrefix}-${task.id}`}
+    >
       <View style={styles.checkbox}>
         <Checkbox
           checked={done}
@@ -74,7 +83,12 @@ export const TaskRow = memo(function TaskRow({
       </View>
       <View style={styles.body}>
         <View style={styles.line}>
-          <Text variant="taskTitle" numberOfLines={1} color={done ? cabinet.taskDone : cabinet.text} style={styles.title}>
+          <Text
+            variant="taskTitle"
+            numberOfLines={1}
+            color={done ? cabinet.taskDone : cabinet.text}
+            style={styles.title}
+          >
             {task.title}
           </Text>
           <TaskResponsibleAvatar
@@ -102,8 +116,13 @@ export const TaskRow = memo(function TaskRow({
           {due ? (
             <Text
               variant="taskDate"
-              color={done ? cabinet.taskDone : tone === "normal" ? cabinet.textFaint : brand.blaze}
-              style={styles.date}
+              color={
+                done
+                  ? cabinet.taskDone
+                  : tone === "normal"
+                    ? cabinet.textMuted
+                    : brand.blaze
+              }
             >
               {formatTaskDate(due)}
             </Text>
@@ -118,19 +137,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: spacing.md,
+    gap: spacing.ml,
     minHeight: ROW_MIN_HEIGHT,
-    padding: spacing.lg,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.xl,
     borderRadius: radii.xs,
-    borderBottomWidth: HAIRLINE,
-    borderBottomColor: cabinet.taskRowBorder,
     backgroundColor: cabinet.surface,
   },
   spaced: {
     marginBottom: TASK_ROW_GAP,
-  },
-  last: {
-    borderBottomWidth: 0,
   },
   checkbox: {
     marginTop: CHECKBOX_TOP,
@@ -143,7 +158,7 @@ const styles = StyleSheet.create({
   line: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.ml,
   },
   title: {
     flex: 1,
@@ -153,8 +168,5 @@ const styles = StyleSheet.create({
     paddingVertical: TAG_PADDING_V,
     paddingHorizontal: spacing.md,
     borderRadius: radii.pill,
-  },
-  date: {
-    marginLeft: "auto",
   },
 });

@@ -15,15 +15,39 @@
   color: #fff;
 }
 
+/* Рожеве сяйво вгорі сторінок кабінету (Figma: «Ellipse 1/2» у фреймах кабінету):
+   коло #FFE2DC → #F3F3F3 з прозорістю 82%. За колом колір дорівнює фону
+   .cabinet-ui, тож межі не видно. Фон прокручується разом зі сторінкою, як у макеті. */
+$cab-glow-from: rgb(255 226 220 / 0.82);
+$cab-glow-to: rgb(243 243 243 / 0.82);
+
+@function cab-glow($r, $x, $y) {
+  @return radial-gradient(circle $r at $x $y, $cab-glow-from 0, $cab-glow-to $r, transparent $r);
+}
+
 .cabinet-main {
+  /* Мобільний адаптив (mobile-* 390px): коло 544 зі зсувом -68/-100 від верху екрана */
+  background: cab-glow(272px, 204px, 172px) no-repeat;
+
   @media (min-width: 1024px) {
     padding-left: var(--cab-sidebar);
+    /* Десктоп: коло 402 зі зсувом -33/37 від лівого краю контенту (за сайдбаром) */
+    background: cab-glow(201px, calc(var(--cab-sidebar) + 168px), 238px) no-repeat;
   }
 
   /* Перехід сторінки й заміна лоадера контентом — новий корінь сторінки
      з'являється fade-ом. Лише opacity: transform ламав би fixed-панелі всередині. */
   > * {
     animation: motion-fade-in var(--motion-duration-slow) var(--motion-ease-standard) backwards;
+  }
+}
+
+/* Огляд на десктопі: друге коло 544 справа від стрічки завдань (dashboard-*) */
+@media (min-width: 1024px) {
+  .cabinet-main--dashboard {
+    background:
+      cab-glow(201px, calc(var(--cab-sidebar) + 78px), 243px) no-repeat,
+      cab-glow(272px, calc(var(--cab-sidebar) + 753px), 520px) no-repeat;
   }
 }
 

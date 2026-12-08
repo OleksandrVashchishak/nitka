@@ -31,6 +31,7 @@ import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
 const emptyArt = require("../../../assets/images/day-plan-empty.svg");
@@ -160,6 +161,7 @@ export function DayPlanScreen() {
 
   return (
     <SafeAreaView edges={["top", "bottom"]} style={styles.safe} testID="screen-day-plan">
+      <ScreenGlow />
       <View style={styles.header}>
         <BackTitle
           title="План дня"

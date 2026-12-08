@@ -42,6 +42,7 @@ import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -202,6 +203,7 @@ export function VendorsScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-my-vendors">
+      <ScreenGlow />
       <FlashList
         data={rows}
         keyExtractor={(row) => row.key}

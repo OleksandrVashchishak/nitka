@@ -10,6 +10,7 @@ import { BackTitle } from "@/components/cabinet/page-header";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
 type ShellProps = {
@@ -24,6 +25,7 @@ type ShellProps = {
 export function SettingsShell({ title, testID, loading, children, refreshing = false, onRefresh }: ShellProps) {
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID={testID}>
+      <ScreenGlow />
       <View style={styles.header}>
         <BackTitle title={title} />
       </View>

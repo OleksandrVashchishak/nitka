@@ -45,6 +45,7 @@ import { brand, cabinet, spacing } from "@/theme";
 import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
+import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
 type ChecklistScreenProps = {
@@ -84,16 +85,25 @@ export function ChecklistScreen({
   const [searchQuery, setSearchQuery] = useState("");
 
   // Виконані на момент завантаження (і pull-to-refresh) — внизу; під час роботи порядок не стрибає.
-  const [doneOnLoad, setDoneOnLoad] = useState<ReadonlySet<string> | null>(null);
+  const [doneOnLoad, setDoneOnLoad] = useState<ReadonlySet<string> | null>(
+    null,
+  );
   const tasks = useMemo(() => query.data?.tasks ?? [], [query.data]);
   // Перші дані — запам'ятовуємо під час рендеру (без зайвого проходу через ефект).
-  if (query.data && doneOnLoad === null) setDoneOnLoad(doneIds(query.data.tasks));
+  if (query.data && doneOnLoad === null)
+    setDoneOnLoad(doneIds(query.data.tasks));
 
   const done = doneOnLoad ?? EMPTY_SET;
   const rows = useMemo(() => toRows(tasks), [tasks]);
-  const filtered = useMemo(() => filterRows(rows, filters, sortMode, done), [rows, filters, sortMode, done]);
+  const filtered = useMemo(
+    () => filterRows(rows, filters, sortMode, done),
+    [rows, filters, sortMode, done],
+  );
   const searchTerm = normalizeSearchText(searchQuery);
-  const results = useMemo(() => searchRows(rows, searchTerm, sortMode, done), [rows, searchTerm, sortMode, done]);
+  const results = useMemo(
+    () => searchRows(rows, searchTerm, sortMode, done),
+    [rows, searchTerm, sortMode, done],
+  );
   const counts = useMemo(() => countRows(rows), [rows]);
 
   // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
@@ -113,13 +123,23 @@ export function ChecklistScreen({
     setFiltersOpen(true);
   }
 
-  function renderRow({ task, due, done: isDone }: ChecklistRow, index: number, last: boolean, withStagger: boolean) {
+  function renderRow(
+    { task, due, done: isDone }: ChecklistRow,
+    index: number,
+    withStagger: boolean,
+  ) {
     const row = (
       <SwipeableRow
         testID={`checklist-swipe-${task.id}`}
         rowBackground={cabinet.background}
         actions={[
-          { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "neutral", onPress: () => onEdit(task) },
+          {
+            key: "edit",
+            label: "Редагувати",
+            icon: <EditIcon />,
+            tone: "neutral",
+            onPress: () => onEdit(task),
+          },
           {
             key: "delete",
             label: "Видалити",
@@ -133,7 +153,6 @@ export function ChecklistScreen({
           task={task}
           due={due}
           done={isDone}
-          last={last}
           ownerName={ownerName}
           partnerName={partnerName}
           onToggle={onToggle}
@@ -146,7 +165,9 @@ export function ChecklistScreen({
     );
     if (!withStagger || index >= stagger.max) return row;
     return (
-      <Animated.View entering={enterDown(reduceMotion, duration.base, index * stagger.step)}>
+      <Animated.View
+        entering={enterDown(reduceMotion, duration.base, index * stagger.step)}
+      >
         {row}
       </Animated.View>
     );
@@ -157,13 +178,19 @@ export function ChecklistScreen({
   if (query.isError) {
     return (
       <SafeAreaView edges={["top"]} style={styles.safe}>
+        <ScreenGlow />
         <View style={styles.padded}>
           <PageHeader title="Завдання" />
           <EmptyState
             title="Проблеми на сервері"
             description={query.error.message}
             actions={
-              <Button tone="ink" size="m" testID="checklist-retry" onPress={() => void query.refetch()}>
+              <Button
+                tone="ink"
+                size="m"
+                testID="checklist-retry"
+                onPress={() => void query.refetch()}
+              >
                 Спробувати ще
               </Button>
             }
@@ -175,13 +202,23 @@ export function ChecklistScreen({
 
   if (!query.data) {
     return (
-      <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-checklist">
+      <SafeAreaView
+        edges={["top"]}
+        style={styles.safe}
+        testID="screen-checklist"
+      >
+        <ScreenGlow />
         <View style={styles.padded}>
           <PageHeader title="Завдання" />
           <EmptyState
             variant="soft"
             description="Спочатку збережи дату весілля в огляді — тоді відкриється список задач."
-            actions={<SoftLink label="До огляду" onPress={() => router.navigate("/")} />}
+            actions={
+              <SoftLink
+                label="До огляду"
+                onPress={() => router.navigate("/")}
+              />
+            }
           />
         </View>
       </SafeAreaView>
@@ -204,7 +241,11 @@ export function ChecklistScreen({
                 setSearchOpen(true);
               }}
             />
-            <QuickAddButton label="Додати завдання" testID="checklist-add" onPress={onAdd} />
+            <QuickAddButton
+              label="Додати завдання"
+              testID="checklist-add"
+              onPress={onAdd}
+            />
           </>
         }
       />
@@ -227,7 +268,12 @@ export function ChecklistScreen({
         description="Поки немає завдань. Додай перше або запусти розумне планування."
         actions={
           <>
-            <Button tone="ink" size="m" testID="checklist-empty-add" onPress={onAdd}>
+            <Button
+              tone="ink"
+              size="m"
+              testID="checklist-empty-add"
+              onPress={onAdd}
+            >
               Додати завдання
             </Button>
             <SoftLink label="Розумне планування" onPress={onSmartPlanning} />
@@ -238,16 +284,26 @@ export function ChecklistScreen({
       <EmptyState
         variant="soft"
         description="Немає задач у цьому фільтрі."
-        actions={filtersCount > 0 ? <SoftLink label="Скинути фільтри" onPress={() => setFilters(EMPTY_FILTERS)} /> : null}
+        actions={
+          filtersCount > 0 ? (
+            <SoftLink
+              label="Скинути фільтри"
+              onPress={() => setFilters(EMPTY_FILTERS)}
+            />
+          ) : null
+        }
       />
     );
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-checklist">
+      <ScreenGlow />
       <FlashList
         data={filtered}
         keyExtractor={(row) => row.task.id}
-        renderItem={({ item, index }) => renderRow(item, index, index === filtered.length - 1, animateRows.current)}
+        renderItem={({ item, index }) =>
+          renderRow(item, index, animateRows.current)
+        }
         ItemSeparatorComponent={RowGap}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
@@ -281,7 +337,7 @@ export function ChecklistScreen({
             <FlashList
               data={results}
               keyExtractor={(row) => row.task.id}
-              renderItem={({ item, index }) => renderRow(item, index, index === results.length - 1, false)}
+              renderItem={({ item, index }) => renderRow(item, index, false)}
               ItemSeparatorComponent={RowGap}
               contentContainerStyle={styles.searchContent}
               keyboardShouldPersistTaps="handled"
@@ -308,13 +364,24 @@ export function ChecklistScreen({
             { id: "done", label: "Виконано", count: counts.status.done },
           ]}
           active={draft.status}
-          onChange={(id) => setDraft((d) => ({ ...d, status: id as ChecklistFilters["status"] }))}
+          onChange={(id) =>
+            setDraft((d) => ({
+              ...d,
+              status: id as ChecklistFilters["status"],
+            }))
+          }
         />
         <FilterGroup
           title="Категорія"
-          items={TYPE_OPTIONS.map(({ id, label }) => ({ id, label, count: counts.types[id] }))}
+          items={TYPE_OPTIONS.map(({ id, label }) => ({
+            id,
+            label,
+            count: counts.types[id],
+          }))}
           active={draft.type}
-          onChange={(id) => setDraft((d) => ({ ...d, type: id as ChecklistFilters["type"] }))}
+          onChange={(id) =>
+            setDraft((d) => ({ ...d, type: id as ChecklistFilters["type"] }))
+          }
         />
         <FilterGroup
           title="За терміном"
@@ -324,7 +391,9 @@ export function ChecklistScreen({
             { id: "week", label: "Цього тижня", count: counts.due.week },
           ]}
           active={draft.due}
-          onChange={(id) => setDraft((d) => ({ ...d, due: id as ChecklistFilters["due"] }))}
+          onChange={(id) =>
+            setDraft((d) => ({ ...d, due: id as ChecklistFilters["due"] }))
+          }
         />
       </FiltersSheet>
     </SafeAreaView>

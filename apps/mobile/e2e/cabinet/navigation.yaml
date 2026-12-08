@@ -1,4 +1,4 @@
-# Step 1.4: all tabs, the More sheet and every section opened from it, then back.
+# Step 1.4: all tabs, the More screen and every section opened from it, then back to More.
 # Android system back for some sections, header back arrow for the others.
 appId: ${APP_ID}
 ---
@@ -29,10 +29,9 @@ appId: ${APP_ID}
     timeout: 15000
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
@@ -46,15 +45,14 @@ appId: ${APP_ID}
 - runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
@@ -69,15 +67,14 @@ appId: ${APP_ID}
     id: "header-back"
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
@@ -91,15 +88,14 @@ appId: ${APP_ID}
 - runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
@@ -114,15 +110,14 @@ appId: ${APP_ID}
     id: "header-back"
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
@@ -136,15 +131,14 @@ appId: ${APP_ID}
 - runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
@@ -159,15 +153,14 @@ appId: ${APP_ID}
     id: "header-back"
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
@@ -181,15 +174,14 @@ appId: ${APP_ID}
 - runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
@@ -204,20 +196,19 @@ appId: ${APP_ID}
     id: "header-back"
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - tapOn:
     id: "tab-more"
-    retryTapIfNoChange: false # toggle: a retry would close the sheet
 - extendedWaitUntil:
     visible:
-      id: "more-sheet"
+      id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
 - runFlow: ../_shared/close-overlay.yaml
 - extendedWaitUntil:
     visible:
-      id: "screen-overview"
+      id: "screen-more"
     timeout: 15000
 - takeScreenshot: 1.4-navigation
