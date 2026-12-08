@@ -13,7 +13,7 @@ import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
 const BOX = 24;
-const BOX_RADIUS = 7;
+const BOX_RADIUS = BOX / 2; // коло
 const BOX_BORDER = 1.5;
 const MARK = 12;
 const MARK_HIDDEN_SCALE = 0.55;
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     height: BOX,
     borderRadius: BOX_RADIUS,
     borderWidth: BOX_BORDER,
-    borderColor: cabinet.textMuted,
+    borderColor: cabinet.chipBorder,
     alignItems: "center",
     justifyContent: "center",
   },
