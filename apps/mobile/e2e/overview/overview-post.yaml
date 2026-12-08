@@ -1,6 +1,5 @@
 # Step 2.2a: overview after the wedding (the seeded account's wedding date is in the past):
-# headline, stats, pull-to-refresh, "leave a review" opens feedback (2.9), "calculate ROI" opens
-# the budget tab. No Cyrillic in flows.
+# headline, stats, pull-to-refresh, "leave a review" opens feedback (2.9). No Cyrillic in flows.
 appId: ${APP_ID}
 ---
 - runFlow: ../_shared/login.yaml
@@ -19,7 +18,7 @@ appId: ${APP_ID}
     id: "overview-post"
 - scrollUntilVisible:
     element:
-      id: "overview-roi"
+      id: "overview-feedback"
     direction: DOWN
 - tapOn:
     id: "overview-feedback"
@@ -28,13 +27,3 @@ appId: ${APP_ID}
       id: "feedback-rating-1"
     timeout: 15000
 - runFlow: ../_shared/back.yaml
-- scrollUntilVisible:
-    element:
-      id: "overview-roi"
-    direction: DOWN
-- tapOn:
-    id: "overview-roi"
-- extendedWaitUntil:
-    visible:
-      id: "screen-budget"
-    timeout: 5000

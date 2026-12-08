@@ -81,7 +81,6 @@ export const cabinet = {
   readinessShadow: "0px 2px 12.5px 0px rgba(0, 0, 0, 0.08)", // картка готовності
   liftShadow: "0px 4px 12.5px 0px rgba(0, 0, 0, 0.08)", // банер запрошення, стартові задачі, темна кнопка після весілля
   guestsCardShadow: "0px 2px 8px 0px rgba(0, 0, 0, 0.06)", // картка «Гості»
-  postLimeShadow: "0px 10px 12px 0px rgba(97, 4, 15, 0.15)", // «Порахувати окупність»
   postBackground: "#fdfbf7", // фон Огляду після весілля
   progressTrack: "rgba(255, 255, 255, 0.18)", // .cabinet-side-progress-bar
   photoBackground: "#ececec", // .cabinet-photo, поки фото вантажиться

@@ -17,7 +17,6 @@ import { overviewKeys } from "./query-keys";
 const PHOTO_HEIGHT = 128; // .cabinet-post-photo на мобілці
 const CARD_HEIGHT = 110;
 const BUTTON_HEIGHT = 51;
-const LIME_BUTTON_HEIGHT = 52; // Figma cta-download
 const fallbackPhoto = require("../../../assets/images/post-wedding.jpg");
 
 type Props = {
@@ -55,7 +54,7 @@ export function PostWeddingOverview({ wedding, partnerOneFirst, partnerTwoFirst 
       <View style={styles.stats}>
         <StatCard label="Гості" text={guestPhrase(stats.guests)} />
         <StatCard label="Підрядники" text={vendorPhrase(stats.vendors)} />
-        <StatCard label="Бюджет" text={`${formatMoneyUsd(stats.spend)} - фінальний бюджет, давайте підрахуємо окупність`} />
+        <StatCard label="Бюджет" text={`${formatMoneyUsd(stats.spend)} — фінальний бюджет`} />
       </View>
 
       <Text variant="bodyRelaxed" style={styles.thanks}>
@@ -63,11 +62,8 @@ export function PostWeddingOverview({ wedding, partnerOneFirst, partnerTwoFirst 
       </Text>
 
       <View style={styles.actions}>
-        <PostButton tone="ink" testID="overview-feedback" onPress={() => router.push("/feedback")}>
+        <PostButton testID="overview-feedback" onPress={() => router.push("/feedback")}>
           Залишити відгук
-        </PostButton>
-        <PostButton tone="lime" testID="overview-roi" onPress={() => router.navigate("/budget")}>
-          Порахувати окупність
         </PostButton>
       </View>
     </View>
@@ -87,19 +83,19 @@ function StatCard({ label, text }: { label: string; text: string }) {
   );
 }
 
-type PostButtonProps = { tone: "ink" | "lime"; onPress: () => void; children: string; testID?: string };
+type PostButtonProps = { onPress: () => void; children: string; testID?: string };
 
-/** .cabinet-post-btn: капсула 51, ink — темна, lime — лаймова; press — масштаб і затемнення. */
-function PostButton({ tone, onPress, children, testID }: PostButtonProps) {
+/** .cabinet-post-btn: темна капсула 51; press — масштаб і затемнення. */
+function PostButton({ onPress, children, testID }: PostButtonProps) {
   return (
     <Pressable
       feedback="scale"
       testID={testID}
       accessibilityRole="button"
       onPress={onPress}
-      style={[styles.button, tone === "ink" ? styles.ink : styles.lime]}
+      style={styles.button}
     >
-      <Text variant="buttonPost" color={tone === "ink" ? brand.lime : brand.ink}>
+      <Text variant="buttonPost" color={brand.lime}>
         {children}
       </Text>
     </Pressable>
@@ -148,14 +144,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: spacing.x5,
     borderRadius: radii.x4,
-  },
-  ink: {
     backgroundColor: brand.ink,
     boxShadow: cabinet.liftShadow,
-  },
-  lime: {
-    height: LIME_BUTTON_HEIGHT,
-    backgroundColor: brand.lime,
-    boxShadow: cabinet.postLimeShadow,
   },
 });
