@@ -8,7 +8,8 @@ import { StyleSheet, View } from "react-native";
 
 import { CheckIcon, ChevronDownIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
-import { cabinet, radii, spacing } from "@/theme";
+import { brand, cabinet, radii, spacing } from "@/theme";
+import { FIELD_HEIGHT, fieldStyles } from "@/ui/field-style";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -38,7 +39,6 @@ export type SelectProps<T extends string> = {
 };
 
 const CHIP_HEIGHT = 36;
-const FIELD_HEIGHT = 47; // .fata-text-input__control--l / .fata-select
 const OPTION_PADDING_V = 14;
 const OUTLINE_HEIGHT = 40; // .cabinet-budget-currency-chip
 
@@ -67,7 +67,7 @@ export function Select<T extends string>({
       accessibilityLabel={label}
       accessibilityValue={{ text: shown }}
       testID={testID}
-      style={field ? styles.field : [styles.chip, variant === "outline" && styles.outline]}
+      style={field ? [fieldStyles.base, styles.field, open && fieldStyles.focused] : [styles.chip, variant === "outline" && styles.outline]}
       onPress={() => {
         onOpen?.();
         setOpen(true);
@@ -157,11 +157,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.md,
     height: FIELD_HEIGHT,
-    paddingHorizontal: spacing.xl,
-    borderWidth: 1,
-    borderColor: cabinet.line,
-    borderRadius: radii.xs,
-    backgroundColor: cabinet.surface,
   },
   labeled: {
     gap: spacing.sm,
@@ -188,6 +183,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
   },
   optionSelected: {
-    backgroundColor: cabinet.surfaceMuted,
+    backgroundColor: brand.lime,
   },
 });

@@ -11,6 +11,7 @@ import {
 } from "react-native";
 
 import { cabinet, families, fontScale, radii, spacing } from "@/theme";
+import { FIELD_HEIGHT, fieldStyles } from "@/ui/field-style";
 import { Text } from "@/ui/text";
 
 export type TextInputSize = "xs" | "s" | "m" | "l" | "xl";
@@ -24,13 +25,15 @@ export type TextInputProps = Omit<RNTextInputProps, "style"> & {
   /** Іконка зліва (напр. пошук у полі міста онбордингу, pl-11 у вебі) */
   startAdornment?: ReactNode;
   hint?: string;
+  /** Помилка: червона рамка, а hint показуємо червоним */
+  invalid?: boolean;
 };
 
 const SIZES: Record<TextInputSize, { height: number; paddingHorizontal: number; fontSize: number; fontFamily: string }> = {
   xs: { height: 26, paddingHorizontal: spacing.lg, fontSize: 12, fontFamily: families.sansMedium },
   s: { height: 33, paddingHorizontal: spacing.lg, fontSize: 14, fontFamily: families.sansMedium },
   m: { height: 41, paddingHorizontal: spacing.xl, fontSize: 14, fontFamily: families.sansRegular },
-  l: { height: 47, paddingHorizontal: spacing.xl, fontSize: 14, fontFamily: families.sansRegular },
+  l: { height: FIELD_HEIGHT, paddingHorizontal: spacing.xl, fontSize: 14, fontFamily: families.sansRegular },
   xl: { height: 56, paddingHorizontal: spacing.xxl, fontSize: 15, fontFamily: families.sansRegular },
 };
 
@@ -40,11 +43,13 @@ const END_SLOT = 44;
 const START_SLOT = 44;
 
 export const TextInput = forwardRef<TextInputInstance, TextInputProps>(function TextInput(
-  { label, size = "l", shape = "rect", endAdornment, startAdornment, hint, onFocus, onBlur, editable = true, ...rest },
+  { label, size = "l", shape = "rect", endAdornment, startAdornment, hint, invalid, onFocus, onBlur, editable = true, ...rest },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
   const sizeStyle = SIZES[size];
+  // Прямокутні поля — м'яка заливка (field-style); пілюлі екранів входу лишаються з рамкою.
+  const soft = shape === "rect";
 
   return (
     <View style={styles.root}>
@@ -65,18 +70,20 @@ export const TextInput = forwardRef<TextInputInstance, TextInputProps>(function 
             onBlur?.(event);
           }}
           style={[
-            styles.control,
+            soft ? fieldStyles.base : styles.control,
+            styles.text,
             {
               height: sizeStyle.height,
               paddingHorizontal: sizeStyle.paddingHorizontal,
               fontSize: sizeStyle.fontSize,
               fontFamily: sizeStyle.fontFamily,
-              borderRadius: shape === "pill" ? radii.x4 : radii.xs,
+              ...(soft ? null : { borderRadius: radii.x4 }),
             },
             endAdornment ? styles.withEnd : null,
             startAdornment ? styles.withStart : null,
-            focused && styles.focused,
-            !editable && styles.disabled,
+            focused && (soft ? fieldStyles.focused : styles.focused),
+            invalid && fieldStyles.invalid,
+            !editable && (soft ? [fieldStyles.disabled, styles.textDisabled] : styles.disabled),
           ]}
         />
         {startAdornment ? (
@@ -87,7 +94,7 @@ export const TextInput = forwardRef<TextInputInstance, TextInputProps>(function 
         {endAdornment ? <View style={styles.end}>{endAdornment}</View> : null}
       </View>
       {hint ? (
-        <Text variant="small" color={cabinet.hint}>
+        <Text variant="small" color={invalid ? cabinet.error : cabinet.hint}>
           {hint}
         </Text>
       ) : null}
@@ -103,7 +110,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: cabinet.line,
     backgroundColor: cabinet.surface,
+  },
+  text: {
     color: cabinet.text,
+  },
+  textDisabled: {
+    color: cabinet.fieldTextDisabled,
   },
   withEnd: {
     paddingRight: END_SLOT,

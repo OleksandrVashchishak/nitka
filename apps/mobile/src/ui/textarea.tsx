@@ -10,7 +10,8 @@ import {
   type TextInputProps as RNTextInputProps,
 } from "react-native";
 
-import { cabinet, families, fontScale, radii, spacing } from "@/theme";
+import { cabinet, families, fontScale, spacing } from "@/theme";
+import { fieldStyles } from "@/ui/field-style";
 import { Text } from "@/ui/text";
 
 export type TextareaProps = Omit<RNTextInputProps, "style" | "multiline"> & {
@@ -48,7 +49,13 @@ export const Textarea = forwardRef<TextInputInstance, TextareaProps>(function Te
           setFocused(false);
           onBlur?.(event);
         }}
-        style={[styles.control, { minHeight }, focused && styles.focused, !editable && styles.disabled]}
+        style={[
+          fieldStyles.base,
+          styles.control,
+          { minHeight },
+          focused && fieldStyles.focused,
+          !editable && [fieldStyles.disabled, styles.disabled],
+        ]}
       />
       {hint ? (
         <Text variant="small" color={cabinet.hint}>
@@ -64,22 +71,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   control: {
-    borderWidth: 1,
-    borderColor: cabinet.line,
-    borderRadius: radii.xs,
-    backgroundColor: cabinet.surface,
     color: cabinet.text,
-    paddingHorizontal: spacing.xl,
     paddingTop: CONTROL.paddingVertical,
     paddingBottom: CONTROL.paddingVertical,
     fontFamily: families.sansRegular,
     fontSize: CONTROL.fontSize,
     lineHeight: CONTROL.lineHeight,
   },
-  focused: {
-    borderColor: cabinet.text,
-  },
   disabled: {
-    opacity: 0.55,
+    color: cabinet.fieldTextDisabled,
   },
 });

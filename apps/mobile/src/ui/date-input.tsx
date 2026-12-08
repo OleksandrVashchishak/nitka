@@ -1,4 +1,4 @@
-// Поле дати: виглядає як TextInput (l / pill), а дату вибирають нативним пікером
+// Поле дати: виглядає як TextInput (l, field-style) з іконкою календаря, а дату вибирають нативним пікером
 // (DESIGN-SYSTEM.md, розділ 4: «Інпут дати → нативний пікер у шторці»). У вебі — <input type="date">.
 // Android: системний діалог календаря. iOS: календар (display="inline") у шторці + «Готово».
 // Значення — рядок YYYY-MM-DD, як у вебі; показуємо ДД.ММ.РРРР.
@@ -7,13 +7,14 @@ import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { CabinetNavIcon } from "@/icons/cabinet-nav-icon";
+import { brand, cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
+import { FIELD_HEIGHT, fieldStyles } from "@/ui/field-style";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-const CONTROL_HEIGHT = 47; // .fata-text-input__control--l
 const LOCALE = "uk-UA";
 
 export type DateInputProps = {
@@ -79,11 +80,12 @@ export function DateInput({ label, value, onChange, placeholder = "дд.мм.р�
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={open}
-        style={[styles.control, disabled && styles.disabled]}
+        style={[fieldStyles.base, styles.control, sheetOpen && fieldStyles.focused, disabled && fieldStyles.disabled]}
       >
-        <Text variant="input" color={shown ? cabinet.text : cabinet.textSubtle}>
+        <Text variant="input" color={disabled ? cabinet.fieldTextDisabled : shown ? cabinet.text : cabinet.textSubtle}>
           {shown || placeholder}
         </Text>
+        <CabinetNavIcon name="dayplan" size={18} color={disabled ? cabinet.fieldTextDisabled : cabinet.text} />
       </Pressable>
 
       {Platform.OS === "ios" ? (
@@ -121,16 +123,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   control: {
-    height: CONTROL_HEIGHT,
-    justifyContent: "center",
-    paddingHorizontal: spacing.xl,
-    borderWidth: 1,
-    borderColor: cabinet.line,
-    borderRadius: radii.x4,
-    backgroundColor: cabinet.surface,
-  },
-  disabled: {
-    opacity: 0.6,
+    height: FIELD_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.md,
   },
   sheet: {
     paddingHorizontal: spacing.x3,
