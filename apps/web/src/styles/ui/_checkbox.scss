@@ -1,4 +1,4 @@
-/* Shared task-style checkbox — rounded square, lime when checked. */
+/* Shared task-style checkbox — circle with a light border, lime when checked. */
 
 .fata-checkbox {
   box-sizing: border-box;
@@ -9,8 +9,8 @@
   height: 24px;
   margin: 0;
   padding: 0;
-  border: 1.5px solid #7f8791;
-  border-radius: 7px;
+  border: 1.5px solid #d2d2d2;
+  border-radius: 50%;
   background: transparent;
   color: #1a1a1a;
   flex-shrink: 0;
