@@ -166,7 +166,6 @@ export function PartnerCard({ wedding }: { wedding: Wedding | null | undefined }
   const patch = useWeddingPatch();
   const refresh = useRefreshWedding();
   const [name, setName] = useState(partner.name);
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -179,8 +178,7 @@ export function PartnerCard({ wedding }: { wedding: Wedding | null | undefined }
       if (partnerName !== (wedding?.partnerTwoName ?? "").trim()) {
         await patch.mutateAsync({ patch: { partnerTwoName: partnerName } });
       }
-      const link = await createPartnerInvite(email.trim() || undefined);
-      if (link.emailed) toast.success("Лист із запрошенням надіслано", "Запрошення діятиме 14 днів");
+      const link = await createPartnerInvite();
       await Share.share({ message: siteUrl(link.path) });
     } catch {
       haptics.error(); // тост помилки показує client-api
@@ -244,20 +242,6 @@ export function PartnerCard({ wedding }: { wedding: Wedding | null | undefined }
             autoCapitalize="words"
             editable={!busy}
             testID="settings-partner-name"
-          />
-          <TextInput
-            label="Email партнера"
-            size="m"
-            value={email}
-            onChangeText={setEmail}
-            placeholder="name@example.com"
-            hint="Необов'язково — надішлемо лист із запрошенням"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="off"
-            editable={!busy}
-            testID="settings-partner-email"
           />
           <Button
             tone="ink"
