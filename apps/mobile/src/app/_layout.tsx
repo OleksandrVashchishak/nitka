@@ -1,14 +1,14 @@
 import {
   Montserrat_400Regular,
-  Montserrat_400Regular_Italic,
   Montserrat_500Medium,
-  Montserrat_500Medium_Italic,
   Montserrat_600SemiBold,
+  Montserrat_600SemiBold_Italic,
   Montserrat_700Bold,
   Montserrat_700Bold_Italic,
   useFonts,
 } from "@expo-google-fonts/montserrat";
 import { CormorantGaramond_600SemiBold_Italic } from "@expo-google-fonts/cormorant-garamond";
+import { Unbounded_400Regular, Unbounded_500Medium, Unbounded_700Bold } from "@expo-google-fonts/unbounded";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack } from "expo-router";
@@ -55,12 +55,14 @@ export default function RootLayout() {
   // Тільки накреслення з theme/typography.ts → families.
   const [fontsLoaded, fontError] = useFonts({
     Montserrat_400Regular,
-    Montserrat_400Regular_Italic,
     Montserrat_500Medium,
-    Montserrat_500Medium_Italic,
     Montserrat_600SemiBold,
+    Montserrat_600SemiBold_Italic,
     Montserrat_700Bold,
     Montserrat_700Bold_Italic,
+    Unbounded_400Regular,
+    Unbounded_500Medium,
+    Unbounded_700Bold,
     CormorantGaramond_600SemiBold_Italic,
   });
   const fontsReady = fontsLoaded || fontError !== null;

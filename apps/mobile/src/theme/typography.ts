@@ -1,9 +1,9 @@
 // Типографіка кабінету (мобільний адаптив). Джерело — SCSS кабінету та ui-кіту.
 //
 // --font-sans (основний текст) = Montserrat (OFL, @expo-google-fonts/montserrat).
-// --font-akzidenz (заголовки, кнопки) = Akzidenz Grotesk Pro — комерційний шрифт,
-// ліцензія на вбудовування в апку не з'ясована (PLAN.md, «Відкриті питання»).
-// Поки на його місці Montserrat того ж накреслення; підміна — тільки в `families`.
+// Akzidenz Grotesk Pro (вебу) в апку не вбудовуємо: платна ліцензія на апку (DECISIONS.md №20).
+// Замість нього: заголовки сторінок / шторок / порожніх станів і кнопки — Montserrat 600 italic
+// (20 і 14 px), решта місць Akzidenz — Unbounded (OFL, @expo-google-fonts/unbounded).
 import type { TextStyle } from "react-native";
 
 /**
@@ -29,12 +29,12 @@ export const families = {
   sansMedium: "Montserrat_500Medium",
   sansSemiBold: "Montserrat_600SemiBold",
   sansBold: "Montserrat_700Bold",
+  sansSemiBoldItalic: "Montserrat_600SemiBold_Italic",
   sansBoldItalic: "Montserrat_700Bold_Italic",
-  /** --font-display (Akzidenz Extended), прямий */
-  displayRegular: "Montserrat_400Regular",
-  akzidenzItalic: "Montserrat_400Regular_Italic",
-  akzidenzMediumItalic: "Montserrat_500Medium_Italic",
-  akzidenzBoldItalic: "Montserrat_700Bold_Italic",
+  /** Замість Akzidenz там, де це не заголовок і не кнопка */
+  unboundedRegular: "Unbounded_400Regular",
+  unboundedMedium: "Unbounded_500Medium",
+  unboundedBold: "Unbounded_700Bold",
   /** --font-script (Cormorant Garamond 600 italic): привітання після весілля */
   scriptSemiBoldItalic: "CormorantGaramond_600SemiBold_Italic",
 } as const;
@@ -43,13 +43,13 @@ type Variant = Pick<TextStyle, "fontFamily" | "fontSize" | "lineHeight" | "lette
 
 export const typography = {
   /** Заголовок екранів входу (.login-title: display 400, 28/1.1) */
-  display: { fontFamily: families.displayRegular, fontSize: 28, lineHeight: 31 },
+  display: { fontFamily: families.unboundedRegular, fontSize: 28, lineHeight: 35 },
   /** Заголовок сторінки: «Гості (24)», «Бюджет» (.cabinet-tasks-title) */
-  title: { fontFamily: families.akzidenzBoldItalic, fontSize: 32, lineHeight: 32 },
+  title: { fontFamily: families.sansSemiBoldItalic, fontSize: 20, lineHeight: 24 },
   /** Заголовок шторки / підтвердження / back-title */
-  heading: { fontFamily: families.akzidenzBoldItalic, fontSize: 24, lineHeight: 28 },
+  heading: { fontFamily: families.sansSemiBoldItalic, fontSize: 20, lineHeight: 24 },
   /** Підзаголовок блоку */
-  subheading: { fontFamily: families.akzidenzBoldItalic, fontSize: 18, lineHeight: 22 },
+  subheading: { fontFamily: families.unboundedBold, fontSize: 18, lineHeight: 23 },
   /** Звичайний текст */
   body: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 20 },
   bodyMedium: { fontFamily: families.sansMedium, fontSize: 14, lineHeight: 20 },
@@ -67,8 +67,8 @@ export const typography = {
   overline: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 1.5 },
   /** Підпис табу нижнього меню (.cabinet-bottom-nav-item: 12/700) */
   navLabel: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 14 },
-  /** Заголовок меню «Ще» (.cabinet-more-title: sans 24/700) */
-  moreTitle: { fontFamily: families.sansBold, fontSize: 24, lineHeight: 28 },
+  /** Заголовок екрана «Ще» (Figma mobile-more: Montserrat 24/600) */
+  moreTitle: { fontFamily: families.sansSemiBold, fontSize: 24, lineHeight: 28 },
   /** Пункт меню «Ще» (.cabinet-more-item: 18/500, 1.2) */
   moreItem: { fontFamily: families.sansMedium, fontSize: 18, lineHeight: 22 },
   /** Ім'я в рядку списку (.cabinet-guest-name: 14/500, 1.2) */
@@ -115,15 +115,15 @@ export const typography = {
   /** «…вітаємо Вас з одруженням!» (.cabinet-post-title на мобілці: script 600 italic 32/42) */
   script: { fontFamily: families.scriptSemiBoldItalic, fontSize: 32, lineHeight: 42 },
   /** «Ви це зробили!» (.cabinet-overview--post h1 на мобілці: display italic 16, line-height 1) */
-  postGreeting: { fontFamily: families.akzidenzItalic, fontSize: 16, lineHeight: 18 },
+  postGreeting: { fontFamily: families.unboundedRegular, fontSize: 16, lineHeight: 20 },
   /** Текст картки підсумку (.cabinet-post-card-text: 18/700, 1.5) */
   cardValue: { fontFamily: families.sansBold, fontSize: 18, lineHeight: 27 },
   /** Звичайний текст 14 з line-height 1.5 (.cabinet-post-thanks) */
   bodyRelaxed: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 21 },
   /** Кнопки після весілля (.cabinet-post-btn: Akzidenz 500 italic 14/16) */
-  buttonPost: { fontFamily: families.akzidenzMediumItalic, fontSize: 14, lineHeight: 16 },
+  buttonPost: { fontFamily: families.sansSemiBoldItalic, fontSize: 14, lineHeight: 17 },
   /** «Привіт, Олена!» (.cabinet-overview-greeting h1: display 400 italic 32, line-height 1) */
-  greeting: { fontFamily: families.akzidenzItalic, fontSize: 32, lineHeight: 36 },
+  greeting: { fontFamily: families.unboundedRegular, fontSize: 32, lineHeight: 40 },
   /** Жирне в тексті 14/1.4 (<strong> у привітанні: «150 днів») */
   bodyBold: { fontFamily: families.sansBold, fontSize: 14, lineHeight: 20 },
   /** Рядки карток Огляду: 14/400, line-height 1 (.cabinet-overview-guests-label, -day-plan-event) */
@@ -141,7 +141,7 @@ export const typography = {
   /** Заголовок картки Огляду (.cabinet-overview-guests-title, -day-plan-title: 22/600) */
   cardTitle: { fontFamily: families.sansSemiBold, fontSize: 22, lineHeight: 26 },
   /** Відсоток готовності (.cabinet-side-progress-value: display 500 30, line-height 1) */
-  progressValue: { fontFamily: families.sansMedium, fontSize: 30, lineHeight: 34 },
+  progressValue: { fontFamily: families.unboundedMedium, fontSize: 30, lineHeight: 37 },
   /** «3/10» у картці готовності (.cabinet-side-progress-ratio: 16/700) */
   ratio: { fontFamily: families.sansBold, fontSize: 16, lineHeight: 19 },
   /** Назва задачі (.cabinet-task-title: 14/500, 1.25) */
@@ -151,17 +151,17 @@ export const typography = {
   /** Дата задачі (.cabinet-task-date: 12/400, line-height 1) */
   taskDate: { fontFamily: families.sansRegular, fontSize: 12, lineHeight: 14 },
   /** Текст кнопки (.fata-button: Akzidenz 500 italic, line-height 1) */
-  buttonS: { fontFamily: families.akzidenzMediumItalic, fontSize: 13, lineHeight: 13 },
-  buttonM: { fontFamily: families.akzidenzMediumItalic, fontSize: 15, lineHeight: 15 },
-  buttonL: { fontFamily: families.akzidenzMediumItalic, fontSize: 16, lineHeight: 16 },
+  buttonS: { fontFamily: families.sansSemiBoldItalic, fontSize: 14, lineHeight: 17 },
+  buttonM: { fontFamily: families.sansSemiBoldItalic, fontSize: 14, lineHeight: 17 },
+  buttonL: { fontFamily: families.sansSemiBoldItalic, fontSize: 14, lineHeight: 17 },
   /** Розумне планування: пункт вибору (.smart-plan-option: 15/400, 1.5) */
   planOption: { fontFamily: families.sansRegular, fontSize: 15, lineHeight: 22 },
   /** Розумне планування: назва блоку кроку 2 (.smart-plan-group-head: display 500 italic 18, 1.5) */
-  planGroup: { fontFamily: families.akzidenzMediumItalic, fontSize: 18, lineHeight: 27 },
+  planGroup: { fontFamily: families.unboundedMedium, fontSize: 18, lineHeight: 27 },
   /** Розумне планування: підпис кроку (.smart-plan-step-label: 12/500, line-height 1) */
   planStep: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
   /** Банер розумного планування на Завданнях (.cabinet-smart-banner h3: display 500 italic 22, 1.2) */
-  bannerTitle: { fontFamily: families.akzidenzMediumItalic, fontSize: 22, lineHeight: 26 },
+  bannerTitle: { fontFamily: families.sansSemiBoldItalic, fontSize: 20, lineHeight: 24 },
   /** Текст банера (.cabinet-smart-banner p: 14/400, 1.45) */
   bannerText: { fontFamily: families.sansRegular, fontSize: 14, lineHeight: 20 },
   /** Назва витрати (.cabinet-budget-title на мобілці: 18/600) */
@@ -171,7 +171,7 @@ export const typography = {
   /** Число в картці підсумку (.cabinet-budget-stat-value на мобілці: 16/500) */
   budgetStat: { fontFamily: families.sansMedium, fontSize: 16, lineHeight: 19 },
   /** Число лічильника підрядників (.cabinet-vendors-stat-value: akzidenz 500 24) */
-  vendorStat: { fontFamily: families.sansMedium, fontSize: 24, lineHeight: 28 },
+  vendorStat: { fontFamily: families.unboundedMedium, fontSize: 24, lineHeight: 30 },
   /** «Змінити список типів…» (.cabinet-vendors-edit-plan: 13/600) */
   linkS: { fontFamily: families.sansSemiBold, fontSize: 13, lineHeight: 16 },
   /** Тип у списку плану (.cabinet-vendors-plan-item на мобілці: 15/500) */
@@ -185,9 +185,9 @@ export const typography = {
   /** Бейдж «Підтверджено» (.cabinet-settings-partner-badge: 12/500) */
   badge: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
   /** Розсадка: заголовок порожнього стану (.cabinet-seating-empty h2: Akzidenz 700, прямий, 24) */
-  seatEmptyTitle: { fontFamily: families.sansBold, fontSize: 24, lineHeight: 28 },
+  seatEmptyTitle: { fontFamily: families.unboundedBold, fontSize: 24, lineHeight: 30 },
   /** Розсадка: заголовок кроку візарда (.seat-wiz-title на мобілці: Akzidenz 500 italic 24, line-height 1) */
-  seatTitle: { fontFamily: families.akzidenzMediumItalic, fontSize: 24, lineHeight: 28 },
+  seatTitle: { fontFamily: families.sansSemiBoldItalic, fontSize: 20, lineHeight: 24 },
   /** Підпис і цифра неактивного кроку (.seat-wiz-step-label на мобілці: 11/600) */
   seatStep: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 13 },
   /** Заголовок картки (.seat-wiz-card-title на мобілці: 18/600, 1.5) */
@@ -199,7 +199,7 @@ export const typography = {
   /** Плашка групи гостя (.seat-wiz-assign: 10/600, uppercase, 0.02em) */
   seatAssign: { fontFamily: families.sansSemiBold, fontSize: 10, lineHeight: 12, letterSpacing: 0.2 },
   /** «Додати групу» (.seat-wiz-add-btn: 14/700 italic) */
-  seatAdd: { fontFamily: families.akzidenzBoldItalic, fontSize: 14, lineHeight: 17 },
+  seatAdd: { fontFamily: families.sansSemiBoldItalic, fontSize: 14, lineHeight: 17 },
   /** «Статус» у меню гостя (.seat-wiz-more-status__label: 11/700, uppercase) */
   seatMenuLabel: { fontFamily: families.sansBold, fontSize: 11, lineHeight: 13, letterSpacing: 0.22 },
   /** Таб плану (.seat-plan-mobile-tab: 13/500, активний 600) */
@@ -214,7 +214,7 @@ export const typography = {
   /** Активний фільтр і чип групи (.seat-plan-active-chip, .seat-plan-chip: 12/500) */
   seatPlanChip: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 15 },
   /** Назва столу в табі «Столи» (.seat-plan-tables-item-name: Akzidenz 700 italic 18) */
-  seatPlanTableName: { fontFamily: families.akzidenzBoldItalic, fontSize: 18, lineHeight: 20 },
+  seatPlanTableName: { fontFamily: families.unboundedBold, fontSize: 18, lineHeight: 23 },
   /** «Групи» над чипами на карті (.seat-plan-groups-head на мобілці: 18/600) */
   seatPlanGroupsHead: { fontFamily: families.sansSemiBold, fontSize: 18, lineHeight: 22 },
   /** «Не збережено» (.seat-plan-autosave: 12/500) */
@@ -227,11 +227,11 @@ export const typography = {
   /** Підводка (.name-cards-editor__lead: 14/500, 1.4) */
   nameCardsLead: { fontFamily: families.sansMedium, fontSize: 14, lineHeight: 20 },
   /** Назва дизайну (.name-cards-editor__card-name на мобілці: 18, akzidenz 700 italic, 1) */
-  nameCardsName: { fontFamily: families.akzidenzBoldItalic, fontSize: 18, lineHeight: 20 },
+  nameCardsName: { fontFamily: families.unboundedBold, fontSize: 18, lineHeight: 23 },
   /** «Обраний» (.name-cards-editor__badge на мобілці: 11/700, uppercase) */
   nameCardsBadge: { fontFamily: families.sansBold, fontSize: 11, lineHeight: 13 },
   /** «Подивитись» (.name-cards-editor__view: 14, akzidenz 700 italic) */
-  nameCardsView: { fontFamily: families.akzidenzBoldItalic, fontSize: 14, lineHeight: 17 },
+  nameCardsView: { fontFamily: families.sansSemiBoldItalic, fontSize: 14, lineHeight: 17 },
   seatPlanBadge: { fontFamily: families.sansSemiBold, fontSize: 11, lineHeight: 13 },
   /** Назва столу в прев’ю (.seat-table-modal-body-label: 12/700) */
   seatTableLabel: { fontFamily: families.sansBold, fontSize: 12, lineHeight: 15 },
@@ -242,11 +242,11 @@ export const typography = {
   /** Ім’я біля крісла в прев’ю (.seat-table-modal-name на мобілці: 13/500, 1.2) */
   seatTableName: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
   /** Заголовок «Додати … стіл» (.seat-add-table-modal h2 на мобілці: Akzidenz 700 italic 28) */
-  seatSheetTitle: { fontFamily: families.akzidenzBoldItalic, fontSize: 28, lineHeight: 31 },
+  seatSheetTitle: { fontFamily: families.sansSemiBoldItalic, fontSize: 20, lineHeight: 24 },
   /** Ім’я в шторці гостя (.seat-pop--sheet .seat-pop-name: 16/700) */
   seatPopName: { fontFamily: families.sansBold, fontSize: 16, lineHeight: 20 },
   /** Група й стіл під іменем (.seat-pop-meta: 11 italic) */
-  seatPopMeta: { fontFamily: families.akzidenzItalic, fontSize: 11, lineHeight: 14 },
+  seatPopMeta: { fontFamily: families.unboundedRegular, fontSize: 11, lineHeight: 14 },
   /** Заголовок кроку редактора сайту (.we-catalog__title, .we-blocks__title, .we-settings__title: 20/700, 1.5) */
   editorTitle: { fontFamily: families.sansBold, fontSize: 20, lineHeight: 30 },
   /** «Опубліковано» (.we-settings__live-title: 22/600, line-height 1) */
@@ -258,7 +258,7 @@ export const typography = {
   /** Імена пари на спільному плані (.cabinet-day-plan-shared-head h1: 32/600, 1.15) */
   sharedTitle: { fontFamily: families.sansSemiBold, fontSize: 32, lineHeight: 37 },
   /** Імена пари в запрошенні до плану дня (font-display text-3xl: 30/36) */
-  inviteTitle: { fontFamily: families.displayRegular, fontSize: 30, lineHeight: 36 },
+  inviteTitle: { fontFamily: families.unboundedRegular, fontSize: 30, lineHeight: 37 },
   /** Дата весілля над планом (.cabinet-day-plan-date: 18/700 italic, line-height 1) */
   dayPlanDate: { fontFamily: families.sansBoldItalic, fontSize: 18, lineHeight: 20 },
 } as const satisfies Record<string, Variant>;
