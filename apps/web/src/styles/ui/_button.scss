@@ -18,8 +18,8 @@
   gap: 10px;
   border: 0;
   border-radius: 40px;
-  font-family: var(--font-akzidenz), sans-serif;
-  font-weight: 500;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 600;
   font-style: italic;
   line-height: 1;
   letter-spacing: 0;
@@ -147,8 +147,8 @@
     border: 1px solid #ebe5d4;
     background: #fff;
     font-family: var(--font-sans), sans-serif;
-    font-style: normal;
-    font-weight: 500;
+    font-style: italic;
+    font-weight: 600;
     color: #1b1b19;
 
     &:hover:not(:disabled) {
