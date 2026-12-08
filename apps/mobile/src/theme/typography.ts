@@ -118,8 +118,8 @@ export const typography = {
   bellBadge: { fontFamily: families.sansBold, fontSize: 10, lineHeight: 12 },
   /** «…вітаємо Вас з одруженням!» (.cabinet-post-title на мобілці: script 600 italic 32/42) */
   script: { fontFamily: families.scriptSemiBoldItalic, fontSize: 32, lineHeight: 42 },
-  /** «Ви це зробили!» (.cabinet-overview--post h1 на мобілці: display italic 16, line-height 1) */
-  postGreeting: { fontFamily: families.unboundedRegular, fontSize: 16, lineHeight: 20 },
+  /** Привітання після весілля: Montserrat 600 italic */
+  postHeadline: { fontFamily: families.sansSemiBoldItalic, fontSize: 24, lineHeight: 30 },
   /** Текст картки підсумку (.cabinet-post-card-text: 18/700, 1.5) */
   cardValue: { fontFamily: families.sansBold, fontSize: 18, lineHeight: 27 },
   /** Звичайний текст 14 з line-height 1.5 (.cabinet-post-thanks) */

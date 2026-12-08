@@ -1,10 +1,8 @@
-// Огляд після весілля: велике фото з привітанням, підсумки одним рядком і відгук про fata.studio.
+// Огляд після весілля: привітання, ілюстрація з нареченими, підсумки одним рядком і відгук про fata.studio.
 // Основа — apps/web/src/components/couple-post-wedding-overview.tsx, верх і цифри перероблені для мобілки.
 import { useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { getBudget } from "@/lib/budget-api";
 import { getDashboardInsights, getVendorPipeline, type Wedding } from "@/lib/dashboard-api";
@@ -15,11 +13,9 @@ import { Text } from "@/ui/text";
 import { formatMoneyUsd, postWeddingHeadline, postWeddingStats } from "./overview";
 import { guestsCaption, postWeddingMeta, vendorsCaption } from "./post-wedding";
 import { overviewKeys } from "./query-keys";
+import { RELAXING_COUPLE_RATIO, RelaxingCoupleIllustration } from "./relaxing-couple-illustration";
 
-const PHOTO_RATIO = 4 / 5;
-const SHADE_OPACITY = 0.62; // затемнення низу фото під білим текстом
 const BUTTON_HEIGHT = 51;
-const fallbackPhoto = require("../../../assets/images/post-wedding.jpg");
 
 type Props = {
   wedding: Wedding;
@@ -44,32 +40,17 @@ export function PostWeddingOverview({ wedding, partnerOneFirst, partnerTwoFirst 
 
   return (
     <View style={styles.root} testID="overview-post">
-      <View style={styles.hero}>
-        <Image
-          source={wedding.couplePhotoUrl ? { uri: wedding.couplePhotoUrl } : fallbackPhoto}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          accessibilityLabel="Весільне фото"
-        />
-        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" pointerEvents="none">
-          <Defs>
-            <LinearGradient id="post-shade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0.35" stopColor={brand.ink} stopOpacity={0} />
-              <Stop offset="1" stopColor={brand.ink} stopOpacity={SHADE_OPACITY} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#post-shade)" />
-        </Svg>
-        <View style={styles.heroText}>
-          <Text variant="script" color={cabinet.surface} style={styles.center} accessibilityRole="header">
-            {postWeddingHeadline(partnerOneFirst, partnerTwoFirst)}
-          </Text>
-          {meta ? (
-            <Text variant="labelS" color={cabinet.surface} style={[styles.center, styles.meta]}>
-              {meta}
-            </Text>
-          ) : null}
-        </View>
+      <Text variant="postHeadline" style={styles.center} accessibilityRole="header">
+        {postWeddingHeadline(partnerOneFirst, partnerTwoFirst)}
+      </Text>
+      {meta ? (
+        <Text variant="labelS" color={cabinet.textSubtle} style={[styles.center, styles.meta]}>
+          {meta}
+        </Text>
+      ) : null}
+
+      <View style={styles.art}>
+        <RelaxingCoupleIllustration />
       </View>
 
       <View style={styles.stats} testID="overview-post-stats">
@@ -129,20 +110,16 @@ const styles = StyleSheet.create({
   center: {
     textAlign: "center",
   },
-  hero: {
-    width: "100%",
-    aspectRatio: PHOTO_RATIO,
-    borderRadius: radii.xl,
-    overflow: "hidden",
-    justifyContent: "flex-end",
-    backgroundColor: cabinet.surfaceMuted,
-  },
-  heroText: {
-    paddingHorizontal: spacing.xxl,
-    paddingBottom: spacing.x3,
-  },
   meta: {
     marginTop: spacing.md,
+  },
+  art: {
+    width: "100%",
+    aspectRatio: RELAXING_COUPLE_RATIO,
+    marginTop: spacing.x3,
+    borderRadius: radii.xl,
+    overflow: "hidden",
+    backgroundColor: cabinet.artSky,
   },
   stats: {
     flexDirection: "row",

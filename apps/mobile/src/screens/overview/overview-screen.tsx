@@ -21,7 +21,6 @@ import { brand, cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
 import { ScreenGlow } from "@/ui/screen-glow";
-import { Text } from "@/ui/text";
 
 // .cabinet-mobile-brand img: 130×27; дзвіночок 20×22.
 const LOGO_WIDTH = 130;
@@ -110,12 +109,7 @@ export function OverviewScreen() {
           <NotificationBell size={BELL_WIDTH} />
         </View>
         {isPost ? (
-          <>
-            <Text variant="postGreeting" accessibilityRole="header" style={styles.postGreeting}>
-              Ви це зробили!
-            </Text>
-            <PostWeddingOverview wedding={wedding.data} {...names} />
-          </>
+          <PostWeddingOverview wedding={wedding.data} {...names} />
         ) : (
           <PreWeddingOverview
             wedding={wedding.data}
@@ -157,10 +151,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: spacing.md,
-  },
-  postGreeting: {
-    marginTop: spacing.xl,
-    textAlign: "center",
   },
   state: {
     padding: spacing.xl,
