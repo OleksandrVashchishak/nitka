@@ -18,6 +18,9 @@
 /* Рожеве сяйво вгорі сторінок кабінету (Figma: «Ellipse 1/2» у фреймах кабінету):
    коло #FFE2DC → #F3F3F3 з прозорістю 82%. За колом колір дорівнює фону
    .cabinet-ui, тож межі не видно. Фон прокручується разом зі сторінкою, як у макеті. */
+// Поля фільтрів, сортування й валюти на рожевому градієнті (мобільні адаптиви).
+$cab-field-glass: rgb(255 255 255 / 0.67);
+$cab-field-glass-border: rgb(255 255 255 / 0.9);
 $cab-glow-from: rgb(255 226 220 / 0.82);
 $cab-glow-to: rgb(243 243 243 / 0.82);
 
@@ -2057,9 +2060,9 @@ margin-bottom: 25px;
   box-sizing: border-box;
   height: 36px;
   padding: 0 14px;
-  border: 1px solid #d2d2d2;
-  border-radius: 5px;
-  background: #fff;
+  border: 1px solid $cab-field-glass-border;
+  border-radius: 8px;
+  background: $cab-field-glass;
   font-family: var(--font-sans), sans-serif;
   font-size: 12px;
   font-weight: 600;
@@ -4697,9 +4700,9 @@ font-size: 12px;
     width: 86px;
     height: 40px;
     padding: 0 12px;
-    border: 1.5px solid #1a1a1a;
-    border-radius: 5px;
-    background: #fff;
+    border: 1px solid $cab-field-glass-border;
+    border-radius: 8px;
+    background: $cab-field-glass;
     font-family: var(--font-sans), sans-serif;
     font-size: 14px;
     font-weight: 600;
