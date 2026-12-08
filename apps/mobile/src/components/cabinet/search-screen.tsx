@@ -9,7 +9,7 @@ import { cabinet, fontScale, radii, spacing, typography } from "@/theme";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-const FIELD_HEIGHT = 36;
+const FIELD_HEIGHT = 44;
 const FIELD_ICON_SLOT = 40;
 const CLOSE_SIZE = 36;
 const HIT_SLOP = 8;
@@ -102,10 +102,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: FIELD_HEIGHT,
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: cabinet.chipBorder,
-    borderRadius: radii.xs,
-    backgroundColor: cabinet.surface,
+    borderRadius: radii.xl,
+    backgroundColor: cabinet.fieldFill, // як поля форм (ui/field-style)
   },
   fieldIcon: {
     position: "absolute",
