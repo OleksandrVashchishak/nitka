@@ -97,8 +97,11 @@
     flex: 1;
     width: auto;
     min-width: 0;
-    height: 36px;
-    border-color: #d2d2d2;
+    height: 44px;
+    /* як поля форм: м'яка заливка без рамки */
+    border: 0;
+    border-radius: 12px;
+    background: #f4f4f4;
   }
 }
 
