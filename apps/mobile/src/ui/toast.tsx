@@ -136,7 +136,9 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
                   onDismiss();
                 }}
               >
-                <Text variant="buttonS">{item.action.label}</Text>
+                <Text variant="buttonS" color={cabinet.link} style={styles.actionLabel}>
+                  {item.action.label}
+                </Text>
               </Pressable>
             ) : null}
           </View>
@@ -165,6 +167,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
 }
 
 const styles = StyleSheet.create({
+  actionLabel: { textDecorationLine: "underline" },
   overlay: { flex: 1 },
   viewport: {
     position: "absolute",
