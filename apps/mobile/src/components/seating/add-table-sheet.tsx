@@ -1,7 +1,7 @@
 // «Додати стіл» (seating-add-table-modal.tsx, на мобілці вебу — на весь екран): скільки столів
 // і скільки гостей за кожним. На мобілці вебу без «Скасувати» й підказки, кнопка — «Зберегти».
-import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View, type TextInputInstance } from "react-native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { CloseIcon } from "@/icons/list-icons";
@@ -12,14 +12,12 @@ import { Button } from "@/ui/button";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { useSheetFocus } from "@/ui/use-sheet-focus";
 import { Pressable } from "@/ui/pressable";
 
 import { digitsOnly } from "./seating-wizard-state";
 
 const HIT_SLOP = 12;
-/** autoFocus при монтуванні ловить шторку посеред виїзду: KeyboardAwareScrollView
- * прокручує поля за межі видимого. Фокусуємо, коли шторка вже на місці. */
-const FOCUS_DELAY_MS = 450;
 
 type Props = {
   /** Який стіл додаємо; null — шторка закрита. */
@@ -42,12 +40,7 @@ export function AddTableSheet({ kind, onClose, onAdd }: Props) {
     setSeatsPerTable("");
   }
 
-  const countRef = useRef<TextInputInstance>(null);
-  useEffect(() => {
-    if (!kind) return;
-    const timer = setTimeout(() => countRef.current?.focus(), FOCUS_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [kind]);
+  const countRef = useSheetFocus(kind !== null);
 
   const tables = parsePositiveInt(tableCount);
   const seats = parsePositiveInt(seatsPerTable);

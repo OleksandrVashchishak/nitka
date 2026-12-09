@@ -8,6 +8,7 @@ import { spacing } from "@/theme";
 import { Select } from "@/ui/select";
 import { Sheet } from "@/ui/sheet";
 import { TextInput } from "@/ui/text-input";
+import { useSheetFocus } from "@/ui/use-sheet-focus";
 
 import { canSaveEvent, type DayPlanForm } from "./day-plan";
 import { TimeInput } from "./time-input";
@@ -21,6 +22,8 @@ type DayPlanFormSheetProps = {
 };
 
 export function DayPlanFormSheet({ open, form, onChange, onSave, onClose }: DayPlanFormSheetProps) {
+  // нова подія — одразу клавіатура на назві; редагування — без фокусу
+  const titleRef = useSheetFocus(open && !form.editingId);
   const set = (patch: Partial<DayPlanForm>) => onChange({ ...form, ...patch });
   // Збережена тривалість може бути поза стандартним списком — показуємо і її.
   const standard: readonly number[] = DAY_PLAN_DURATION_OPTIONS;
@@ -55,7 +58,7 @@ export function DayPlanFormSheet({ open, form, onChange, onSave, onClose }: DayP
           value={form.title}
           onChangeText={(title) => set({ title })}
           placeholder="Наприклад: Церемонія"
-          autoFocus={!form.editingId}
+          ref={titleRef}
           returnKeyType="done"
           testID="day-plan-form-title"
         />
