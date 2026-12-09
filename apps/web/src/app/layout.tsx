@@ -10,6 +10,7 @@ import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import {
   akzidenz,
   akzidenzExt,
+  unbounded,
   comforter,
   cormorant,
   cormorantInfant,
@@ -69,7 +70,7 @@ export default function RootLayout({
   return (
     <html lang="uk">
       <body
-        className={`${akzidenz.variable} ${akzidenzExt.variable} ${mak.variable} ${cormorant.variable} ${greatVibes.variable} ${forum.variable} ${jost.variable} ${oranienbaum.variable} ${scriptCyr.variable} ${manrope.variable} ${comforter.variable} ${cormorantInfant.variable} ${spectral.variable} ${playfair.variable} ${plexMono.variable} antialiased`}
+        className={`${akzidenz.variable} ${akzidenzExt.variable} ${unbounded.variable} ${mak.variable} ${cormorant.variable} ${greatVibes.variable} ${forum.variable} ${jost.variable} ${oranienbaum.variable} ${scriptCyr.variable} ${manrope.variable} ${comforter.variable} ${cormorantInfant.variable} ${spectral.variable} ${playfair.variable} ${plexMono.variable} antialiased`}
       >
         <AuthProvider>
           <SiteHeader />

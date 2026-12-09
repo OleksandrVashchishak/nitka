@@ -104,7 +104,7 @@ export function DayPlanInvitePage() {
 
       {error && !preview ? (
         <>
-          <h1 className="mt-3 font-display text-3xl">Запрошення недійсне</h1>
+          <h1 className="mt-3 font-sans text-3xl font-semibold italic">Запрошення недійсне</h1>
           <p className="mt-3 text-ink/70">{error}</p>
           <Link href="/" className="mt-6 inline-block underline">
             На головну
@@ -112,7 +112,7 @@ export function DayPlanInvitePage() {
         </>
       ) : preview ? (
         <>
-          <h1 className="mt-3 font-display text-3xl">
+          <h1 className="mt-3 font-sans text-3xl font-semibold italic">
             {preview.coupleName}
           </h1>
           <p className="mt-3 text-ink/70">

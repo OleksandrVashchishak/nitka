@@ -128,7 +128,7 @@ const REFERRAL_OPTIONS = [
 ] as const;
 
 const titleClass =
-  "w-full text-left font-[family-name:var(--font-display)] text-[28px] font-normal leading-[1.1] text-[#1B1B19] md:text-center md:text-[50px] md:leading-none";
+  "w-full text-left font-[family-name:var(--font-unbounded)] text-[28px] font-normal leading-[1.1] text-[#1B1B19] md:text-center md:text-[50px] md:leading-none";
 
 const subtitleClass =
   "mt-4 w-full text-left font-[family-name:var(--font-sans)] text-[14px] font-normal leading-[1.4] text-[#7F7E7C] md:text-center md:leading-[1.5]";

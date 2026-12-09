@@ -9,7 +9,7 @@
   --sc-preview: #f3f3f3;
   --sc-sheet-bg: #fffbf4;
   --sc-font: var(--font-sans), "Montserrat", sans-serif;
-  --sc-font-display: var(--font-display), var(--font-akzidenz), sans-serif;
+  --sc-font-display: var(--font-unbounded), sans-serif;
   --sc-aside-w: 320px;
 
   position: fixed;
@@ -77,9 +77,9 @@
   border-radius: 40px;
   background: var(--sc-orange);
   color: #fff;
-  font-family: var(--font-akzidenz), "Akzidenz-Grotesk Pro", sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   font-style: italic;
   line-height: 100%;
   cursor: pointer;
@@ -192,8 +192,8 @@
 
 .seat-chart-editor__card-name {
   margin: 0;
-  font-family: var(--font-akzidenz), "Akzidenz-Grotesk Pro", sans-serif;
-  font-weight: 700;
+  font-family: var(--font-sans), Montserrat, sans-serif;
+  font-weight: 600;
   font-style: italic;
   font-size: 16px;
   line-height: 100%;
@@ -689,9 +689,9 @@
   .seat-chart-editor__preview-caption {
     display: block;
     margin: 12px 0 0;
-    font-family: var(--font-akzidenz), "Akzidenz-Grotesk Pro", sans-serif;
+    font-family: var(--font-sans), Montserrat, sans-serif;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
     font-style: italic;
     color: #18181b;
   }

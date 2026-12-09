@@ -87,9 +87,9 @@
   border-radius: 40px;
   background: var(--nc-orange);
   color: #fff;
-  font-family: var(--font-akzidenz), "Akzidenz-Grotesk Pro", sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   font-style: italic;
   line-height: 100%;
   cursor: pointer;
@@ -205,8 +205,8 @@
 
 .name-cards-editor__card-name {
   margin: 0;
-  font-family: var(--font-akzidenz), "Akzidenz-Grotesk Pro", sans-serif;
-  font-weight: 700;
+  font-family: var(--font-sans), Montserrat, sans-serif;
+  font-weight: 600;
   font-style: italic;
   font-size: 16px;
   line-height: 100%;

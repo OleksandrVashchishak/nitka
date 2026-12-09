@@ -178,13 +178,14 @@ background: #F3F3F3;
   gap: 16px;
 }
 
+/* привітання — Unbounded, як в апці (DECISIONS №20): курсиву немає, пишемо прямим */
 .cabinet-overview-greeting h1 {
   margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-size: 32px;
-  font-weight: 400;
-  font-style: italic;
-  line-height: 1;
+  font-family: var(--font-unbounded), sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.1;
   color: #1a1a1a;
 }
 
@@ -296,7 +297,7 @@ background: #F3F3F3;
     margin: 0;
     overflow: hidden;
     max-width: 100%;
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--font-unbounded), sans-serif;
     font-size: 22px;
     font-weight: 500;
     line-height: 28px;
@@ -1048,7 +1049,7 @@ color: #1A1A1A;
 
 .cabinet-side-progress-value {
   margin: 0;
-  font-family: var(--font-display), "Akzidenz-Grotesk Pro", sans-serif;
+  font-family: var(--font-unbounded), sans-serif;
   font-size: 30px;
   font-weight: 500;
   font-style: normal;
@@ -1587,7 +1588,7 @@ color: #1A1A1A;
   }
 
   .cabinet-overview-greeting h1 {
-    font-size: 32px;
+    font-size: 22px;
   }
 
   .cabinet-overview--post .cabinet-overview-top {
@@ -2096,9 +2097,9 @@ margin-bottom: 25px;
 
 .cabinet-tasks-title {
   margin: 0;
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 32px;
-  font-weight: 700;
+  font-weight: 600;
   font-style: italic;
   line-height: 1;
   letter-spacing: 0;
@@ -2212,9 +2213,9 @@ margin-bottom: 25px;
 
 .cabinet-tasks-filters-sheet__title {
   margin: 0;
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   font-style: italic;
   line-height: 1;
   color: #1a1a1a;
@@ -2278,9 +2279,9 @@ margin-bottom: 25px;
   border-radius: 40px;
   background: #1a1a1a;
   color: #fff;
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 600;
   font-style: italic;
   line-height: 16px;
   cursor: pointer;
@@ -2343,7 +2344,7 @@ margin-bottom: 25px;
 
 .cabinet-tasks-progress-value {
   margin: 0;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-unbounded), sans-serif;
   font-size: 28px;
   font-weight: 500;
   font-style: normal;
@@ -2671,9 +2672,9 @@ font-size: 12px;
 
 .cabinet-drawer-head h2 {
   margin: 0;
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   font-style: italic;
   line-height: 1;
   color: #1a1a1a;
@@ -2935,9 +2936,9 @@ font-size: 12px;
   position: relative;
   margin: 0;
   max-width: 28rem;
-  font-family: var(--font-akzidenz), "Akzidenz-Grotesk Pro", sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   font-style: italic;
   line-height: 100%;
   letter-spacing: 0;
@@ -3008,9 +3009,9 @@ font-size: 12px;
   border-radius: 40px;
   background: #1a1a1a;
   color: #fff;
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 600;
   font-style: italic;
   cursor: pointer;
 }
@@ -3678,7 +3679,7 @@ font-size: 12px;
 
 .cabinet-vendors-stat-value {
   margin: 0;
-  font-family: var(--font-akzidenz), var(--font-display), sans-serif;
+  font-family: var(--font-unbounded), sans-serif;
   font-size: 24px;
   font-weight: 500;
   line-height: 1;
@@ -3742,9 +3743,9 @@ font-size: 12px;
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   font-style: italic;
   line-height: 1.15;
   color: #1a1a1a;
@@ -3970,9 +3971,9 @@ font-size: 12px;
 
 .cabinet-confirm-modal__title {
   margin: 0;
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   font-style: italic;
   line-height: 1;
   letter-spacing: 0;
@@ -4431,9 +4432,9 @@ font-size: 12px;
   }
 
   .cabinet-vendors-plan-modal .cabinet-modal-head h2 {
-    font-family: var(--font-akzidenz), sans-serif;
+    font-family: var(--font-sans), Montserrat, sans-serif;
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 600;
     font-style: italic;
     line-height: 1;
   }
@@ -4532,8 +4533,9 @@ font-size: 12px;
 
 .cabinet-budget-stat-value {
   margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-size: 30px;
+  font-family: var(--font-unbounded), sans-serif;
+  font-size: 24px;
+  white-space: nowrap;
   font-weight: 500;
   font-style: normal;
   line-height: 1;
@@ -5003,9 +5005,9 @@ font-size: 12px;
 
 .cabinet-smart-banner h3 {
   margin: 0 36px 10px 0;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 22px;
-  font-weight: 500;
+  font-weight: 600;
   font-style: italic;
   line-height: 1.2;
   color: #1a1a1a;
@@ -5117,9 +5119,9 @@ font-size: 12px;
 .smart-plan-title {
   margin: 0 0 10px;
   text-align: center;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 36px;
-  font-weight: 500;
+  font-weight: 600;
   font-style: italic;
   line-height: 1.15;
   color: #1a1a1a;
@@ -5163,9 +5165,9 @@ font-size: 12px;
   border: 0;
   border-radius: 12px;
   background: transparent;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 600;
   font-style: italic;
   color: #1a1a1a;
   text-align: left;
@@ -5223,9 +5225,9 @@ font-size: 12px;
 
 .smart-plan-cat-title {
   margin: 0 0 8px;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 600;
   font-style: italic;
   color: #1a1a1a;
 }
@@ -5413,9 +5415,9 @@ font-size: 12px;
   .smart-plan-title {
     margin-bottom: 8px;
     text-align: left;
-    font-family: var(--font-akzidenz), sans-serif;
+    font-family: var(--font-sans), Montserrat, sans-serif;
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 600;
     font-style: italic;
     line-height: 1;
   }
@@ -5447,9 +5449,9 @@ font-size: 12px;
 
   .smart-plan-cat-title {
     margin: 12px 12px 4px;
-    font-family: var(--font-akzidenz), sans-serif;
+    font-family: var(--font-sans), Montserrat, sans-serif;
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 600;
     font-style: italic;
   }
 
@@ -5702,9 +5704,9 @@ font-size: 12px;
 }
 
 .cabinet-day-plan-share-modal .cabinet-modal-head h2 {
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-sans), Montserrat, sans-serif;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   font-style: italic;
   line-height: 1;
   color: #1a1a1a;
@@ -5811,9 +5813,9 @@ font-size: 12px;
 
   h2 {
     margin: 0;
-    font-family: var(--font-akzidenz), sans-serif;
+    font-family: var(--font-sans), Montserrat, sans-serif;
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 600;
     font-style: italic;
     line-height: 1.2;
     color: #1a1a1a;

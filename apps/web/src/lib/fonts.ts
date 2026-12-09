@@ -12,6 +12,7 @@ import {
   Manrope,
   Marck_Script,
   Spectral,
+  Unbounded,
 } from "next/font/google";
 
 /** Standard width — nav, buttons, kickers */
@@ -37,6 +38,17 @@ export const akzidenzExt = localFont({
     { path: "../fonts/akzidenz/AkzidenzGroteskPro-MedExtIt.woff2", weight: "500", style: "italic" },
   ],
   variable: "--font-display",
+  display: "swap",
+});
+
+/**
+ * Замість Akzidenz у кабінеті (як в апці, DECISIONS №20): цифри, привітання й інші «display»-місця.
+ * Курсиву немає — пишемо прямим.
+ */
+export const unbounded = Unbounded({
+  variable: "--font-unbounded",
+  weight: ["400", "500", "700"],
+  subsets: ["latin", "latin-ext", "cyrillic"],
   display: "swap",
 });
 

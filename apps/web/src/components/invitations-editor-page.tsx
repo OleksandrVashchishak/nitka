@@ -225,7 +225,7 @@ function InvitationsEditorInner() {
                         borderColor: theme.colors.line,
                       }}
                     />
-                    <p className="font-[family-name:var(--font-display)] text-base text-ink">
+                    <p className="font-[family-name:var(--font-unbounded)] text-base text-ink">
                       {theme.name}
                     </p>
                     <p className="mt-1 text-xs text-ink-soft">
