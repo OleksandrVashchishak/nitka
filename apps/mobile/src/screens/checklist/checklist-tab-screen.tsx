@@ -4,7 +4,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Share } from "react-native";
+import { Share, StyleSheet, View } from "react-native";
 
 import { createTaskBody, taskPlanCategory, updateTaskBody, type FormCategory } from "@/components/checklist/checklist";
 import { SmartBanner } from "@/components/checklist/smart-banner";
@@ -20,6 +20,7 @@ import { createPartnerInvite, getMyWedding, type Wedding, type WeddingTask } fro
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
 import { toast } from "@/lib/toast";
+import { spacing } from "@/theme";
 import { ActionSheet } from "@/ui/action-sheet";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 
@@ -155,14 +156,17 @@ function InviteBanner({ wedding, ownerName, partnerName }: { wedding: Wedding; o
     }
   }
 
+  // Відступ до списку лише коли банер справді показано (закритий банер — без порожнього місця).
   return (
-    <PartnerInviteBanner
-      ownerName={ownerName}
-      partnerName={partnerName}
-      busy={busy}
-      onInvite={() => void onInvite()}
-      onDismiss={dismiss}
-    />
+    <View style={styles.invite}>
+      <PartnerInviteBanner
+        ownerName={ownerName}
+        partnerName={partnerName}
+        busy={busy}
+        onInvite={() => void onInvite()}
+        onDismiss={dismiss}
+      />
+    </View>
   );
 }
 
@@ -173,3 +177,7 @@ function ChecklistSmartBanner({ weddingId }: { weddingId: string }) {
   if (dismissed !== false || planDone !== false) return null;
   return <SmartBanner onStart={() => router.push("/smart-planning")} onDismiss={dismiss} />;
 }
+
+const styles = StyleSheet.create({
+  invite: { marginBottom: spacing.lg },
+});

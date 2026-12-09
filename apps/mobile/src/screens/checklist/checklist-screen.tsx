@@ -273,7 +273,8 @@ export function ChecklistScreen({
       />
     </View>
   );
-  const listHeader = inviteBanner ? <View style={styles.invite}>{inviteBanner}</View> : null;
+  // Відступ під банером задає сам банер: закритий не лишає порожнього місця.
+  const listHeader = inviteBanner ? <>{inviteBanner}</> : null;
 
   const empty =
     rows.length === 0 ? (
@@ -461,9 +462,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
     paddingBottom: spacing.lg,
-  },
-  invite: {
-    marginBottom: spacing.lg,
   },
   listContent: {
     paddingHorizontal: spacing.xl,
