@@ -138,7 +138,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
             <StatCta icon="vendors" title="Підрядники" hint="Хто вже заброньований?" href="/my-vendors" testID="overview-stat-vendors" />
           ) : null}
           {showSpendCta ? (
-            <StatCta icon="budget" title="Витрати" hint="Бюджет на двох" href="/budget" testID="overview-stat-spend" />
+            <StatCta icon="budget" title="Бюджет" hint="Внесіть витрати" href="/budget" testID="overview-stat-spend" />
           ) : null}
           {showGuestsCta ? (
             <StatCta icon="guests" title="Гості" hint="Список і відповіді" href="/guests" testID="overview-stat-guests" />
