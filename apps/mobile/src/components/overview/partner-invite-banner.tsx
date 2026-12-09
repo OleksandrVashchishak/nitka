@@ -63,7 +63,7 @@ export function PartnerInviteBanner({ ownerName, partnerName, busy, onInvite, on
           Разом бачитимете задачі, гостей і бюджет та зможете все редагувати.
         </Text>
       </View>
-      <Button tone="ink" size="s" fullWidth loading={busy} loadingText="…" testID="overview-invite-send" onPress={onInvite}>
+      <Button tone="ink" size="m" fullWidth loading={busy} loadingText="…" testID="overview-invite-send" onPress={onInvite}>
         {`Запросити ${partnerAccusative}`}
       </Button>
     </View>

@@ -94,6 +94,7 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
         <View style={styles.cta}>
           <Button
             tone="ink"
+            size="m"
             fullWidth
             testID="overview-smart-planning"
             onPress={() => {

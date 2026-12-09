@@ -9,6 +9,14 @@ import { brand, cabinet, radii, spacing, type TypographyVariant } from "@/theme"
 import { duration, easing, scale } from "@/theme/motion";
 import { Text } from "@/ui/text";
 
+/**
+ * Правила висоти (docs/mobileApp/DESIGN-SYSTEM.md, «Висота кнопок»):
+ * - `m` (46) — головна дія в картці, банері, порожньому стані («Додати гостей», «Запросити», «Розпочати розумне планування»);
+ * - `l` (56) — дія екрана чи шторки: збереження форми, «Скасувати» внизу, закріплений футер;
+ * - `s` (36) — другорядна дія всередині рядка чи поля (завантажити фото, «Додати» біля списку);
+ * - `xl` (56, ширші відступи) — лише завершення онбордингу.
+ * Не підбирайте висоту «на око» під конкретне місце — оберіть за роллю.
+ */
 export type ButtonSize = "s" | "m" | "l" | "xl";
 export type ButtonTone = "light" | "dark" | "brand" | "outline" | "ghost" | "black" | "ink" | "accent" | "blaze";
 
