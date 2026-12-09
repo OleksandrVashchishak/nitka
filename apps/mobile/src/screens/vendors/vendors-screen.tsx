@@ -205,7 +205,7 @@ export function VendorsScreen() {
   if (query.isPending) return <PageLoader label="Завантажуємо підрядників…" />;
 
   const header = (
-    <View style={styles.listHeader}>
+    <View style={styles.titleRow}>
       <BackTitle
         title="Підрядники"
         end={
@@ -218,27 +218,28 @@ export function VendorsScreen() {
           ) : null
         }
       />
-      {filled ? (
-        <View style={styles.stats}>
-          <Stat
-            value={stats.total}
-            label="Всього підрядників"
-            testID="vendor-total"
-          />
-          <Stat
-            value={stats.booked}
-            label="Заброньовано"
-            testID="vendor-booked"
-          />
-          <Stat
-            value={stats.notBooked}
-            label="Не заброньовано"
-            testID="vendor-not-booked"
-          />
-        </View>
-      ) : null}
     </View>
   );
+  // Назва з «+» закріплена над списком; підсумки гортаються разом із підрядниками.
+  const statsRow = filled ? (
+    <View style={styles.stats}>
+      <Stat
+        value={stats.total}
+        label="Всього підрядників"
+        testID="vendor-total"
+      />
+      <Stat
+        value={stats.booked}
+        label="Заброньовано"
+        testID="vendor-booked"
+      />
+      <Stat
+        value={stats.notBooked}
+        label="Не заброньовано"
+        testID="vendor-not-booked"
+      />
+    </View>
+  ) : null;
 
   const empty = !query.data ? (
     <EmptyState
@@ -290,6 +291,7 @@ export function VendorsScreen() {
       testID="screen-my-vendors"
     >
       <ScreenGlow />
+      <View style={styles.fixedHeader}>{header}</View>
       {query.data && !filled ? (
         // FlashList не вміє розтягнути «порожньо» на весь екран — тут звичайний ScrollView
         <ScrollView
@@ -304,7 +306,6 @@ export function VendorsScreen() {
           }
           testID="vendor-list"
         >
-          {header}
           {empty}
         </ScrollView>
       ) : (
@@ -313,7 +314,7 @@ export function VendorsScreen() {
           keyExtractor={(row) => row.key}
           renderItem={renderRow}
           ItemSeparatorComponent={RowGap}
-          ListHeaderComponent={header}
+          ListHeaderComponent={statsRow}
           ListEmptyComponent={empty}
           ListFooterComponent={
             filled ? (
@@ -448,14 +449,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.x5,
   },
-  listHeader: {
-    gap: spacing.xl,
+  fixedHeader: {
+    paddingHorizontal: spacing.xl,
+  },
+  titleRow: {
     paddingTop: spacing.xl,
     paddingBottom: spacing.xl,
   },
   stats: {
     flexDirection: "row",
     gap: spacing.xl,
+    marginBottom: spacing.xl,
   },
   stat: {
     flex: 1,

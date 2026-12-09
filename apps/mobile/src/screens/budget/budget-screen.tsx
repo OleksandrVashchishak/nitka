@@ -213,13 +213,7 @@ export function BudgetScreen({
         }
       />
       {hasRows ? (
-        <>
-          <View style={styles.stats}>
-            <Stat value={money(totals.current)} label="Поточна вартість весілля" testID="budget-total" />
-            <Stat value={money(totals.spent)} label="Витрачено" testID="budget-spent" />
-            <Stat value={money(totals.plannedLeft)} label="Ще до сплати заплановано" testID="budget-left" />
-          </View>
-          <MobileFiltersBar
+        <MobileFiltersBar
             onOpenFilters={() => {
               setDraft(filters);
               setFiltersOpen(true);
@@ -229,10 +223,17 @@ export function BudgetScreen({
             onSortChange={setSortMode}
             sortOptions={SORT_OPTIONS}
           />
-        </>
       ) : null}
     </View>
   );
+  // Підсумки гортаються разом зі списком; закріплені лише назва, кнопки й фільтри.
+  const stats = hasRows ? (
+    <View style={styles.stats}>
+      <Stat value={money(totals.current)} label="Поточна вартість весілля" testID="budget-total" />
+      <Stat value={money(totals.spent)} label="Витрачено" testID="budget-spent" />
+      <Stat value={money(totals.plannedLeft)} label="Ще до сплати заплановано" testID="budget-left" />
+    </View>
+  ) : null;
 
   const empty = hasRows ? (
     <EmptyState variant="soft" description="Немає витрат у цьому фільтрі." />
@@ -260,6 +261,7 @@ export function BudgetScreen({
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-budget">
       <ScreenGlow />
+      <View style={styles.fixedHeader}>{header}</View>
       <FlashList
         // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
         maintainVisibleContentPosition={{ disabled: true }}
@@ -268,7 +270,7 @@ export function BudgetScreen({
         extraData={`${currency} ${ownerName} ${partnerName}`}
         renderItem={({ item, index }) => renderRow(item, index, animateRows.current)}
         ItemSeparatorComponent={RowGap}
-        ListHeaderComponent={header}
+        ListHeaderComponent={stats}
         ListEmptyComponent={empty}
         contentContainerStyle={styles.listContent}
         refreshControl={
@@ -388,6 +390,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     paddingBottom: spacing.lg,
   },
+  fixedHeader: {
+    paddingHorizontal: spacing.xl,
+  },
   currency: {
     width: CURRENCY_WIDTH,
     flexDirection: "row",
@@ -395,7 +400,7 @@ const styles = StyleSheet.create({
   stats: {
     flexDirection: "row",
     gap: spacing.xs,
-    marginTop: spacing.xl,
+    marginBottom: spacing.lg,
   },
   stat: {
     flex: 1,

@@ -206,14 +206,16 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
           />
         </View>
       ) : (
-        <FlashList
+        <>
+          {/* Шапка (назва, кнопки, фільтри) закріплена над списком — гортаються лише гості. */}
+          <View style={styles.fixedHeader}>{header}</View>
+          <FlashList
           // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
           maintainVisibleContentPosition={{ disabled: true }}
           data={filtered}
           keyExtractor={(guest) => guest.id}
           renderItem={({ item, index }) => renderRow(item, index, animateRows.current)}
           ItemSeparatorComponent={RowGap}
-          ListHeaderComponent={header}
           ListEmptyComponent={<EmptyState variant="soft" description="Немає гостей у цьому фільтрі." />}
           contentContainerStyle={styles.listContent}
           refreshControl={
@@ -226,6 +228,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
           }
           testID="guests-list"
         />
+        </>
       )}
 
       <SearchScreen
@@ -337,6 +340,9 @@ const styles = StyleSheet.create({
   listHeader: {
     paddingTop: spacing.xl,
     paddingBottom: spacing.lg,
+  },
+  fixedHeader: {
+    paddingHorizontal: spacing.xl,
   },
   listContent: {
     paddingHorizontal: spacing.xl,

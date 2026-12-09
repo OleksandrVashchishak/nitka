@@ -234,8 +234,9 @@ export function ChecklistScreen({
 
   const filtersCount = activeFilterCount(filters);
 
+  // Шапка (назва, кнопки, фільтри) закріплена над списком — гортаються лише завдання.
   const header = (
-    <View style={styles.listHeader}>
+    <View style={styles.fixedHeader}>
       <PageHeader
         title="Завдання"
         actions={
@@ -270,9 +271,9 @@ export function ChecklistScreen({
         onSortChange={setSortMode}
         sortOptions={SORT_OPTIONS}
       />
-      {inviteBanner ? <View style={styles.invite}>{inviteBanner}</View> : null}
     </View>
   );
+  const listHeader = inviteBanner ? <View style={styles.invite}>{inviteBanner}</View> : null;
 
   const empty =
     rows.length === 0 ? (
@@ -312,6 +313,7 @@ export function ChecklistScreen({
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-checklist">
       <ScreenGlow />
+      {header}
       <FlashList
         // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
         maintainVisibleContentPosition={{ disabled: true }}
@@ -321,7 +323,7 @@ export function ChecklistScreen({
           renderRow(item, index, animateRows.current)
         }
         ItemSeparatorComponent={RowGap}
-        ListHeaderComponent={header}
+        ListHeaderComponent={listHeader}
         ListEmptyComponent={empty}
         ListFooterComponent={smartBanner ? <>{smartBanner}</> : null}
         contentContainerStyle={styles.listContent}
@@ -455,12 +457,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
   },
-  listHeader: {
+  fixedHeader: {
+    paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
     paddingBottom: spacing.lg,
   },
   invite: {
-    marginTop: spacing.xl,
+    marginBottom: spacing.lg,
   },
   listContent: {
     paddingHorizontal: spacing.xl,
