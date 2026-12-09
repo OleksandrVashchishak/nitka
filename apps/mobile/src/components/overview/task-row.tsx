@@ -16,7 +16,7 @@ import { Checkbox } from "@/ui/checkbox";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-import { taskCategoryTag } from "@/components/checklist/checklist";
+import { isUncategorizedStarter, taskCategoryTag } from "@/components/checklist/checklist";
 import { formatTaskDate, taskAssignee, taskDateTone } from "./overview-tasks";
 
 const ROW_MIN_HEIGHT = 52;
@@ -76,6 +76,8 @@ export const TaskRow = memo(function TaskRow({
   const categoryId = resolveCabinetCategory(task.categorySlug, task.title);
   const cabinetMeta = cabinetCategoryMeta(categoryId);
   const listTag = onOverview ? null : taskCategoryTag(task);
+  // Стартові задачі (список, гості, витрати) без обраної категорії — без тега «Інше».
+  const showTag = onOverview || !isUncategorizedStarter(task.categorySlug);
   const category = { label: listTag ? listTag.label : cabinetMeta.label };
   // Figma mobile-tasks: тег «Інше» бузковий (у вебі сірий, як «Банкет»)
   const tag = TAG_TONE[(listTag ? listTag.other : categoryId === "other") ? "lilac" : (listTag ?? cabinetMeta).tone];
@@ -127,11 +129,13 @@ export const TaskRow = memo(function TaskRow({
         </View>
         {look === "starter" ? null : (
           <View style={[styles.line, onOverview && styles.metaOverview]}>
-            <View style={[styles.tag, { backgroundColor: tag.background }]}>
-              <Text variant="tag" color={tag.color} numberOfLines={1}>
-                {category.label}
-              </Text>
-            </View>
+            {showTag ? (
+              <View style={[styles.tag, { backgroundColor: tag.background }]}>
+                <Text variant="tag" color={tag.color} numberOfLines={1}>
+                  {category.label}
+                </Text>
+              </View>
+            ) : null}
             {due ? (
               <Text
                 variant="taskDate"

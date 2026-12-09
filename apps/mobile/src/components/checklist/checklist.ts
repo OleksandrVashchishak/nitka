@@ -80,6 +80,11 @@ export const TYPE_OPTIONS: { id: TypeFilter; label: string }[] = [
   ...PLAN_CATEGORY_OPTIONS.map(({ value, label }) => ({ id: value, label })),
 ];
 
+/** Стартова задача (`starter-plan` / `-guests` / `-budget`), якій категорію ще не обирали (немає `@…`). */
+export function isUncategorizedStarter(slug: string | null | undefined) {
+  return !!slug && slug.startsWith("starter-") && !slug.includes("@");
+}
+
 /** Тег на картці задачі: назва категорії + колір (колір — від категорії кабінету, як і раніше). */
 export function taskCategoryTag(task: Pick<WeddingTask, "categorySlug" | "title">): {
   label: string;

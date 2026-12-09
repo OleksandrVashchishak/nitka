@@ -16,6 +16,7 @@ import {
   PLAN_CATEGORY_OPTIONS,
   TYPE_OPTIONS,
   taskCategoryTag,
+  isUncategorizedStarter,
 } from "./checklist";
 
 const task = (id: string, patch: Partial<WeddingTask> = {}): WeddingTask => ({
@@ -125,5 +126,12 @@ describe("checklist", () => {
     expect(updateTaskBody(tasks[0], form, "honeymoon").categorySlug).toBe("honeymoon@other");
     const starter = task("s", { isCustom: false, categorySlug: "starter-plan", title: "Побудувати список завдань" });
     expect(updateTaskBody(starter, form, "team").categorySlug).toBe("starter-plan@vendors");
+  });
+
+  it("стартові задачі без категорії — без тега", () => {
+    expect(isUncategorizedStarter("starter-guests")).toBe(true);
+    expect(isUncategorizedStarter("starter-plan@decor")).toBe(false);
+    expect(isUncategorizedStarter("decor")).toBe(false);
+    expect(isUncategorizedStarter(null)).toBe(false);
   });
 });
