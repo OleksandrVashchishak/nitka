@@ -42,11 +42,6 @@ import { TasksPanel } from "./tasks-panel";
 import { useOverviewFlag } from "./use-overview-flag";
 import { WeddingDateCard } from "./wedding-date-card";
 
-// Figma mobile-dashboard: ряд чисел стоїть за 40 від сусідів (24 поверх gap 16 тіла).
-const STATS_MARGIN = spacing.x3;
-/** Проміжок між числами: три в ряд — 20, два — 40 */
-const STATS_GAP_THREE = spacing.xxl;
-const STATS_GAP_TWO = spacing.x6;
 const DAY_PLAN_TIME_WIDTH = 48;
 const DAY_PLAN_ROW_GAP = spacing.ml;
 const DAY_PLAN_SEP_HEIGHT = 16;
@@ -142,7 +137,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
             <StatCta icon="guests" title="Гості" hint="Список і відповіді" href="/guests" testID="overview-stat-guests" />
           ) : null}
           {numbersCount > 0 ? (
-            <View style={[styles.numbers, { columnGap: numbersCount === 2 ? STATS_GAP_TWO : STATS_GAP_THREE }]}>
+            <View style={numbersCount === 3 ? styles.numbersRow : styles.numbers}>
               {showSpendCta ? null : (
                 <Stat value={statsReady ? formatMoneyUsdUk(spend) : "—"} label="Витрат" href="/budget" testID="overview-stat-spend" />
               )}
@@ -253,7 +248,7 @@ function unbreakableName(name: string) {
 
 type StatProps = { value: string; label: string; href: Href; testID: string };
 
-/** Число без картки: шириною за вмістом, у ряд по центру. */
+/** Заповнений розділ: біла плашка з числом. Поки є заклики — на всю ширину, коли заповнені всі три — три в ряд. */
 function Stat({ value, label, href, testID }: StatProps) {
   return (
     <Pressable feedback="scale"
@@ -263,10 +258,10 @@ function Stat({ value, label, href, testID }: StatProps) {
       onPress={() => router.navigate(href)}
       style={styles.stat}
     >
-      <Text variant="statValue" color={cabinet.text}>
+      <Text variant="statValue" color={cabinet.text} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {value}
       </Text>
-      <Text variant="labelM" color={cabinet.black} style={styles.statLabel}>
+      <Text variant="labelM" color={cabinet.black} style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {label}
       </Text>
     </Pressable>
@@ -322,18 +317,25 @@ const styles = StyleSheet.create({
   stats: {
     gap: spacing.md,
   },
-  /* числа без картки — їм потрібне повітря: +24 зверху й знизу, як у Figma */
   numbers: {
+    gap: spacing.md,
+  },
+  numbersRow: {
     flexDirection: "row",
-    justifyContent: "center",
-    marginVertical: STATS_MARGIN,
+    gap: spacing.md,
   },
   stat: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: cabinet.surface,
+    boxShadow: cabinet.cardShadow,
   },
   statLabel: {
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
     textAlign: "center",
   },
   guestsCard: {
