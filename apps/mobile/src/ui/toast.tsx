@@ -3,8 +3,8 @@
 // угору або сам через `duration`. Успіх/інфо — компактна пілюля на ~2 с без ✕,
 // помилка — велика картка з ✕ (DESIGN-SYSTEM.md, розділ 4).
 import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
-import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
+import { Platform, StyleSheet, View } from "react-native";
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FullWindowOverlay } from "react-native-screens";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { useToastStore, type ToastItem, type ToastTone } from "@/lib/toast";
@@ -39,12 +40,23 @@ export function ToastViewport() {
   const dismiss = useToastStore((state) => state.dismiss);
   const insets = useSafeAreaInsets();
 
-  return (
+  const list = (
     <View pointerEvents="box-none" style={[styles.viewport, { paddingTop: insets.top + spacing.md }]}>
       {items.map((item) => (
         <ToastCard key={item.id} item={item} onDismiss={() => dismiss(item.id)} />
       ))}
     </View>
+  );
+
+  // iOS: шторки (gorhom) і RN Modal малюються над кореневим в'ю, тож тост ховався під ними.
+  // FullWindowOverlay піднімає його над усім; жестам (свайп угору) там потрібен свій root.
+  if (Platform.OS !== "ios") return list;
+  return (
+    <FullWindowOverlay>
+      <GestureHandlerRootView pointerEvents="box-none" style={styles.overlay}>
+        {list}
+      </GestureHandlerRootView>
+    </FullWindowOverlay>
   );
 }
 
@@ -153,6 +165,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
 }
 
 const styles = StyleSheet.create({
+  overlay: { flex: 1 },
   viewport: {
     position: "absolute",
     top: 0,
