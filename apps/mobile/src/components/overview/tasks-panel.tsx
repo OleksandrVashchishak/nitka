@@ -19,7 +19,9 @@ import { TaskRow } from "./task-row";
 import { useDoneLinger } from "./use-done-linger";
 import { useTaskMutations } from "./use-task-mutations";
 
-const LIST_TOP = spacing.xl; // Figma mobile-dashboard
+// Заголовок тримається списку (8 до задач), а від блоку вище його відсуває ще 16 поверх gap тіла.
+const TITLE_TOP = spacing.xl;
+const LIST_TOP = spacing.md;
 const LINK_TOP = spacing.xl;
 const LINK_BOTTOM = spacing.x3; // разом з gap тіла — 40 до наступного блоку
 
@@ -68,7 +70,7 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
 
   return (
     <View testID="overview-tasks">
-      <Text variant="cardTitle" accessibilityRole="header">
+      <Text variant="cardTitle" accessibilityRole="header" style={styles.title}>
         Завдання
       </Text>
       <View style={styles.list}>
@@ -143,6 +145,9 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
 }
 
 const styles = StyleSheet.create({
+  title: {
+    marginTop: TITLE_TOP,
+  },
   list: {
     marginTop: LIST_TOP,
   },
