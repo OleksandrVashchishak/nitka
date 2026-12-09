@@ -71,10 +71,17 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
 
   return (
     <View testID="overview-tasks">
-      <Text variant="cardTitle" accessibilityRole="header" style={styles.title}>
-        Завдання
-      </Text>
-      <View style={styles.list}>
+      <View style={styles.head}>
+        <Text variant="cardTitle" accessibilityRole="header">
+          Завдання
+        </Text>
+        {firstState ? null : (
+          <CardLink testID="overview-all-tasks" onPress={() => router.navigate("/checklist")}>
+            Переглянути всі
+          </CardLink>
+        )}
+      </View>
+      <View style={firstState ? styles.list : styles.listWithLink}>
         {items.map(({ task, due, done }) => (
           <TaskRow
             key={task.id}
@@ -107,11 +114,7 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
             Розпочати розумне планування
           </Button>
         </View>
-      ) : (
-        <CardLink style={styles.link} testID="overview-all-tasks" onPress={() => router.navigate("/checklist")}>
-          Переглянути всі завдання
-        </CardLink>
-      )}
+      ) : null}
 
       <ActionSheet
         open={menuTask !== null}
@@ -151,8 +154,11 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
 }
 
 const styles = StyleSheet.create({
-  title: {
+  head: {
     marginTop: TITLE_TOP,
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
   },
   list: {
     marginTop: LIST_TOP,
@@ -161,9 +167,8 @@ const styles = StyleSheet.create({
     marginTop: LINK_TOP,
     marginBottom: LINK_BOTTOM,
   },
-  link: {
-    marginTop: LINK_TOP,
+  listWithLink: {
+    marginTop: LIST_TOP,
     marginBottom: LINK_BOTTOM,
-    alignSelf: "flex-start",
   },
 });
