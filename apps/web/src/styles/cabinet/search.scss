@@ -229,3 +229,12 @@
     font-size: 14px;
   }
 }
+
+/* «Розумне планування» в шапці Завдань, коли банер закрито — лаймова, як банер */
+.cabinet-smart-button {
+  background: var(--cab-lime, #f0febb);
+
+  &:hover {
+    background: #e5f5a3;
+  }
+}

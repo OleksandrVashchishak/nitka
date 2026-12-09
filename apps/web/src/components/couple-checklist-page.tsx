@@ -144,6 +144,24 @@ function effectiveDueFor(task: WeddingTask, _weddingDate: string) {
   return task.dueDate ? task.dueDate.slice(0, 10) : null;
 }
 
+/** Іскри — «розумне планування» (як в апці). */
+function IconSparkles() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M10 3.5L11.7 8.3L16.5 10L11.7 11.7L10 16.5L8.3 11.7L3.5 10L8.3 8.3L10 3.5Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M18 14.5L18.8 16.7L21 17.5L18.8 18.3L18 20.5L17.2 18.3L15 17.5L17.2 16.7L18 14.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 function resolveTaskType(
   slug: string | null | undefined,
   title: string,
@@ -918,6 +936,18 @@ function ChecklistInner() {
         initials={partnerInitials}
         actions={
           <>
+            {/* Банер закрито — розумне планування лишається кнопкою в шапці (як в апці) */}
+            {wedding && !showSmartBanner ? (
+              <button
+                type="button"
+                className="cabinet-search-button cabinet-smart-button"
+                aria-label="Розумне планування"
+                title="Розумне планування"
+                onClick={() => setWizardOpen(true)}
+              >
+                <IconSparkles />
+              </button>
+            ) : null}
             <CabinetSearchButton
               className="cabinet-search-button--mobile"
               label="Пошук завдань"
@@ -1133,15 +1163,14 @@ function ChecklistInner() {
               <h3>Розумне планування весілля</h3>
               <p>
                 Ми зібрали завдання, які найчастіше виникають під час підготовки
-                до весілля. Оберіть потрібні — і створіть свій персональний план
-                без зайвого.
+                до весілля. Створіть свій персональний план.
               </p>
               <button
                 type="button"
                 className="cabinet-smart-banner-cta"
                 onClick={() => setWizardOpen(true)}
               >
-                Почати розумне планування
+                Почати
               </button>
             </aside>
           ) : null}

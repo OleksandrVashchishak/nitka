@@ -46,6 +46,9 @@ function toggleIn<T>(set: ReadonlySet<T>, id: T) {
   return next;
 }
 
+/** Назви кроків, як в апці: «Що буде на весіллі?» → «Що вже зроблено?» → «Ваш план». */
+const STEP_LABELS = { 1: "Формат", 2: "Зроблене", 3: "План" } as const;
+
 function Stepper({ step }: { step: 1 | 2 | 3 }) {
   return (
     <ol className="smart-plan-stepper" aria-label="Кроки планування">
@@ -74,7 +77,7 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
                 n
               )}
             </span>
-            <span className="smart-plan-step-label">Крок {n}</span>
+            <span className="smart-plan-step-label">{STEP_LABELS[n]}</span>
           </li>
         );
       })}
