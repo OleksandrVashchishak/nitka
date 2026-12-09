@@ -105,7 +105,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
   return (
     <View testID="overview-pre">
       <View style={styles.greeting}>
-        <Text variant="greeting" accessibilityRole="header">{`Привіт, ${greetingName}!`}</Text>
+        <Text variant="greeting" accessibilityRole="header">{`Привіт, ${unbreakableName(greetingName)}!`}</Text>
         {daysLeft === null ? null : (
           <Text style={styles.greetingText}>
             {`Ви ${partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}одружуєтесь через `}
@@ -138,10 +138,10 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
             <StatCta icon="vendors" title="Підрядники" hint="Хто вже заброньований?" href="/my-vendors" testID="overview-stat-vendors" />
           ) : null}
           {showSpendCta ? (
-            <StatCta icon="budget" title="Витрати" hint="Контролюйте бюджет разом" href="/budget" testID="overview-stat-spend" />
+            <StatCta icon="budget" title="Витрати" hint="Бюджет на двох" href="/budget" testID="overview-stat-spend" />
           ) : null}
           {showGuestsCta ? (
-            <StatCta icon="guests" title="Гості" hint="Складіть список гостей" href="/guests" testID="overview-stat-guests" />
+            <StatCta icon="guests" title="Гості" hint="Список і відповіді" href="/guests" testID="overview-stat-guests" />
           ) : null}
           {numbersCount > 0 ? (
             <View style={[styles.numbers, { columnGap: numbersCount === 2 ? STATS_GAP_TWO : STATS_GAP_THREE }]}>
@@ -253,6 +253,11 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
   );
 }
 
+/** Подвійне ім'я («Анастасія-Марія») не рветься по дефісу: після нього стоїть word joiner (U+2060). */
+function unbreakableName(name: string) {
+  return name.replace(/-/g, "-\u2060");
+}
+
 type StatProps = { value: string; label: string; href: Href; testID: string };
 
 /** Число без картки: шириною за вмістом, у ряд по центру. */
@@ -286,7 +291,7 @@ function StatCta({ icon, title, hint, href, testID }: StatCtaProps) {
       hint={hint}
       testID={testID}
       action={
-        <Button size="s" tone="ink" testID={`${testID}-add`} onPress={() => router.navigate(href)}>
+        <Button size="s" tone="outline" testID={`${testID}-add`} onPress={() => router.navigate(href)}>
           Внести
         </Button>
       }

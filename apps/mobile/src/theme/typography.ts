@@ -127,7 +127,7 @@ export const typography = {
   /** Кнопки після весілля (.cabinet-post-btn: Akzidenz 500 italic 14/16) */
   buttonPost: { fontFamily: families.sansSemiBoldItalic, fontSize: 14, lineHeight: 17 },
   /** «Привіт, Олена!» (.cabinet-overview-greeting h1: display 400 italic 32, line-height 1) */
-  greeting: { fontFamily: families.unboundedRegular, fontSize: 32, lineHeight: 40 },
+  greeting: { fontFamily: families.unboundedRegular, fontSize: 26, lineHeight: 33 },
   /** Жирне в тексті 14/1.4 (<strong> у привітанні: «150 днів») */
   bodyBold: { fontFamily: families.sansBold, fontSize: 14, lineHeight: 20 },
   /** Рядки карток Огляду: 14/400, line-height 1 (.cabinet-overview-guests-label, -day-plan-event) */

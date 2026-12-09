@@ -10,14 +10,14 @@ export function WeddingDateCard() {
     <CtaCard
       icon="dayplan"
       title="Коли весілля?"
-      hint="Порахуємо дні й розкладемо задачі"
+      hint="Відлік днів і дедлайни"
       testID="overview-add-date"
       action={
         <WeddingDateField
           label=""
           testID="overview-wedding-date"
           renderTrigger={(open) => (
-            <Button size="s" tone="ink" testID="overview-wedding-date" onPress={open}>
+            <Button size="s" tone="outline" testID="overview-wedding-date" onPress={open}>
               Внести
             </Button>
           )}

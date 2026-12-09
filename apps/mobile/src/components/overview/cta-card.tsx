@@ -1,5 +1,5 @@
 // Картка-заклик стартового огляду: лаймове коло з іконкою, назва з підказкою і дія праворуч
-// (зазвичай чорна кнопка «Внести»). Спільна для «Коли весілля?» і порожніх розділів.
+// (світла кнопка «Внести»: чорною на огляді лишається лише головна дія). Спільна для «Коли весілля?» і порожніх розділів.
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -26,7 +26,7 @@ export function CtaCard({ icon, title, hint, action, testID }: Props) {
       </View>
       <View style={styles.texts}>
         <Text variant="ctaTitle">{title}</Text>
-        <Text variant="small" color={cabinet.textSubtle}>
+        <Text variant="small" color={cabinet.textSubtle} numberOfLines={1}>
           {hint}
         </Text>
       </View>
