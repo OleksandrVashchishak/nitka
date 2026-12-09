@@ -21,6 +21,21 @@ export function SearchIcon({ size = 16, color = cabinet.text }: IconProps) {
   );
 }
 
+/** Іскри — «розумне планування». */
+export function SparklesIcon({ size = 18, color = cabinet.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M10 3.5L11.7 8.3L16.5 10L11.7 11.7L10 16.5L8.3 11.7L3.5 10L8.3 8.3L10 3.5Z"
+        stroke={color}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+      <Path d="M18 14.5L18.8 16.7L21 17.5L18.8 18.3L18 20.5L17.2 18.3L15 17.5L17.2 16.7L18 14.5Z" fill={color} />
+    </Svg>
+  );
+}
+
 /** Чорне коло + лаймовий плюс (Figma QuickAdd). */
 export function QuickAddIcon({ size = 40 }: { size?: number }) {
   return (

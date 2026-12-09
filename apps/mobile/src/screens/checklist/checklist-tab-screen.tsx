@@ -32,6 +32,7 @@ export function ChecklistTabScreen() {
   const { ownerName, partnerName } = useCoupleNames();
   const mutations = useTaskMutations();
   const wedding = useQuery({ queryKey: weddingQueryKey, queryFn: getMyWedding });
+  const [smartBannerDismissed] = useOverviewFlag("smart-banner-dismissed", wedding.data?.id ?? "");
 
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
   const [form, setForm] = useState<TaskEditForm>(EMPTY_TASK_FORM);
@@ -123,6 +124,7 @@ export function ChecklistTabScreen() {
       partnerName={partnerName}
       onAdd={openCreate}
       onSmartPlanning={() => router.push("/smart-planning")}
+      showSmartPlanningButton={smartBannerDismissed === true}
       onToggle={(task, done) => mutations.toggle.mutate({ task, done })}
       onTaskMenu={setMenuTask}
       onEdit={openEdit}

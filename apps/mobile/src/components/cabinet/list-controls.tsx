@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { CloseIcon, FiltersIcon, QuickAddIcon, SearchIcon } from "@/icons/list-icons";
+import { CloseIcon, FiltersIcon, QuickAddIcon, SearchIcon, SparklesIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -30,6 +30,21 @@ export function SearchButton({ label, onPress, testID }: { label: string; onPres
       onPress={onPress}
     >
       <SearchIcon />
+    </Pressable>
+  );
+}
+
+/** Круглa кнопка «Розумне планування» в шапці списку (лайм, як банер). */
+export function SmartPlanningButton({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      testID={testID}
+      style={[styles.searchButton, styles.smartButton]}
+      onPress={onPress}
+    >
+      <SparklesIcon />
     </Pressable>
   );
 }
@@ -217,6 +232,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: cabinet.searchButton,
+  },
+  smartButton: {
+    backgroundColor: brand.lime,
   },
   bar: {
     flexDirection: "row",

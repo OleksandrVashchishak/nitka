@@ -17,6 +17,7 @@ import {
   MobileFiltersBar,
   QuickAddButton,
   SearchButton,
+  SmartPlanningButton,
 } from "@/components/cabinet/list-controls";
 import { PageHeader } from "@/components/cabinet/page-header";
 import { SearchEmpty, SearchScreen } from "@/components/cabinet/search-screen";
@@ -53,6 +54,8 @@ type ChecklistScreenProps = {
   partnerName: string;
   onAdd: () => void;
   onSmartPlanning: () => void;
+  /** Банер закрито — показуємо кнопку розумного планування в шапці. */
+  showSmartPlanningButton?: boolean;
   onToggle: (task: WeddingTask, done: boolean) => void;
   onTaskMenu: (task: WeddingTask) => void;
   onEdit: (task: WeddingTask) => void;
@@ -70,6 +73,7 @@ export function ChecklistScreen({
   partnerName,
   onAdd,
   onSmartPlanning,
+  showSmartPlanningButton,
   onToggle,
   onTaskMenu,
   onEdit,
@@ -236,6 +240,13 @@ export function ChecklistScreen({
         title="Завдання"
         actions={
           <>
+            {showSmartPlanningButton ? (
+              <SmartPlanningButton
+                label="Розумне планування"
+                testID="checklist-smart-planning"
+                onPress={onSmartPlanning}
+              />
+            ) : null}
             <SearchButton
               label="Пошук завдань"
               testID="checklist-search"
