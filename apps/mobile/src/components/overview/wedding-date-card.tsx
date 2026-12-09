@@ -1,36 +1,28 @@
-// Стартовий огляд без дати: помітна картка «Коли весілля?» з полем дати замість дрібного посилання.
+// Стартовий огляд без дати: картка «Коли весілля?» у вигляді карток-закликів, «Внести» відкриває пікер.
 // Дата зберігається одразу після вибору (як у Профілі), і огляд переходить на відлік днів.
-import { StyleSheet, View } from "react-native";
-
 import { WeddingDateField } from "@/components/settings/wedding-date-field";
-import { cabinet, radii, spacing } from "@/theme";
-import { Text } from "@/ui/text";
+import { Button } from "@/ui/button";
+
+import { CtaCard } from "./cta-card";
 
 export function WeddingDateCard() {
   return (
-    <View style={styles.card} testID="overview-add-date">
-      <View style={styles.texts}>
-        <Text variant="ctaTitle" accessibilityRole="header">
-          Коли весілля?
-        </Text>
-        <Text variant="bodyMedium" color={cabinet.textSubtle}>
-          Додайте дату — порахуємо дні до весілля й розкладемо задачі в часі.
-        </Text>
-      </View>
-      <WeddingDateField label="" testID="overview-wedding-date" />
-    </View>
+    <CtaCard
+      icon="dayplan"
+      title="Коли весілля?"
+      hint="Порахуємо дні й розкладемо задачі"
+      testID="overview-add-date"
+      action={
+        <WeddingDateField
+          label=""
+          testID="overview-wedding-date"
+          renderTrigger={(open) => (
+            <Button size="s" tone="ink" testID="overview-wedding-date" onPress={open}>
+              Внести
+            </Button>
+          )}
+        />
+      }
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    gap: spacing.xl,
-    padding: spacing.xl,
-    borderRadius: radii.lg,
-    backgroundColor: cabinet.surface,
-    boxShadow: cabinet.liftShadow,
-  },
-  texts: {
-    gap: spacing.md,
-  },
-});

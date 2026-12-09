@@ -13,7 +13,7 @@ import { fetchDayPlan, sortDayPlanEvents } from "@/lib/day-plan";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
 import { uaNameInstrumental } from "@/lib/ua-name-case";
-import { CabinetNavIcon, type CabinetNavIconName } from "@/icons/cabinet-nav-icon";
+import type { CabinetNavIconName } from "@/icons/cabinet-nav-icon";
 import { DayPlanEmptyIcon } from "@/icons/overview-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -21,6 +21,7 @@ import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
 import { CardLink } from "./card-link";
+import { CtaCard } from "./cta-card";
 import { InspirationCarousel } from "./inspiration-carousel";
 import {
   dayPlanSummary,
@@ -51,8 +52,6 @@ const DAY_PLAN_TIME_WIDTH = 48;
 const DAY_PLAN_ROW_GAP = spacing.ml;
 const DAY_PLAN_SEP_HEIGHT = 16;
 const DAY_PLAN_TEXT_OPACITY = 0.75;
-const CTA_ICON = 40; // лаймове коло з іконкою розділу
-const CTA_ICON_GLYPH = 20;
 const HAIRLINE = 1;
 
 type Props = {
@@ -278,23 +277,20 @@ function Stat({ value, label, href, testID }: StatProps) {
 
 type StatCtaProps = { icon: CabinetNavIconName; title: string; hint: string; href: Href; testID: string };
 
-/** Заклик порожнього розділу: іконка в колі, назва з підказкою і коротка кнопка «Внести». */
+/** Заклик порожнього розділу: «Внести» веде в розділ. */
 function StatCta({ icon, title, hint, href, testID }: StatCtaProps) {
   return (
-    <View style={styles.statCta} testID={testID}>
-      <View style={styles.ctaIcon}>
-        <CabinetNavIcon name={icon} size={CTA_ICON_GLYPH} color={brand.ink} />
-      </View>
-      <View style={styles.ctaTexts}>
-        <Text variant="ctaTitle">{title}</Text>
-        <Text variant="small" color={cabinet.textSubtle}>
-          {hint}
-        </Text>
-      </View>
-      <Button size="s" tone="ink" testID={`${testID}-add`} onPress={() => router.navigate(href)}>
-        Внести
-      </Button>
-    </View>
+    <CtaCard
+      icon={icon}
+      title={title}
+      hint={hint}
+      testID={testID}
+      action={
+        <Button size="s" tone="ink" testID={`${testID}-add`} onPress={() => router.navigate(href)}>
+          Внести
+        </Button>
+      }
+    />
   );
 }
 
@@ -341,27 +337,6 @@ const styles = StyleSheet.create({
   statLabel: {
     marginTop: spacing.md,
     textAlign: "center",
-  },
-  statCta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.lg,
-    padding: spacing.xl,
-    borderRadius: radii.lg,
-    backgroundColor: cabinet.surface,
-    boxShadow: cabinet.cardShadow,
-  },
-  ctaIcon: {
-    width: CTA_ICON,
-    height: CTA_ICON,
-    borderRadius: CTA_ICON / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: brand.lime,
-  },
-  ctaTexts: {
-    flex: 1,
-    gap: spacing.xxs,
   },
   guestsCard: {
     gap: spacing.xl,

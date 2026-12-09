@@ -7,11 +7,11 @@ import { getMyWedding, upsertWedding, type Wedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { knownWeddingDate, weddingDatePayload } from "@/lib/wedding-date";
-import { DateInput } from "@/ui/date-input";
+import { DateInput, type DateInputProps } from "@/ui/date-input";
 
-type Props = { label?: string; testID?: string };
+type Props = { label?: string; testID?: string; renderTrigger?: DateInputProps["renderTrigger"] };
 
-export function WeddingDateField({ label = "Дата весілля", testID = "settings-wedding-date" }: Props) {
+export function WeddingDateField({ label = "Дата весілля", testID = "settings-wedding-date", renderTrigger }: Props) {
   const queryClient = useQueryClient();
   const { data: wedding } = useQuery({ queryKey: weddingQueryKey, queryFn: getMyWedding });
   const save = useMutation({
@@ -31,6 +31,7 @@ export function WeddingDateField({ label = "Дата весілля", testID = "
     <DateInput
       label={label || undefined}
       testID={testID}
+      renderTrigger={renderTrigger}
       value={save.isPending ? save.variables.date : saved}
       disabled={save.isPending}
       onChange={(date) => {
