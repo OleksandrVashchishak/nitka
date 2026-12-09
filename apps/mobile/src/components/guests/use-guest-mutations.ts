@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { SavePlan } from "@/components/guests/guest-form";
 import { guestsQueryKey } from "@/components/guests/query-keys";
+import { parsePartyId } from "@/lib/guest-party";
 import { haptics } from "@/lib/haptics";
 import {
   createGuest,
@@ -78,9 +79,19 @@ export function useGuestMutations() {
     onError: () => haptics.error(),
   });
 
+  // Сторона міняється для всієї родини (партія: гість, його +1 і діти).
   const setSide = useMutation({
-    mutationFn: ({ guest, side }: { guest: Guest; side: GuestSide }) => updateGuest(guest.id, { name: guest.name, side }),
-    onSuccess: (updated) => patch((prev) => ({ ...prev, guests: prev.guests.map((g) => (g.id === updated.id ? updated : g)) })),
+    mutationFn: async ({ guest, side }: { guest: Guest; side: GuestSide }) => {
+      const partyId = parsePartyId(guest.notes);
+      const cached = queryClient.getQueryData<GuestListResponse>(guestsQueryKey);
+      const members = partyId ? (cached?.guests ?? []).filter((g) => parsePartyId(g.notes) === partyId) : [];
+      const targets = members.some((g) => g.id === guest.id) ? members : [guest];
+      return Promise.all(targets.map((g) => updateGuest(g.id, { name: g.name, side })));
+    },
+    onSuccess: (updated) => {
+      const byId = new Map(updated.map((g) => [g.id, g]));
+      patch((prev) => ({ ...prev, guests: prev.guests.map((g) => byId.get(g.id) ?? g) }));
+    },
     onError: () => haptics.error(),
   });
 
