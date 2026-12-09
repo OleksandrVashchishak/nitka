@@ -30,7 +30,8 @@
 
 .cabinet-search {
   display: inline-flex;
-  flex-shrink: 0;
+  flex: 0 1 237px;
+  min-width: 160px;
 }
 
 .cabinet-search-field {
@@ -38,11 +39,17 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  width: 237px;
+  width: 100%;
   height: 40px;
-  border: 1px solid #1a1a1a;
-  border-radius: 5px;
+  /* як сортування поруч: світла рамка й кути 8; чорна рамка лише під час введення, як поля апки */
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
   background: #fff;
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
+
+  &:not(.cabinet-search-field--screen):focus-within {
+    border-color: #1a1a1a;
+  }
 
   &__icon {
     position: absolute;

@@ -2437,15 +2437,23 @@ font-size: 12px;
 
 .cabinet-tasks-list-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
 
+/* Пошук і сортування стискаються, тож «+» лишається в тому ж рядку */
+.cabinet-tasks-list-actions > * {
+  flex-shrink: 0;
+}
+
+.cabinet-tasks-list-actions > .cabinet-search {
+  flex-shrink: 1;
+}
+
 .cabinet-tasks-sort {
   /* Figma Dropdown: 259×40; рамка світліша й кути 8, як у мобільній апці */
-  flex-shrink: 0;
-  min-width: 259px;
+  flex: 0 1 259px;
+  min-width: 180px;
 }
 
 .cabinet-ui .cabinet-tasks-sort select.fata-select__control,
