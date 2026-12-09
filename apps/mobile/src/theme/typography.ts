@@ -172,8 +172,8 @@ export const typography = {
   budgetTitle: { fontFamily: families.sansSemiBold, fontSize: 18, lineHeight: 22 },
   /** Сума витрати (.cabinet-budget-amount на мобілці: 18/700) */
   budgetAmount: { fontFamily: families.sansBold, fontSize: 18, lineHeight: 22 },
-  /** Число в картці підсумку (.cabinet-budget-stat-value на мобілці: 16/500) */
-  budgetStat: { fontFamily: families.sansMedium, fontSize: 16, lineHeight: 19 },
+  /** Число в картці підсумку (.cabinet-budget-stat-value на мобілці: display 16/500 → Unbounded, DECISIONS №20) */
+  budgetStat: { fontFamily: families.unboundedMedium, fontSize: 16, lineHeight: 20 },
   /** Число лічильника підрядників (.cabinet-vendors-stat-value: akzidenz 500 24) */
   /** Цифри підсумків після весілля: гості · підрядники · бюджет в один рядок */
   postStat: { fontFamily: families.unboundedMedium, fontSize: 22, lineHeight: 28 },

@@ -59,7 +59,7 @@ const CURRENCY_OPTIONS = [
   { value: "USD", label: "USD" },
 ] as const;
 
-const ART = { width: 280, height: 183 };
+const ART = { width: "100%", maxWidth: 326, aspectRatio: 326 / 213 } as const; // Figma: ілюстрація на всю ширину картки
 const CURRENCY_WIDTH = 86; // .cabinet-budget-currency-chip
 const STAT_HEIGHT = 86;
 const ROW_GAP = 4;
@@ -188,7 +188,8 @@ export function BudgetScreen({
         compact
         actions={
           hasRows ? (
-            <>
+            // Figma Frame 296: у Бюджеті три кнопки, тож між ними 16 (на інших табах 24)
+            <View style={styles.headerActions}>
               <View style={styles.currency}>
                 <Select
                   variant="outline"
@@ -208,7 +209,7 @@ export function BudgetScreen({
                 }}
               />
               <QuickAddButton label="Внести витрату" testID="budget-add" onPress={onAdd} />
-            </>
+            </View>
           ) : null
         }
       />
@@ -235,28 +236,37 @@ export function BudgetScreen({
     </View>
   ) : null;
 
-  const empty = hasRows ? (
-    <EmptyState variant="soft" description="Немає витрат у цьому фільтрі." />
-  ) : (
-    <EmptyState
-      testID="budget-empty"
-      title="Почнемо рахувати весільні витрати?"
-      description={
-        <View style={styles.emptyBody}>
-          <Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />
-          <Text color={cabinet.textSubtle} style={styles.center}>
-            Додавайте заплановані та фактичні витрати. Ми автоматично покажемо суму, допоможемо розбити платежі по
-            категоріях та підкажемо статус оплати.
-          </Text>
+  const empty = <EmptyState variant="soft" description="Немає витрат у цьому фільтрі." />;
+
+  // Figma mobile-budget-empty-state: ілюстрація над заголовком, картка на всю висоту (як Гості).
+  if (!hasRows) {
+    return (
+      <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-budget">
+        <ScreenGlow />
+        <View style={styles.emptyPage}>
+          {header}
+          <EmptyState
+            testID="budget-empty"
+            fill
+            title="Почнемо рахувати весільні витрати?"
+            art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
+            description={
+              <Text color={cabinet.textSubtle} style={styles.center}>
+                Додавайте заплановані та фактичні витрати. Ми автоматично покажемо суму, допоможемо розбити платежі по
+                категоріях та підкажемо статус оплати.
+              </Text>
+            }
+            actions={
+              <Button tone="ink" size="m" fullWidth testID="budget-empty-add" onPress={onAdd}>
+                Внести витрати
+              </Button>
+            }
+          />
         </View>
-      }
-      actions={
-        <Button tone="ink" size="m" fullWidth testID="budget-empty-add" onPress={onAdd}>
-          Внести витрати
-        </Button>
-      }
-    />
-  );
+        {sheets}
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-budget">
@@ -405,7 +415,7 @@ const styles = StyleSheet.create({
   stat: {
     flex: 1,
     minHeight: STAT_HEIGHT,
-    gap: spacing.md,
+    gap: spacing.xs, // Figma Budget Card: сума → підпис 4
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.ml,
     borderRadius: radii.lg,
@@ -424,10 +434,15 @@ const styles = StyleSheet.create({
   rowGap: {
     height: ROW_GAP,
   },
-  emptyBody: {
-    alignSelf: "stretch",
+  headerActions: {
+    flexDirection: "row",
     alignItems: "center",
     gap: spacing.xl,
+  },
+  emptyPage: {
+    flex: 1,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   center: {
     alignSelf: "stretch",

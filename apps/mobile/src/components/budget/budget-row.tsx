@@ -11,7 +11,7 @@ import { categoryName, formatMoney, payerLabels, type BudgetRowData, type Curren
 import { PayerAvatar } from "./payer-avatar";
 
 const PILL_HEIGHT = 25;
-const PAID_DOT = 6;
+const PAID_DOT = 8; // Figma Status Badge: крапка 8
 const HIT_SLOP = 12;
 
 type BudgetRowProps = {
@@ -51,7 +51,7 @@ export function BudgetRow({ row, currency, ownerName, partnerName, onMenu }: Bud
       <View style={styles.foot}>
         <View style={[styles.pill, row.paid ? styles.paid : styles.planned]}>
           {row.paid ? <View style={styles.dot} /> : null}
-          <Text variant="chip">{row.paid ? "Сплачено" : "Заплановано"}</Text>
+          <Text variant="tag">{row.paid ? "Сплачено" : "Заплановано"}</Text>
         </View>
         <Text variant="budgetAmount">{formatMoney(row.amount, currency)}</Text>
       </View>
@@ -60,9 +60,11 @@ export function BudgetRow({ row, currency, ownerName, partnerName, onMenu }: Bud
 }
 
 const styles = StyleSheet.create({
+  // Figma Vendor Card: 16 по боках, 8 зверху й знизу, між рядками рівно 16
   card: {
-    gap: spacing.lg,
-    padding: spacing.xl,
+    gap: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
     borderRadius: radii.xs,
     backgroundColor: cabinet.surface,
   },
@@ -77,22 +79,22 @@ const styles = StyleSheet.create({
   meta: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.xl,
   },
   pill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
+    gap: spacing.xs,
     minHeight: PILL_HEIGHT,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.ml,
     borderRadius: radii.pill,
   },
   category: {
+    paddingHorizontal: spacing.md,
     backgroundColor: cabinet.budgetCategory,
   },
   rule: {
     height: 1,
-    marginVertical: spacing.xs,
     backgroundColor: cabinet.lineNeutral,
   },
   foot: {
