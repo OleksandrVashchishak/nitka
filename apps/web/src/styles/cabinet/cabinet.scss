@@ -23,9 +23,11 @@ $cab-field-glass: rgb(255 255 255 / 0.67);
 $cab-field-glass-border: rgb(255 255 255 / 0.9);
 $cab-glow-from: rgb(255 226 220 / 0.82);
 $cab-glow-to: rgb(243 243 243 / 0.82);
+// Огляд після весілля: екран білий, тож сяйво розтікається в білий, а не в #F3F3F3.
+$cab-glow-to-white: rgb(255 255 255 / 0.82);
 
-@function cab-glow($r, $x, $y) {
-  @return radial-gradient(circle $r at $x $y, $cab-glow-from 0, $cab-glow-to $r, transparent $r);
+@function cab-glow($r, $x, $y, $to: $cab-glow-to) {
+  @return radial-gradient(circle $r at $x $y, $cab-glow-from 0, $to $r, transparent $r);
 }
 
 .cabinet-main {
@@ -42,6 +44,19 @@ $cab-glow-to: rgb(243 243 243 / 0.82);
      з'являється fade-ом. Лише opacity: transform ламав би fixed-панелі всередині. */
   > * {
     animation: motion-fade-in var(--motion-duration-slow) var(--motion-ease-standard) backwards;
+  }
+}
+
+/* Огляд після весілля: білий екран із тим самим червоним сяйвом, без сірої підкладки. */
+.cabinet-ui:has(.cabinet-overview--post) {
+  background: #ffffff;
+}
+
+.cabinet-main:has(.cabinet-overview--post) {
+  background: cab-glow(272px, 204px, 172px, $cab-glow-to-white) no-repeat;
+
+  @media (min-width: 1024px) {
+    background: cab-glow(201px, calc(var(--cab-sidebar) + 168px), 238px, $cab-glow-to-white) no-repeat;
   }
 }
 
@@ -237,6 +252,17 @@ background: #F3F3F3;
   height: 271px;
   border-radius: 10px;
   overflow: hidden;
+}
+
+.cabinet-post-art {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+}
+
+.cabinet-overview--post .cabinet-post-card {
+  background: #ffffff;
 }
 
 .cabinet-post-stats {

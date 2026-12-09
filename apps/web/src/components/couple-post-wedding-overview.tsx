@@ -116,7 +116,7 @@ export function CouplePostWeddingOverview({
   const headline = coupleNames
     ? `${coupleNames}, вітаємо Вас з одруженням!`
     : "Вітаємо Вас з одруженням!";
-  const photo = wedding.couplePhotoUrl || "/cabinet/post-wedding.jpg";
+  const customPhoto = wedding.couplePhotoUrl?.trim();
 
   return (
     <div className="cabinet-overview cabinet-overview--post">
@@ -134,16 +134,28 @@ export function CouplePostWeddingOverview({
       <div className="cabinet-post">
         <h2 className="cabinet-post-title">{headline}</h2>
 
-        <div className="cabinet-post-photo">
+        {customPhoto ? (
+          <div className="cabinet-post-photo">
+            <Image
+              src={customPhoto}
+              alt="Весільне фото"
+              fill
+              className="object-cover"
+              sizes="(max-width: 1100px) 100vw, 1072px"
+              priority
+            />
+          </div>
+        ) : (
           <Image
-            src={photo}
-            alt="Весільне фото"
-            fill
-            className="object-cover"
-            sizes="(max-width: 1100px) 100vw, 1072px"
+            src="/cabinet/post-wedding-couple.png"
+            alt="Наречені цокаються келихами на дивані серед подарунків"
+            width={1280}
+            height={960}
+            className="cabinet-post-art"
+            sizes="(max-width: 720px) 100vw, 720px"
             priority
           />
-        </div>
+        )}
 
         <div className="cabinet-post-stats">
           <article className="cabinet-post-card">
