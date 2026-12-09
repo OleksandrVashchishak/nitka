@@ -5109,74 +5109,9 @@ font-size: 12px;
   padding: 24px 0 120px;
 }
 
+/* сам степер — .fata-stepper (styles/ui/_stepper.scss); тут лише відступ під ним */
 .smart-plan-stepper {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-  margin: 0 0 36px;
-  padding: 0;
-  list-style: none;
-}
-
-.smart-plan-step {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  min-width: 96px;
-}
-
-.smart-plan-step-line {
-  position: absolute;
-  top: 16px;
-  right: calc(50% + 20px);
-  width: 56px;
-  height: 1px;
-  background: #d4d4d4;
-}
-
-.smart-plan-step-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: #e8e8e8;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  color: #838383;
-}
-
-.smart-plan-step.is-active .smart-plan-step-dot {
-  background: var(--cab-lime);
-  color: #1a1a1a;
-}
-
-.smart-plan-step.is-done .smart-plan-step-dot {
-  background: #1a1a1a;
-  color: #fff;
-}
-
-.smart-plan-step.is-done .smart-plan-step-line,
-.smart-plan-step.is-active .smart-plan-step-line {
-  background: #1a1a1a;
-}
-
-.smart-plan-step-label {
-  font-family: var(--font-sans), sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: #a0a0a0;
-}
-
-.smart-plan-step.is-active .smart-plan-step-label,
-.smart-plan-step.is-done .smart-plan-step-label {
-  color: #1a1a1a;
-  font-weight: 600;
+  margin-bottom: 36px;
 }
 
 .smart-plan-title {
@@ -5473,31 +5408,6 @@ font-size: 12px;
 
   .smart-plan-stepper {
     margin-bottom: 24px;
-  }
-
-  .smart-plan-step {
-    min-width: 113px;
-    gap: 10px;
-  }
-
-  .smart-plan-step-dot {
-    width: 24px;
-    height: 24px;
-    font-size: 12px;
-  }
-
-  .smart-plan-step-line {
-    top: 22px;
-    right: calc(50% + 36px);
-    width: 40px;
-    height: 2px;
-    border-radius: 1px;
-  }
-
-  .smart-plan-step-label {
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1;
   }
 
   .smart-plan-title {

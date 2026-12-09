@@ -19,6 +19,7 @@ import {
   type PlanTask,
 } from "@/lib/smart-planning";
 import { toast } from "@/lib/toast";
+import { Stepper as UiStepper } from "@/components/ui/stepper";
 
 type Props = {
   partnerInitials: string;
@@ -47,41 +48,20 @@ function toggleIn<T>(set: ReadonlySet<T>, id: T) {
 }
 
 /** Назви кроків, як в апці: «Що буде на весіллі?» → «Що вже зроблено?» → «Ваш план». */
-const STEP_LABELS = { 1: "Формат", 2: "Зроблене", 3: "План" } as const;
+const PLAN_STEPS = [
+  { id: 1, label: "Формат" },
+  { id: 2, label: "Зроблене" },
+  { id: 3, label: "План" },
+] as const;
 
 function Stepper({ step }: { step: 1 | 2 | 3 }) {
   return (
-    <ol className="smart-plan-stepper" aria-label="Кроки планування">
-      {([1, 2, 3] as const).map((n, i) => {
-        const done = n < step;
-        const active = n === step;
-        return (
-          <li
-            key={n}
-            className={`smart-plan-step${active ? " is-active" : ""}${
-              done ? " is-done" : ""
-            }`}
-          >
-            {i > 0 ? <span className="smart-plan-step-line" aria-hidden /> : null}
-            <span className="smart-plan-step-dot">
-              {done ? (
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M16 9L10.5 14.5L8 12"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              ) : (
-                n
-              )}
-            </span>
-            <span className="smart-plan-step-label">{STEP_LABELS[n]}</span>
-          </li>
-        );
-      })}
-    </ol>
+    <UiStepper
+      steps={PLAN_STEPS}
+      active={step}
+      aria-label="Кроки планування"
+      className="smart-plan-stepper"
+    />
   );
 }
 

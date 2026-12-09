@@ -47,6 +47,7 @@ export {
   type SeatingGuestsDraft,
   type SeatingTablesDraft,
 } from "@/lib/seating-draft";
+import { Stepper as UiStepper } from "@/components/ui/stepper";
 
 type WizardStep = 1 | 2 | 3;
 
@@ -354,28 +355,12 @@ export function SeatingWizard({
 
 function Stepper({ current }: { current: WizardStep }) {
   return (
-    <ol className="seat-wiz-stepper" aria-label="Кроки розсадки">
-      {STEPS.map((step, index) => {
-        const done = step.id < current;
-        const active = step.id === current;
-        return (
-          <li
-            key={step.id}
-            className={`seat-wiz-step${active ? " is-active" : ""}${
-              done ? " is-done" : ""
-            }`}
-          >
-            {index > 0 ? (
-              <span className="seat-wiz-step-line" aria-hidden />
-            ) : null}
-            <span className="seat-wiz-step-dot">
-              {done ? <CheckIcon /> : step.id}
-            </span>
-            <span className="seat-wiz-step-label">{step.label}</span>
-          </li>
-        );
-      })}
-    </ol>
+    <UiStepper
+      steps={STEPS}
+      active={current}
+      aria-label="Кроки розсадки"
+      className="seat-wiz-stepper"
+    />
   );
 }
 
@@ -889,20 +874,6 @@ function BackIcon() {
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
       <path
         d="M12.5 4.5 7 10l5.5 5.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
-      <path
-        d="M2.5 6.2 4.8 8.5 9.5 3.5"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"

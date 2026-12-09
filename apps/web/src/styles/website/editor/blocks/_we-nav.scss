@@ -1,72 +1,32 @@
+/* Кроки конструктора — спільний степер (.fata-stepper). На десктопі — вертикально в боковій колонці. */
 .we-nav {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   width: var(--we-nav-w);
-  padding: 24px 12px;
+  padding: 24px 16px;
   border-right: 1px solid var(--we-line);
   background: var(--we-white);
 
-  &__steps {
-    display: flex;
+  &__steps.fata-stepper {
     flex-direction: column;
-    gap: 4px;
+    align-items: flex-start;
+    gap: 6px;
+    max-width: none;
     margin: 0;
-    padding: 0;
-    list-style: none;
-  }
 
-  &__step {
-    margin: 0;
-    padding: 0;
-  }
-
-  &__item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 10px 12px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    font-family: var(--we-font);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 100%;
-    letter-spacing: 0;
-    color: var(--we-nav-idle);
-    text-align: left;
-    cursor: pointer;
-
-    &:hover:not(:disabled):not(.we-nav__item--active) {
-      background: var(--we-panel);
+    .fata-stepper__line {
+      flex: 0 0 auto;
+      width: 2px;
+      min-width: 0;
+      height: 16px;
+      margin-left: 10px;
     }
 
-    &:disabled {
-      cursor: default;
-      opacity: 1;
+    .fata-stepper__label {
+      font-size: 14px;
+      line-height: 17px;
     }
-  }
-
-  &__item--active {
-    background: var(--we-orange-soft);
-    color: var(--we-orange);
-    font-weight: 600;
-  }
-
-  &__num {
-    display: none;
-  }
-
-  &__label {
-    min-width: 0;
-  }
-
-  &__icon {
-    display: inline-flex;
-    flex-shrink: 0;
-    color: inherit;
   }
 
   @media (max-width: 960px) {
@@ -75,81 +35,23 @@
     border-right: 0;
     border-bottom: 0;
 
-    &__steps {
+    &__steps.fata-stepper {
       flex-direction: row;
       align-items: center;
-      justify-content: space-between;
-      gap: 0;
-      width: 100%;
-    }
+      gap: 4px;
 
-    &__step {
-      flex: 0 0 auto;
-      min-width: 0;
-    }
-
-    &__item {
-      flex-direction: row;
-      justify-content: flex-start;
-      align-items: center;
-      gap: 14px;
-      width: auto;
-      padding: 0;
-      border-radius: 0;
-      background: transparent;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 100%;
-      letter-spacing: 0;
-      color: #cfcfcf;
-
-      &:hover:not(:disabled):not(.we-nav__item--active) {
-        background: transparent;
+      .fata-stepper__line {
+        flex: 1;
+        width: auto;
+        min-width: 8px;
+        height: 2px;
+        margin-left: 0;
       }
-    }
 
-    &__item--active,
-    &__item--done {
-      background: transparent;
-      color: #1b1b19;
-    }
-
-    &__icon {
-      display: none;
-    }
-
-    &__num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1px solid #cfcfcf;
-      background: transparent;
-      font-family: var(--we-font);
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
-      color: #cfcfcf;
-      box-sizing: border-box;
-    }
-
-    &__item--active &__num {
-      border-color: var(--we-burgundy);
-      background: var(--we-white);
-      color: var(--we-burgundy);
-    }
-
-    &__item--done &__num {
-      border-color: var(--we-burgundy);
-      background: var(--we-burgundy);
-      color: #fffdf7;
-    }
-
-    &__label {
-      white-space: nowrap;
+      .fata-stepper__label {
+        font-size: 12px;
+        line-height: 14px;
+      }
     }
   }
 }
