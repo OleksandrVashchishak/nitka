@@ -165,7 +165,7 @@ function categorySlug(category: CabinetCategoryId | "") {
 export type FormCategory = CategoryId | "other";
 
 export const PLAN_CATEGORY_OPTIONS: { value: FormCategory; label: string }[] = [
-  ...CATEGORIES.map(({ id, title }) => ({ value: id, label: title })),
+  ...CATEGORIES.filter(({ id }) => id !== "offsite").map(({ id, title }) => ({ value: id, label: title })),
   { value: "other", label: "Інше" },
 ];
 
@@ -189,6 +189,8 @@ function isPlanCategory(id: string): id is CategoryId {
 /** Категорія плану задачі: з slug (`<план>@<кабінет>`), інакше — найближча за категорією кабінету. */
 export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title">): FormCategory {
   const base = (task.categorySlug ?? "").split("@")[0];
+  // «Локації без ресторану» у списку форми немає — показуємо як «Банкет» (так само в кабінеті).
+  if (base === "offsite") return "banquet";
   if (isPlanCategory(base)) return base;
   return CABINET_TO_PLAN[resolveCabinetCategory(task.categorySlug, task.title)];
 }

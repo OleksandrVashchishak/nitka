@@ -107,9 +107,9 @@ describe("checklist", () => {
   });
 
   it("категорії форми — блоки розумного планування, slug = план@кабінет", () => {
-    expect(PLAN_CATEGORY_OPTIONS.map((option) => option.label)).toContain("Локація без ресторану");
+    expect(PLAN_CATEGORY_OPTIONS.map((option) => option.label)).not.toContain("Локація без ресторану");
     expect(createTaskBody({ ...EMPTY_TASK_FORM, title: "Т" }, "looks").categorySlug).toBe("looks@attire");
-    expect(taskPlanCategory({ categorySlug: "offsite@banquet", title: "" })).toBe("offsite");
+    expect(taskPlanCategory({ categorySlug: "offsite@banquet", title: "" })).toBe("banquet");
     expect(taskPlanCategory({ categorySlug: "decor", title: "" })).toBe("decor");
     expect(createTaskBody({ ...EMPTY_TASK_FORM, title: "Т" }, "other").categorySlug).toBe("other");
     expect(PLAN_CATEGORY_OPTIONS.at(-1)).toEqual({ value: "other", label: "Інше" });
