@@ -16,6 +16,7 @@ import { Checkbox } from "@/ui/checkbox";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
+import { taskCategoryTag } from "@/components/checklist/checklist";
 import { formatTaskDate, taskAssignee, taskDateTone } from "./overview-tasks";
 
 const ROW_MIN_HEIGHT = 52;
@@ -71,10 +72,13 @@ export const TaskRow = memo(function TaskRow({
   look = "list",
 }: TaskRowProps) {
   const onOverview = look !== "list";
+  // Завдання: ті самі категорії, що у формі й фільтрі; Огляд лишається з категоріями кабінету.
   const categoryId = resolveCabinetCategory(task.categorySlug, task.title);
-  const category = cabinetCategoryMeta(categoryId);
+  const cabinetMeta = cabinetCategoryMeta(categoryId);
+  const listTag = onOverview ? null : taskCategoryTag(task);
+  const category = { label: listTag ? listTag.label : cabinetMeta.label };
   // Figma mobile-tasks: тег «Інше» бузковий (у вебі сірий, як «Банкет»)
-  const tag = TAG_TONE[categoryId === "other" ? "lilac" : category.tone];
+  const tag = TAG_TONE[(listTag ? listTag.other : categoryId === "other") ? "lilac" : (listTag ?? cabinetMeta).tone];
   const tone = taskDateTone(due, done, undefined, soonDays);
 
   return (

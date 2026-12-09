@@ -14,6 +14,8 @@ import {
   updateTaskBody,
   taskPlanCategory,
   PLAN_CATEGORY_OPTIONS,
+  TYPE_OPTIONS,
+  taskCategoryTag,
 } from "./checklist";
 
 const task = (id: string, patch: Partial<WeddingTask> = {}): WeddingTask => ({
@@ -40,14 +42,14 @@ const rows = toRows(tasks);
 
 describe("checklist", () => {
   it("рядки: дата без часу, категорія й відповідальний", () => {
-    expect(rows[0]).toMatchObject({ due: "2026-12-20", type: "vendors", who: "none", done: false });
+    expect(rows[0]).toMatchObject({ due: "2026-12-20", type: "team", who: "none", done: false });
     expect(rows[2]).toMatchObject({ type: "other", done: true });
   });
 
   it("лічильники фільтрів", () => {
     const counts = countRows(rows, now);
     expect(counts.status).toEqual({ all: 5, open: 4, done: 1 });
-    expect(counts.types).toMatchObject({ all: 5, vendors: 1, banquet: 1, other: 1, decor: 1, print: 1, attire: 0 });
+    expect(counts.types).toMatchObject({ all: 5, team: 1, banquet: 1, other: 1, decor: 1, guests: 1, looks: 0 });
     // виконана прострочена не рахується; «цього тижня» — від сьогодні до +7
     expect(counts.due).toEqual({ all: 5, overdue: 1, week: 1 });
   });
@@ -108,6 +110,11 @@ describe("checklist", () => {
 
   it("категорії форми — блоки розумного планування, slug = план@кабінет", () => {
     expect(PLAN_CATEGORY_OPTIONS.map((option) => option.label)).not.toContain("Локація без ресторану");
+    expect(PLAN_CATEGORY_OPTIONS.map((option) => option.label)).toContain("Підрядники");
+    expect(PLAN_CATEGORY_OPTIONS.map((option) => option.label)).not.toContain("Команда");
+    expect(TYPE_OPTIONS).toHaveLength(PLAN_CATEGORY_OPTIONS.length + 1);
+    expect(taskCategoryTag({ categorySlug: "team@vendors", title: "" })).toMatchObject({ label: "Підрядники", other: false });
+    expect(taskCategoryTag({ categorySlug: "other", title: "" })).toMatchObject({ label: "Інше", other: true });
     expect(createTaskBody({ ...EMPTY_TASK_FORM, title: "Т" }, "looks").categorySlug).toBe("looks@attire");
     expect(taskPlanCategory({ categorySlug: "offsite@banquet", title: "" })).toBe("banquet");
     expect(taskPlanCategory({ categorySlug: "decor", title: "" })).toBe("decor");

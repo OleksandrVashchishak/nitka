@@ -3,10 +3,11 @@
 import { taskAssignee, taskEditBody, type TaskEditForm } from "@/components/overview/overview-tasks";
 import type { TaskCreateBody, TaskUpdateBody } from "@/components/overview/use-task-mutations";
 import {
-  CABINET_CATEGORIES,
+  cabinetCategoryMeta,
   cabinetCategoryToSlug,
   resolveCabinetCategory,
   type CabinetCategoryId,
+  type CabinetCategoryTone,
 } from "@/lib/cabinet-categories";
 import type { TaskAssignee, WeddingTask } from "@/lib/dashboard-api";
 import { matchesSearch } from "@/lib/list-search";
@@ -14,7 +15,7 @@ import { planCategorySlug } from "@/lib/smart-planning";
 import { CATEGORIES, type CategoryId } from "@/lib/smart-planning-config";
 
 export type StatusFilter = "all" | "open" | "done";
-export type TypeFilter = "all" | CabinetCategoryId;
+export type TypeFilter = "all" | FormCategory;
 /** На мобілці у шторці лише «Всі / Прострочені / Цього тижня». */
 export type DueFilter = "all" | "overdue" | "week";
 export type SortMode = "urgent" | "date" | "alpha" | "recent";
@@ -30,17 +31,71 @@ export const SORT_OPTIONS = [
   { value: "recent", label: "Недавно додані" },
 ] as const satisfies readonly { value: SortMode; label: string }[];
 
-export const TYPE_OPTIONS: { id: TypeFilter; label: string }[] = [{ id: "all", label: "Всі" }, ...CABINET_CATEGORIES];
 
 /** Дата «скоро» на Завданнях — 30 днів (на Огляді 14). */
 export const CHECKLIST_SOON_DAYS = 30;
 const WEEK_DAYS = 7;
 const NO_DUE = "9999-99-99";
 
+/** Категорії Завдань (форма, фільтр, теги) — блоки розумного планування; «Команда» тут «Підрядники». */
+export type FormCategory = CategoryId | "other";
+
+export const PLAN_CATEGORY_OPTIONS: { value: FormCategory; label: string }[] = [
+  ...CATEGORIES.filter(({ id }) => id !== "offsite").map(({ id, title }) => ({
+    value: id,
+    label: id === "team" ? "Підрядники" : title,
+  })),
+  { value: "other", label: "Інше" },
+];
+
+const CABINET_TO_PLAN: Record<CabinetCategoryId, FormCategory> = {
+  vendors: "team",
+  attire: "looks",
+  decor: "decor",
+  banquet: "banquet",
+  print: "guests",
+  other: "other",
+};
+
+function formCategorySlug(category: FormCategory) {
+  return category === "other" ? "other" : planCategorySlug(category);
+}
+
+function isPlanCategory(id: string): id is CategoryId {
+  return CATEGORIES.some((category) => category.id === id);
+}
+
+/** Категорія плану задачі: з slug (`<план>@<кабінет>`), інакше — найближча за категорією кабінету. */
+export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title">): FormCategory {
+  const base = (task.categorySlug ?? "").split("@")[0];
+  // «Локації без ресторану» у списку форми немає — показуємо як «Банкет» (так само в кабінеті).
+  if (base === "offsite") return "banquet";
+  if (isPlanCategory(base)) return base;
+  return CABINET_TO_PLAN[resolveCabinetCategory(task.categorySlug, task.title)];
+}
+
+/** Фільтр «Тип» у шторці: «Всі» + ті самі категорії, що у формі. */
+export const TYPE_OPTIONS: { id: TypeFilter; label: string }[] = [
+  { id: "all", label: "Всі" },
+  ...PLAN_CATEGORY_OPTIONS.map(({ value, label }) => ({ id: value, label })),
+];
+
+/** Тег на картці задачі: назва категорії + колір (колір — від категорії кабінету, як і раніше). */
+export function taskCategoryTag(task: Pick<WeddingTask, "categorySlug" | "title">): {
+  label: string;
+  tone: CabinetCategoryTone;
+  other: boolean;
+} {
+  const id = taskPlanCategory(task);
+  const label = PLAN_CATEGORY_OPTIONS.find((option) => option.value === id)?.label ?? "Інше";
+  const cabinet = id === "other" ? "other" : (formCategorySlug(id).split("@")[1] as CabinetCategoryId);
+  return { label, tone: cabinetCategoryMeta(cabinet).tone, other: id === "other" };
+}
+
 export type ChecklistRow = {
   task: WeddingTask;
   due: string | null;
-  type: CabinetCategoryId;
+  type: FormCategory;
   who: TaskAssignee;
   done: boolean;
 };
@@ -50,7 +105,7 @@ export function toRows(tasks: WeddingTask[]): ChecklistRow[] {
     task,
     // Лише справжній dueDate — запропоновані дати плану в списку не вигадуємо (як у вебі)
     due: task.dueDate ? task.dueDate.slice(0, 10) : null,
-    type: resolveCabinetCategory(task.categorySlug, task.title),
+    type: taskPlanCategory(task),
     who: taskAssignee(task),
     done: task.status === "DONE",
   }));
@@ -159,40 +214,6 @@ export function doneIds(tasks: WeddingTask[]) {
 
 function categorySlug(category: CabinetCategoryId | "") {
   return category ? cabinetCategoryToSlug(category) : "other";
-}
-
-/** Категорії форми задачі — ті самі блоки, що в розумному плануванні. */
-export type FormCategory = CategoryId | "other";
-
-export const PLAN_CATEGORY_OPTIONS: { value: FormCategory; label: string }[] = [
-  ...CATEGORIES.filter(({ id }) => id !== "offsite").map(({ id, title }) => ({ value: id, label: title })),
-  { value: "other", label: "Інше" },
-];
-
-const CABINET_TO_PLAN: Record<CabinetCategoryId, FormCategory> = {
-  vendors: "team",
-  attire: "looks",
-  decor: "decor",
-  banquet: "banquet",
-  print: "guests",
-  other: "other",
-};
-
-function formCategorySlug(category: FormCategory) {
-  return category === "other" ? "other" : planCategorySlug(category);
-}
-
-function isPlanCategory(id: string): id is CategoryId {
-  return CATEGORIES.some((category) => category.id === id);
-}
-
-/** Категорія плану задачі: з slug (`<план>@<кабінет>`), інакше — найближча за категорією кабінету. */
-export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title">): FormCategory {
-  const base = (task.categorySlug ?? "").split("@")[0];
-  // «Локації без ресторану» у списку форми немає — показуємо як «Банкет» (так само в кабінеті).
-  if (base === "offsite") return "banquet";
-  if (isPlanCategory(base)) return base;
-  return CABINET_TO_PLAN[resolveCabinetCategory(task.categorySlug, task.title)];
 }
 
 /** Тіло POST «Додати завдання». `plan` — категорія з форми (блок розумного планування). */
