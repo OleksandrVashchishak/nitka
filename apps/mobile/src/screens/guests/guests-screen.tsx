@@ -201,6 +201,8 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
         </View>
       ) : (
         <FlashList
+          // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
+          maintainVisibleContentPosition={{ disabled: true }}
           data={filtered}
           keyExtractor={(guest) => guest.id}
           renderItem={({ item, index }) => renderRow(item, index, animateRows.current)}
@@ -236,6 +238,8 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
             <SearchEmpty query={searchQuery} itemsLabel="гостей" />
           ) : (
             <FlashList
+              // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
+              maintainVisibleContentPosition={{ disabled: true }}
               data={results}
               keyExtractor={(guest) => guest.id}
               renderItem={({ item, index }) => renderRow(item, index, false)}

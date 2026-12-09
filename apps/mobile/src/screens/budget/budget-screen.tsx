@@ -261,6 +261,8 @@ export function BudgetScreen({
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-budget">
       <ScreenGlow />
       <FlashList
+        // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
+        maintainVisibleContentPosition={{ disabled: true }}
         data={filtered}
         keyExtractor={(row) => row.id}
         extraData={`${currency} ${ownerName} ${partnerName}`}
@@ -296,6 +298,8 @@ export function BudgetScreen({
             <SearchEmpty query={searchQuery} itemsLabel="витрат" />
           ) : (
             <FlashList
+              // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
+              maintainVisibleContentPosition={{ disabled: true }}
               data={results}
               keyExtractor={(row) => row.id}
               extraData={currency}

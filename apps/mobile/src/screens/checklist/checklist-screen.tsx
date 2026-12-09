@@ -302,6 +302,8 @@ export function ChecklistScreen({
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-checklist">
       <ScreenGlow />
       <FlashList
+        // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
+        maintainVisibleContentPosition={{ disabled: true }}
         data={filtered}
         keyExtractor={(row) => row.task.id}
         renderItem={({ item, index }) =>
@@ -339,6 +341,8 @@ export function ChecklistScreen({
             <SearchEmpty query={searchQuery} itemsLabel="завдань" />
           ) : (
             <FlashList
+              // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
+              maintainVisibleContentPosition={{ disabled: true }}
               data={results}
               keyExtractor={(row) => row.task.id}
               renderItem={({ item, index }) => renderRow(item, index, false)}
