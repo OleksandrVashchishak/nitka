@@ -194,10 +194,12 @@ export function Sheet({
       handleIndicatorStyle={styles.handle}
     >
       {fullHeight ? (
-        <BottomSheetView style={[styles.full, { paddingBottom: footer ? footerHeight : 0 }]} testID={testID}>
+        // Звичайний View, а не BottomSheetView: на iOS той перехоплює жест, і прокрутка форми
+        // всередині (KeyboardAwareScrollView) не рухається — довгі форми не гортались.
+        <View style={[styles.full, { paddingBottom: footer ? footerHeight : 0 }]} testID={testID}>
           {header}
           {children}
-        </BottomSheetView>
+        </View>
       ) : scrollable ? (
         <>
           {header}
