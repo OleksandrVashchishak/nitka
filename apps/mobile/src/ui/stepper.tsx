@@ -1,6 +1,7 @@
-// Єдиний степер кроків для всієї апки: кружечки з лініями між ними, підпис під кружечком.
-// Вигляд — за візардом розумного планування (його взято за еталон для онбордингу, розсадки,
-// конструктора сайту). Пройдений крок — чорний кружечок із галочкою, поточний — лаймовий.
+// Єдиний степер кроків для всієї апки (розумне планування, онбординг, розсадка, конструктор сайту):
+// кружечок із цифрою, праворуч слово, між кроками лінія на всю вільну ширину.
+// Пройдений крок — чорний кружечок із галочкою, поточний — лаймовий, наступні — сірі.
+import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { PlanStepDoneIcon } from "@/icons/smart-plan-icons";
@@ -8,12 +9,9 @@ import { brand, cabinet, radii, spacing } from "@/theme";
 import { Pressable } from "@/ui/pressable";
 import { Text } from "@/ui/text";
 
-const STEP_WIDTH = 113;
-const DOT = 24;
-const LINE_WIDTH = 40;
-const LINE_TOP = 22;
-const LINE_GAP = 36;
+const DOT = 22;
 const LINE_HEIGHT = 2;
+const LINE_MIN = 8;
 
 export type StepperItem = { id: string; label: string; testID?: string };
 
@@ -33,10 +31,8 @@ export function Stepper({ steps, active, accessibilityLabel, onSelect }: Stepper
       {steps.map((item, index) => {
         const done = index < activeIndex;
         const current = index === activeIndex;
-        const on = done || current;
         const content = (
           <>
-            {index > 0 ? <View style={[styles.line, on && styles.lineOn]} /> : null}
             <View style={[styles.dot, current && styles.dotActive, done && styles.dotDone]}>
               {done ? (
                 <PlanStepDoneIcon />
@@ -46,27 +42,36 @@ export function Stepper({ steps, active, accessibilityLabel, onSelect }: Stepper
                 </Text>
               )}
             </View>
-            <Text variant={on ? "step" : "planStep"} color={on ? cabinet.text : cabinet.planStepLabel}>
+            <Text
+              variant={current ? "step" : "planStep"}
+              color={current || done ? cabinet.text : cabinet.planStepLabel}
+              numberOfLines={1}
+              style={styles.label}
+            >
               {item.label}
             </Text>
           </>
         );
-        return onSelect ? (
-          <Pressable
-            key={item.id}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: current }}
-            testID={item.testID}
-            hitSlop={spacing.lg}
-            style={styles.step}
-            onPress={() => onSelect(item.id)}
-          >
-            {content}
-          </Pressable>
-        ) : (
-          <View key={item.id} style={styles.step} accessibilityState={{ selected: current }}>
-            {content}
-          </View>
+        return (
+          <Fragment key={item.id}>
+            {index > 0 ? <View style={[styles.line, index <= activeIndex && styles.lineOn]} /> : null}
+            {onSelect ? (
+              <Pressable
+                accessibilityRole="tab"
+                accessibilityState={{ selected: current }}
+                testID={item.testID}
+                hitSlop={spacing.lg}
+                style={[styles.step, current && styles.stepCurrent]}
+                onPress={() => onSelect(item.id)}
+              >
+                {content}
+              </Pressable>
+            ) : (
+              <View style={[styles.step, current && styles.stepCurrent]} accessibilityState={{ selected: current }}>
+                {content}
+              </View>
+            )}
+          </Fragment>
         );
       })}
     </View>
@@ -74,13 +79,13 @@ export function Stepper({ steps, active, accessibilityLabel, onSelect }: Stepper
 }
 
 const styles = StyleSheet.create({
-  stepper: { flexDirection: "row", justifyContent: "center" },
-  step: { width: STEP_WIDTH, alignItems: "center", gap: spacing.ml },
+  stepper: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: spacing.xs },
+  step: { flexDirection: "row", alignItems: "center", gap: spacing.xs, flexShrink: 1 },
+  stepCurrent: { flexShrink: 0 },
+  label: { flexShrink: 1 },
   line: {
-    position: "absolute",
-    top: LINE_TOP,
-    left: STEP_WIDTH / 2 - LINE_GAP - LINE_WIDTH,
-    width: LINE_WIDTH,
+    flex: 1,
+    minWidth: LINE_MIN,
     height: LINE_HEIGHT,
     borderRadius: LINE_HEIGHT / 2,
     backgroundColor: cabinet.planStepLine,
