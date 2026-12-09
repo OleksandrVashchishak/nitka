@@ -169,6 +169,17 @@ export function PartnerCard({ wedding }: { wedding: Wedding | null | undefined }
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  // Як ім'я в «Особистих даних»: зберігаємо, коли поле втратило фокус і ім'я змінилось,
+  // щоб партнера можна було перейменувати без запрошення.
+  function onNameBlur() {
+    const next = name.trim();
+    if (!next || next === partner.name.trim()) {
+      setName(partner.name);
+      return;
+    }
+    patch.mutate({ patch: { partnerTwoName: next }, success: "Імʼя збережено" }, { onError: () => setName(partner.name) });
+  }
+
   // У вебі — посилання в буфер обміну, в апці — системне «Поділитися» (як банер на Огляді).
   async function invite() {
     const partnerName = name.trim();
@@ -238,9 +249,11 @@ export function PartnerCard({ wedding }: { wedding: Wedding | null | undefined }
             size="m"
             value={name}
             onChangeText={setName}
+            onBlur={onNameBlur}
             placeholder="Роман"
             autoCapitalize="words"
-            editable={!busy}
+            returnKeyType="done"
+            editable={!busy && !patch.isPending}
             testID="settings-partner-name"
           />
           <Button
