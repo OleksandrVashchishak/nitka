@@ -27,7 +27,7 @@ export function CtaCard({ icon, title, hint, action, testID }: Props) {
       <View style={styles.texts}>
         <Text variant="ctaTitle">{title}</Text>
         {hint ? (
-          <Text variant="small" color={cabinet.textSubtle} numberOfLines={1}>
+          <Text variant="small" color={cabinet.textSubtle}>
             {hint}
           </Text>
         ) : null}
