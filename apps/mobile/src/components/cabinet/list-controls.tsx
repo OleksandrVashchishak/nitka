@@ -109,13 +109,13 @@ export function FilterGroup({
   items,
   active,
   onChange,
-  layout = "list",
+  layout = "chips",
 }: {
   title: string;
   items: readonly FilterItem[];
   active: string;
   onChange: (id: string) => void;
-  /** `chips` — компактні чипи, що переносяться (довгі списки категорій); порожні приглушені. */
+  /** `chips` (за замовчуванням, у всіх шторках фільтрів) — чипи, що переносяться; порожні приглушені. `list` — старий список рядками. */
   layout?: "list" | "chips";
 }) {
   if (layout === "chips") {
@@ -127,7 +127,8 @@ export function FilterGroup({
         <View style={styles.chips}>
           {items.map((item) => {
             const selected = item.id === active;
-            const empty = !selected && Number(item.count) === 0;
+            // Лічильник буває сумою («0 ₴»): порожній, якщо в ньому самі нулі.
+            const empty = !selected && /^[^1-9]*$/.test(String(item.count));
             return (
               <Pressable
                 key={item.id}
