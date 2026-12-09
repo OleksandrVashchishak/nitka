@@ -13,8 +13,10 @@ import { fetchDayPlan, sortDayPlanEvents } from "@/lib/day-plan";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
 import { uaNameInstrumental } from "@/lib/ua-name-case";
-import { DayPlanEmptyIcon, HeartIcon } from "@/icons/overview-icons";
+import { CabinetNavIcon, type CabinetNavIconName } from "@/icons/cabinet-nav-icon";
+import { DayPlanEmptyIcon } from "@/icons/overview-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
+import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -49,7 +51,8 @@ const DAY_PLAN_TIME_WIDTH = 48;
 const DAY_PLAN_ROW_GAP = spacing.ml;
 const DAY_PLAN_SEP_HEIGHT = 16;
 const DAY_PLAN_TEXT_OPACITY = 0.75;
-const HEART_GAP = spacing.xs;
+const CTA_ICON = 40; // лаймове коло з іконкою розділу
+const CTA_ICON_GLYPH = 20;
 const HAIRLINE = 1;
 
 type Props = {
@@ -133,13 +136,13 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
         {/* Заклики — картки на всю ширину (підрядники, витрати, гості), числа — в ряд по центру. */}
         <View style={styles.stats}>
           {showVendorsCta ? (
-            <StatCta title="Чи забронювали ви уже підрядників?" link="Внести підрядників" href="/my-vendors" testID="overview-stat-vendors" />
+            <StatCta icon="vendors" title="Підрядники" hint="Хто вже заброньований?" href="/my-vendors" testID="overview-stat-vendors" />
           ) : null}
           {showSpendCta ? (
-            <StatCta title="Тут можна разом контролювати витрати" heart link="Внести витрати" href="/budget" testID="overview-stat-spend" />
+            <StatCta icon="budget" title="Витрати" hint="Контролюйте бюджет разом" href="/budget" testID="overview-stat-spend" />
           ) : null}
           {showGuestsCta ? (
-            <StatCta title="Давайте внесем сюди список гостей" link="Внести гостей" href="/guests" testID="overview-stat-guests" />
+            <StatCta icon="guests" title="Гості" hint="Складіть список гостей" href="/guests" testID="overview-stat-guests" />
           ) : null}
           {numbersCount > 0 ? (
             <View style={[styles.numbers, { columnGap: numbersCount === 2 ? STATS_GAP_TWO : STATS_GAP_THREE }]}>
@@ -273,20 +276,24 @@ function Stat({ value, label, href, testID }: StatProps) {
   );
 }
 
-type StatCtaProps = { title: string; link: string; href: Href; testID: string; heart?: boolean };
+type StatCtaProps = { icon: CabinetNavIconName; title: string; hint: string; href: Href; testID: string };
 
-function StatCta({ title, link, href, testID, heart = false }: StatCtaProps) {
+/** Заклик порожнього розділу: іконка в колі, назва з підказкою і коротка кнопка «Внести». */
+function StatCta({ icon, title, hint, href, testID }: StatCtaProps) {
   return (
     <View style={styles.statCta} testID={testID}>
-      <View style={styles.ctaHead}>
-        <Text variant="statCtaTitle" color={cabinet.black} style={styles.shrink}>
-          {title}
-        </Text>
-        {heart ? <HeartIcon /> : null}
+      <View style={styles.ctaIcon}>
+        <CabinetNavIcon name={icon} size={CTA_ICON_GLYPH} color={brand.ink} />
       </View>
-      <CardLink href={href} style={styles.link}>
-        {link}
-      </CardLink>
+      <View style={styles.ctaTexts}>
+        <Text variant="ctaTitle">{title}</Text>
+        <Text variant="small" color={cabinet.textSubtle}>
+          {hint}
+        </Text>
+      </View>
+      <Button size="s" tone="ink" testID={`${testID}-add`} onPress={() => router.navigate(href)}>
+        Внести
+      </Button>
     </View>
   );
 }
@@ -336,16 +343,25 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   statCta: {
-    gap: spacing.xl,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.lg,
     padding: spacing.xl,
     borderRadius: radii.lg,
-    backgroundColor: cabinet.postCard,
+    backgroundColor: cabinet.surface,
     boxShadow: cabinet.cardShadow,
   },
-  ctaHead: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: HEART_GAP,
+  ctaIcon: {
+    width: CTA_ICON,
+    height: CTA_ICON,
+    borderRadius: CTA_ICON / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: brand.lime,
+  },
+  ctaTexts: {
+    flex: 1,
+    gap: spacing.xxs,
   },
   guestsCard: {
     gap: spacing.xl,

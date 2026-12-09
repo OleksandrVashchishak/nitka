@@ -140,8 +140,6 @@ export const typography = {
   link: { fontFamily: families.sansSemiBold, fontSize: 14, lineHeight: 17 },
   /** Число картки витрат / підрядників / гостей (.cabinet-stat-value: 24/600, line-height 1) */
   statValue: { fontFamily: families.sansSemiBold, fontSize: 24, lineHeight: 28 },
-  /** Заклик у картці Огляду (Figma mobile-dashboard: Montserrat 600 14, 1.5) */
-  statCtaTitle: { fontFamily: families.sansSemiBold, fontSize: 14, lineHeight: 21 },
   /** Заклик у картці (.cabinet-stat-cta-title: 16/600, 1.25) */
   ctaTitle: { fontFamily: families.sansSemiBold, fontSize: 16, lineHeight: 20 },
   /** Заголовок картки Огляду (.cabinet-overview-guests-title, -day-plan-title: 22/600) */
