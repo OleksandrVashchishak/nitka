@@ -94,12 +94,48 @@ export function FilterGroup({
   items,
   active,
   onChange,
+  layout = "list",
 }: {
   title: string;
   items: readonly FilterItem[];
   active: string;
   onChange: (id: string) => void;
+  /** `chips` — компактні чипи, що переносяться (довгі списки категорій); порожні приглушені. */
+  layout?: "list" | "chips";
 }) {
+  if (layout === "chips") {
+    return (
+      <View>
+        <Text variant="groupTitle" color={cabinet.textMuted} style={styles.groupTitle}>
+          {title.toUpperCase()}
+        </Text>
+        <View style={styles.chips}>
+          {items.map((item) => {
+            const selected = item.id === active;
+            const empty = !selected && Number(item.count) === 0;
+            return (
+              <Pressable
+                key={item.id}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                testID={`filter-${item.id}`}
+                style={[styles.filterChip, selected && styles.filterChipActive, empty && styles.filterChipEmpty]}
+                onPress={() => {
+                  haptics.selection();
+                  onChange(item.id);
+                }}
+              >
+                <Text variant="selectChip">{item.label}</Text>
+                <Text variant="selectChip" color={cabinet.textMuted}>
+                  {item.count}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    );
+  }
   return (
     <View>
       <Text variant="groupTitle" color={cabinet.textMuted} style={styles.groupTitle}>
@@ -226,6 +262,28 @@ const styles = StyleSheet.create({
   },
   filterItemActive: {
     backgroundColor: brand.lime,
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    height: CHIP_HEIGHT,
+    paddingHorizontal: spacing.lx,
+    borderRadius: radii.pill,
+    backgroundColor: cabinet.fieldFill,
+  },
+  filterChipActive: {
+    backgroundColor: brand.lime,
+  },
+  filterChipEmpty: {
+    opacity: 0.45,
   },
   sheetHead: {
     flexDirection: "row",

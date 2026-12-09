@@ -363,6 +363,7 @@ export function ChecklistScreen({
       >
         <FilterGroup
           title="Статус"
+          layout="chips"
           items={[
             { id: "all", label: "Всі", count: counts.status.all },
             { id: "open", label: "Не виконано", count: counts.status.open },
@@ -377,19 +378,8 @@ export function ChecklistScreen({
           }
         />
         <FilterGroup
-          title="Категорія"
-          items={TYPE_OPTIONS.map(({ id, label }) => ({
-            id,
-            label,
-            count: counts.types[id],
-          }))}
-          active={draft.type}
-          onChange={(id) =>
-            setDraft((d) => ({ ...d, type: id as ChecklistFilters["type"] }))
-          }
-        />
-        <FilterGroup
           title="За терміном"
+          layout="chips"
           items={[
             { id: "all", label: "Всі", count: counts.due.all },
             { id: "overdue", label: "Прострочені", count: counts.due.overdue },
@@ -398,6 +388,19 @@ export function ChecklistScreen({
           active={draft.due}
           onChange={(id) =>
             setDraft((d) => ({ ...d, due: id as ChecklistFilters["due"] }))
+          }
+        />
+        <FilterGroup
+          title="Категорія"
+          layout="chips"
+          items={TYPE_OPTIONS.map(({ id, label }) => ({
+            id,
+            label,
+            count: counts.types[id],
+          }))}
+          active={draft.type}
+          onChange={(id) =>
+            setDraft((d) => ({ ...d, type: id as ChecklistFilters["type"] }))
           }
         />
       </FiltersSheet>
