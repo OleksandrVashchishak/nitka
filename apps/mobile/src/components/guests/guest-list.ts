@@ -1,6 +1,7 @@
 // Фільтри, сортування й лічильники списку гостей — як у guests-page.tsx вебу
 // (там ця логіка всередині компонента, тому тут переписана). Чисті функції.
-import { isInvitedGuest, partyHasChild } from "@/lib/guest-party";
+import { isInvitedGuest } from "@/components/guests/guest-invited";
+import { partyHasChild } from "@/lib/guest-party";
 import type { Guest, RsvpStatus } from "@/lib/guests-api";
 import { matchesSearch } from "@/lib/list-search";
 

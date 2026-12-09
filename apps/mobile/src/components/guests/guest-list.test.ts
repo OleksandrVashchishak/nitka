@@ -30,7 +30,7 @@ function guest(patch: Partial<Guest> & Pick<Guest, "id" | "name">): Guest {
 
 const guests = [
   guest({ id: "1", name: "Олена Коваль", side: "BRIDE", createdAt: "2026-11-01T10:00:00.000Z" }),
-  guest({ id: "2", name: "Андрій Мельник", side: "GROOM", rsvpStatus: "YES", phone: "+380671234567", createdAt: "2026-11-03T10:00:00.000Z" }),
+  guest({ id: "2", name: "Андрій Мельник", side: "GROOM", rsvpStatus: "YES", phone: "+380671234567", respondedAt: "2026-11-05T10:00:00.000Z", createdAt: "2026-11-03T10:00:00.000Z" }),
   guest({ id: "3", name: "Тест Дитина", side: "BRIDE", notes: "[child]", rsvpStatus: "NO", createdAt: "2026-11-02T10:00:00.000Z" }),
   guest({ id: "4", name: "Ірина Дʼяченко", side: "BOTH", rsvpStatus: "MAYBE", notes: "[invited]", createdAt: "2026-11-04T10:00:00.000Z" }),
 ];
@@ -63,4 +63,9 @@ test("лічильники для шторки фільтрів", () => {
 test("кількість активних фільтрів для бейджа", () => {
   expect(activeFilterCount(EMPTY_FILTERS)).toBe(0);
   expect(activeFilterCount({ ...EMPTY_FILTERS, side: "GROOM", rsvp: "YES" })).toBe(2);
+});
+
+test("номер телефону без позначки запрошення — ще не запрошений", () => {
+  const withPhone = [guest({ id: "9", name: "Віка", phone: "+380950000000" })];
+  expect(countGuests(withPhone).invite).toEqual({ all: 1, not_invited: 1, invited: 0 });
 });

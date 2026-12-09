@@ -2,10 +2,10 @@
 // Повторює openEdit / onSave / onSetSide з guests-page.tsx вебу: кожен +1 —
 // окремий гість однієї групи (partyId у notes), прибрані з форми +1 лишаються
 // гостями, але відв'язуються від групи. Нотатки збирає спільний buildGuestNotes.
+import { isInvitedGuest } from "@/components/guests/guest-invited";
 import {
   buildGuestNotes,
   isChildGuest,
-  isInvitedGuest,
   newPartyId,
   parseChildNeed,
   parseCompanions,
