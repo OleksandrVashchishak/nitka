@@ -21,12 +21,24 @@ type EmptyStateProps = {
 
 const CARD_PADDING_V = 48;
 
-export function EmptyState({ art, title, description, actions, variant = "card", fill, testID }: EmptyStateProps) {
-  return (
-    <View style={[styles.base, variant === "card" ? styles.card : styles.soft, fill && styles.fill]} testID={testID}>
+export function EmptyState({
+  art,
+  title,
+  description,
+  actions,
+  variant = "card",
+  fill,
+  testID,
+}: EmptyStateProps) {
+  const content = (
+    <>
       {art}
       {typeof title === "string" ? (
-        <Text variant="heading" accessibilityRole="header" style={styles.center}>
+        <Text
+          variant="heading"
+          accessibilityRole="header"
+          style={styles.center}
+        >
           {title}
         </Text>
       ) : (
@@ -39,6 +51,19 @@ export function EmptyState({ art, title, description, actions, variant = "card",
       ) : (
         description
       )}
+    </>
+  );
+
+  return (
+    <View
+      style={[
+        styles.base,
+        variant === "card" ? styles.card : styles.soft,
+        fill && styles.fill,
+      ]}
+      testID={testID}
+    >
+      {fill ? <View style={styles.fillBody}>{content}</View> : content}
       {actions ? <View style={styles.actions}>{actions}</View> : null}
     </View>
   );
@@ -56,10 +81,18 @@ const styles = StyleSheet.create({
     borderRadius: radii.x3,
     backgroundColor: cabinet.surface,
   },
+  // Вміст по центру вільного місця, дії притиснуті до низу картки.
   fill: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: "space-between",
     paddingVertical: spacing.x3,
+  },
+  fillBody: {
+    flex: 1,
+    alignSelf: "stretch",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.xxl,
   },
   soft: {
     paddingTop: spacing.x3,
