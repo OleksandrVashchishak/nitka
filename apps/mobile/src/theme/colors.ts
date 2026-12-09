@@ -108,8 +108,8 @@ export const cabinet = {
   planOption: "#5a5a5a", // .smart-plan-option (не обрано)
   planDivider: "#efefef", // .smart-plan-option-list--gap, border-top рядка плану
   planIcon: "#7a7072", // .smart-plan-chevron, .smart-plan-trash
-  planUrgent: "#fde8e6", // .smart-plan-urgent: фон
-  planUrgentText: "#c0392b", // .smart-plan-urgent: текст
+  planUrgent: "#fff0e0", // «Якомога скоріше»: помаранчевий фон
+  planUrgentText: "#d9600a", // «Якомога скоріше»: помаранчевий текст
   planCardShadow: "0px 4px 20px 0px rgba(0, 0, 0, 0.04)", // .smart-plan-card (#0000000a)
   // Завдання (couple-checklist-page.tsx)
   bannerText: "#4a4a4a", // .cabinet-smart-banner p

@@ -155,7 +155,7 @@ export function PlanResultCard({ title, items, onRemove }: PlanResultCardProps) 
                 {task.isUrgent ? (
                   <View style={styles.urgent}>
                     <Text variant="segmentS" color={cabinet.planUrgentText}>
-                      Терміново
+                      Якомога скоріше
                     </Text>
                   </View>
                 ) : null}
