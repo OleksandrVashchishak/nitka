@@ -57,7 +57,8 @@ const CABINET_TO_PLAN: Record<CabinetCategoryId, FormCategory> = {
   other: "other",
 };
 
-function formCategorySlug(category: FormCategory) {
+/** Slug категорії для API: `<план>@<кабінет>` (веб читає кабінетну частину), «Інше» — `other`. */
+export function formCategorySlug(category: FormCategory) {
   return category === "other" ? "other" : planCategorySlug(category);
 }
 
@@ -65,13 +66,22 @@ function isPlanCategory(id: string): id is CategoryId {
   return CATEGORIES.some((category) => category.id === id);
 }
 
-/** Категорія плану задачі: з slug (`<план>@<кабінет>`), інакше — найближча за категорією кабінету. */
-export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title">): FormCategory {
-  const base = (task.categorySlug ?? "").split("@")[0];
+/** Категорія плану зі slug (`<план>@<кабінет>`), інакше — найближча за категорією кабінету. Спільна для Завдань і Бюджету. */
+export function planCategoryOf(slug: string | null | undefined, title = ""): FormCategory {
+  const base = (slug ?? "").split("@")[0];
   // «Локації без ресторану» у списку форми немає — показуємо як «Банкет» (так само в кабінеті).
   if (base === "offsite") return "banquet";
   if (isPlanCategory(base)) return base;
-  return CABINET_TO_PLAN[resolveCabinetCategory(task.categorySlug, task.title)];
+  return CABINET_TO_PLAN[resolveCabinetCategory(slug, title)];
+}
+
+export function planCategoryLabel(category: FormCategory) {
+  return PLAN_CATEGORY_OPTIONS.find((option) => option.value === category)?.label ?? "Інше";
+}
+
+/** Категорія плану задачі. */
+export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title">): FormCategory {
+  return planCategoryOf(task.categorySlug, task.title);
 }
 
 /** Колір тега категорії на Завданнях: у кожної категорії свій пастельний колір, «Інше» — сірий. */

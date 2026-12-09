@@ -1,6 +1,7 @@
 import type { BudgetItem } from "@/lib/budget-api";
 
 import {
+  categoryName,
   budgetTotals,
   emptyForm,
   EMPTY_FILTERS,
@@ -47,7 +48,7 @@ describe("budget", () => {
   it("counts totals with partial payments", () => {
     expect(budgetTotals(rows)).toEqual({ current: 122_000, spent: 77_000, plannedLeft: 45_000 });
     expect(filterSums(rows).payer.owner).toBe(32_000);
-    expect(filterSums(rows).category.vendors).toBe(90_000);
+    expect(filterSums(rows).category.team).toBe(90_000);
   });
 
   it("filters and sorts", () => {
@@ -66,16 +67,27 @@ describe("budget", () => {
     expect(validateForm(form)).toBe("Вкажи, що оплатили");
     expect(validateForm({ ...form, title: "Торт" })).toBe("Вкажи суму");
     expect(validateForm(filled)).toBe("Обери статус");
-    expect(validateForm({ ...filled, status: "paid", category: "vendors" })).toBe("Обери підрядника");
+    expect(validateForm({ ...filled, status: "paid", category: "team" })).toBe("Обери підрядника");
   });
 
   it("builds the request body and converts USD", () => {
     const body = saveBody(
-      { ...emptyForm("USD"), title: " Зал ", amount: "1 00,4", status: "paid", category: "vendors", vendorId: "v1" },
+      { ...emptyForm("USD"), title: " Зал ", amount: "1 00,4", status: "paid", category: "team", vendorId: "v1" },
       vendors,
     );
-    expect(body).toMatchObject({ title: "Зал", estimated: 4116, actual: 4116, paid: true, category: "vendors" });
+    expect(body).toMatchObject({ title: "Зал", estimated: 4116, actual: 4116, paid: true, category: "team@vendors" });
     expect(body.notes).toBe(`payer:couple currency:USD vendor:${encodeURIComponent("Садиба Липи")}`);
+  });
+
+  it("maps old and new categories onto the task categories", () => {
+    const cats = toRows([
+      item({ id: "a", category: "venue" }),
+      item({ id: "b", category: "attire" }),
+      item({ id: "c", category: "print" }),
+      item({ id: "d", category: "ceremony@other" }),
+    ]).map((row) => row.uiCategory);
+    expect(cats).toEqual(["team", "looks", "guests", "ceremony"]);
+    expect(categoryName("team")).toBe("Підрядники");
   });
 
   it("restores the form from a row", () => {
@@ -90,7 +102,7 @@ describe("budget", () => {
 
   it("warns about an auto-synced vendor expense, except for itself", () => {
     const synced = [item({ externalVendorId: "v1" })];
-    const form = { ...emptyForm("UAH"), category: "vendors" as const, vendorId: "v1" };
+    const form = { ...emptyForm("UAH"), category: "team" as const, vendorId: "v1" };
     expect(vendorDuplicateWarning(form, vendors, synced)).toContain("«Садиба Липи»");
     expect(vendorDuplicateWarning({ ...form, editingId: "1" }, vendors, synced)).toBeNull();
   });

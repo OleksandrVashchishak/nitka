@@ -1,12 +1,13 @@
 // Логіка сторінки «Бюджет» (крок 2.5) — чисті функції з budget-page.tsx вебу: рядки, суми,
 // фільтри, сортування, нотатки (платник / валюта / підрядник), форма й тіло запиту.
-import type { BudgetItem } from "@/lib/budget-api";
 import {
-  CABINET_CATEGORIES,
-  cabinetCategoryToSlug,
-  resolveCabinetCategory,
-  type CabinetCategoryId,
-} from "@/lib/cabinet-categories";
+  formCategorySlug,
+  PLAN_CATEGORY_OPTIONS,
+  planCategoryLabel,
+  planCategoryOf,
+  type FormCategory,
+} from "@/components/checklist/checklist";
+import type { BudgetItem } from "@/lib/budget-api";
 import type { ExternalVendor } from "@/lib/dashboard-api";
 import { matchesSearch } from "@/lib/list-search";
 import { uaNameGenitive } from "@/lib/ua-name-case";
@@ -20,10 +21,10 @@ export type Payer = FormPayer | "unknown" | "other";
 export type SortMode = "recent" | "amount" | "alpha";
 export type BudgetFilters = {
   status: "all" | "paid" | "unpaid";
-  category: "all" | CabinetCategoryId;
+  category: "all" | FormCategory;
   payer: "all" | Payer;
 };
-export type BudgetRowData = BudgetItem & { uiCategory: CabinetCategoryId; payer: Payer; amount: number };
+export type BudgetRowData = BudgetItem & { uiCategory: FormCategory; payer: Payer; amount: number };
 
 export const EMPTY_FILTERS: BudgetFilters = { status: "all", category: "all", payer: "all" };
 
@@ -101,14 +102,18 @@ export function formatMoney(value: number, currency: Currency) {
   return currency === "USD" ? `$${formatted}` : `${formatted} ₴`;
 }
 
-export function categoryName(id: CabinetCategoryId) {
-  return CABINET_CATEGORIES.find((c) => c.id === id)?.label ?? "Інше";
+/** Категорії ті самі, що на Завданнях (блоки розумного планування + «Інше»). */
+export function categoryName(id: FormCategory) {
+  return planCategoryLabel(id);
 }
+
+/** Категорія, для якої у формі обирають підрядника (у вебі — «Підрядники» кабінету). */
+export const VENDOR_CATEGORY: FormCategory = "team";
 
 export function toRows(items: readonly BudgetItem[]): BudgetRowData[] {
   return items.map((item) => ({
     ...item,
-    uiCategory: resolveCabinetCategory(item.category),
+    uiCategory: planCategoryOf(item.category, item.title),
     payer: parsePayer(item.notes),
     amount: itemAmount(item),
   }));
@@ -138,7 +143,7 @@ export function filterSums(rows: readonly BudgetRowData[]) {
     >;
   return {
     status: { all, paid: totals.spent, unpaid: totals.plannedLeft },
-    category: { all, ...by(CABINET_CATEGORIES.map((c) => c.id), (r) => r.uiCategory) },
+    category: { all, ...by(PLAN_CATEGORY_OPTIONS.map((c) => c.value), (r) => r.uiCategory) },
     payer: { all, ...by(FILTER_PAYERS, (r) => r.payer) },
   };
 }
@@ -181,7 +186,7 @@ export type BudgetFormState = {
   title: string;
   amount: string;
   currency: Currency;
-  category: CabinetCategoryId | "";
+  category: FormCategory | "";
   vendorId: string;
   status: "planned" | "paid" | "";
   payer: FormPayer;
@@ -219,7 +224,7 @@ export function validateForm(form: BudgetFormState): string | null {
   const raw = parseAmount(form.amount);
   if (!Number.isFinite(raw) || raw <= 0) return "Вкажи суму";
   if (!form.status) return "Обери статус";
-  if (form.category === "vendors" && !form.vendorId) return "Обери підрядника";
+  if (form.category === VENDOR_CATEGORY && !form.vendorId) return "Обери підрядника";
   return null;
 }
 
@@ -229,7 +234,7 @@ export function saveBody(form: BudgetFormState, vendors: readonly ExternalVendor
   const paid = form.status === "paid";
   return {
     title: form.title.trim(),
-    category: cabinetCategoryToSlug(form.category || "other"),
+    category: formCategorySlug(form.category || "other"),
     estimated: uah,
     actual: paid ? uah : 0,
     paid,
@@ -247,7 +252,7 @@ export function vendorDuplicateWarning(
   vendors: readonly ExternalVendor[],
   items: readonly BudgetItem[],
 ): string | null {
-  if (form.category !== "vendors" || !form.vendorId) return null;
+  if (form.category !== VENDOR_CATEGORY || !form.vendorId) return null;
   const vendor = vendors.find((v) => v.id === form.vendorId);
   const existing = items.find((item) => item.externalVendorId === form.vendorId && item.id !== form.editingId);
   if (!vendor || !existing) return null;

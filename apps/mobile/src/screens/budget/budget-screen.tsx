@@ -27,6 +27,7 @@ import {
   type SortMode,
 } from "@/components/budget/budget";
 import { BudgetRow } from "@/components/budget/budget-row";
+import { PLAN_CATEGORY_OPTIONS } from "@/components/checklist/checklist";
 import { budgetKeys } from "@/components/budget/query-keys";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import {
@@ -42,7 +43,6 @@ import { SwipeableRow } from "@/components/cabinet/swipeable-row";
 import { CardLink } from "@/components/overview/card-link";
 import { EditIcon, TrashIcon } from "@/icons/row-icons";
 import { getBudget } from "@/lib/budget-api";
-import { CABINET_CATEGORIES } from "@/lib/cabinet-categories";
 import { normalizeSearchText } from "@/lib/list-search";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
 import { duration, enterDown, stagger } from "@/theme/motion";
@@ -349,7 +349,7 @@ export function BudgetScreen({
           title="Категорія"
           items={[
             { id: "all", label: "Всі", count: money(sums.category.all) },
-            ...CABINET_CATEGORIES.map(({ id, label }) => ({ id, label, count: money(sums.category[id]) })),
+            ...PLAN_CATEGORY_OPTIONS.map(({ value, label }) => ({ id: value, label, count: money(sums.category[value]) })),
           ]}
           active={draft.category}
           onChange={(id) => setDraft((d) => ({ ...d, category: id as BudgetFilters["category"] }))}

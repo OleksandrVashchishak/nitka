@@ -4,7 +4,7 @@ import { Keyboard, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { CloseIcon } from "@/icons/list-icons";
-import { CABINET_CATEGORIES } from "@/lib/cabinet-categories";
+import { PLAN_CATEGORY_OPTIONS } from "@/components/checklist/checklist";
 import type { ExternalVendor } from "@/lib/dashboard-api";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -14,7 +14,7 @@ import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
 
-import { MENU_PAYERS, payerLabels, type BudgetFormState } from "./budget";
+import { MENU_PAYERS, payerLabels, VENDOR_CATEGORY, type BudgetFormState } from "./budget";
 import { PayerAvatar } from "./payer-avatar";
 
 const HIT_SLOP = 12;
@@ -29,7 +29,8 @@ const STATUS_OPTIONS = [
   { value: "planned", label: "Заплановано" },
   { value: "paid", label: "Сплачено" },
 ] as const;
-const CATEGORY_OPTIONS = CABINET_CATEGORIES.map(({ id, label }) => ({ value: id, label }));
+/** Ті самі категорії, що на Завданнях. */
+const CATEGORY_OPTIONS = PLAN_CATEGORY_OPTIONS;
 
 type BudgetFormSheetProps = {
   open: boolean;
@@ -142,7 +143,7 @@ export function BudgetFormSheet({
           onOpen={Keyboard.dismiss}
           testID="budget-form-category"
         />
-        {form.category === "vendors" ? (
+        {form.category === VENDOR_CATEGORY ? (
           <Select
             variant="field"
             label="Оберіть підрядника"
