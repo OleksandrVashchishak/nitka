@@ -20,9 +20,9 @@ import { formatDue } from "./smart-plan";
 
 
 const PLAN_STEPS = [
-  { id: "1", label: "Крок 1" },
-  { id: "2", label: "Крок 2" },
-  { id: "3", label: "Крок 3" },
+  { id: "1", label: "Формат" }, // «Що буде на вашому весіллі?»
+  { id: "2", label: "Зроблене" }, // «Що ви вже зробили?»
+  { id: "3", label: "План" }, // «Ваш персональний план»
 ] as const;
 
 export function PlanStepper({ step }: { step: 1 | 2 | 3 }) {
