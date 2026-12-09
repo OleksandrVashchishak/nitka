@@ -22,6 +22,8 @@ type Props = {
     email: string;
   }) => Promise<void> | void;
   onRemove: () => Promise<void> | void;
+  /** Ім'я партнера змінилось і поле втратило фокус — зберегти без запрошення */
+  onNameSave?: (name: string) => Promise<boolean> | boolean;
 };
 
 function IconBadgeCheck() {
@@ -77,9 +79,9 @@ export function SettingsPartnerCard({
   busy = false,
   onCopyInvite,
   onRemove,
+  onNameSave,
 }: Props) {
   const [name, setName] = useState(partner?.name ?? "");
-  const [inviteEmail, setInviteEmail] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
@@ -89,7 +91,19 @@ export function SettingsPartnerCard({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    await onCopyInvite({ name: name.trim(), email: inviteEmail.trim() });
+    await onCopyInvite({ name: name.trim(), email: "" });
+  }
+
+  // Як ім'я в «Особистих даних»: зберігаємо, коли поле втратило фокус і ім'я змінилось.
+  async function handleNameBlur() {
+    const next = name.trim();
+    const saved = partner?.name.trim() ?? "";
+    if (!onNameSave || !next || next === saved) {
+      if (!next) setName(partner?.name ?? "");
+      return;
+    }
+    const ok = await onNameSave(next);
+    if (!ok) setName(partner?.name ?? "");
   }
 
   async function handleConfirmRemove() {
@@ -116,17 +130,9 @@ export function SettingsPartnerCard({
             size="m"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            onBlur={() => void handleNameBlur()}
             placeholder="Роман"
             required
-          />
-          <TextInput
-            label="Email партнера"
-            size="m"
-            type="email"
-            value={inviteEmail}
-            onChange={(e) => setInviteEmail(e.target.value)}
-            placeholder="name@example.com"
-            hint="Необов'язково — надішлемо лист із запрошенням"
           />
           <div className="cabinet-settings-card-actions">
             <Button type="submit" tone="ink" size="m" loading={busy}>

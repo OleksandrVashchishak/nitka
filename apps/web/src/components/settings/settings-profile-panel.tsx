@@ -29,6 +29,7 @@ type Props = {
     email: string;
   }) => Promise<void> | void;
   onRemovePartner: () => Promise<void> | void;
+  onPartnerNameSave?: (name: string) => Promise<boolean> | boolean;
 };
 
 export function SettingsProfilePanel({
@@ -46,6 +47,7 @@ export function SettingsProfilePanel({
   onPasswordSubmit,
   onCopyInvite,
   onRemovePartner,
+  onPartnerNameSave,
 }: Props) {
   return (
     <div className="cabinet-settings-main">
@@ -74,6 +76,7 @@ export function SettingsProfilePanel({
         busy={inviteBusy}
         onCopyInvite={onCopyInvite}
         onRemove={onRemovePartner}
+        onNameSave={onPartnerNameSave}
       />
     </div>
   );

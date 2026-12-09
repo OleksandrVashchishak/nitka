@@ -335,6 +335,21 @@ function CoupleSettingsInner() {
     }
   }
 
+  /** Перейменувати партнера без запрошення (поле «Ім'я партнера», при виході з поля). */
+  async function onPartnerNameSave(next: string) {
+    try {
+      await persistWeddingPatch({ partnerTwoName: next });
+      const one = name.trim().charAt(0).toUpperCase();
+      const two = next.charAt(0).toUpperCase();
+      setInitials(one && two ? `${one}&${two}` : one || two || "П");
+      toast.success("Імʼя збережено");
+      return true;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Не збережено");
+      return false;
+    }
+  }
+
   async function onRemovePartner() {
     setInviteBusy(true);
     try {
@@ -517,6 +532,7 @@ function CoupleSettingsInner() {
             onPasswordSubmit={onPasswordSubmit}
             onCopyInvite={onCopyInvite}
             onRemovePartner={onRemovePartner}
+            onPartnerNameSave={onPartnerNameSave}
           />
         ) : null}
 
