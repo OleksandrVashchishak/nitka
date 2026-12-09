@@ -4,7 +4,7 @@
 // pull-to-refresh, фільтри й сортування — у шторках.
 import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -54,9 +54,11 @@ type GuestsScreenProps = {
   /** Дії свайпу по рядку — ті самі, що в меню */
   onEdit?: (guest: Guest) => void;
   onDelete?: (guest: Guest) => void;
+  /** Шторки вкладки: показуються над пошуком, коли він відкритий. */
+  sheets?: ReactNode;
 };
 
-export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScreenProps) {
+export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: GuestsScreenProps) {
   const query = useQuery({ queryKey: guestsQueryKey, queryFn: getGuestList });
   const { ownerName, partnerName } = useCoupleNames();
 
@@ -220,6 +222,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
 
       <SearchScreen
         open={searchOpen}
+        sheets={searchOpen ? sheets : null}
         value={searchQuery}
         onChange={setSearchQuery}
         onClose={() => {
@@ -244,6 +247,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete }: GuestsScr
           )
         ) : null}
       </SearchScreen>
+      {searchOpen ? null : sheets}
 
       <FiltersSheet
         open={filtersOpen}

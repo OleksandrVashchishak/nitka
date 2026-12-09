@@ -67,19 +67,8 @@ export function BudgetTabScreen() {
     save.mutate({ id: form.editingId, body: saveBody(form, vendors) }, { onSuccess: () => setFormOpen(false) });
   }
 
-  return (
+  const sheets = (
     <>
-      <BudgetScreen
-        ownerName={ownerName}
-        partnerName={partnerName}
-        currency={currency}
-        onCurrencyChange={setCurrency}
-        onAdd={openCreate}
-        onMenu={setMenuRow}
-        onEdit={openEdit}
-        onDelete={setDeleteTarget}
-      />
-
       <BudgetFormSheet
         open={formOpen}
         form={form}
@@ -127,5 +116,19 @@ export function BudgetTabScreen() {
         }}
       />
     </>
+  );
+
+  return (
+    <BudgetScreen
+      ownerName={ownerName}
+      partnerName={partnerName}
+      currency={currency}
+      onCurrencyChange={setCurrency}
+      onAdd={openCreate}
+      onMenu={setMenuRow}
+      onEdit={openEdit}
+      onDelete={setDeleteTarget}
+      sheets={sheets}
+    />
   );
 }

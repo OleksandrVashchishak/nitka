@@ -8,6 +8,7 @@ import { CloseIcon, SearchIcon } from "@/icons/list-icons";
 import { cabinet, fontScale, radii, spacing, typography } from "@/theme";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
+import { SheetOverlayProvider } from "@/ui/sheet";
 
 const FIELD_HEIGHT = 44;
 const FIELD_ICON_SLOT = 40;
@@ -21,9 +22,11 @@ type SearchScreenProps = {
   onClose: () => void;
   placeholder: string;
   children?: ReactNode;
+  /** Шторки екрана (меню, форма): RN Modal перекриває кореневий шар шторок, тож поки пошук відкритий, вони живуть тут і малюються над ним. */
+  sheets?: ReactNode;
 };
 
-export function SearchScreen({ open, value, onChange, onClose, placeholder, children }: SearchScreenProps) {
+export function SearchScreen({ open, value, onChange, onClose, placeholder, children, sheets }: SearchScreenProps) {
   return (
     <Modal visible={open} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <SafeAreaView style={styles.root} edges={["top", "bottom"]} testID="search-screen">
@@ -69,6 +72,7 @@ export function SearchScreen({ open, value, onChange, onClose, placeholder, chil
         </View>
         <View style={styles.body}>{children}</View>
       </SafeAreaView>
+        <SheetOverlayProvider>{sheets}</SheetOverlayProvider>
     </Modal>
   );
 }

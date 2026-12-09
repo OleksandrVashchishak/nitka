@@ -134,9 +134,9 @@ export const TaskRow = memo(function TaskRow({
                 color={
                   done
                     ? cabinet.taskDone
-                    : tone === "normal"
-                      ? cabinet.textMuted
-                      : brand.blaze
+                    : tone === "overdue"
+                      ? brand.blaze
+                      : cabinet.textMuted
                 }
               >
                 {formatTaskDate(due)}

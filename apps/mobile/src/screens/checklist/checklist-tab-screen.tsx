@@ -65,21 +65,8 @@ export function ChecklistTabScreen() {
 
   const editing = formTarget !== null && formTarget !== "new" ? formTarget : null;
 
-  return (
+  const sheets = (
     <>
-      <ChecklistScreen
-        ownerName={ownerName}
-        partnerName={partnerName}
-        onAdd={openCreate}
-        onSmartPlanning={() => router.push("/smart-planning")}
-        onToggle={(task, done) => mutations.toggle.mutate({ task, done })}
-        onTaskMenu={setMenuTask}
-        onEdit={openEdit}
-        onDelete={requestDelete}
-        inviteBanner={wedding.data ? <InviteBanner wedding={wedding.data} partnerName={partnerName} /> : null}
-        smartBanner={wedding.data ? <ChecklistSmartBanner weddingId={wedding.data.id} /> : null}
-      />
-
       <TaskFormSheet
         open={formTarget !== null}
         title={editing ? "Редагувати завдання" : "Додати завдання"}
@@ -124,6 +111,22 @@ export function ChecklistTabScreen() {
         }}
       />
     </>
+  );
+
+  return (
+    <ChecklistScreen
+      ownerName={ownerName}
+      partnerName={partnerName}
+      onAdd={openCreate}
+      onSmartPlanning={() => router.push("/smart-planning")}
+      onToggle={(task, done) => mutations.toggle.mutate({ task, done })}
+      onTaskMenu={setMenuTask}
+      onEdit={openEdit}
+      onDelete={requestDelete}
+      inviteBanner={wedding.data ? <InviteBanner wedding={wedding.data} partnerName={partnerName} /> : null}
+      smartBanner={wedding.data ? <ChecklistSmartBanner weddingId={wedding.data.id} /> : null}
+      sheets={sheets}
+    />
   );
 }
 

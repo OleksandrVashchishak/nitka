@@ -38,8 +38,9 @@ import { isTasksFirstState } from "./overview-tasks";
 import { ReadinessCard } from "./readiness-card";
 import { TasksPanel } from "./tasks-panel";
 import { useOverviewFlag } from "./use-overview-flag";
+import { WeddingDateCard } from "./wedding-date-card";
 
-// Figma mobile-dashboard: блоки чисел і закликів стоять за 40 від сусідів (поверх gap 16 тіла).
+// Figma mobile-dashboard: ряд чисел стоїть за 40 від сусідів (24 поверх gap 16 тіла).
 const STATS_MARGIN = spacing.x3;
 /** Проміжок між числами: три в ряд — 20, два — 40 */
 const STATS_GAP_THREE = spacing.xxl;
@@ -104,11 +105,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
     <View testID="overview-pre">
       <View style={styles.greeting}>
         <Text variant="greeting" accessibilityRole="header">{`Привіт, ${greetingName}!`}</Text>
-        {daysLeft === null ? (
-          <CardLink href="/settings/profile" style={styles.addDate} testID="overview-add-date">
-            Додайте дату вашого весілля
-          </CardLink>
-        ) : (
+        {daysLeft === null ? null : (
           <Text style={styles.greetingText}>
             {`Ви ${partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}одружуєтесь через `}
             <Text variant="bodyBold">{daysLabel(daysLeft)}</Text>.
@@ -117,6 +114,8 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
       </View>
 
       <View style={styles.body}>
+        {daysLeft === null ? <WeddingDateCard /> : null}
+
         {showInvite ? (
           <PartnerInviteBanner
             partnerName={inviteName}
@@ -126,7 +125,8 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
           />
         ) : null}
 
-        {smartPlanningStarted !== undefined && showReadiness(wedding.tasks, smartPlanningStarted) ? (
+        {/* «0% готовність» нікого не мотивує: картка з'являється, щойно виконано хоч одну задачу. */}
+        {ready.done > 0 && smartPlanningStarted !== undefined && showReadiness(wedding.tasks, smartPlanningStarted) ? (
           <ReadinessCard {...ready} />
         ) : null}
 
@@ -307,10 +307,6 @@ const styles = StyleSheet.create({
   greetingText: {
     marginTop: spacing.md,
   },
-  addDate: {
-    alignSelf: "flex-start",
-    marginTop: spacing.md,
-  },
   body: {
     marginTop: spacing.xl,
     gap: spacing.xl,
@@ -321,13 +317,15 @@ const styles = StyleSheet.create({
   link: {
     alignSelf: "flex-start",
   },
+  /* картки-заклики стоять із тим самим кроком 16, що й решта блоків огляду */
   stats: {
-    gap: spacing.md,
-    marginVertical: STATS_MARGIN,
+    gap: spacing.xl,
   },
+  /* числа без картки — їм потрібне повітря: +24 зверху й знизу, як у Figma */
   numbers: {
     flexDirection: "row",
     justifyContent: "center",
+    marginVertical: STATS_MARGIN,
   },
   stat: {
     alignItems: "center",

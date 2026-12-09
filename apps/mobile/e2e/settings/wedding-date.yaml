@@ -1,4 +1,4 @@
-# Wedding date not chosen yet: overview link -> settings profile field -> date saved -> countdown is back.
+# Wedding date not chosen yet: overview date card -> pick a date right there -> countdown is back.
 # Needs an account whose wedding has date_undecided = true (register with "still deciding",
 # or set the flag in the local database). No Cyrillic in flows.
 appId: ${APP_ID}
@@ -35,34 +35,24 @@ appId: ${APP_ID}
     id: "smart-close"
 - tapOn:
     id: "tab-index"
-- tapOn:
-    id: "overview-add-date"
 - extendedWaitUntil:
     visible:
-      id: "settings-wedding-date"
+      id: "overview-wedding-date"
     timeout: 5000
-- takeScreenshot: wedding-date-4-settings
 - tapOn:
-    id: "settings-wedding-date"
+    id: "overview-wedding-date"
 - runFlow:
     when:
       platform: iOS
     commands:
       - tapOn:
-          id: "settings-wedding-date-done"
+          id: "overview-wedding-date-done"
 - runFlow:
     when:
       platform: Android
     commands:
       - tapOn:
           id: "android:id/button1"
-# Profile -> settings hub (kept under it) -> overview
-- runFlow: ../_shared/back.yaml
-- extendedWaitUntil:
-    visible:
-      id: "settings-nav-profile"
-    timeout: 5000
-- runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     notVisible:
       id: "overview-add-date"

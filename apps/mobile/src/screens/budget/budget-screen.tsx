@@ -4,7 +4,7 @@
 import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -73,6 +73,8 @@ type BudgetScreenProps = {
   onMenu: (row: BudgetRowData) => void;
   onEdit: (row: BudgetRowData) => void;
   onDelete: (row: BudgetRowData) => void;
+  /** Шторки вкладки: показуються над пошуком, коли він відкритий. */
+  sheets?: ReactNode;
 };
 
 export function BudgetScreen({
@@ -84,6 +86,7 @@ export function BudgetScreen({
   onMenu,
   onEdit,
   onDelete,
+  sheets,
 }: BudgetScreenProps) {
   const query = useQuery({ queryKey: budgetKeys.page, queryFn: getBudget });
 
@@ -279,6 +282,7 @@ export function BudgetScreen({
 
       <SearchScreen
         open={searchOpen}
+        sheets={searchOpen ? sheets : null}
         value={searchQuery}
         onChange={setSearchQuery}
         onClose={() => {
@@ -304,6 +308,7 @@ export function BudgetScreen({
           )
         ) : null}
       </SearchScreen>
+      {searchOpen ? null : sheets}
 
       <FiltersSheet
         open={filtersOpen}

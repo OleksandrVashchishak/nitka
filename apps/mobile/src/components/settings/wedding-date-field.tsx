@@ -9,7 +9,9 @@ import { toast } from "@/lib/toast";
 import { knownWeddingDate, weddingDatePayload } from "@/lib/wedding-date";
 import { DateInput } from "@/ui/date-input";
 
-export function WeddingDateField() {
+type Props = { label?: string; testID?: string };
+
+export function WeddingDateField({ label = "Дата весілля", testID = "settings-wedding-date" }: Props) {
   const queryClient = useQueryClient();
   const { data: wedding } = useQuery({ queryKey: weddingQueryKey, queryFn: getMyWedding });
   const save = useMutation({
@@ -27,8 +29,8 @@ export function WeddingDateField() {
 
   return (
     <DateInput
-      label="Дата весілля"
-      testID="settings-wedding-date"
+      label={label || undefined}
+      testID={testID}
       value={save.isPending ? save.variables.date : saved}
       disabled={save.isPending}
       onChange={(date) => {

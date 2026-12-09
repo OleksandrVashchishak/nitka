@@ -58,10 +58,8 @@ export function GuestsTabScreen() {
     save.mutate(buildSavePlan(form, guests()), { onSuccess: () => setFormOpen(false) });
   }
 
-  return (
+  const sheets = (
     <>
-      <GuestsScreen onAdd={openCreate} onGuestMenu={setMenuGuest} onEdit={openEdit} onDelete={setDeleteTarget} />
-
       <GuestFormSheet
         open={formOpen}
         form={form}
@@ -128,5 +126,9 @@ export function GuestsTabScreen() {
         }}
       />
     </>
+  );
+
+  return (
+    <GuestsScreen onAdd={openCreate} onGuestMenu={setMenuGuest} onEdit={openEdit} onDelete={setDeleteTarget} sheets={sheets} />
   );
 }

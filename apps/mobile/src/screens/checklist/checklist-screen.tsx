@@ -57,6 +57,8 @@ type ChecklistScreenProps = {
   onTaskMenu: (task: WeddingTask) => void;
   onEdit: (task: WeddingTask) => void;
   onDelete: (task: WeddingTask) => void;
+  /** Шторки вкладки: показуються над пошуком, коли він відкритий. */
+  sheets?: ReactNode;
   /** Банер «Запросіть …» (над списком) */
   inviteBanner?: ReactNode;
   /** Банер розумного планування (під списком) */
@@ -74,6 +76,7 @@ export function ChecklistScreen({
   onDelete,
   inviteBanner,
   smartBanner,
+  sheets,
 }: ChecklistScreenProps) {
   const query = useQuery({ queryKey: weddingQueryKey, queryFn: getMyWedding });
 
@@ -322,6 +325,7 @@ export function ChecklistScreen({
 
       <SearchScreen
         open={searchOpen}
+        sheets={searchOpen ? sheets : null}
         value={searchQuery}
         onChange={setSearchQuery}
         onClose={() => {
@@ -346,6 +350,7 @@ export function ChecklistScreen({
           )
         ) : null}
       </SearchScreen>
+      {searchOpen ? null : sheets}
 
       <FiltersSheet
         open={filtersOpen}

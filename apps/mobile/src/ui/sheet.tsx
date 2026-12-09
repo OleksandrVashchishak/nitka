@@ -5,13 +5,25 @@ import {
   BottomSheetBackdrop,
   BottomSheetFooter,
   BottomSheetModal,
+  BottomSheetModalProvider,
   BottomSheetScrollView,
   BottomSheetView,
   type BottomSheetBackdropProps,
   type BottomSheetFooterProps,
 } from "@gorhom/bottom-sheet";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type PropsWithChildren,
+  type ReactNode,
+} from "react";
 import { BackHandler, Keyboard, Platform, StyleSheet, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { FullWindowOverlay } from "react-native-screens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { cabinet, radii, spacing } from "@/theme";
@@ -40,6 +52,28 @@ export type SheetProps = {
 const HANDLE_WIDTH = 36;
 const FULL_HEIGHT = ["100%"];
 
+// Шторка всередині RN Modal (екран пошуку) інакше малюється під ним: кореневий
+// шар шторок лежить нижче модалки. На iOS такі шторки виносимо в окреме вікно
+// над усім (FullWindowOverlay); жестам там потрібен свій GestureHandlerRootView.
+const SheetOverlayContext = createContext(false);
+
+export function SheetOverlayProvider({ children }: PropsWithChildren) {
+  return <SheetOverlayContext.Provider value>{children}</SheetOverlayContext.Provider>;
+}
+
+function OverlayContainer({ children }: PropsWithChildren) {
+  return (
+    <FullWindowOverlay>
+      <GestureHandlerRootView style={styles.overlay}>
+        {/* Вкладені шторки (вибір у формі) відкриваються в цьому ж вікні, а не в новому під ним. */}
+        <SheetOverlayContext.Provider value={false}>
+          <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+        </SheetOverlayContext.Provider>
+      </GestureHandlerRootView>
+    </FullWindowOverlay>
+  );
+}
+
 export function Sheet({
   open,
   onClose,
@@ -52,6 +86,7 @@ export function Sheet({
   testID,
 }: SheetProps) {
   const ref = useRef<BottomSheetModal>(null);
+  const overModal = useContext(SheetOverlayContext) && Platform.OS === "ios";
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
   // Кожне відкриття — новий екземпляр модалки (key = session). Інакше запізнілий
@@ -147,6 +182,7 @@ export function Sheet({
       // За замовчуванням ("switch") gorhom згортає нижню — і разом з нею вкладену,
       // бо вкладена відрендерена всередині її вмісту.
       stackBehavior="push"
+      containerComponent={overModal ? OverlayContainer : undefined}
       onDismiss={dismissFor(session)}
       // gorhom за замовчуванням ставить accessible: на iOS це робить шторку одним елементом,
       // і VoiceOver (та Maestro) не бачить полів і кнопок усередині.
@@ -180,6 +216,7 @@ export function Sheet({
 }
 
 const styles = StyleSheet.create({
+  overlay: { flex: 1 },
   backdrop: {
     backgroundColor: cabinet.moreBackdrop,
   },

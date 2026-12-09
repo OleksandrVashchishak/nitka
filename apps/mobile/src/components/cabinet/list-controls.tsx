@@ -67,7 +67,7 @@ export function MobileFiltersBar<T extends string>({
         onPress={onOpenFilters}
       >
         <FiltersIcon />
-        <Text variant="chip">Фільтри</Text>
+        <Text variant="selectChip">Фільтри</Text>
         {active ? (
           <View style={styles.badge}>
             <Text variant="avatar" color={cabinet.surface}>
