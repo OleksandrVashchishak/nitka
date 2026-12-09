@@ -47,7 +47,7 @@ import { Text } from "@/ui/text";
 
 const emptyArt = require("../../../assets/images/guests-empty.svg");
 // .cabinet-guests-empty-art 310×202; на вузьких екранах стискається разом із карткою
-const ART = { width: "100%", maxWidth: 310, aspectRatio: 310 / 202 } as const;
+const ART = { width: "100%", maxWidth: 310, aspectRatio: 310 / 202, marginBottom: spacing.md } as const; // 20 + 12 = 32 до заголовка, як у вебі
 const ROW_GAP = spacing.xs; // .cabinet-guests-list gap 4px
 
 type GuestsScreenProps = {
@@ -188,6 +188,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
           <EmptyState
             title="Внесіть своїх перших гостей"
             testID="guests-empty"
+            fill
             art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
             description={
               <Text color={cabinet.textSubtle} style={styles.center}>
@@ -329,7 +330,9 @@ const styles = StyleSheet.create({
   },
   /* відступ зверху вже дає listHeader — як у FlashList на інших табах */
   emptyPage: {
+    flex: 1,
     paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   listHeader: {
     paddingTop: spacing.xl,

@@ -14,14 +14,16 @@ type EmptyStateProps = {
   description?: ReactNode;
   actions?: ReactNode;
   variant?: "card" | "soft";
+  /** Картка розтягується на всю висоту екрана, вміст по центру (.cabinet-empty min-height на мобілці) */
+  fill?: boolean;
   testID?: string;
 };
 
 const CARD_PADDING_V = 48;
 
-export function EmptyState({ art, title, description, actions, variant = "card", testID }: EmptyStateProps) {
+export function EmptyState({ art, title, description, actions, variant = "card", fill, testID }: EmptyStateProps) {
   return (
-    <View style={[styles.base, variant === "card" ? styles.card : styles.soft]} testID={testID}>
+    <View style={[styles.base, variant === "card" ? styles.card : styles.soft, fill && styles.fill]} testID={testID}>
       {art}
       {typeof title === "string" ? (
         <Text variant="heading" accessibilityRole="header" style={styles.center}>
@@ -53,6 +55,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.x3,
     borderRadius: radii.x3,
     backgroundColor: cabinet.surface,
+  },
+  fill: {
+    flex: 1,
+    justifyContent: "center",
+    paddingVertical: spacing.x3,
   },
   soft: {
     paddingTop: spacing.x3,
