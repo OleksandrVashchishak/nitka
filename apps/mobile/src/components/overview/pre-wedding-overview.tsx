@@ -125,7 +125,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
           <ReadinessCard {...ready} />
         ) : null}
 
-        {/* Заклики — картки на всю ширину (підрядники, витрати, гості), числа — в ряд по центру. */}
+        {/* Заклики — картки на всю ширину (підрядники, витрати, гості), заповнені числа — завжди в один ряд. */}
         <View style={styles.stats}>
           {showVendorsCta ? (
             <StatCta icon="vendors" title="Підрядники" hint="Хто вже заброньований?" href="/my-vendors" testID="overview-stat-vendors" />
@@ -137,7 +137,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
             <StatCta icon="guests" title="Гості" hint="Список і відповіді" href="/guests" testID="overview-stat-guests" />
           ) : null}
           {numbersCount > 0 ? (
-            <View style={numbersCount === 3 ? styles.numbersRow : styles.numbers}>
+            <View style={styles.numbersRow}>
               {showSpendCta ? null : (
                 <Stat value={statsReady ? formatMoneyUsdUk(spend) : "—"} label="Витрат" href="/budget" testID="overview-stat-spend" />
               )}
@@ -315,9 +315,6 @@ const styles = StyleSheet.create({
   },
   /* підрядники, витрати й гості — один блок, тому всередині щільніше (8), а від сусідів 16 */
   stats: {
-    gap: spacing.md,
-  },
-  numbers: {
     gap: spacing.md,
   },
   numbersRow: {
