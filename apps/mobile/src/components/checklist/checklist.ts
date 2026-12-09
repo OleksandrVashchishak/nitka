@@ -162,38 +162,44 @@ function categorySlug(category: CabinetCategoryId | "") {
 }
 
 /** Категорії форми задачі — ті самі блоки, що в розумному плануванні. */
-export const PLAN_CATEGORY_OPTIONS: { value: CategoryId; label: string }[] = CATEGORIES.map(({ id, title }) => ({
-  value: id,
-  label: title,
-}));
+export type FormCategory = CategoryId | "other";
 
-const CABINET_TO_PLAN: Record<CabinetCategoryId, CategoryId> = {
+export const PLAN_CATEGORY_OPTIONS: { value: FormCategory; label: string }[] = [
+  ...CATEGORIES.map(({ id, title }) => ({ value: id, label: title })),
+  { value: "other", label: "Інше" },
+];
+
+const CABINET_TO_PLAN: Record<CabinetCategoryId, FormCategory> = {
   vendors: "team",
   attire: "looks",
   decor: "decor",
   banquet: "banquet",
   print: "guests",
-  other: "basics",
+  other: "other",
 };
+
+function formCategorySlug(category: FormCategory) {
+  return category === "other" ? "other" : planCategorySlug(category);
+}
 
 function isPlanCategory(id: string): id is CategoryId {
   return CATEGORIES.some((category) => category.id === id);
 }
 
 /** Категорія плану задачі: з slug (`<план>@<кабінет>`), інакше — найближча за категорією кабінету. */
-export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title">): CategoryId {
+export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title">): FormCategory {
   const base = (task.categorySlug ?? "").split("@")[0];
   if (isPlanCategory(base)) return base;
   return CABINET_TO_PLAN[resolveCabinetCategory(task.categorySlug, task.title)];
 }
 
 /** Тіло POST «Додати завдання». `plan` — категорія з форми (блок розумного планування). */
-export function createTaskBody(form: TaskEditForm, plan?: CategoryId | ""): TaskCreateBody {
+export function createTaskBody(form: TaskEditForm, plan?: FormCategory | ""): TaskCreateBody {
   const due = form.due.trim();
   return {
     title: form.title.trim(),
     ...(due ? { dueDate: due } : {}),
-    categorySlug: plan ? planCategorySlug(plan) : categorySlug(form.category),
+    categorySlug: plan ? formCategorySlug(plan) : categorySlug(form.category),
     sortOrder: form.who === "partner" ? 1 : 0,
     assignee: form.who,
     assigneeName: form.who === "other" ? form.otherName.trim() || null : null,
@@ -204,14 +210,14 @@ export function createTaskBody(form: TaskEditForm, plan?: CategoryId | ""): Task
  * Тіло PATCH «Редагувати завдання»: як на Огляді + категорія, якщо її змінили.
  * Стартові задачі зберігають категорію суфіксом: starter-plan@decor.
  */
-export function updateTaskBody(task: WeddingTask, form: TaskEditForm, plan?: CategoryId | ""): TaskUpdateBody {
+export function updateTaskBody(task: WeddingTask, form: TaskEditForm, plan?: FormCategory | ""): TaskUpdateBody {
   const body: TaskUpdateBody = taskEditBody(task, form);
   if (plan) {
     if (plan !== taskPlanCategory(task)) {
-      const cabinet = planCategorySlug(plan).split("@")[1];
+      const cabinet = formCategorySlug(plan).split("@")[1] ?? "other";
       body.categorySlug = task.categorySlug?.startsWith("starter-")
         ? `${task.categorySlug.split("@")[0]}@${cabinet}`
-        : planCategorySlug(plan);
+        : formCategorySlug(plan);
     }
     return body;
   }

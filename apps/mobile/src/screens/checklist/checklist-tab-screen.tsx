@@ -6,7 +6,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Share } from "react-native";
 
-import { createTaskBody, taskPlanCategory, updateTaskBody } from "@/components/checklist/checklist";
+import { createTaskBody, taskPlanCategory, updateTaskBody, type FormCategory } from "@/components/checklist/checklist";
 import { SmartBanner } from "@/components/checklist/smart-banner";
 import { showPartnerInvite } from "@/components/overview/overview";
 import { EMPTY_TASK_FORM, taskEditForm, type TaskEditForm } from "@/components/overview/overview-tasks";
@@ -19,7 +19,6 @@ import { useCoupleNames, weddingQueryKey } from "@/hooks/use-couple-names";
 import { createPartnerInvite, getMyWedding, type Wedding, type WeddingTask } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
-import type { CategoryId } from "@/lib/smart-planning-config";
 import { toast } from "@/lib/toast";
 import { ActionSheet } from "@/ui/action-sheet";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
@@ -36,7 +35,7 @@ export function ChecklistTabScreen() {
 
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
   const [form, setForm] = useState<TaskEditForm>(EMPTY_TASK_FORM);
-  const [plan, setPlan] = useState<CategoryId | "">("");
+  const [plan, setPlan] = useState<FormCategory | "">("");
   const [menuTask, setMenuTask] = useState<WeddingTask | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WeddingTask | null>(null);
 

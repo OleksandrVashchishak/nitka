@@ -111,6 +111,8 @@ describe("checklist", () => {
     expect(createTaskBody({ ...EMPTY_TASK_FORM, title: "Т" }, "looks").categorySlug).toBe("looks@attire");
     expect(taskPlanCategory({ categorySlug: "offsite@banquet", title: "" })).toBe("offsite");
     expect(taskPlanCategory({ categorySlug: "decor", title: "" })).toBe("decor");
+    expect(createTaskBody({ ...EMPTY_TASK_FORM, title: "Т" }, "other").categorySlug).toBe("other");
+    expect(PLAN_CATEGORY_OPTIONS.at(-1)).toEqual({ value: "other", label: "Інше" });
     const form = { ...EMPTY_TASK_FORM, title: "Нова" };
     expect(updateTaskBody(tasks[0], form, taskPlanCategory(tasks[0]))).not.toHaveProperty("categorySlug");
     expect(updateTaskBody(tasks[0], form, "honeymoon").categorySlug).toBe("honeymoon@other");
