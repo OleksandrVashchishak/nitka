@@ -79,8 +79,8 @@ export const TaskRow = memo(function TaskRow({
   // Стартові задачі (список, гості, витрати) без обраної категорії — без тега «Інше».
   const showTag = onOverview || !isUncategorizedStarter(task.categorySlug);
   const category = { label: listTag ? listTag.label : cabinetMeta.label };
-  // Figma mobile-tasks: тег «Інше» бузковий (у вебі сірий, як «Банкет»)
-  const tag = TAG_TONE[(listTag ? listTag.other : categoryId === "other") ? "lilac" : (listTag ?? cabinetMeta).tone];
+  // Завдання: свій колір у кожної категорії; Огляд — тони категорій кабінету («Інше» бузкове).
+  const tag = listTag ? listTag.colors : TAG_TONE[categoryId === "other" ? "lilac" : cabinetMeta.tone];
   const tone = taskDateTone(due, done, undefined, soonDays);
 
   return (
