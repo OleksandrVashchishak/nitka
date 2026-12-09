@@ -12,6 +12,8 @@ import {
   sortRows,
   toRows,
   updateTaskBody,
+  taskPlanCategory,
+  PLAN_CATEGORY_OPTIONS,
 } from "./checklist";
 
 const task = (id: string, patch: Partial<WeddingTask> = {}): WeddingTask => ({
@@ -102,5 +104,17 @@ describe("checklist", () => {
     const body = updateTaskBody(starter, { ...form, category: "decor" });
     expect(body.categorySlug).toBe("starter-plan@decor");
     expect(body).not.toHaveProperty("title");
+  });
+
+  it("категорії форми — блоки розумного планування, slug = план@кабінет", () => {
+    expect(PLAN_CATEGORY_OPTIONS.map((option) => option.label)).toContain("Локація без ресторану");
+    expect(createTaskBody({ ...EMPTY_TASK_FORM, title: "Т" }, "looks").categorySlug).toBe("looks@attire");
+    expect(taskPlanCategory({ categorySlug: "offsite@banquet", title: "" })).toBe("offsite");
+    expect(taskPlanCategory({ categorySlug: "decor", title: "" })).toBe("decor");
+    const form = { ...EMPTY_TASK_FORM, title: "Нова" };
+    expect(updateTaskBody(tasks[0], form, taskPlanCategory(tasks[0]))).not.toHaveProperty("categorySlug");
+    expect(updateTaskBody(tasks[0], form, "honeymoon").categorySlug).toBe("honeymoon@other");
+    const starter = task("s", { isCustom: false, categorySlug: "starter-plan", title: "Побудувати список завдань" });
+    expect(updateTaskBody(starter, form, "team").categorySlug).toBe("starter-plan@vendors");
   });
 });

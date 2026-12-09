@@ -6,7 +6,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Share } from "react-native";
 
-import { createTaskBody, updateTaskBody } from "@/components/checklist/checklist";
+import { createTaskBody, taskPlanCategory, updateTaskBody } from "@/components/checklist/checklist";
 import { SmartBanner } from "@/components/checklist/smart-banner";
 import { showPartnerInvite } from "@/components/overview/overview";
 import { EMPTY_TASK_FORM, taskEditForm, type TaskEditForm } from "@/components/overview/overview-tasks";
@@ -19,6 +19,7 @@ import { useCoupleNames, weddingQueryKey } from "@/hooks/use-couple-names";
 import { createPartnerInvite, getMyWedding, type Wedding, type WeddingTask } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
+import type { CategoryId } from "@/lib/smart-planning-config";
 import { toast } from "@/lib/toast";
 import { ActionSheet } from "@/ui/action-sheet";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
@@ -35,16 +36,19 @@ export function ChecklistTabScreen() {
 
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
   const [form, setForm] = useState<TaskEditForm>(EMPTY_TASK_FORM);
+  const [plan, setPlan] = useState<CategoryId | "">("");
   const [menuTask, setMenuTask] = useState<WeddingTask | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WeddingTask | null>(null);
 
   function openCreate() {
     setForm(EMPTY_TASK_FORM);
+    setPlan("");
     setFormTarget("new");
   }
 
   function openEdit(task: WeddingTask, patch: Partial<TaskEditForm> = {}) {
     setForm({ ...taskEditForm(task), ...patch });
+    setPlan(taskPlanCategory(task));
     setFormTarget(task);
   }
 
@@ -59,8 +63,8 @@ export function ChecklistTabScreen() {
   function onSave() {
     if (!form.title.trim() || formTarget === null) return;
     const close = { onSuccess: () => setFormTarget(null) };
-    if (formTarget === "new") mutations.create.mutate(createTaskBody(form), close);
-    else mutations.edit.mutate({ task: formTarget, body: updateTaskBody(formTarget, form) }, close);
+    if (formTarget === "new") mutations.create.mutate(createTaskBody(form, plan), close);
+    else mutations.edit.mutate({ task: formTarget, body: updateTaskBody(formTarget, form, plan) }, close);
   }
 
   const editing = formTarget !== null && formTarget !== "new" ? formTarget : null;
@@ -71,6 +75,7 @@ export function ChecklistTabScreen() {
         open={formTarget !== null}
         title={editing ? "Редагувати завдання" : "Додати завдання"}
         withCategory
+        planCategory={{ value: plan, onChange: setPlan }}
         form={form}
         titleEditable={!editing || editing.isCustom}
         ownerName={ownerName}

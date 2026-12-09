@@ -5,6 +5,7 @@
 import { Keyboard, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+import { PLAN_CATEGORY_OPTIONS } from "@/components/checklist/checklist";
 import { TaskResponsibleAvatar } from "@/components/cabinet/responsible-avatar";
 import { CloseIcon } from "@/icons/list-icons";
 import {
@@ -12,6 +13,7 @@ import {
   type CabinetCategoryId,
 } from "@/lib/cabinet-categories";
 import type { TaskAssignee } from "@/lib/dashboard-api";
+import type { CategoryId } from "@/lib/smart-planning-config";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { DateInput } from "@/ui/date-input";
@@ -38,6 +40,8 @@ type TaskFormSheetProps = {
   title?: string;
   /** Поле «Категорія» (Завдання) */
   withCategory?: boolean;
+  /** Свої категорії (блоки розумного планування) замість категорій кабінету. */
+  planCategory?: { value: CategoryId | ""; onChange: (value: CategoryId) => void };
   form: TaskEditForm;
   titleEditable: boolean;
   ownerName: string;
@@ -52,6 +56,7 @@ export function TaskFormSheet({
   open,
   title = "Редагувати завдання",
   withCategory = false,
+  planCategory,
   form,
   titleEditable,
   ownerName,
@@ -137,7 +142,20 @@ export function TaskFormSheet({
           placeholder="Оберіть дату"
           testID="task-form-due"
         />
-        {withCategory ? (
+        {withCategory && planCategory ? (
+          <Select
+            variant="field"
+            label="Категорія"
+            fieldLabel="Категорія"
+            value={planCategory.value}
+            options={PLAN_CATEGORY_OPTIONS}
+            placeholder="Обрати категорію"
+            onChange={planCategory.onChange}
+            onOpen={Keyboard.dismiss}
+            testID="task-form-category"
+          />
+        ) : null}
+        {withCategory && !planCategory ? (
           <Select
             variant="field"
             label="Категорія"
