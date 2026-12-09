@@ -62,9 +62,9 @@ export function PostWeddingOverview({ wedding, partnerOneFirst, partnerTwoFirst 
       <View style={styles.stats} testID="overview-post-stats">
         <Stat value={String(stats.guests)} caption={guestsCaption(stats.guests)} />
         <View style={styles.statDivider} />
-        <Stat value={String(stats.vendors)} caption={vendorsCaption(stats.vendors)} />
-        <View style={styles.statDivider} />
         <Stat value={formatMoneyUsd(stats.spend)} caption="бюджет" />
+        <View style={styles.statDivider} />
+        <Stat value={String(stats.vendors)} caption={vendorsCaption(stats.vendors)} />
       </View>
 
       <Text variant="bodyRelaxed" color={cabinet.textSubtle} style={[styles.center, styles.thanks]}>
