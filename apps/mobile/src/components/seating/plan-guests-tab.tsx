@@ -286,9 +286,9 @@ export const PlanGuestRow = memo(function PlanGuestRow({
               name={guest.side === "GROOM" ? partnerName : ownerName}
               tone={guest.side === "GROOM" ? "partner" : "owner"}
             />
-          ) : (
+          ) : guest.side ? (
             <ResponsibleAvatarDuo ownerName={ownerName} partnerName={partnerName} />
-          )}
+          ) : null}
           {onMenu ? (
             <Pressable
               accessibilityRole="button"

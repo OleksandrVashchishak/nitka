@@ -8,7 +8,7 @@ export type Guest = {
   name: string;
   email: string | null;
   phone: string | null;
-  side: GuestSide;
+  side: GuestSide | null;
   rsvpStatus: RsvpStatus;
   plusOne: boolean;
   plusOneName: string | null;

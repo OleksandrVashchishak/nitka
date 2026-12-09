@@ -146,6 +146,9 @@ END $$`,
   responded_at TIMESTAMP(3),
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 )`,
+  // Сторона гостя необов'язкова: порожня, поки її не обрали (раніше мовчки ставилось BOTH).
+  `ALTER TABLE guests ALTER COLUMN side DROP NOT NULL`,
+  `ALTER TABLE guests ALTER COLUMN side DROP DEFAULT`,
   `CREATE UNIQUE INDEX IF NOT EXISTS guests_invite_token_key ON guests(invite_token)`,
   `CREATE INDEX IF NOT EXISTS guests_wedding_id_idx ON guests(wedding_id)`,
 

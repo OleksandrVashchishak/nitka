@@ -31,7 +31,8 @@ function guest(patch: Partial<Guest> & Pick<Guest, "id" | "name">): Guest {
 test("новий гість без +1 — без групи, сторона за замовчуванням «Спільні»", () => {
   const plan = buildSavePlan({ ...emptyForm(), name: "  Олена Коваль " }, []);
   expect(plan.main.id).toBeNull();
-  expect(plan.main.body).toMatchObject({ name: "Олена Коваль", side: "BOTH", rsvpStatus: "PENDING" });
+  expect(plan.main.body).toMatchObject({ name: "Олена Коваль", rsvpStatus: "PENDING" });
+  expect(plan.main.body.side).toBeUndefined();
   expect(plan.main.body.notes).toBe("invite:phone");
   expect(plan.extras).toEqual([]);
 });

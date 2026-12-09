@@ -55,12 +55,12 @@ export const GuestRow = memo(function GuestRow({ guest, ownerName, partnerName, 
         ) : null}
         {guest.side === "BOTH" || guest.side === "OTHER" ? (
           <ResponsibleAvatarDuo ownerName={ownerName} partnerName={partnerName} />
-        ) : (
+        ) : guest.side ? (
           <ResponsibleAvatar
             name={guest.side === "GROOM" ? partnerName : ownerName}
             tone={guest.side === "GROOM" ? "partner" : "owner"}
           />
-        )}
+        ) : null}
         {onMenu ? (
           <Pressable
             accessibilityRole="button"

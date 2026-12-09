@@ -241,9 +241,9 @@ export const WizardGuestRow = memo(function WizardGuestRow({ row, cluster, badge
         <View style={styles.avatarSlot}>
           {row.side === "BRIDE" || row.side === "GROOM" ? (
             <ResponsibleAvatar name={row.side === "GROOM" ? partnerName : ownerName} tone={row.side === "GROOM" ? "partner" : "owner"} />
-          ) : (
+          ) : row.side ? (
             <ResponsibleAvatarDuo ownerName={ownerName} partnerName={partnerName} />
-          )}
+          ) : null}
         </View>
         <Pressable
           testID={`seat-guest-menu-${row.key}`}

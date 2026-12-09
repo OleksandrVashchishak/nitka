@@ -470,7 +470,7 @@ function GuestsInner() {
       ...linked,
       ...parsed.map((row) => ({ ...row, key: newCompanionKey() })),
     ]);
-    setSide(guest.side === "OTHER" ? "BOTH" : guest.side);
+    setSide(guest.side === "OTHER" ? "BOTH" : (guest.side ?? ""));
     setMethod(parseInviteMethod(guest.notes));
     setPhone(guest.phone ?? "");
     setInviteStatus(isInvited(guest) ? "invited" : "not_invited");

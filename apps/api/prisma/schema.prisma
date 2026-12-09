@@ -335,7 +335,7 @@ model Guest {
   name             String
   email            String?
   phone            String?
-  side             GuestSide  @default(BOTH)
+  side             GuestSide?
   rsvpStatus       RsvpStatus @default(PENDING) @map("rsvp_status")
   plusOne          Boolean    @default(false) @map("plus_one")
   plusOneName      String?    @map("plus_one_name")

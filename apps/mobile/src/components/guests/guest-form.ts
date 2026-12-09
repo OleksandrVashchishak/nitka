@@ -127,7 +127,7 @@ export function formFromGuest(clicked: Guest, guests: readonly Guest[]): GuestFo
     editingId: guest.id,
     name: guest.name,
     companions: [...linked, ...legacy],
-    side: guest.side === "OTHER" ? "BOTH" : guest.side,
+    side: guest.side === "OTHER" ? "BOTH" : (guest.side ?? ""),
     method: parseInviteMethod(guest.notes),
     phone: guest.phone ?? "",
     inviteStatus: isInvitedGuest(guest) ? "invited" : "not_invited",
@@ -163,7 +163,8 @@ export function buildSavePlan(form: GuestFormState, guests: readonly Guest[]): S
   const name = form.name.trim();
   const extras = form.companions.map((c) => ({ ...c, name: c.name.trim() }));
   const invited = form.inviteStatus === "invited";
-  const side = (form.side || "BOTH") as GuestSide;
+  // Сторону не обрано — лишаємо порожньою, нічого не вигадуємо.
+  const side = form.side || undefined;
   const current = form.editingId ? guests.find((g) => g.id === form.editingId) : undefined;
   const existingPartyId = current ? parsePartyId(current.notes) : null;
   const partyId = existingPartyId ?? (extras.length > 0 ? newPartyId() : null);
