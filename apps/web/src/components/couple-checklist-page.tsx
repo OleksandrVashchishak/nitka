@@ -78,17 +78,19 @@ import { toast } from "@/lib/toast";
 import { useAnimatedProgress } from "@/lib/use-animated-progress";
 import { useAuthStore } from "@/lib/auth-store";
 import {
-  CABINET_CATEGORIES,
-  cabinetCategoryMeta,
-  cabinetCategoryToSlug,
-  resolveCabinetCategory,
-  type CabinetCategoryId,
-} from "@/lib/cabinet-categories";
+  isUncategorizedStarter,
+  PLAN_CATEGORY_OPTIONS,
+  planCategoryLabel,
+  planCategoryOf,
+  planCategoryToSlug,
+  taskCategorySlug,
+  type PlanCategory,
+} from "@/lib/plan-categories";
 import "@/styles/cabinet/cabinet.scss";
 import { useStaggerOnce } from "@/hooks/use-stagger-once";
 
 type StatusFilter = "all" | "open" | "done";
-type TypeFilter = "all" | CabinetCategoryId;
+type TypeFilter = "all" | PlanCategory;
 type DueFilter = "all" | "soon" | "week" | "overdue" | "nodate";
 type WhoFilter = "all" | "owner" | "partner";
 type SortMode = "urgent" | "date" | "alpha" | "recent";
@@ -96,13 +98,14 @@ type TaskWho = TaskAssignee;
 
 type ChecklistRow = WeddingTask & {
   effectiveDue: string | null;
-  taskType: CabinetCategoryId;
+  taskType: PlanCategory;
   who: TaskWho;
 };
 
 const TYPE_OPTIONS: Array<{ id: TypeFilter; label: string }> = [
   { id: "all", label: "Всі" },
-  ...CABINET_CATEGORIES,
+  // Ті самі категорії, що у формі й в апці: блоки розумного планування + «Інше»
+  ...PLAN_CATEGORY_OPTIONS.map(({ value, label }) => ({ id: value, label })),
 ];
 
 const DEFAULT_FILTERS = {
@@ -144,12 +147,8 @@ function effectiveDueFor(task: WeddingTask, _weddingDate: string) {
 function resolveTaskType(
   slug: string | null | undefined,
   title: string,
-): CabinetCategoryId {
-  return resolveCabinetCategory(slug, title);
-}
-
-function typeMeta(type: CabinetCategoryId) {
-  return cabinetCategoryMeta(type);
+): PlanCategory {
+  return planCategoryOf(slug, title);
 }
 
 function matchesTypeFilter(
@@ -200,7 +199,7 @@ function ChecklistInner() {
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newDue, setNewDue] = useState("");
-  const [newType, setNewType] = useState<CabinetCategoryId | "">("");
+  const [newType, setNewType] = useState<PlanCategory | "">("");
   const [newWho, setNewWho] = useState<TaskWho>("none");
   const [newOtherName, setNewOtherName] = useState("");
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -318,15 +317,9 @@ function ChecklistInner() {
 
   const counts = useMemo(() => {
     const status = { all: rows.length, open: 0, done: 0 };
-    const types: Record<TypeFilter, number> = {
-      all: rows.length,
-      vendors: 0,
-      attire: 0,
-      decor: 0,
-      banquet: 0,
-      print: 0,
-      other: 0,
-    };
+    const types = Object.fromEntries(
+      TYPE_OPTIONS.map((opt) => [opt.id, opt.id === "all" ? rows.length : 0]),
+    ) as Record<TypeFilter, number>;
     const due = {
       all: rows.length,
       soon: 0,
@@ -533,8 +526,8 @@ function ChecklistInner() {
     }
   }
 
-  function typeToSlug(type: CabinetCategoryId | "") {
-    return type ? cabinetCategoryToSlug(type) : "other";
+  function typeToSlug(type: PlanCategory | "") {
+    return type ? planCategoryToSlug(type) : "other";
   }
 
   function resetDrawer() {
@@ -609,10 +602,8 @@ function ChecklistInner() {
           newType &&
           newType !== resolveTaskType(existing.categorySlug, existing.title)
         ) {
-          // Стартові задачі зберігають категорію суфіксом: starter-plan@decor
-          payload.categorySlug = existing.categorySlug?.startsWith("starter-")
-            ? `${existing.categorySlug.split("@")[0]}@${newType}`
-            : typeToSlug(newType);
+          // Стартові задачі зберігають основу: starter-plan@<кабінет>@<план>
+          payload.categorySlug = taskCategorySlug(existing.categorySlug, newType);
         }
         const updated = await updateTask(editingId, payload);
         patchLocal(editingId, updated);
@@ -822,7 +813,8 @@ function ChecklistInner() {
 
   function renderTaskRow(task: ChecklistRow) {
     const done = task.status === "DONE";
-    const meta = typeMeta(task.taskType);
+    // Стартові задачі (список, гості, витрати) без обраної категорії — без тега «Інше»
+    const showTag = !isUncategorizedStarter(task.categorySlug);
     return (
       <li
         key={task.id}
@@ -836,9 +828,11 @@ function ChecklistInner() {
         <div className="cabinet-task-body">
           <div className="cabinet-task-main">
             <p className="cabinet-task-title">{task.title}</p>
-            <span className={`cabinet-task-tag is-${meta.tone}`}>
-              {meta.label}
-            </span>
+            {showTag ? (
+              <span className={`cabinet-task-tag is-plan-${task.taskType}`}>
+                {planCategoryLabel(task.taskType)}
+              </span>
+            ) : null}
           </div>
           <div className="cabinet-task-meta-wrap">
             <span
@@ -1290,7 +1284,7 @@ function ChecklistInner() {
           label="Категорія"
           value={newType}
           onChange={(e) =>
-            setNewType(e.target.value as CabinetCategoryId | "")
+            setNewType(e.target.value as PlanCategory | "")
           }
         >
           <option value="">Обрати категорію</option>

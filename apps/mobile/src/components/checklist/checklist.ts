@@ -12,10 +12,13 @@ import {
 import type { TaskAssignee, WeddingTask } from "@/lib/dashboard-api";
 import { matchesSearch } from "@/lib/list-search";
 import {
+  isUncategorizedStarter,
+  PLAN_CATEGORY_COLORS,
   PLAN_CATEGORY_OPTIONS,
   planCategoryLabel,
   planCategoryOf,
   planCategoryToSlug,
+  taskCategorySlug,
   type PlanCategory,
 } from "@/lib/plan-categories";
 
@@ -52,21 +55,8 @@ export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title
   return planCategoryOf(task.categorySlug, task.title);
 }
 
-/** Колір тега категорії на Завданнях: у кожної категорії свій пастельний колір, «Інше» — сірий. */
-export const PLAN_CATEGORY_COLORS: Record<FormCategory, { background: string; color: string }> = {
-  basics: { background: "#eef8d6", color: "#4a6512" },
-  ceremony: { background: "#eeebfc", color: "#4f43a3" },
-  traditions: { background: "#f4ece2", color: "#76552f" },
-  team: { background: "#e5eefa", color: "#2d5c99" },
-  decor: { background: "#fbe9f4", color: "#953877" },
-  looks: { background: "#fdece0", color: "#984915" },
-  guests: { background: "#e1f4ee", color: "#1d6b5a" },
-  banquet: { background: "#fcf2d9", color: "#84600e" },
-  offsite: { background: "#fcf2d9", color: "#84600e" },
-  wedding_day: { background: "#fde7e2", color: "#ab3d28" },
-  honeymoon: { background: "#dff2fa", color: "#1b6a8a" },
-  other: { background: "#f0f0f0", color: "#5c5c5c" },
-};
+/** Колір тега категорії на Завданнях — спільний з вебом. */
+export { PLAN_CATEGORY_COLORS };
 
 /** Фільтр «Тип» у шторці: «Всі» + ті самі категорії, що у формі. */
 export const TYPE_OPTIONS: { id: TypeFilter; label: string }[] = [
@@ -74,10 +64,7 @@ export const TYPE_OPTIONS: { id: TypeFilter; label: string }[] = [
   ...PLAN_CATEGORY_OPTIONS.map(({ value, label }) => ({ id: value, label })),
 ];
 
-/** Стартова задача (`starter-plan` / `-guests` / `-budget`), якій категорію ще не обирали (немає `@…`). */
-export function isUncategorizedStarter(slug: string | null | undefined) {
-  return !!slug && slug.startsWith("starter-") && !slug.includes("@");
-}
+export { isUncategorizedStarter };
 
 /** Тег на картці задачі: назва категорії + колір (колір — від категорії кабінету, як і раніше). */
 export function taskCategoryTag(task: Pick<WeddingTask, "categorySlug" | "title">): {
@@ -237,10 +224,8 @@ export function updateTaskBody(task: WeddingTask, form: TaskEditForm, plan?: For
   const body: TaskUpdateBody = taskEditBody(task, form);
   if (plan) {
     if (plan !== taskPlanCategory(task)) {
-      const cabinet = formCategorySlug(plan).split("@")[1] ?? "other";
-      body.categorySlug = task.categorySlug?.startsWith("starter-")
-        ? `${task.categorySlug.split("@")[0]}@${cabinet}`
-        : formCategorySlug(plan);
+      // Стартові задачі зберігають основу: starter-plan@<кабінет>@<план>
+      body.categorySlug = taskCategorySlug(task.categorySlug, plan);
     }
     return body;
   }

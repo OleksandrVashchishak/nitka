@@ -125,7 +125,9 @@ describe("checklist", () => {
     expect(updateTaskBody(tasks[0], form, taskPlanCategory(tasks[0]))).not.toHaveProperty("categorySlug");
     expect(updateTaskBody(tasks[0], form, "honeymoon").categorySlug).toBe("honeymoon@other");
     const starter = task("s", { isCustom: false, categorySlug: "starter-plan", title: "Побудувати список завдань" });
-    expect(updateTaskBody(starter, form, "team").categorySlug).toBe("starter-plan@vendors");
+    expect(updateTaskBody(starter, form, "team").categorySlug).toBe("starter-plan@vendors@team");
+    // Категорія плану стартової задачі не губиться (раніше «Церемонія» ставала «Інше»)
+    expect(taskPlanCategory({ categorySlug: "starter-plan@other@ceremony", title: "" })).toBe("ceremony");
   });
 
   it("стартові задачі без категорії — без тега", () => {

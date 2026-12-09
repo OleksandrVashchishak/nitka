@@ -392,7 +392,7 @@ export function SmartPlanningWizard({
                                         ) : null}
                                         {task.isUrgent ? (
                                           <span className="smart-plan-urgent">
-                                            Терміново
+                                            Якомога скоріше
                                           </span>
                                         ) : null}
                                       </span>
