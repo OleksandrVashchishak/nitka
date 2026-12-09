@@ -37,11 +37,10 @@ export function SmartBanner({ onStart, onDismiss }: Props) {
         Розумне планування весілля
       </Text>
       <Text variant="bannerText" color={cabinet.bannerText} style={styles.text}>
-        Ми зібрали завдання, які найчастіше виникають під час підготовки до весілля. Оберіть потрібні — і створіть свій
-        персональний план без зайвого.
+        Ми зібрали завдання, які найчастіше виникають під час підготовки до весілля. Створіть свій персональний план.
       </Text>
       <Button tone="ink" size="m" fullWidth testID="checklist-smart-start" onPress={onStart}>
-        Почати розумне планування
+        Почати
       </Button>
       <Pressable
         accessibilityRole="button"
