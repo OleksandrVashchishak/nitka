@@ -205,7 +205,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
       ...draft,
       guests: { ...draft.guests, detachedKeys: [...detachedKeys, target] },
     });
-    toast.success("Від’єднано");
+    haptics.success();
     closeGuestSheet();
   }
 

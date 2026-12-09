@@ -41,7 +41,7 @@ function ResetPassword({ token }: { token: string }) {
     setLoading(true);
     try {
       await resetPasswordRequest({ token, password });
-      toast.success("Пароль змінено", "Тепер можна увійти");
+      toast.success("Пароль змінено — можна увійти");
       toLogin();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Не змінено пароль");

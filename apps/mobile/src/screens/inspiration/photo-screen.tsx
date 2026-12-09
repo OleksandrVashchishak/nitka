@@ -81,7 +81,7 @@ export function PhotoScreen() {
     void change.mutateAsync(removeImage(id, current, src)).then(
       () => {
         haptics.warning();
-        toast.success("Видалено", "Зображення прибрано з дошки");
+        toast.success("Зображення прибрано з дошки");
         setDeleteOpen(false);
         if (count === 1) router.back();
         else show(Math.min(current, count - 2), false);

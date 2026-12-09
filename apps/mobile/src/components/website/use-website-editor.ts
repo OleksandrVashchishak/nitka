@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { joinNames, splitHeadline } from "@/components/website/editor";
 import { haptics } from "@/lib/haptics";
 import { normalizeWebsiteContent } from "@/lib/normalize-website-content";
-import { toast } from "@/lib/toast";
 import { getMyWebsite, upsertMyWebsite, type WebsiteContent, type WeddingWebsite } from "@/lib/website-api";
 
 export type AutosaveState = "saved" | "saving" | "error";
@@ -125,7 +124,6 @@ export function useWebsiteEditor() {
       setSlug(updated.slug);
       setAutosave("saved");
       haptics.success();
-      toast.success(published ? "Сайт опубліковано" : "Публікацію скасовано");
     } catch {
       haptics.error(); // тост помилки показує client-api
     } finally {

@@ -11,7 +11,7 @@ import { BackTitle } from "@/components/cabinet/page-header";
 import { AddImagesSheet } from "@/components/inspiration/add-images-sheet";
 import { BoardCard } from "@/components/inspiration/board-card";
 import { BoardNameSheet } from "@/components/inspiration/board-name-sheet";
-import { addBoard, addedImagesText, addImages, removeBoard, renameBoard } from "@/components/inspiration/inspiration";
+import { addBoard, addImages, removeBoard, renameBoard } from "@/components/inspiration/inspiration";
 import { useChangeBoards, useInspirationBoards } from "@/components/inspiration/use-inspiration";
 import { PlusIcon } from "@/icons/inspiration-icons";
 import { EditIcon, TrashIcon } from "@/icons/row-icons";
@@ -48,8 +48,6 @@ export function InspirationScreen() {
     change.mutate(target ? renameBoard(target.id, title) : addBoard(newInspirationBoardId(), title), {
       onSuccess: () => {
         haptics.success();
-        if (target) toast.success("Перейменовано", `Тепер це «${title}»`);
-        else toast.success("Додано", `Дошку «${title}» створено`);
         setNameOpen(false);
       },
     });
@@ -58,7 +56,6 @@ export function InspirationScreen() {
   async function saveImages(boardId: string, urls: string[]) {
     await change.mutateAsync(addImages(boardId, urls));
     haptics.success();
-    toast.success("Додано", addedImagesText(urls.length));
     setAddBoardId(null);
     openBoard(boardId);
   }
@@ -186,7 +183,7 @@ export function InspirationScreen() {
           change.mutate(removeBoard(target.id), {
             onSuccess: () => {
               haptics.warning();
-              toast.success("Видалено", `«${target.title}» прибрано`);
+              toast.success(`Дошку «${target.title}» видалено`);
               setDeleteTarget(null);
             },
           });

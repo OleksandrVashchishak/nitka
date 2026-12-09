@@ -15,7 +15,6 @@ import { LinkIcon } from "@/icons/website-icons";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
-import { toast } from "@/lib/toast";
 import { getMyWebsite, upsertMyWebsite, type WebsiteMineResponse, type WeddingWebsite } from "@/lib/website-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -64,7 +63,7 @@ export function WebsiteScreen() {
     mutationFn: (published: boolean) => upsertMyWebsite({ published }),
     onSuccess: (site) => {
       setSite(site);
-      toast.success(site.published ? "Опубліковано" : "Публікацію скасовано");
+      haptics.success(); // статус публікації видно на екрані
     },
     onError: () => haptics.error(),
   });

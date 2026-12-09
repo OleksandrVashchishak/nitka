@@ -19,7 +19,6 @@ import { haptics } from "@/lib/haptics";
 import type { SeatingDraftPayload } from "@/lib/seating-api";
 import type { SeatingGuestAssign, SeatingGuestGroup } from "@/lib/seating-draft";
 import { flattenSeatingGuests } from "@/lib/seating-guests";
-import { toast } from "@/lib/toast";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
@@ -74,7 +73,7 @@ function GroupsForm({ guests, draft }: { guests: Guest[]; draft: SeatingDraftPay
     } catch {
       return; // помилку показує тост хука
     }
-    toast.success("Групи оновлено");
+    haptics.success();
     leave();
   }
 

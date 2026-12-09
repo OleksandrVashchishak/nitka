@@ -5,7 +5,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { overviewKeys } from "@/components/overview/query-keys";
 import { createBudgetItem, deleteBudgetItem, updateBudgetItem, type BudgetResponse } from "@/lib/budget-api";
 import { haptics } from "@/lib/haptics";
-import { toast } from "@/lib/toast";
 
 import type { saveBody } from "./budget";
 import { budgetKeys } from "./query-keys";
@@ -24,7 +23,6 @@ export function useBudgetMutations() {
     onSuccess: (response, { id, body }) => {
       store(response);
       haptics.success();
-      toast.success(id ? "Оновлено" : "Збережено", body.title);
     },
     onError,
   });

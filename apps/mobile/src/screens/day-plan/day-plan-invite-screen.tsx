@@ -70,7 +70,7 @@ function DayPlanInvite({ token }: { token: string }) {
 
   async function joinAfterAuth() {
     const result = await acceptDayPlanInvite(token);
-    toast.success("Готово", "Доступ до плану дня відкрито");
+    toast.success("Доступ до плану дня відкрито");
     // result.path у вебі — /day-plan/shared/<shareToken>; той самий маршрут апки
     router.replace({ pathname: "/day-plan/shared/[token]", params: { token: result.shareToken } });
   }

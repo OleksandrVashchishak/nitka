@@ -1,6 +1,7 @@
 // Порт apps/web/src/components/toast-viewport.tsx. Стан — спільний з вебом
 // (`@/lib/toast`, zustand). Тост зверху під безпечною зоною, закривається свайпом
-// угору, тапом по ✕ або сам через `duration` (DESIGN-SYSTEM.md, розділ 4).
+// угору або сам через `duration`. Успіх/інфо — компактна пілюля на ~2 с без ✕,
+// помилка — велика картка з ✕ (DESIGN-SYSTEM.md, розділ 4).
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
@@ -19,16 +20,18 @@ import { duration, easing, enterFromTop, exitToTop } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-const DEFAULT_DURATION = 4200; // як у вебі
+const DEFAULT_DURATION = 4200; // помилки: їх треба встигнути прочитати
+const PILL_DURATION = 2200; // підтвердження — коротка пілюля, як у системних апках
 const DISMISS_DISTANCE = 40; // свайп угору, після якого тост закривається
 const ICON_SIZE = 32;
-const BAR_HEIGHT = 4;
+const PILL_ICON_SIZE = 24;
 const HIT_SLOP = 12;
 
-const TONES: Record<ToastTone, { color: string; icon: string; label: string }> = {
-  success: { color: brand.sage, icon: "✓", label: "Успіх" },
-  error: { color: cabinet.toastError, icon: "!", label: "Помилка" },
-  info: { color: brand.ink, icon: "i", label: "Інфо" },
+/** Успіх та інфо — компактна пілюля; помилка — велика картка з текстом і ✕. */
+const TONES: Record<ToastTone, { background: string; color: string; icon: string }> = {
+  success: { background: brand.lime, color: brand.ink, icon: "✓" },
+  error: { background: cabinet.toastError, color: cabinet.surface, icon: "!" },
+  info: { background: brand.ink, color: cabinet.surface, icon: "i" },
 };
 
 export function ToastViewport() {
@@ -45,15 +48,28 @@ export function ToastViewport() {
   );
 }
 
+function ToneIcon({ tone, size }: { tone: (typeof TONES)[ToastTone]; size: number }) {
+  return (
+    <View style={[styles.icon, { width: size, height: size, borderRadius: size / 2, backgroundColor: tone.background }]}>
+      <Text variant="bodyStrong" color={tone.color}>
+        {tone.icon}
+      </Text>
+    </View>
+  );
+}
+
 function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
   const tone = TONES[item.tone];
   const dragY = useSharedValue(0);
   const reduceMotion = useReducedMotion();
 
+  const isPill = item.tone !== "error";
+  // пілюлю з поясненням («Підтвердь email…») тримаємо довше, щоб устигнути прочитати
+  const shown = item.duration ?? (isPill && !item.description ? PILL_DURATION : DEFAULT_DURATION);
   useEffect(() => {
-    const timer = setTimeout(onDismiss, item.duration ?? DEFAULT_DURATION);
+    const timer = setTimeout(onDismiss, shown);
     return () => clearTimeout(timer);
-  }, [item.id, item.duration, onDismiss]);
+  }, [item.id, shown, onDismiss]);
 
   const pan = usePanGesture({
     onUpdate: (event) => {
@@ -82,48 +98,54 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
     >
       <GestureDetector gesture={pan}>
       <Animated.View
-        style={[styles.card, dragStyle]}
+        style={[isPill ? styles.pill : styles.card, dragStyle]}
         accessibilityLiveRegion="polite"
         testID={`toast-${item.tone}`}
       >
-        <View style={[styles.bar, { backgroundColor: tone.color }]} />
-        <View style={styles.row}>
-          <View style={[styles.icon, { backgroundColor: tone.color }]}>
-            <Text variant="bodyStrong" color={cabinet.surface}>
-              {tone.icon}
-            </Text>
-          </View>
-          <View style={styles.content}>
-            <Text variant="overline" color={brand.inkSoft}>
-              {tone.label.toUpperCase()}
-            </Text>
-            <Text variant="bodyStrong">{item.title}</Text>
-            {item.description ? (
-              <Text variant="body" color={brand.inkSoft}>
-                {item.description}
+        {isPill ? (
+          <View style={styles.pillRow}>
+            <ToneIcon tone={tone} size={PILL_ICON_SIZE} />
+            <View style={styles.pillText}>
+              <Text variant="bodyStrong" numberOfLines={2}>
+                {item.title}
               </Text>
+              {item.description ? (
+                <Text variant="small" color={cabinet.textSubtle}>
+                  {item.description}
+                </Text>
+              ) : null}
+            </View>
+            {item.action ? (
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={HIT_SLOP}
+                onPress={() => {
+                  item.action?.onClick();
+                  onDismiss();
+                }}
+              >
+                <Text variant="buttonS">{item.action.label}</Text>
+              </Pressable>
             ) : null}
           </View>
-          {item.action ? (
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={HIT_SLOP}
-              onPress={() => {
-                item.action?.onClick();
-                onDismiss();
-              }}
-            >
-              <Text variant="buttonS" color={brand.wine}>
-                {item.action.label}
+        ) : (
+          <View style={styles.row}>
+            <ToneIcon tone={tone} size={ICON_SIZE} />
+            <View style={styles.content}>
+              <Text variant="bodyStrong">{item.title}</Text>
+              {item.description ? (
+                <Text variant="body" color={brand.inkSoft}>
+                  {item.description}
+                </Text>
+              ) : null}
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onDismiss}>
+              <Text variant="bodyMedium" color={cabinet.textMuted}>
+                ✕
               </Text>
             </Pressable>
-          ) : null}
-          <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onDismiss}>
-            <Text variant="bodyMedium" color={cabinet.textMuted}>
-              ✕
-            </Text>
-          </Pressable>
-        </View>
+          </View>
+        )}
       </Animated.View>
       </GestureDetector>
     </Animated.View>
@@ -140,19 +162,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
   },
   card: {
-    overflow: "hidden",
     borderRadius: radii.xxl,
     borderWidth: 1,
     borderColor: cabinet.lineNeutral,
     backgroundColor: cabinet.surface,
-    shadowColor: cabinet.shadow,
-    shadowOpacity: 0.16,
-    shadowRadius: 25,
-    shadowOffset: { width: 0, height: 18 },
-    elevation: 8,
+    boxShadow: cabinet.cardShadow,
   },
-  bar: {
-    height: BAR_HEIGHT,
+  pill: {
+    alignSelf: "center",
+    maxWidth: "100%",
+    borderRadius: radii.x4,
+    backgroundColor: cabinet.surface,
+    boxShadow: cabinet.cardShadow,
+  },
+  pillRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingVertical: spacing.ml,
+    paddingLeft: spacing.ml,
+    paddingRight: spacing.xl,
+  },
+  pillText: {
+    flexShrink: 1,
   },
   row: {
     flexDirection: "row",
@@ -162,9 +194,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lx,
   },
   icon: {
-    width: ICON_SIZE,
-    height: ICON_SIZE,
-    borderRadius: ICON_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
   },

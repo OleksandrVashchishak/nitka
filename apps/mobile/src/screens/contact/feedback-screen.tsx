@@ -43,7 +43,7 @@ export function FeedbackScreen() {
     if (await form.send(message)) {
       setRating(null);
       setAnswers(EMPTY_ANSWERS);
-      toast.success("Дякуємо за відгук", "Він допоможе нам стати кращими");
+      toast.success("Дякуємо за відгук");
     }
   }
 

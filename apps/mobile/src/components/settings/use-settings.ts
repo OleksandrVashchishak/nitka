@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { weddingQueryKey } from "@/hooks/use-couple-names";
 import { getMyWedding, upsertWedding, type Wedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
-import { toast } from "@/lib/toast";
 
 import { weddingPatchPayload, type WeddingPatch } from "./settings";
 
@@ -23,10 +22,7 @@ export function useWeddingPatch() {
     },
     onSuccess: (updated, input) => {
       queryClient.setQueryData<Wedding | null>(weddingQueryKey, updated);
-      if (input.success) {
-        haptics.success();
-        toast.success(input.success);
-      }
+      if (input.success) haptics.success(); // зміна видна на екрані — лише вібрація
     },
     onError: () => haptics.error(), // тост помилки показує client-api
   });

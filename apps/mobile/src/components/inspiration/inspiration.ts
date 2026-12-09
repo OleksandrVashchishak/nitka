@@ -33,10 +33,6 @@ export const removeImage =
       return at < 0 ? board : { ...board, images: board.images.filter((_, i) => i !== at) };
     });
 
-export function addedImagesText(count: number) {
-  return count === 1 ? "Зображення на дошці" : `${count} зображень на дошці`;
-}
-
 /**
  * Дві колонки по порядку: перші фото — ліва, решта — права, висоти якомога рівніші.
  * `aspects` — ширина / висота кожного фото; повертає індекси.

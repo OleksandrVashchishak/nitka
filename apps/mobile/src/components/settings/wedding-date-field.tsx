@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { weddingQueryKey } from "@/hooks/use-couple-names";
 import { getMyWedding, upsertWedding, type Wedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
-import { toast } from "@/lib/toast";
 import { knownWeddingDate, weddingDatePayload } from "@/lib/wedding-date";
 import { DateInput } from "@/ui/date-input";
 
@@ -18,8 +17,7 @@ export function WeddingDateField({ label = "Дата весілля", testID = "
     mutationFn: (input: { wedding: Wedding; date: string }) => upsertWedding(weddingDatePayload(input.wedding, input.date)),
     onSuccess: (updated) => {
       queryClient.setQueryData<Wedding | null>(weddingQueryKey, updated);
-      haptics.success();
-      toast.success("Дату збережено");
+      haptics.success(); // нова дата видна одразу — плашка не потрібна
     },
     onError: () => haptics.error(), // тост помилки показує client-api
   });

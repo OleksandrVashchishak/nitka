@@ -82,22 +82,19 @@ export function DayPlanScreen() {
   function onSave() {
     persist(saveEvent(events, form));
     haptics.success();
-    if (form.editingId) toast.success("Збережено", "Подію оновлено");
-    else toast.success("Додано", "Подію додано до плану");
     setFormOpen(false);
   }
 
   function onSeed() {
     persist(cloneDefaultDayPlan());
     haptics.success();
-    toast.success("Додано", "Готовий список подій створено");
   }
 
   function confirmDelete() {
     if (!deleteTarget) return;
     persist(removeEvent(events, deleteTarget.id));
     haptics.warning();
-    toast.success("Видалено", `«${deleteTarget.title}» прибрано з плану`);
+    toast.success(`«${deleteTarget.title}» прибрано з плану`);
     setDeleteTarget(null);
   }
 

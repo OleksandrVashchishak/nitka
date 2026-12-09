@@ -98,7 +98,7 @@ function PartnerInvite({ token }: { token: string }) {
     await acceptPartnerInvite(token);
     // Тепер це інше (спільне) весілля — кешовані дані кабінету застаріли.
     await queryClient.invalidateQueries();
-    toast.success("Готово", "Ти в спільному кабінеті пари");
+    toast.success("Ти в спільному кабінеті пари");
     router.replace("/");
   }
 

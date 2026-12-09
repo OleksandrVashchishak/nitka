@@ -96,7 +96,7 @@ function CustomDesignForm({ slug }: { slug: string }) {
           .join("\n"),
       });
       haptics.success();
-      toast.success("Заявку надіслано", "Ми передзвонимо найближчим часом");
+      toast.success("Заявку надіслано — передзвонимо");
       setPhone("");
     } catch (err) {
       haptics.error();

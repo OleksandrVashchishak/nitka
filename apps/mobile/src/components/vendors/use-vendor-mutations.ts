@@ -13,7 +13,6 @@ import {
   type VendorPipeline,
 } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
-import { toast } from "@/lib/toast";
 
 import { vendorKeys } from "./query-keys";
 import type { saveBody } from "./vendors";
@@ -40,9 +39,8 @@ export function useVendorMutations() {
       const plan = currentPlan();
       if (!plan.includes(body.category)) storePlan((await saveVendorPlan([...plan, body.category])).plan);
     },
-    onSuccess: (_, { id }) => {
+    onSuccess: () => {
       haptics.success();
-      if (id) toast.success("Підрядника оновлено");
       return refresh();
     },
     onError,
@@ -53,7 +51,6 @@ export function useVendorMutations() {
     onSuccess: ({ plan }) => {
       storePlan(plan);
       haptics.success();
-      toast.success("Список підрядників збережено");
       return refresh();
     },
     onError,

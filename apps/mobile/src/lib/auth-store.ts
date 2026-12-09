@@ -110,13 +110,13 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   login: async (email, password) => {
     const data = await loginRequest({ email, password });
     get().setSession(fromResponse(data));
-    toast.success("Вітаємо знову", data.user.name);
+    toast.success(data.user.name ? `Вітаємо знову, ${data.user.name}` : "Вітаємо знову");
   },
 
   register: async (input, options) => {
     const data = await registerRequest(input);
     get().setSession(fromResponse(data));
-    if (!options?.silent) toast.success("Акаунт створено", "Ласкаво просимо");
+    if (!options?.silent) toast.success("Акаунт створено");
     if (data.verificationRequired) {
       toast.info("Підтвердь email", `Ми надіслали лист на ${data.user.email}`);
     }

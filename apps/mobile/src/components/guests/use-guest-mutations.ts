@@ -15,7 +15,6 @@ import {
   type GuestSide,
   type RsvpStatus,
 } from "@/lib/guests-api";
-import { toast } from "@/lib/toast";
 
 function withSaved(prev: GuestListResponse, created: Guest[], touched: Map<string, Guest>): GuestListResponse {
   const countOf = (status: RsvpStatus) => created.filter((g) => g.rsvpStatus === status).length;
@@ -62,7 +61,6 @@ export function useGuestMutations() {
     onSuccess: ({ created, touched, editing, names }) => {
       patch((prev) => withSaved(prev, created, touched));
       haptics.success();
-      toast.success(editing ? "Оновлено" : "Додано", names.join(", "));
     },
     onError: () => haptics.error(),
   });

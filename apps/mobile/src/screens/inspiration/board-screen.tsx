@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AddImagesSheet } from "@/components/inspiration/add-images-sheet";
 import { BoardNameSheet } from "@/components/inspiration/board-name-sheet";
-import { addedImagesText, addImages, removeBoard, renameBoard } from "@/components/inspiration/inspiration";
+import { addImages, removeBoard, renameBoard } from "@/components/inspiration/inspiration";
 import { PhotoColumns } from "@/components/inspiration/photo-columns";
 import { useChangeBoards, useInspirationBoards } from "@/components/inspiration/use-inspiration";
 import { BackIcon } from "@/icons/cabinet-icons";
@@ -44,7 +44,6 @@ export function BoardScreen() {
   async function saveImages(boardId: string, urls: string[]) {
     await change.mutateAsync(addImages(boardId, urls));
     haptics.success();
-    toast.success("Додано", addedImagesText(urls.length));
     setAddBoardId(null);
     if (boardId !== id) router.setParams({ id: boardId });
   }
@@ -129,7 +128,6 @@ export function BoardScreen() {
           change.mutate(renameBoard(board.id, title), {
             onSuccess: () => {
               haptics.success();
-              toast.success("Перейменовано", `Тепер це «${title}»`);
               setNameOpen(false);
             },
           })
@@ -161,7 +159,7 @@ export function BoardScreen() {
           void change.mutateAsync(removeBoard(board.id)).then(
             () => {
               haptics.warning();
-              toast.success("Видалено", `«${board.title}» прибрано`);
+              toast.success(`Дошку «${board.title}» видалено`);
               router.back();
             },
             () => undefined,

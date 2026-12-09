@@ -19,7 +19,7 @@ export function SupportScreen() {
   async function onSubmit() {
     if (await form.send(message)) {
       setMessage("");
-      toast.success("Надіслано", "Ми відповімо якнайшвидше");
+      toast.success("Надіслано — відповімо якнайшвидше");
     }
   }
 

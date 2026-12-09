@@ -36,8 +36,7 @@ export function useSaveSeatingDraft() {
       queryClient.setQueryData<SeatingMineResponse>(seatingQueryKey, (prev) =>
         prev ? { ...prev, draft, plan: rebuild ? null : prev.plan } : prev,
       );
-      if (rebuild) toast.success("Оновлено", "План перезібрано за новими групами");
-      else toast.success("Розсадку зібрано", "Можна правити місця на плані");
+      haptics.success(); // план одразу на екрані
     },
     onError: (error) => {
       haptics.error();
@@ -78,7 +77,6 @@ export function useSetGuestRsvp() {
       );
       void queryClient.invalidateQueries({ queryKey: guestsQueryKey });
       haptics.success();
-      toast.success("Статус оновлено");
     },
     onError: () => haptics.error(),
   });

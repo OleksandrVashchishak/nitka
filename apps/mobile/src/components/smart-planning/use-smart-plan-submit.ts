@@ -8,7 +8,7 @@ import { enableOverviewFlag } from "@/components/overview/use-overview-flag";
 import { weddingQueryKey } from "@/hooks/use-couple-names";
 import { createSmartPlanTasks, updateTask, type Wedding, type WeddingTask } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
-import { pluralTasks, type PlanTask } from "@/lib/smart-planning";
+import type { PlanTask } from "@/lib/smart-planning";
 import { toast } from "@/lib/toast";
 
 import { findOpenStarterTask, planTaskBodies } from "./smart-plan";
@@ -41,8 +41,7 @@ export function useSmartPlanSubmit(wedding: Wedding, onDone: () => void) {
       );
       enableOverviewFlag(queryClient, "smart-plan-done", wedding.id);
       enableOverviewFlag(queryClient, "smart-planning", wedding.id);
-      haptics.success();
-      toast.success(created.length > 0 ? `Додано ${created.length} ${pluralTasks(created.length)}` : "План оновлено");
+      haptics.success(); // нові задачі одразу в списку
       onDone();
     },
     onError: (err) => {
