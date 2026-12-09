@@ -8,6 +8,7 @@ import {
   type FormCategory,
 } from "@/components/checklist/checklist";
 import type { BudgetItem } from "@/lib/budget-api";
+import { NO_CATEGORY_SLUG } from "@/lib/cabinet-categories";
 import type { ExternalVendor } from "@/lib/dashboard-api";
 import { matchesSearch } from "@/lib/list-search";
 import { uaNameGenitive } from "@/lib/ua-name-case";
@@ -24,7 +25,7 @@ export type BudgetFilters = {
   category: "all" | FormCategory;
   payer: "all" | Payer;
 };
-export type BudgetRowData = BudgetItem & { uiCategory: FormCategory; payer: Payer; amount: number };
+export type BudgetRowData = BudgetItem & { uiCategory: FormCategory | null; payer: Payer; amount: number };
 
 export const EMPTY_FILTERS: BudgetFilters = { status: "all", category: "all", payer: "all" };
 
@@ -107,13 +108,19 @@ export function categoryName(id: FormCategory) {
   return planCategoryLabel(id);
 }
 
+
+function rowCategory(item: Pick<BudgetItem, "category" | "title">): FormCategory | null {
+  if (item.category.trim().toLowerCase() === NO_CATEGORY_SLUG) return null;
+  return planCategoryOf(item.category, item.title);
+}
+
 /** Категорія, для якої у формі обирають підрядника (у вебі — «Підрядники» кабінету). */
 export const VENDOR_CATEGORY: FormCategory = "team";
 
 export function toRows(items: readonly BudgetItem[]): BudgetRowData[] {
   return items.map((item) => ({
     ...item,
-    uiCategory: planCategoryOf(item.category, item.title),
+    uiCategory: rowCategory(item),
     payer: parsePayer(item.notes),
     amount: itemAmount(item),
   }));
@@ -143,7 +150,7 @@ export function filterSums(rows: readonly BudgetRowData[]) {
     >;
   return {
     status: { all, paid: totals.spent, unpaid: totals.plannedLeft },
-    category: { all, ...by(PLAN_CATEGORY_OPTIONS.map((c) => c.value), (r) => r.uiCategory) },
+    category: { all, ...by(PLAN_CATEGORY_OPTIONS.map((c) => c.value), (r) => r.uiCategory ?? "") },
     payer: { all, ...by(FILTER_PAYERS, (r) => r.payer) },
   };
 }
@@ -207,7 +214,7 @@ export function formFromRow(row: BudgetRowData, vendors: readonly ExternalVendor
     title: row.title,
     amount: String(Math.round(currency === "USD" ? row.amount / USD_RATE : row.amount)),
     currency,
-    category: row.uiCategory,
+    category: row.uiCategory ?? "",
     vendorId: vendor?.id ?? "",
     status: row.paid ? "paid" : "planned",
     payer: row.payer === "unknown" || row.payer === "other" ? "couple" : row.payer,
@@ -234,7 +241,7 @@ export function saveBody(form: BudgetFormState, vendors: readonly ExternalVendor
   const paid = form.status === "paid";
   return {
     title: form.title.trim(),
-    category: formCategorySlug(form.category || "other"),
+    category: form.category ? formCategorySlug(form.category) : NO_CATEGORY_SLUG,
     estimated: uah,
     actual: paid ? uah : 0,
     paid,

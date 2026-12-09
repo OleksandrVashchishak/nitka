@@ -43,9 +43,11 @@ export function BudgetRow({ row, currency, ownerName, partnerName, onMenu }: Bud
         <View accessibilityLabel={payerLabels(ownerName, partnerName)[row.payer]}>
           <PayerAvatar payer={row.payer} ownerName={ownerName} partnerName={partnerName} />
         </View>
-        <View style={[styles.pill, styles.category]}>
-          <Text variant="tag">{categoryName(row.uiCategory)}</Text>
-        </View>
+        {row.uiCategory ? (
+          <View style={[styles.pill, styles.category]}>
+            <Text variant="tag">{categoryName(row.uiCategory)}</Text>
+          </View>
+        ) : null}
       </View>
       <View style={styles.rule} />
       <View style={styles.foot}>

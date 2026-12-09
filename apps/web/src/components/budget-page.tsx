@@ -60,6 +60,7 @@ import { uaNameGenitive } from "@/lib/ua-name-case";
 import {
   CABINET_CATEGORIES,
   cabinetCategoryToSlug,
+  NO_CATEGORY_SLUG,
   resolveCabinetCategory,
   type CabinetCategoryId,
 } from "@/lib/cabinet-categories";
@@ -88,7 +89,7 @@ type SortMode = "recent" | "amount" | "alpha";
 type Currency = "UAH" | "USD";
 
 type BudgetRow = BudgetItem & {
-  uiCategory: CabinetCategoryId;
+  uiCategory: CabinetCategoryId | null;
   payer: Exclude<PayerFilter, "all">;
   amount: number;
 };
@@ -112,12 +113,14 @@ const PAYERS: Array<{ id: Exclude<PayerFilter, "all">; label: string }> = [
   { id: "parents_partner", label: "Батьки нареченого" },
 ];
 
-function mapApiCategory(slug: string): CabinetCategoryId {
+/** null — витрата без категорії (категорію не обрали, її не відносимо до «Інше»). */
+function mapApiCategory(slug: string): CabinetCategoryId | null {
+  if (slug.trim().toLowerCase() === NO_CATEGORY_SLUG) return null;
   return resolveCabinetCategory(slug);
 }
 
 function uiToApiCategory(ui: CabinetCategoryId | "") {
-  return cabinetCategoryToSlug(ui || "other");
+  return ui ? cabinetCategoryToSlug(ui) : NO_CATEGORY_SLUG;
 }
 
 function parsePayer(notes: string | null): Exclude<PayerFilter, "all"> {
@@ -539,7 +542,7 @@ function BudgetInner() {
     setTitle(item.title);
     setAmount(String(display));
     setFormCurrency(itemCurrency);
-    setCategory(item.uiCategory);
+    setCategory(item.uiCategory ?? "");
     setVendorId(matchedVendor?.id ?? "");
     setStatus(item.paid ? "paid" : "planned");
     setFormPayer(
@@ -584,7 +587,7 @@ function BudgetInner() {
       const res = editingId
         ? await updateBudgetItem(editingId, {
             title: nextTitle,
-            category: uiToApiCategory(category || "other"),
+            category: uiToApiCategory(category),
             estimated: uah,
             actual: paid ? uah : 0,
             paid,
@@ -592,7 +595,7 @@ function BudgetInner() {
           })
         : await createBudgetItem({
             title: nextTitle,
-            category: uiToApiCategory(category || "other"),
+            category: uiToApiCategory(category),
             estimated: uah,
             actual: paid ? uah : 0,
             paid,
@@ -688,9 +691,9 @@ function BudgetInner() {
   }
 
   function renderBudgetRow(item: BudgetRow) {
-    const catLabel =
-      UI_CATEGORIES.find((c) => c.id === item.uiCategory)
-        ?.label ?? "Інше";
+    const catLabel = item.uiCategory
+      ? (UI_CATEGORIES.find((c) => c.id === item.uiCategory)?.label ?? "Інше")
+      : null;
     return (
       <li key={item.id} className="cabinet-budget-row">
         <span className="cabinet-budget-title">
@@ -714,9 +717,11 @@ function BudgetInner() {
           )}
         </span>
         <span className="cabinet-budget-meta">
-          <span className="cabinet-budget-cat">
-            {catLabel}
-          </span>
+          {catLabel ? (
+            <span className="cabinet-budget-cat">
+              {catLabel}
+            </span>
+          ) : null}
           <span className="cabinet-budget-date">
             {formatShortDate(item.createdAt)}
           </span>

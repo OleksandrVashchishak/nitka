@@ -90,6 +90,14 @@ describe("budget", () => {
     expect(categoryName("team")).toBe("Підрядники");
   });
 
+  it("keeps an expense without a category instead of filing it under «Інше»", () => {
+    const body = saveBody({ ...emptyForm("UAH"), title: "Таксі", amount: "200", status: "paid" }, vendors);
+    expect(body.category).toBe("none");
+    const [row] = toRows([item({ category: "none", title: "Таксі до салону" })]);
+    expect(row.uiCategory).toBeNull();
+    expect(formFromRow(row, vendors).category).toBe("");
+  });
+
   it("restores the form from a row", () => {
     const [row] = toRows([item({ externalVendorId: "v1" })]);
     expect(formFromRow(row, vendors)).toMatchObject({

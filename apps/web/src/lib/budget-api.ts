@@ -1,3 +1,8 @@
+import {
+  CABINET_CATEGORIES,
+  NO_CATEGORY_SLUG,
+  resolveCabinetCategory,
+} from "@/lib/cabinet-categories";
 import { apiFetch } from "@/lib/client-api";
 
 export type BudgetItem = {
@@ -62,8 +67,16 @@ export const BUDGET_CATEGORIES = [
   { value: "other", label: "Інше" },
 ] as const;
 
+/** Назва категорії для експорту: «без категорії» — порожньо, `<план>@<кабінет>` — назва кабінету. */
 export function categoryLabel(slug: string) {
-  return BUDGET_CATEGORIES.find((c) => c.value === slug)?.label ?? slug;
+  if (slug === NO_CATEGORY_SLUG) return "";
+  const known = BUDGET_CATEGORIES.find((c) => c.value === slug)?.label;
+  if (known) return known;
+  if (slug.includes("@")) {
+    const id = resolveCabinetCategory(slug);
+    return CABINET_CATEGORIES.find((c) => c.id === id)?.label ?? slug;
+  }
+  return slug;
 }
 
 export function getBudget() {

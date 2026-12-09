@@ -11,6 +11,12 @@ export const CABINET_CATEGORY_IDS = [
 
 export type CabinetCategoryId = (typeof CABINET_CATEGORY_IDS)[number];
 
+/**
+ * Витрата бюджету без категорії. API вимагає непорожній рядок (мінімум 2 символи),
+ * тому пишемо цю мітку замість того, щоб відносити витрату до «Інше».
+ */
+export const NO_CATEGORY_SLUG = "none";
+
 export const CABINET_CATEGORIES: Array<{
   id: CabinetCategoryId;
   label: string;
