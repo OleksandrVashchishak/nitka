@@ -13,7 +13,7 @@ const ICON_GLYPH = 20;
 type Props = {
   icon: CabinetNavIconName;
   title: string;
-  hint: string;
+  hint?: string;
   action: ReactNode;
   testID?: string;
 };
@@ -26,9 +26,11 @@ export function CtaCard({ icon, title, hint, action, testID }: Props) {
       </View>
       <View style={styles.texts}>
         <Text variant="ctaTitle">{title}</Text>
-        <Text variant="small" color={cabinet.textSubtle} numberOfLines={1}>
-          {hint}
-        </Text>
+        {hint ? (
+          <Text variant="small" color={cabinet.textSubtle} numberOfLines={1}>
+            {hint}
+          </Text>
+        ) : null}
       </View>
       {action}
     </View>

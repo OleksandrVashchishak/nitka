@@ -3,7 +3,7 @@
 // Android: системний діалог календаря. iOS: календар (display="inline") у шторці + «Готово».
 // Значення — рядок YYYY-MM-DD, як у вебі; показуємо ДД.ММ.РРРР.
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
@@ -25,8 +25,6 @@ export type DateInputProps = {
   placeholder?: string;
   disabled?: boolean;
   testID?: string;
-  /** Власний тригер замість поля (наприклад, кнопка «Внести»); отримує функцію, що відкриває пікер. */
-  renderTrigger?: (open: () => void) => ReactNode;
 };
 
 function pad(value: number) {
@@ -47,7 +45,7 @@ function display(value: string) {
   return match ? `${match[3]}.${match[2]}.${match[1]}` : "";
 }
 
-export function DateInput({ label, value, onChange, placeholder = "дд.мм.рррр", disabled, testID, renderTrigger }: DateInputProps) {
+export function DateInput({ label, value, onChange, placeholder = "дд.мм.рррр", disabled, testID }: DateInputProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pending, setPending] = useState<Date>(() => parseIso(value) ?? new Date());
   const shown = display(value);
@@ -74,9 +72,7 @@ export function DateInput({ label, value, onChange, placeholder = "дд.мм.р�
 
   return (
     <View style={styles.root}>
-      {renderTrigger ? renderTrigger(open) : null}
-      {label && !renderTrigger ? <Text variant="label">{label}</Text> : null}
-      {renderTrigger ? null : (
+      {label ? <Text variant="label">{label}</Text> : null}
       <Pressable
         testID={testID}
         accessibilityRole="button"
@@ -91,7 +87,6 @@ export function DateInput({ label, value, onChange, placeholder = "дд.мм.р�
         </Text>
         <CabinetNavIcon name="dayplan" size={18} color={disabled ? cabinet.fieldTextDisabled : cabinet.text} />
       </Pressable>
-      )}
 
       {Platform.OS === "ios" ? (
         <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
