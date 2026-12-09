@@ -126,8 +126,7 @@ export function OverviewScreen() {
 function Shell({ children, post = false }: { children: ReactNode; post?: boolean }) {
   return (
     <SafeAreaView edges={["top"]} style={[styles.safe, post && styles.post]} testID="screen-overview">
-      {/* на теплому фоні після весілля сяйво дає видиму дугу — прибираємо */}
-      {post ? null : <ScreenGlow />}
+      <ScreenGlow edge={post ? cabinet.surface : cabinet.background} />
       {children}
     </SafeAreaView>
   );
@@ -138,9 +137,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: cabinet.background,
   },
-  /** Figma mobile-post-wedding-dashboard: теплий фон */
+  /** після весілля — білий екран (і білий фон ілюстрації) з тим самим червоним сяйвом */
   post: {
-    backgroundColor: cabinet.postBackground,
+    backgroundColor: cabinet.surface,
   },
   content: {
     padding: spacing.xl,
