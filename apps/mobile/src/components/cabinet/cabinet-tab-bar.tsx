@@ -17,6 +17,7 @@ const ICON_SIZE = 24;
 const BAR_PADDING_H = 6;
 const MORE_ROUTE = "more";
 
+// Низ: індикатор «Home» займає лише ~13pt знизу, тож повний safe-area inset (34pt) + відступ давав забагато порожнього місця.
 export function CabinetTabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const activeRoute = state.routes[state.index]?.name;
@@ -27,7 +28,7 @@ export function CabinetTabBar({ state, navigateToTab }: BottomTabBarProps) {
 
   return (
     <View
-      style={[styles.bar, { paddingBottom: spacing.md + insets.bottom }]}
+      style={[styles.bar, { paddingBottom: Math.max(spacing.md, insets.bottom - spacing.md) }]}
       accessibilityRole="tablist"
       accessibilityLabel="Основна навігація"
     >
