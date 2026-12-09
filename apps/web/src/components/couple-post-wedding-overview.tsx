@@ -22,30 +22,37 @@ function formatMoneyUsd(uah: number) {
   return `$${new Intl.NumberFormat("en-US").format(usd)}`;
 }
 
-function guestPhrase(n: number) {
+const MONTHS = [
+  "січня",
+  "лютого",
+  "березня",
+  "квітня",
+  "травня",
+  "червня",
+  "липня",
+  "серпня",
+  "вересня",
+  "жовтня",
+  "листопада",
+  "грудня",
+];
+
+function plural(n: number, one: string, few: string, many: string) {
   const abs = Math.abs(n) % 100;
-  const d = abs % 10;
-  if (abs > 10 && abs < 20) {
-    return `${n} гостей відсвяткували з вами ваш день`;
-  }
-  if (d === 1) return `${n} гість відсвяткував з вами ваш день`;
-  if (d >= 2 && d <= 4) {
-    return `${n} гості відсвяткували з вами ваш день`;
-  }
-  return `${n} гостей відсвяткували з вами ваш день`;
+  const last = abs % 10;
+  if (abs > 10 && abs < 20) return many;
+  if (last === 1) return one;
+  if (last >= 2 && last <= 4) return few;
+  return many;
 }
 
-function vendorPhrase(n: number) {
-  const abs = Math.abs(n) % 100;
-  const d = abs % 10;
-  if (abs > 10 && abs < 20) {
-    return `${n} підрядників зробили цей день можливим`;
-  }
-  if (d === 1) return `${n} підрядник зробив цей день можливим`;
-  if (d >= 2 && d <= 4) {
-    return `${n} підрядники зробили цей день можливим`;
-  }
-  return `${n} підрядників зробили цей день можливим`;
+/** «12 жовтня 2026 · Львів»; місто пропускаємо, якщо його не обрали (як в апці). */
+function postWeddingMeta(wedding: Wedding) {
+  const [year, month, day] = (wedding.date ?? "").slice(0, 10).split("-").map(Number);
+  const monthName = month ? MONTHS[month - 1] : undefined;
+  const date = year && monthName && day ? `${day} ${monthName} ${year}` : "";
+  const city = wedding.cityUndecided ? "" : (wedding.city ?? "").trim();
+  return [date, city].filter(Boolean).join(" · ");
 }
 
 export function CouplePostWeddingOverview({
@@ -116,7 +123,7 @@ export function CouplePostWeddingOverview({
   const headline = coupleNames
     ? `${coupleNames}, вітаємо Вас з одруженням!`
     : "Вітаємо Вас з одруженням!";
-  const customPhoto = wedding.couplePhotoUrl?.trim();
+  const meta = postWeddingMeta(wedding);
 
   return (
     <div className="cabinet-overview cabinet-overview--post">
@@ -133,46 +140,36 @@ export function CouplePostWeddingOverview({
 
       <div className="cabinet-post">
         <h2 className="cabinet-post-title">{headline}</h2>
+        {meta ? <p className="cabinet-post-meta">{meta}</p> : null}
 
-        {customPhoto ? (
-          <div className="cabinet-post-photo">
-            <Image
-              src={customPhoto}
-              alt="Весільне фото"
-              fill
-              className="object-cover"
-              sizes="(max-width: 1100px) 100vw, 1072px"
-              priority
-            />
-          </div>
-        ) : (
-          <Image
-            src="/cabinet/post-wedding-couple.png"
-            alt="Наречені цокаються келихами на дивані серед подарунків"
-            width={1280}
-            height={960}
-            className="cabinet-post-art"
-            sizes="(max-width: 720px) 100vw, 720px"
-            priority
-          />
-        )}
+        <Image
+          src="/cabinet/post-wedding-couple.png"
+          alt="Наречені цокаються келихами на дивані серед подарунків"
+          width={1280}
+          height={960}
+          className="cabinet-post-art"
+          sizes="(max-width: 720px) 100vw, 720px"
+          priority
+        />
 
-        <div className="cabinet-post-stats">
-          <article className="cabinet-post-card">
-            <p className="cabinet-post-card-label">Гості</p>
-            <p className="cabinet-post-card-text">{guestPhrase(guests)}</p>
-          </article>
-          <article className="cabinet-post-card">
-            <p className="cabinet-post-card-label">Підрядники</p>
-            <p className="cabinet-post-card-text">{vendorPhrase(vendors)}</p>
-          </article>
-          <article className="cabinet-post-card">
-            <p className="cabinet-post-card-label">Бюджет</p>
-            <p className="cabinet-post-card-text">
-              {formatMoneyUsd(spendValue)} - фінальний бюджет, давайте підрахуємо
-              окупність
+        {/* Підсумки одним рядком: гості · бюджет · підрядники (як в апці) */}
+        <div className="cabinet-post-summary">
+          <div className="cabinet-post-summary__item">
+            <p className="cabinet-post-summary__value">{guests}</p>
+            <p className="cabinet-post-summary__caption">
+              {plural(guests, "гість", "гості", "гостей")}
             </p>
-          </article>
+          </div>
+          <div className="cabinet-post-summary__item">
+            <p className="cabinet-post-summary__value">{formatMoneyUsd(spendValue)}</p>
+            <p className="cabinet-post-summary__caption">бюджет</p>
+          </div>
+          <div className="cabinet-post-summary__item">
+            <p className="cabinet-post-summary__value">{vendors}</p>
+            <p className="cabinet-post-summary__caption">
+              {plural(vendors, "підрядник", "підрядники", "підрядників")}
+            </p>
+          </div>
         </div>
 
         <p className="cabinet-post-thanks">
@@ -186,12 +183,6 @@ export function CouplePostWeddingOverview({
             className="cabinet-post-btn cabinet-post-btn--ink"
           >
             Залишити відгук
-          </Link>
-          <Link
-            href="/budget"
-            className="cabinet-post-btn cabinet-post-btn--lime"
-          >
-            Порахувати окупність
           </Link>
         </div>
       </div>

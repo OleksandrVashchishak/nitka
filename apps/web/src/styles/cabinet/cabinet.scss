@@ -232,26 +232,29 @@ background: #F3F3F3;
   margin-top: 48px;
 }
 
+/* Привітання: Montserrat 600 italic, як в апці (замість рукописного шрифту) */
 .cabinet-post-title {
-  margin: 0 0 32px;
+  margin: 0;
   max-width: 900px;
-  font-family: var(--font-script), "Cormorant Garamond", serif;
-  font-size: 64px;
+  font-family: var(--font-sans), Montserrat, sans-serif;
+  font-size: 40px;
   font-weight: 600;
   font-style: italic;
-  line-height: 1;
+  line-height: 1.25;
   letter-spacing: 0;
   text-align: center;
   color: #1a1a1a;
 }
 
-.cabinet-post-photo {
-  position: relative;
-  width: 100%;
-  max-width: 1072px;
-  height: 271px;
-  border-radius: 10px;
-  overflow: hidden;
+/* «12 жовтня 2026 · Львів» під привітанням */
+.cabinet-post-meta {
+  margin: 8px 0 0;
+  font-family: var(--font-sans), Montserrat, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  color: #7f7e7c;
 }
 
 .cabinet-post-art {
@@ -259,47 +262,57 @@ background: #F3F3F3;
   width: 100%;
   max-width: 720px;
   height: auto;
+  margin-top: 16px;
 }
 
-.cabinet-overview--post .cabinet-post-card {
-  background: #ffffff;
-}
-
-.cabinet-post-stats {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 1072px;
-  margin-top: 24px;
-}
-
-.cabinet-post-card {
+/* Підсумки одним рядком: гості · бюджет · підрядники, тонкі розділювачі між ними */
+.cabinet-post-summary {
   box-sizing: border-box;
-  width: 352px;
-  height: 110px;
-  padding: 16px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 16px;
+  padding: 20px 8px;
   border-radius: 10px;
-  background: #ffffff2e;
+  background: #ffffff;
   box-shadow: 0 2px 28.5px 0 #0000000f;
-}
 
-.cabinet-post-card-label {
-  margin: 0;
-  font-family: var(--font-sans), Montserrat, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  color: #7f7e7c;
-}
+  &__item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 0 6px;
 
-.cabinet-post-card-text {
-  margin: 10px 0 0;
-  font-family: var(--font-sans), Montserrat, sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.5;
-  color: #1a1a1a;
+    & + & {
+      border-left: 1px solid #ececec;
+    }
+  }
+
+  &__value {
+    margin: 0;
+    overflow: hidden;
+    max-width: 100%;
+    font-family: var(--font-display), sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 28px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #1a1a1a;
+  }
+
+  &__caption {
+    margin: 0;
+    font-family: var(--font-sans), Montserrat, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    color: #7f7e7c;
+  }
 }
 
 .cabinet-post-thanks {
@@ -342,29 +355,15 @@ background: #F3F3F3;
   cursor: pointer;
 }
 
+/* темна капсула з лаймовим текстом, як в апці */
 .cabinet-post-btn--ink {
   background: #1a1a1a;
-  color: #fff;
-}
-
-.cabinet-post-btn--lime {
-  background: #f0febb;
-  color: #1a1a1a;
+  color: #f0febb;
 }
 
 @media (max-width: 1100px) and (min-width: 768px) {
   .cabinet-post-title {
-    font-size: 48px;
-  }
-
-  .cabinet-post-stats {
-    flex-wrap: wrap;
-  }
-
-  .cabinet-post-card {
-    flex: 1 1 220px;
-    width: auto;
-    min-width: 0;
+    font-size: 32px;
   }
 }
 
@@ -1612,27 +1611,12 @@ color: #1A1A1A;
   }
 
   .cabinet-overview--post .cabinet-post-title {
-    margin-bottom: 16px;
-    font-size: 32px;
-    line-height: 42px;
+    font-size: 24px;
+    line-height: 30px;
   }
 
-  .cabinet-overview--post .cabinet-post-photo {
-    height: 128px;
-  }
-
-  .cabinet-overview--post .cabinet-post-stats {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
+  .cabinet-overview--post .cabinet-post-summary {
     max-width: 358px;
-    margin-top: 8px;
-  }
-
-  .cabinet-overview--post .cabinet-post-card {
-    width: 100%;
-    max-width: 358px;
-    height: 110px;
   }
 
   .cabinet-overview--post .cabinet-post-thanks {
