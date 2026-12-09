@@ -84,7 +84,6 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
   const plan = dayPlanSummary(events);
   // Поки прапорець не прочитаний зі сховища, банер не показуємо — щоб не блимав.
   const showInvite = inviteDismissed === false && showPartnerInvite(wedding, false);
-  const inviteName = partnerName.trim() || "партнера";
   const showSpendCta = statsReady && spend <= 0;
   const showVendorsCta = statsReady && vendors.total <= 0;
   const showGuestsCta = statsReady && guests.inList <= 0;
@@ -120,7 +119,8 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
 
         {showInvite ? (
           <PartnerInviteBanner
-            partnerName={inviteName}
+            ownerName={greetingName}
+            partnerName={partnerName}
             busy={inviteBusy}
             onInvite={() => void onInvitePartner()}
             onDismiss={dismissInvite}

@@ -123,7 +123,7 @@ export function ChecklistTabScreen() {
       onTaskMenu={setMenuTask}
       onEdit={openEdit}
       onDelete={requestDelete}
-      inviteBanner={wedding.data ? <InviteBanner wedding={wedding.data} partnerName={partnerName} /> : null}
+      inviteBanner={wedding.data ? <InviteBanner wedding={wedding.data} ownerName={ownerName} partnerName={partnerName} /> : null}
       smartBanner={wedding.data ? <ChecklistSmartBanner weddingId={wedding.data.id} /> : null}
       sheets={sheets}
     />
@@ -131,7 +131,7 @@ export function ChecklistTabScreen() {
 }
 
 /** «Запросіть …» — той самий прапорець «закрито», що й на Огляді (як ключ localStorage у вебі). */
-function InviteBanner({ wedding, partnerName }: { wedding: Wedding; partnerName: string }) {
+function InviteBanner({ wedding, ownerName, partnerName }: { wedding: Wedding; ownerName: string; partnerName: string }) {
   const [dismissed, dismiss] = useOverviewFlag("invite-dismissed", wedding.id);
   const [busy, setBusy] = useState(false);
   // Поки прапорець не прочитаний зі сховища, банер не показуємо — щоб не блимав.
@@ -151,7 +151,8 @@ function InviteBanner({ wedding, partnerName }: { wedding: Wedding; partnerName:
 
   return (
     <PartnerInviteBanner
-      partnerName={partnerName.trim() || "партнера"}
+      ownerName={ownerName}
+      partnerName={partnerName}
       busy={busy}
       onInvite={() => void onInvite()}
       onDismiss={dismiss}
