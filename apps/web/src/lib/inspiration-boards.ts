@@ -4,46 +4,56 @@ export type InspirationBoard = {
   images: string[];
 };
 
-/** Lightweight starter photos so empty boards don't feel dead. */
+/** Стартові дошки: фото в public/inspiration, щоб порожня дошка не була мертвою. */
 export const DEFAULT_INSPIRATION_BOARDS: InspirationBoard[] = [
   {
-    id: "bouquets",
-    title: "Букети",
+    id: "photoshoot",
+    title: "Фотосесія",
     images: [
-      "/landing/prefooter/footer-placeholder-2.jpg",
-      "/landing/prefooter/footer-placeholder-7.jpg",
-      "/landing/prefooter/footer-placeholder-14.jpg",
-      "/landing/couple.jpg",
+      "/inspiration/photoshoot-1.jpg",
+      "/inspiration/photoshoot-2.jpg",
+      "/inspiration/photoshoot-3.jpg",
+      "/inspiration/photoshoot-4.jpg",
+      "/inspiration/photoshoot-5.jpg",
+      "/inspiration/photoshoot-6.jpg",
+      "/inspiration/photoshoot-7.jpg",
+      "/inspiration/photoshoot-8.jpg",
     ],
   },
   {
     id: "tables",
     title: "Столи",
     images: [
-      "/landing/prefooter/footer-placeholder-4.jpg",
-      "/landing/feat-3.jpg",
-      "/landing/prefooter/footer-placeholder-10.jpg",
-      "/landing/feat-4.jpg",
+      "/inspiration/tables-1.jpg",
+      "/inspiration/tables-2.jpg",
+      "/inspiration/tables-3.jpg",
+      "/inspiration/tables-4.jpg",
+    ],
+  },
+  {
+    id: "florals",
+    title: "Флористика",
+    images: [
+      "/inspiration/florals-1.jpg",
+      "/inspiration/florals-2.jpg",
+      "/inspiration/florals-3.jpg",
+      "/inspiration/florals-4.jpg",
+      "/inspiration/florals-5.jpg",
     ],
   },
   {
     id: "arch",
     title: "Арка",
     images: [
-      "/wedding-site/story.jpg",
-      "/landing/prefooter/footer-placeholder-3.jpg",
-      "/landing/prefooter/footer-placeholder-18.jpg",
-      "/wedding-site/hero.jpg",
+      "/inspiration/arch-1.jpg",
+      "/inspiration/arch-2.jpg",
     ],
   },
   {
-    id: "other",
-    title: "Інше",
+    id: "cake",
+    title: "Торт",
     images: [
-      "/landing/hero-photo.jpg",
-      "/landing/prefooter/footer-placeholder-11.jpg",
-      "/landing/prefooter/footer-placeholder-1.jpg",
-      "/landing/prefooter/footer-placeholder-6.jpg",
+      "/inspiration/cake-1.jpg",
     ],
   },
 ];

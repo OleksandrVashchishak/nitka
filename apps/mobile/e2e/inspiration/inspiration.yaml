@@ -33,7 +33,7 @@ appId: ${APP_ID}
     notVisible:
       id: "board-name-input"
     timeout: 10000
-# starter ids are "bouquets" etc, a board created here gets "board-<time>-..."
+# starter ids are "photoshoot" etc, a board created here gets "board-<time>-..."
 - scrollUntilVisible:
     element:
       id: "board-open-board-.*"
@@ -80,10 +80,10 @@ appId: ${APP_ID}
     timeout: 10000
 - scrollUntilVisible:
     element:
-      id: "board-open-bouquets"
+      id: "board-open-photoshoot"
     direction: UP
 - tapOn:
-    id: "board-open-bouquets"
+    id: "board-open-photoshoot"
 - extendedWaitUntil:
     visible:
       id: "photo-0"

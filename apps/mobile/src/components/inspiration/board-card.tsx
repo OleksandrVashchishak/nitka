@@ -60,7 +60,10 @@ export function BoardCard({ board, onOpen, onUpload, onMenu }: BoardCardProps) {
       )}
       <View style={styles.meta}>
         <Pressable accessibilityRole="button" testID={`board-open-${board.id}`} style={styles.flex} onPress={onOpen}>
-          <Text variant="subheading">{board.title}</Text>
+          {/* довга назва («Флористика») зменшується, а не рветься посеред слова */}
+          <Text variant="subheading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {board.title}
+          </Text>
           {empty ? null : (
             <Text variant="bodyTight" color={cabinet.inspirationMuted}>
               {imageCountLabel(board.images.length)}
