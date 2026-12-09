@@ -3,6 +3,7 @@
 // Відмінності від вебу: увесь список одразу у FlashList (без «Показати більше»),
 // pull-to-refresh, фільтри й сортування — у шторках.
 import { FlashList } from "@shopify/flash-list";
+import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
@@ -44,6 +45,9 @@ import { PageLoader } from "@/ui/page-loader";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
+const emptyArt = require("../../../assets/images/guests-empty.svg");
+// .cabinet-guests-empty-art 310×202; на вузьких екранах стискається разом із карткою
+const ART = { width: "100%", maxWidth: 310, aspectRatio: 310 / 202 } as const;
 const ROW_GAP = spacing.xs; // .cabinet-guests-list gap 4px
 
 type GuestsScreenProps = {
@@ -184,6 +188,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
           <EmptyState
             title="Внесіть своїх перших гостей"
             testID="guests-empty"
+            art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
             description={
               <Text color={cabinet.textSubtle} style={styles.center}>
                 Єдиний список гостей для вас обох. Всі контакти, статуси запрошень, деталі щодо гостей - в одному
