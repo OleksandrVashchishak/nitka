@@ -487,7 +487,10 @@ function GuestsInner() {
       return;
     }
     // Кожен +1 зберігається як окремий гість, а не як супутник основного.
-    const extraGuests = companions.map((c) => ({ ...c, name: c.name.trim() }));
+    // Новий +1 без імені — порожній рядок: не зберігаємо його й не блокуємо збереження.
+    const extraGuests = companions
+      .filter((c) => c.guestId || c.name.trim().length > 0)
+      .map((c) => ({ ...c, name: c.name.trim() }));
     if (extraGuests.some((c) => c.name.length < 2)) {
       toast.error("Вкажи ім?я для кожного +1");
       return;
@@ -658,15 +661,21 @@ function GuestsInner() {
     }
     setBusy(true);
     try {
-      const updated = await updateGuest(guest.id, {
-        name: guest.name,
-        side: nextSide,
-      });
+      // Сторона міняється для всієї родини (партія: гість, його +1 і діти).
+      const partyId = parsePartyId(guest.notes);
+      const members = partyId
+        ? guests.filter((g) => parsePartyId(g.notes) === partyId)
+        : [];
+      const targets = members.some((g) => g.id === guest.id) ? members : [guest];
+      const updated = await Promise.all(
+        targets.map((g) => updateGuest(g.id, { name: g.name, side: nextSide })),
+      );
+      const byId = new Map(updated.map((g) => [g.id, g]));
       setData((prev) =>
         prev
           ? {
               ...prev,
-              guests: prev.guests.map((g) => (g.id === updated.id ? updated : g)),
+              guests: prev.guests.map((g) => byId.get(g.id) ?? g),
             }
           : prev,
       );

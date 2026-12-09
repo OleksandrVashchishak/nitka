@@ -136,14 +136,15 @@ export function partyHasChild(guest: {
   return parseCompanions(guest.notes, guest).some((c) => c.isChild);
 }
 
+/**
+ * «Запрошений» — лише за явною позначкою [invited] у нотатках або якщо гість уже відповів.
+ * Номер телефону чи email самі по собі не означають, що запрошення надіслано.
+ */
 export function isInvitedGuest(guest: {
   notes: string | null;
-  phone: string | null;
-  email: string | null;
   respondedAt: string | null;
 }) {
-  if ((guest.notes ?? "").includes("[invited]")) return true;
-  return Boolean(guest.phone || guest.email || guest.respondedAt);
+  return (guest.notes ?? "").includes("[invited]") || Boolean(guest.respondedAt);
 }
 
 export function parseCompanions(
