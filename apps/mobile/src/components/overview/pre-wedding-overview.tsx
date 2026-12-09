@@ -14,7 +14,6 @@ import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
 import { uaNameInstrumental } from "@/lib/ua-name-case";
 import type { CabinetNavIconName } from "@/icons/cabinet-nav-icon";
-import { DayPlanEmptyIcon } from "@/icons/overview-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
@@ -51,7 +50,6 @@ const STATS_GAP_TWO = spacing.x6;
 const DAY_PLAN_TIME_WIDTH = 48;
 const DAY_PLAN_ROW_GAP = spacing.ml;
 const DAY_PLAN_SEP_HEIGHT = 16;
-const DAY_PLAN_TEXT_OPACITY = 0.75;
 const HAIRLINE = 1;
 
 type Props = {
@@ -233,18 +231,13 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
             </CardLink>
           </View>
         ) : (
-          <View style={styles.dayPlan} testID="overview-day-plan">
-            <Text variant="cardTitle" accessibilityRole="header">
-              План весільного дня
-            </Text>
-            <DayPlanEmptyIcon />
-            <Text variant="bodyMedium" style={styles.dayPlanText}>
-              Розпишіть свій план весільного дня та поділіться ним з вашими підрядниками
-            </Text>
-            <CardLink href="/day-plan" testID="overview-day-plan-link">
-              Внести подію
-            </CardLink>
-          </View>
+          <StatCta
+            icon="dayplan"
+            title="План дня"
+            hint="Розпишіть і поділіться з підрядниками"
+            href="/day-plan"
+            testID="overview-day-plan"
+          />
         )}
 
         {hasGuestsCard ? <InspirationCarousel /> : null}
@@ -400,8 +393,5 @@ const styles = StyleSheet.create({
   divider: {
     height: HAIRLINE,
     backgroundColor: cabinet.line,
-  },
-  dayPlanText: {
-    opacity: DAY_PLAN_TEXT_OPACITY,
   },
 });

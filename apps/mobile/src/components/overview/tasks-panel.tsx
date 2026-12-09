@@ -8,6 +8,7 @@ import type { Wedding, WeddingTask } from "@/lib/dashboard-api";
 import { toast } from "@/lib/toast";
 import { spacing } from "@/theme";
 import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
+import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { Text } from "@/ui/text";
 
@@ -89,18 +90,22 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
         ))}
       </View>
       {firstState ? (
-        <CardLink
-          style={styles.link}
-          testID="overview-smart-planning"
-          onPress={() => {
-            onStartSmartPlanning();
-            // /checklist?smart=1 у вебі: візард над Завданнями, «назад» веде на Завдання
-            router.navigate("/checklist");
-            router.push("/smart-planning");
-          }}
-        >
-          Розпочати розумне планування
-        </CardLink>
+        // запускає дію — тому кнопка, а не синє посилання (посилання лише для «подивитись усе»)
+        <View style={styles.cta}>
+          <Button
+            tone="ink"
+            fullWidth
+            testID="overview-smart-planning"
+            onPress={() => {
+              onStartSmartPlanning();
+              // /checklist?smart=1 у вебі: візард над Завданнями, «назад» веде на Завдання
+              router.navigate("/checklist");
+              router.push("/smart-planning");
+            }}
+          >
+            Розпочати розумне планування
+          </Button>
+        </View>
       ) : (
         <CardLink style={styles.link} testID="overview-all-tasks" onPress={() => router.navigate("/checklist")}>
           Переглянути всі завдання
@@ -150,6 +155,10 @@ const styles = StyleSheet.create({
   },
   list: {
     marginTop: LIST_TOP,
+  },
+  cta: {
+    marginTop: LINK_TOP,
+    marginBottom: LINK_BOTTOM,
   },
   link: {
     marginTop: LINK_TOP,

@@ -58,7 +58,7 @@ export function InspirationCarousel() {
       <Slide key={images[index]} uri={images[index]} instant={previous === null} />
       {starter ? (
         <View style={styles.cta}>
-          <Text variant="link" color={cabinet.link} numberOfLines={1}>
+          <Text variant="buttonM" color={cabinet.textStrong} numberOfLines={1}>
             Побудувати спільну дошку натхнення
           </Text>
         </View>

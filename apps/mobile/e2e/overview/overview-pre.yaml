@@ -55,11 +55,11 @@ appId: ${APP_ID}
     id: "overview-inspiration"
 - scrollUntilVisible:
     element:
-      id: "overview-day-plan-link"
+      id: "overview-day-plan-add"
     direction: DOWN
 - takeScreenshot: 2.2b-overview-pre-cards
 - tapOn:
-    id: "overview-day-plan-link"
+    id: "overview-day-plan-add"
 - extendedWaitUntil:
     visible:
       id: "screen-day-plan"
