@@ -84,7 +84,11 @@ test("прибраний з форми +1 лишається гостем, ал�
 
 test("валідація імен як у вебі", () => {
   expect(validateForm({ ...emptyForm(), name: "О" })).toBe("name");
-  expect(validateForm({ ...emptyForm(), name: "Олена", companions: [emptyCompanion()] })).toBe("companionName");
+  expect(validateForm({ ...emptyForm(), name: "Олена", companions: [{ ...emptyCompanion(), name: "О" }] })).toBe("companionName");
+  // порожній новий +1 не блокує збереження і не потрапляє у план
+  const blank = { ...emptyForm(), name: "Олена", companions: [emptyCompanion()] };
+  expect(validateForm(blank)).toBeNull();
+  expect(buildSavePlan(blank, []).extras).toHaveLength(0);
   expect(validateForm({ ...emptyForm(), name: "Олена" })).toBeNull();
 });
 

@@ -137,9 +137,14 @@ export function formFromGuest(clicked: Guest, guests: readonly Guest[]): GuestFo
 
 export type ValidationError = "name" | "companionName";
 
+/** Новий +1 без імені — порожній рядок: не зберігаємо його й не блокуємо збереження. */
+function filledCompanions(form: GuestFormState) {
+  return form.companions.filter((c) => c.guestId || c.name.trim().length > 0);
+}
+
 export function validateForm(form: GuestFormState): ValidationError | null {
   if (form.name.trim().length < 2) return "name";
-  if (form.companions.some((c) => c.name.trim().length < 2)) return "companionName";
+  if (filledCompanions(form).some((c) => c.name.trim().length < 2)) return "companionName";
   return null;
 }
 
@@ -161,7 +166,7 @@ export type SavePlan = {
 
 export function buildSavePlan(form: GuestFormState, guests: readonly Guest[]): SavePlan {
   const name = form.name.trim();
-  const extras = form.companions.map((c) => ({ ...c, name: c.name.trim() }));
+  const extras = filledCompanions(form).map((c) => ({ ...c, name: c.name.trim() }));
   const invited = form.inviteStatus === "invited";
   // Сторону не обрано — лишаємо порожньою, нічого не вигадуємо.
   const side = form.side || undefined;
