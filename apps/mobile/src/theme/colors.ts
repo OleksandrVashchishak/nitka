@@ -55,6 +55,7 @@ export const cabinet = {
   statusPending: "#e67a00", // .is-maybe / .is-pending
   chipBorder: "#d2d2d2", // .cabinet-tasks-chip
   fieldFill: "#f4f4f4", // поля форм: м'яка заливка без рамки
+  fieldBorderOnGrey: "#e2e2e2", // рамка білого поля на сірій плашці
   fieldFillDisabled: "#f9f9f9",
   fieldTextDisabled: "#c2c2c2",
   fieldErrorFill: "#fff5f6",

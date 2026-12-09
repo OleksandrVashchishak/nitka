@@ -10,7 +10,7 @@ import { haptics } from "@/lib/haptics";
 import { CabinetNavIcon } from "@/icons/cabinet-nav-icon";
 import { brand, cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
-import { FIELD_HEIGHT, fieldStyles } from "@/ui/field-style";
+import { FIELD_HEIGHT, fieldStyles, useFieldBase } from "@/ui/field-style";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -46,6 +46,7 @@ function display(value: string) {
 }
 
 export function DateInput({ label, value, onChange, placeholder = "дд.мм.рррр", disabled, testID }: DateInputProps) {
+  const fieldBase = useFieldBase();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pending, setPending] = useState<Date>(() => parseIso(value) ?? new Date());
   const shown = display(value);
@@ -80,7 +81,7 @@ export function DateInput({ label, value, onChange, placeholder = "дд.мм.р�
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={open}
-        style={[fieldStyles.base, styles.control, sheetOpen && fieldStyles.focused, disabled && fieldStyles.disabled]}
+        style={[fieldBase, styles.control, sheetOpen && fieldStyles.focused, disabled && fieldStyles.disabled]}
       >
         <Text variant="input" color={disabled ? cabinet.fieldTextDisabled : shown ? cabinet.text : cabinet.textSubtle}>
           {shown || placeholder}

@@ -9,7 +9,7 @@ import { StyleSheet, View } from "react-native";
 import { CheckIcon, ChevronDownIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { FIELD_HEIGHT, fieldStyles } from "@/ui/field-style";
+import { FIELD_HEIGHT, fieldStyles, useFieldBase } from "@/ui/field-style";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -56,6 +56,7 @@ export function Select<T extends string>({
   onOpen,
   scrollable,
 }: SelectProps<T>) {
+  const fieldBase = useFieldBase();
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.value === value);
   const shown = current?.label ?? placeholder ?? "";
@@ -67,7 +68,7 @@ export function Select<T extends string>({
       accessibilityLabel={label}
       accessibilityValue={{ text: shown }}
       testID={testID}
-      style={field ? [fieldStyles.base, styles.field, open && fieldStyles.focused] : [styles.chip, variant === "outline" && styles.outline]}
+      style={field ? [fieldBase, styles.field, open && fieldStyles.focused] : [styles.chip, variant === "outline" && styles.outline]}
       onPress={() => {
         onOpen?.();
         setOpen(true);

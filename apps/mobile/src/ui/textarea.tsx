@@ -11,7 +11,7 @@ import {
 } from "react-native";
 
 import { cabinet, families, fontScale, spacing } from "@/theme";
-import { fieldStyles } from "@/ui/field-style";
+import { fieldStyles, useFieldBase } from "@/ui/field-style";
 import { Text } from "@/ui/text";
 
 export type TextareaProps = Omit<RNTextInputProps, "style" | "multiline"> & {
@@ -28,6 +28,7 @@ export const Textarea = forwardRef<TextInputInstance, TextareaProps>(function Te
   { label, hint, minHeight = CONTROL.minHeight, onFocus, onBlur, editable = true, ...rest },
   ref,
 ) {
+  const fieldBase = useFieldBase();
   const [focused, setFocused] = useState(false);
 
   return (
@@ -50,7 +51,7 @@ export const Textarea = forwardRef<TextInputInstance, TextareaProps>(function Te
           onBlur?.(event);
         }}
         style={[
-          fieldStyles.base,
+          fieldBase,
           styles.control,
           { minHeight },
           focused && fieldStyles.focused,

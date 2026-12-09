@@ -11,7 +11,7 @@ import {
 } from "react-native";
 
 import { cabinet, families, fontScale, radii, spacing } from "@/theme";
-import { FIELD_HEIGHT, fieldStyles } from "@/ui/field-style";
+import { FIELD_HEIGHT, fieldStyles, useFieldBase } from "@/ui/field-style";
 import { Text } from "@/ui/text";
 
 export type TextInputSize = "xs" | "s" | "m" | "l" | "xl";
@@ -46,6 +46,7 @@ export const TextInput = forwardRef<TextInputInstance, TextInputProps>(function 
   { label, size = "l", shape = "rect", endAdornment, startAdornment, hint, invalid, onFocus, onBlur, editable = true, ...rest },
   ref,
 ) {
+  const fieldBase = useFieldBase();
   const [focused, setFocused] = useState(false);
   const sizeStyle = SIZES[size];
   // Прямокутні поля — м'яка заливка (field-style); пілюлі екранів входу лишаються з рамкою.
@@ -70,7 +71,7 @@ export const TextInput = forwardRef<TextInputInstance, TextInputProps>(function 
             onBlur?.(event);
           }}
           style={[
-            soft ? fieldStyles.base : styles.control,
+            soft ? fieldBase : styles.control,
             styles.text,
             {
               height: sizeStyle.height,

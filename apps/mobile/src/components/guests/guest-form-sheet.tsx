@@ -1,6 +1,8 @@
 // Форма «Додати / Редагувати гостя» (крок 1.6). Еталон — CabinetOverlay з
 // guests-page.tsx вебу (на мобілці — дровер на весь екран); тут — шторка на всю висоту.
 import { StyleSheet, View } from "react-native";
+
+import { FieldOnGreyContext } from "@/ui/field-style";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import {
@@ -195,6 +197,7 @@ export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, s
         />
 
         <View style={styles.inviteBox}>
+<FieldOnGreyContext.Provider value>
           <Text variant="boxTitle">ЗАПРОШЕННЯ</Text>
           <View style={styles.methodField}>
             <Text variant="boxLabel" color={cabinet.textMuted}>
@@ -265,6 +268,7 @@ export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, s
               </View>
             </Field>
           ) : null}
+</FieldOnGreyContext.Provider>
         </View>
       </KeyboardAwareScrollView>
     </Sheet>
