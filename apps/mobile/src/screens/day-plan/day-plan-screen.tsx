@@ -133,6 +133,7 @@ export function DayPlanScreen() {
   ) : (
     <EmptyState
       testID="day-plan-empty"
+      fill
       art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
       title="Розпочнемо планування весільного дня"
       description="Внесіть події"

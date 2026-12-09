@@ -233,6 +233,7 @@ function DayPlanShared({ token }: { token: string }) {
         ) : (
           <EmptyState
             testID="day-plan-shared-empty"
+            fill
             title="Поки що порожньо"
             description="Подій у плані дня ще немає."
             actions={

@@ -112,6 +112,7 @@ function SeatingEmpty({ guestCount }: { guestCount: number }) {
   return (
     <EmptyState
       testID="seating-empty"
+      fill
       art={<Image source={emptyArt} style={styles.art} contentFit="contain" accessible={false} />}
       title={
         <Text variant="seatEmptyTitle" accessibilityRole="header" style={styles.title}>
@@ -161,6 +162,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
   },
   body: {
+    flexGrow: 1,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xl,
   },

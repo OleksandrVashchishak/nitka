@@ -5,7 +5,13 @@ import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useEffect, useRef, useState } from "react";
-import { Linking, RefreshControl, StyleSheet, View } from "react-native";
+import {
+  Linking,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -53,7 +59,10 @@ const STAT_HEIGHT = 97; // .cabinet-vendors-stat
 const ROW_GAP = 4;
 
 export function VendorsScreen() {
-  const query = useQuery({ queryKey: vendorKeys.page, queryFn: getVendorPipeline });
+  const query = useQuery({
+    queryKey: vendorKeys.page,
+    queryFn: getVendorPipeline,
+  });
   const { save, savePlan, removeType, remove } = useVendorMutations();
 
   const [formOpen, setFormOpen] = useState(false);
@@ -100,7 +109,10 @@ export function VendorsScreen() {
       toast.error(error);
       return;
     }
-    save.mutate({ id: form.editingId, body: saveBody(form) }, { onSuccess: () => setFormOpen(false) });
+    save.mutate(
+      { id: form.editingId, body: saveBody(form) },
+      { onSuccess: () => setFormOpen(false) },
+    );
   }
 
   function openUrl(url: string) {
@@ -111,15 +123,34 @@ export function VendorsScreen() {
     const number = dialNumber(vendor);
     const contact: ActionSheetItem[] = number
       ? [
-          { key: "call", label: "Подзвонити", onPress: () => openUrl(`tel:${number}`) },
-          { key: "sms", label: "Написати SMS", onPress: () => openUrl(`sms:${number}`) },
+          {
+            key: "call",
+            label: "Подзвонити",
+            onPress: () => openUrl(`tel:${number}`),
+          },
+          {
+            key: "sms",
+            label: "Написати SMS",
+            onPress: () => openUrl(`sms:${number}`),
+          },
           { kind: "divider", key: "divider" },
         ]
       : [];
     return [
       ...contact,
-      { key: "edit", label: "Редагувати", icon: <EditIcon />, onPress: () => openEdit(vendor) },
-      { key: "delete", label: "Видалити", icon: <TrashIcon />, danger: true, onPress: () => setDeleteTarget(vendor) },
+      {
+        key: "edit",
+        label: "Редагувати",
+        icon: <EditIcon />,
+        onPress: () => openEdit(vendor),
+      },
+      {
+        key: "delete",
+        label: "Видалити",
+        icon: <TrashIcon />,
+        danger: true,
+        onPress: () => setDeleteTarget(vendor),
+      },
     ];
   }
 
@@ -132,13 +163,23 @@ export function VendorsScreen() {
   function renderRow({ item, index }: { item: VendorListRow; index: number }) {
     const card =
       item.kind === "empty" ? (
-        <VendorTypeRow row={item} onAdd={() => openAdd(item.slug)} onRemove={() => removeType.mutate(item.slug)} />
+        <VendorTypeRow
+          row={item}
+          onAdd={() => openAdd(item.slug)}
+          onRemove={() => removeType.mutate(item.slug)}
+        />
       ) : (
         <SwipeableRow
           testID={`vendor-swipe-${item.vendor.id}`}
           rowBackground={cabinet.background}
           actions={[
-            { key: "edit", label: "Редагувати", icon: <EditIcon />, tone: "neutral", onPress: () => openEdit(item.vendor) },
+            {
+              key: "edit",
+              label: "Редагувати",
+              icon: <EditIcon />,
+              tone: "neutral",
+              onPress: () => openEdit(item.vendor),
+            },
             {
               key: "delete",
               label: "Видалити",
@@ -153,7 +194,9 @@ export function VendorsScreen() {
       );
     if (!animateRows.current || index >= stagger.max) return card;
     return (
-      <Animated.View entering={enterDown(reduceMotion, duration.base, index * stagger.step)}>
+      <Animated.View
+        entering={enterDown(reduceMotion, duration.base, index * stagger.step)}
+      >
         {card}
       </Animated.View>
     );
@@ -165,13 +208,33 @@ export function VendorsScreen() {
     <View style={styles.listHeader}>
       <BackTitle
         title="Підрядники"
-        end={filled ? <QuickAddButton label="Додати підрядника" testID="vendor-quick-add" onPress={() => openAdd()} /> : null}
+        end={
+          filled ? (
+            <QuickAddButton
+              label="Додати підрядника"
+              testID="vendor-quick-add"
+              onPress={() => openAdd()}
+            />
+          ) : null
+        }
       />
       {filled ? (
         <View style={styles.stats}>
-          <Stat value={stats.total} label="Всього підрядників" testID="vendor-total" />
-          <Stat value={stats.booked} label="Заброньовано" testID="vendor-booked" />
-          <Stat value={stats.notBooked} label="Не заброньовано" testID="vendor-not-booked" />
+          <Stat
+            value={stats.total}
+            label="Всього підрядників"
+            testID="vendor-total"
+          />
+          <Stat
+            value={stats.booked}
+            label="Заброньовано"
+            testID="vendor-booked"
+          />
+          <Stat
+            value={stats.notBooked}
+            label="Не заброньовано"
+            testID="vendor-not-booked"
+          />
         </View>
       ) : null}
     </View>
@@ -182,7 +245,12 @@ export function VendorsScreen() {
       title="Проблеми на сервері"
       description={query.error?.message}
       actions={
-        <Button tone="ink" size="m" testID="vendor-retry" onPress={() => void query.refetch()}>
+        <Button
+          tone="ink"
+          size="m"
+          testID="vendor-retry"
+          onPress={() => void query.refetch()}
+        >
           Спробувати ще
         </Button>
       }
@@ -190,11 +258,25 @@ export function VendorsScreen() {
   ) : (
     <EmptyState
       testID="vendor-empty"
-      art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
+      fill
+      art={
+        <Image
+          source={emptyArt}
+          style={ART}
+          contentFit="contain"
+          accessible={false}
+        />
+      }
       title="Внесіть своїх підрядників"
       description="Тримайте усі контакти, ціни, завдатки і процеси в одному місці, а також надсилайте розклад весільного дня та інші деталі весілля усім підрядникам одночасно звідси."
       actions={
-        <Button tone="ink" size="m" fullWidth testID="vendor-empty-add" onPress={openPlan}>
+        <Button
+          tone="ink"
+          size="m"
+          fullWidth
+          testID="vendor-empty-add"
+          onPress={openPlan}
+        >
           Додати підрядників
         </Button>
       }
@@ -202,44 +284,82 @@ export function VendorsScreen() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-my-vendors">
+    <SafeAreaView
+      edges={["top"]}
+      style={styles.safe}
+      testID="screen-my-vendors"
+    >
       <ScreenGlow />
-      <FlashList
-        data={rows}
-        keyExtractor={(row) => row.key}
-        renderItem={renderRow}
-        ItemSeparatorComponent={RowGap}
-        ListHeaderComponent={header}
-        ListEmptyComponent={empty}
-        ListFooterComponent={
-          filled ? (
-            <Pressable accessibilityRole="button" testID="vendor-edit-plan" style={styles.editPlan} onPress={openPlan}>
-              <Text variant="linkS" color={cabinet.textMuted} style={styles.underline}>
-                Змінити список типів підрядників
-              </Text>
-            </Pressable>
-          ) : null
-        }
-        contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => void refresh()}
-            tintColor={brand.wine}
-            colors={[brand.wine]}
-          />
-        }
-        testID="vendor-list"
-      />
+      {query.data && !filled ? (
+        // FlashList не вміє розтягнути «порожньо» на весь екран — тут звичайний ScrollView
+        <ScrollView
+          contentContainerStyle={styles.emptyContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void refresh()}
+              tintColor={brand.wine}
+              colors={[brand.wine]}
+            />
+          }
+          testID="vendor-list"
+        >
+          {header}
+          {empty}
+        </ScrollView>
+      ) : (
+        <FlashList
+          data={rows}
+          keyExtractor={(row) => row.key}
+          renderItem={renderRow}
+          ItemSeparatorComponent={RowGap}
+          ListHeaderComponent={header}
+          ListEmptyComponent={empty}
+          ListFooterComponent={
+            filled ? (
+              <Pressable
+                accessibilityRole="button"
+                testID="vendor-edit-plan"
+                style={styles.editPlan}
+                onPress={openPlan}
+              >
+                <Text
+                  variant="linkS"
+                  color={cabinet.textMuted}
+                  style={styles.underline}
+                >
+                  Змінити список типів підрядників
+                </Text>
+              </Pressable>
+            ) : null
+          }
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void refresh()}
+              tintColor={brand.wine}
+              colors={[brand.wine]}
+            />
+          }
+          testID="vendor-list"
+        />
+      )}
 
       <VendorPlanSheet
         open={planOpen}
         draft={draft}
         locked={locked}
         saving={savePlan.isPending}
-        onToggle={(slug) => setDraft((prev) => togglePlanSlug(prev, slug, locked))}
+        onToggle={(slug) =>
+          setDraft((prev) => togglePlanSlug(prev, slug, locked))
+        }
         onClose={() => setPlanOpen(false)}
-        onSave={() => savePlan.mutate(planDraft(draft, locked), { onSuccess: () => setPlanOpen(false) })}
+        onSave={() =>
+          savePlan.mutate(planDraft(draft, locked), {
+            onSuccess: () => setPlanOpen(false),
+          })
+        }
       />
 
       <VendorFormSheet
@@ -270,14 +390,25 @@ export function VendorsScreen() {
         loading={remove.isPending}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => {
-          if (deleteTarget) remove.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(null) });
+          if (deleteTarget)
+            remove.mutate(deleteTarget.id, {
+              onSuccess: () => setDeleteTarget(null),
+            });
         }}
       />
     </SafeAreaView>
   );
 }
 
-function Stat({ value, label, testID }: { value: number; label: string; testID: string }) {
+function Stat({
+  value,
+  label,
+  testID,
+}: {
+  value: number;
+  label: string;
+  testID: string;
+}) {
   return (
     <View style={styles.stat}>
       <Text variant="vendorStat" testID={testID}>
@@ -307,6 +438,11 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: cabinet.background,
+  },
+  emptyContent: {
+    flexGrow: 1,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   listContent: {
     paddingHorizontal: spacing.xl,

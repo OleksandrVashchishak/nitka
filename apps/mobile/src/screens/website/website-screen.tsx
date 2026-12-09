@@ -114,6 +114,7 @@ export function WebsiteScreen() {
       return (
         <EmptyState
           testID="website-empty"
+          fill
           art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
           title="Створимо ваш сайт-запрошення?"
           description="Створи тут запрошення — живий сайт для твого свята — і надішли його гостям прямо звідси."
@@ -261,6 +262,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
   },
   content: {
+    flexGrow: 1,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
