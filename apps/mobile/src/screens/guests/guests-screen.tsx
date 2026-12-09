@@ -47,7 +47,7 @@ import { Text } from "@/ui/text";
 
 const emptyArt = require("../../../assets/images/guests-empty.svg");
 // .cabinet-guests-empty-art 310×202; на вузьких екранах стискається разом із карткою
-const ART = { width: "100%", maxWidth: 310, aspectRatio: 310 / 202, marginBottom: spacing.md } as const; // 20 + 12 = 32 до заголовка, як у вебі
+const ART = { width: "100%", maxWidth: 310, aspectRatio: 310 / 202, marginBottom: spacing.lg } as const; // 20 + 12 = 32 до заголовка, як у вебі
 const ROW_GAP = spacing.xs; // .cabinet-guests-list gap 4px
 
 type GuestsScreenProps = {
