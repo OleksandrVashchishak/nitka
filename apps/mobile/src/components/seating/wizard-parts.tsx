@@ -7,11 +7,11 @@ import { ResponsibleAvatar, ResponsibleAvatarDuo } from "@/components/cabinet/re
 import { BabyIcon, ChevronDownIcon, MoreIcon } from "@/icons/list-icons";
 import { AddCircleIcon, TrashIcon } from "@/icons/row-icons";
 import { SeatingFormatIcon } from "@/icons/seating-icons";
-import { PlanStepDoneIcon } from "@/icons/smart-plan-icons";
 import { haptics } from "@/lib/haptics";
 import type { SeatingFormatId } from "@/lib/seating-draft";
 import type { ClusterFlags, SeatingFlatGuest } from "@/lib/seating-guests";
 import { brand, cabinet, radii, spacing } from "@/theme";
+import { Stepper } from "@/ui/stepper";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
@@ -21,44 +21,16 @@ import type { AssignBadge } from "./seating-wizard-state";
 // ───────── Степер (.seat-wiz-stepper на мобілці)
 
 const STEPS = [
-  { id: 1, label: "Столи" },
-  { id: 2, label: "Гості" },
-  { id: 3, label: "Розсадка" },
+  { id: "1", label: "Столи" },
+  { id: "2", label: "Гості" },
+  { id: "3", label: "Розсадка" },
 ] as const;
 
-const STEPPER_MAX = 300;
-const DOT = 24;
-const DOT_IDLE = 23;
-const LINE_WIDTH = 40;
-const LINE_HEIGHT = 2;
-const LINE_TOP = 11;
-const LINE_GAP = DOT / 2 + 18; // right: calc(50% + 12px + 18px)
 
 export function SeatingStepper({ step }: { step: 1 | 2 | 3 }) {
   return (
-    <View style={styles.stepper} accessibilityLabel="Кроки розсадки">
-      {STEPS.map((item, index) => {
-        const done = item.id < step;
-        const active = item.id === step;
-        const on = done || active;
-        return (
-          <View key={item.id} style={styles.step} accessibilityState={{ selected: active }}>
-            {index > 0 ? <View style={[styles.stepLine, on && styles.stepLineOn]} /> : null}
-            <View style={[styles.dot, active && styles.dotActive, done && styles.dotDone]}>
-              {done ? (
-                <PlanStepDoneIcon />
-              ) : (
-                <Text variant={active ? "step" : "seatStep"} color={active ? cabinet.text : cabinet.seatMuted}>
-                  {String(item.id)}
-                </Text>
-              )}
-            </View>
-            <Text variant="seatStep" color={on ? cabinet.text : cabinet.seatMuted}>
-              {item.label}
-            </Text>
-          </View>
-        );
-      })}
+    <View style={styles.stepperWrap}>
+      <Stepper steps={STEPS} active={String(step)} accessibilityLabel="Кроки розсадки" />
     </View>
   );
 }
@@ -330,51 +302,7 @@ const styles = StyleSheet.create({
   flexShrink: { flexShrink: 1 },
   center: { textAlign: "center" },
   pressed: { backgroundColor: cabinet.pressOverlay },
-  stepper: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignSelf: "center",
-    width: "100%",
-    maxWidth: STEPPER_MAX,
-    marginBottom: spacing.xxl,
-  },
-  step: {
-    flex: 1,
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  stepLine: {
-    position: "absolute",
-    top: LINE_TOP,
-    right: "50%",
-    width: LINE_WIDTH,
-    height: LINE_HEIGHT,
-    transform: [{ translateX: -LINE_GAP }],
-    backgroundColor: cabinet.seatStepLine,
-  },
-  stepLineOn: { backgroundColor: cabinet.seatStepLineOn },
-  dot: {
-    width: DOT_IDLE,
-    height: DOT_IDLE,
-    borderRadius: radii.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: cabinet.seatStepLine,
-    backgroundColor: cabinet.surface,
-  },
-  dotActive: {
-    width: DOT,
-    height: DOT,
-    borderWidth: 0,
-    backgroundColor: cabinet.seatLimeDot,
-  },
-  dotDone: {
-    width: DOT,
-    height: DOT,
-    borderWidth: 0,
-    backgroundColor: cabinet.seatStepDone,
-  },
+  stepperWrap: { marginBottom: spacing.xxl },
   card: {
     padding: spacing.xl,
     borderRadius: radii.xl,

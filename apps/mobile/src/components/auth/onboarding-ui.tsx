@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { StepCheckIcon } from "@/icons/auth-icons";
 import { SearchIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
 import { filterUaCities } from "@/lib/ua-cities";
@@ -13,35 +12,18 @@ import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 
 import { STEPS } from "./onboarding";
+import { Stepper } from "@/ui/stepper";
 
-const STEP_CIRCLE = 23;
+const ONBOARDING_STEPS = STEPS.map((item) => ({ id: String(item.n), label: item.label }));
+
 const CHIP_HEIGHT = 36;
 const UNDECIDED_HEIGHT = 46;
 const CITY_SUGGESTIONS = 10;
 
 export function OnboardingStepper({ step }: { step: number }) {
   return (
-    <View style={styles.stepper}>
-      {STEPS.map((item) => {
-        const active = item.n === step;
-        const done = item.n < step;
-        return (
-          <View key={item.n} style={styles.step} accessibilityState={{ selected: active }}>
-            <View style={[styles.circle, done ? styles.circleDone : active ? styles.circleActive : styles.circleIdle]}>
-              {done ? (
-                <StepCheckIcon color={brand.lime} />
-              ) : (
-                <Text variant="step" color={active ? brand.wine : cabinet.stepInactive}>
-                  {String(item.n)}
-                </Text>
-              )}
-            </View>
-            <Text variant="step" color={done || active ? cabinet.textStrong : cabinet.stepInactive}>
-              {item.label}
-            </Text>
-          </View>
-        );
-      })}
+    <View style={styles.stepperWrap}>
+      <Stepper steps={ONBOARDING_STEPS} active={String(step)} accessibilityLabel="Кроки реєстрації" />
     </View>
   );
 }
@@ -140,35 +122,7 @@ export function CityField({ city, undecided, onCityChange, onToggleUndecided }: 
 }
 
 const styles = StyleSheet.create({
-  stepper: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xl,
-  },
-  step: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.ml,
-  },
-  circle: {
-    width: STEP_CIRCLE,
-    height: STEP_CIRCLE,
-    borderRadius: radii.pill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  circleDone: {
-    backgroundColor: brand.wine,
-  },
-  circleActive: {
-    borderWidth: 1,
-    borderColor: brand.wine,
-    backgroundColor: cabinet.cream,
-  },
-  circleIdle: {
-    borderWidth: 1,
-    borderColor: cabinet.stepInactive,
-  },
+  stepperWrap: { alignSelf: "stretch" },
   chip: {
     height: CHIP_HEIGHT,
     justifyContent: "center",

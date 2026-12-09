@@ -6,14 +6,14 @@ import { EDITOR_TABS, type EditorTab } from "@/components/website/editor";
 import { BrandLogo } from "@/icons/brand-logo";
 import { BackIcon } from "@/icons/cabinet-icons";
 import { haptics } from "@/lib/haptics";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
+import { Stepper } from "@/ui/stepper";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
 const HEADER_HEIGHT = 56;
 const BACK_SIZE = 32;
-const STEP_SIZE = 24;
 
 export function EditorHeader({ error }: { error: boolean }) {
   return (
@@ -41,37 +41,22 @@ export function EditorHeader({ error }: { error: boolean }) {
   );
 }
 
+const EDITOR_STEPS = EDITOR_TABS.map((item) => ({ id: item.id, label: item.label, testID: `website-tab-${item.id}` }));
+
 export function EditorSteps({ active, onChange }: { active: EditorTab; onChange: (tab: EditorTab) => void }) {
-  const activeIndex = EDITOR_TABS.findIndex((item) => item.id === active);
   return (
     <View style={styles.steps}>
-      {EDITOR_TABS.map((item, index) => {
-        const done = index < activeIndex;
-        const current = index === activeIndex;
-        return (
-          <Pressable
-            key={item.id}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: current }}
-            testID={`website-tab-${item.id}`}
-            hitSlop={spacing.lg}
-            style={styles.step}
-            onPress={() => {
-              haptics.selection();
-              onChange(item.id);
-            }}
-          >
-            <View style={[styles.num, current && styles.numActive, done && styles.numDone]}>
-              <Text variant="step" color={done ? cabinet.surface : current ? brand.wine : cabinet.stepInactive}>
-                {done ? "✓" : String(index + 1)}
-              </Text>
-            </View>
-            <Text variant="step" color={done || current ? cabinet.textStrong : cabinet.stepInactive}>
-              {item.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      <Stepper
+        steps={EDITOR_STEPS}
+        active={active}
+        accessibilityLabel="Кроки конструктора сайту"
+        onSelect={(id) => {
+          const tab = EDITOR_TABS.find((item) => item.id === id);
+          if (!tab) return;
+          haptics.selection();
+          onChange(tab.id);
+        }}
+      />
     </View>
   );
 }
@@ -138,24 +123,10 @@ const styles = StyleSheet.create({
   },
   error: { textAlign: "center" },
   steps: {
-    flexDirection: "row",
-    justifyContent: "space-between",
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
     paddingBottom: spacing.md,
   },
-  step: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  num: {
-    width: STEP_SIZE,
-    height: STEP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: STEP_SIZE / 2,
-    borderWidth: 1,
-    borderColor: cabinet.stepInactive,
-  },
-  numActive: { borderColor: brand.wine },
-  numDone: { borderColor: brand.wine, backgroundColor: brand.wine },
   footer: {
     alignItems: "center",
     gap: spacing.xl,

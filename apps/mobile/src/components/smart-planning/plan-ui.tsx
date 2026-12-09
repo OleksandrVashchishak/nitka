@@ -4,11 +4,12 @@ import { useEffect, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { PlanChevronIcon, PlanStepDoneIcon, PlanTrashIcon } from "@/icons/smart-plan-icons";
+import { PlanChevronIcon, PlanTrashIcon } from "@/icons/smart-plan-icons";
 import { haptics } from "@/lib/haptics";
 import type { PlanTask } from "@/lib/smart-planning";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { cabinet, radii, spacing } from "@/theme";
 import { duration, easing } from "@/theme/motion";
+import { Stepper } from "@/ui/stepper";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -17,37 +18,17 @@ import { formatDue } from "./smart-plan";
 
 // ───────── Степер (.smart-plan-stepper)
 
-const STEP_WIDTH = 113; // .smart-plan-step: min-width
-const STEP_DOT = 24;
-const STEP_LINE_WIDTH = 40;
-const STEP_LINE_TOP = 22; // top: 22px
-const STEP_LINE_GAP = 36; // right: calc(50% + 36px)
-const STEP_LINE_HEIGHT = 2;
+
+const PLAN_STEPS = [
+  { id: "1", label: "Крок 1" },
+  { id: "2", label: "Крок 2" },
+  { id: "3", label: "Крок 3" },
+] as const;
 
 export function PlanStepper({ step }: { step: 1 | 2 | 3 }) {
   return (
-    <View style={styles.stepper} accessibilityLabel="Кроки планування">
-      {([1, 2, 3] as const).map((n, index) => {
-        const done = n < step;
-        const active = n === step;
-        return (
-          <View key={n} style={styles.step} accessibilityState={{ selected: active }}>
-            {index > 0 ? <View style={[styles.stepLine, (done || active) && styles.stepLineOn]} /> : null}
-            <View style={[styles.stepDot, active && styles.stepDotActive, done && styles.stepDotDone]}>
-              {done ? (
-                <PlanStepDoneIcon />
-              ) : (
-                <Text variant="step" color={active ? cabinet.text : cabinet.textFaint}>
-                  {String(n)}
-                </Text>
-              )}
-            </View>
-            <Text variant={done || active ? "step" : "planStep"} color={done || active ? cabinet.text : cabinet.planStepLabel}>
-              {`Крок ${n}`}
-            </Text>
-          </View>
-        );
-      })}
+    <View style={styles.stepperWrap}>
+      <Stepper steps={PLAN_STEPS} active={String(step)} accessibilityLabel="Кроки планування" />
     </View>
   );
 }
@@ -204,36 +185,7 @@ const RESULT_ROW_MIN = 48;
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   pressed: { backgroundColor: cabinet.pressOverlay },
-  stepper: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginBottom: spacing.x3,
-  },
-  step: {
-    width: STEP_WIDTH,
-    alignItems: "center",
-    gap: spacing.ml,
-  },
-  stepLine: {
-    position: "absolute",
-    top: STEP_LINE_TOP,
-    left: STEP_WIDTH / 2 - STEP_LINE_GAP - STEP_LINE_WIDTH,
-    width: STEP_LINE_WIDTH,
-    height: STEP_LINE_HEIGHT,
-    borderRadius: STEP_LINE_HEIGHT / 2,
-    backgroundColor: cabinet.planStepLine,
-  },
-  stepLineOn: { backgroundColor: cabinet.text },
-  stepDot: {
-    width: STEP_DOT,
-    height: STEP_DOT,
-    borderRadius: radii.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: cabinet.planStepIdle,
-  },
-  stepDotActive: { backgroundColor: brand.lime },
-  stepDotDone: { backgroundColor: cabinet.text },
+  stepperWrap: { marginBottom: spacing.x3 },
   option: {
     flexDirection: "row",
     alignItems: "center",
