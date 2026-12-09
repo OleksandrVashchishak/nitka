@@ -57,19 +57,19 @@ import {
 import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
 import { uaNameGenitive } from "@/lib/ua-name-case";
+import { NO_CATEGORY_SLUG } from "@/lib/cabinet-categories";
 import {
-  CABINET_CATEGORIES,
-  cabinetCategoryToSlug,
-  NO_CATEGORY_SLUG,
-  resolveCabinetCategory,
-  type CabinetCategoryId,
-} from "@/lib/cabinet-categories";
+  PLAN_CATEGORY_OPTIONS,
+  planCategoryOf,
+  planCategoryToSlug,
+  type PlanCategory,
+} from "@/lib/plan-categories";
 import "@/styles/cabinet/cabinet.scss";
 import { useStaggerOnce } from "@/hooks/use-stagger-once";
 
 
 type StatusFilter = "all" | "paid" | "unpaid";
-type CategoryFilter = "all" | CabinetCategoryId;
+type CategoryFilter = "all" | PlanCategory;
 type PayerFilter =
   | "all"
   | "couple"
@@ -89,7 +89,7 @@ type SortMode = "recent" | "amount" | "alpha";
 type Currency = "UAH" | "USD";
 
 type BudgetRow = BudgetItem & {
-  uiCategory: CabinetCategoryId | null;
+  uiCategory: PlanCategory | null;
   payer: Exclude<PayerFilter, "all">;
   amount: number;
 };
@@ -103,7 +103,11 @@ type BudgetRow = BudgetItem & {
  */
 const USD_RATE = 41;
 
-const UI_CATEGORIES = CABINET_CATEGORIES;
+/** Ті самі категорії, що на Завданнях (блоки розумного планування + «Інше»). */
+const UI_CATEGORIES = PLAN_CATEGORY_OPTIONS.map(({ value, label }) => ({ id: value, label }));
+
+/** Категорія, для якої обирають підрядника. */
+const VENDOR_CATEGORY: PlanCategory = "team";
 
 const PAYERS: Array<{ id: Exclude<PayerFilter, "all">; label: string }> = [
   { id: "couple", label: "Обоє" },
@@ -114,13 +118,13 @@ const PAYERS: Array<{ id: Exclude<PayerFilter, "all">; label: string }> = [
 ];
 
 /** null — витрата без категорії (категорію не обрали, її не відносимо до «Інше»). */
-function mapApiCategory(slug: string): CabinetCategoryId | null {
+function mapApiCategory(slug: string, title = ""): PlanCategory | null {
   if (slug.trim().toLowerCase() === NO_CATEGORY_SLUG) return null;
-  return resolveCabinetCategory(slug);
+  return planCategoryOf(slug, title);
 }
 
-function uiToApiCategory(ui: CabinetCategoryId | "") {
-  return ui ? cabinetCategoryToSlug(ui) : NO_CATEGORY_SLUG;
+function uiToApiCategory(ui: PlanCategory | "") {
+  return ui ? planCategoryToSlug(ui) : NO_CATEGORY_SLUG;
 }
 
 function parsePayer(notes: string | null): Exclude<PayerFilter, "all"> {
@@ -284,7 +288,7 @@ function BudgetInner() {
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [formCurrency, setFormCurrency] = useState<Currency>("UAH");
-  const [category, setCategory] = useState<CabinetCategoryId | "">(
+  const [category, setCategory] = useState<PlanCategory | "">(
     "",
   );
   const [vendorId, setVendorId] = useState("");
@@ -343,7 +347,7 @@ function BudgetInner() {
     if (!data) return [];
     return data.items.map((item) => ({
       ...item,
-      uiCategory: mapApiCategory(item.category),
+      uiCategory: mapApiCategory(item.category, item.title),
       payer: parsePayer(item.notes),
       amount: itemAmount(item),
     }));
@@ -370,7 +374,7 @@ function BudgetInner() {
         c.id,
         rows.filter((r) => r.uiCategory === c.id).reduce((s, r) => s + r.amount, 0),
       ]),
-    ) as Record<CabinetCategoryId, number>;
+    ) as Record<PlanCategory, number>;
     const payers = Object.fromEntries(
       PAYERS.map((p) => [
         p.id,
@@ -476,7 +480,7 @@ function BudgetInner() {
 
   /** Soft warn when saving would double-count an auto-synced vendor expense. */
   const vendorDuplicateWarning = useMemo(() => {
-    if (!drawerOpen || category !== "vendors" || !vendorId) return null;
+    if (!drawerOpen || category !== VENDOR_CATEGORY || !vendorId) return null;
     const vendor = vendors.find((v) => v.id === vendorId);
     if (!vendor) return null;
 
@@ -1281,7 +1285,7 @@ function BudgetInner() {
           value={category}
           onChange={(e) =>
             setCategory(
-              e.target.value as CabinetCategoryId | "",
+              e.target.value as PlanCategory | "",
             )
           }
         >
@@ -1293,7 +1297,7 @@ function BudgetInner() {
           ))}
         </Select>
 
-        {category === "vendors" ? (
+        {category === VENDOR_CATEGORY ? (
           <Select
             label={
               <>
@@ -1302,7 +1306,7 @@ function BudgetInner() {
             }
             value={vendorId}
             onChange={(e) => setVendorId(e.target.value)}
-            required={category === "vendors"}
+            required={category === VENDOR_CATEGORY}
           >
             <option value="">Обрати підрядника</option>
             {vendors.map((vendor) => (

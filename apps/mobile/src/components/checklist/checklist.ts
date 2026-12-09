@@ -11,8 +11,13 @@ import {
 } from "@/lib/cabinet-categories";
 import type { TaskAssignee, WeddingTask } from "@/lib/dashboard-api";
 import { matchesSearch } from "@/lib/list-search";
-import { planCategorySlug } from "@/lib/smart-planning";
-import { CATEGORIES, type CategoryId } from "@/lib/smart-planning-config";
+import {
+  PLAN_CATEGORY_OPTIONS,
+  planCategoryLabel,
+  planCategoryOf,
+  planCategoryToSlug,
+  type PlanCategory,
+} from "@/lib/plan-categories";
 
 export type StatusFilter = "all" | "open" | "done";
 export type TypeFilter = "all" | FormCategory;
@@ -37,47 +42,10 @@ export const CHECKLIST_SOON_DAYS = 30;
 const WEEK_DAYS = 7;
 const NO_DUE = "9999-99-99";
 
-/** Категорії Завдань (форма, фільтр, теги) — блоки розумного планування; «Команда» тут «Підрядники». */
-export type FormCategory = CategoryId | "other";
-
-export const PLAN_CATEGORY_OPTIONS: { value: FormCategory; label: string }[] = [
-  ...CATEGORIES.filter(({ id }) => id !== "offsite").map(({ id, title }) => ({
-    value: id,
-    label: id === "team" ? "Підрядники" : title,
-  })),
-  { value: "other", label: "Інше" },
-];
-
-const CABINET_TO_PLAN: Record<CabinetCategoryId, FormCategory> = {
-  vendors: "team",
-  attire: "looks",
-  decor: "decor",
-  banquet: "banquet",
-  print: "guests",
-  other: "other",
-};
-
-/** Slug категорії для API: `<план>@<кабінет>` (веб читає кабінетну частину), «Інше» — `other`. */
-export function formCategorySlug(category: FormCategory) {
-  return category === "other" ? "other" : planCategorySlug(category);
-}
-
-function isPlanCategory(id: string): id is CategoryId {
-  return CATEGORIES.some((category) => category.id === id);
-}
-
-/** Категорія плану зі slug (`<план>@<кабінет>`), інакше — найближча за категорією кабінету. Спільна для Завдань і Бюджету. */
-export function planCategoryOf(slug: string | null | undefined, title = ""): FormCategory {
-  const base = (slug ?? "").split("@")[0];
-  // «Локації без ресторану» у списку форми немає — показуємо як «Банкет» (так само в кабінеті).
-  if (base === "offsite") return "banquet";
-  if (isPlanCategory(base)) return base;
-  return CABINET_TO_PLAN[resolveCabinetCategory(slug, title)];
-}
-
-export function planCategoryLabel(category: FormCategory) {
-  return PLAN_CATEGORY_OPTIONS.find((option) => option.value === category)?.label ?? "Інше";
-}
+/** Категорії Завдань (форма, фільтр, теги) — спільні з Бюджетом: `@/lib/plan-categories`. */
+export type FormCategory = PlanCategory;
+export { PLAN_CATEGORY_OPTIONS, planCategoryLabel, planCategoryOf };
+export const formCategorySlug = planCategoryToSlug;
 
 /** Категорія плану задачі. */
 export function taskPlanCategory(task: Pick<WeddingTask, "categorySlug" | "title">): FormCategory {
