@@ -11,6 +11,8 @@ import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
 const BADGE = 18;
+const BUTTON = 36; // кругла кнопка, як пошук на Гостях (.cabinet-search-button)
+const BELL_STROKE = 1.8; // 1.5 на світлому фоні виглядала надто тонкою
 
 export function NotificationBell({ size }: { size: number }) {
   const unread = useUnreadNotifications();
@@ -19,11 +21,12 @@ export function NotificationBell({ size }: { size: number }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={unread > 0 ? `Сповіщення: ${newNotificationsLabel(unread)}` : "Сповіщення"}
-      hitSlop={spacing.lg}
+      hitSlop={spacing.md}
+      style={styles.button}
       testID="header-bell"
       onPress={() => router.push("/notifications")}
     >
-      <BellIcon size={size} />
+      <BellIcon size={size} strokeWidth={BELL_STROKE} />
       {badge ? (
         <View style={styles.badge} testID="header-bell-badge">
           <Text variant="bellBadge" color={cabinet.surface}>
@@ -36,10 +39,18 @@ export function NotificationBell({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
+  button: {
+    width: BUTTON,
+    height: BUTTON,
+    borderRadius: BUTTON / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: cabinet.searchButton,
+  },
   badge: {
     position: "absolute",
-    top: -spacing.sm,
-    right: -spacing.ml,
+    top: -spacing.xxs,
+    right: -spacing.xxs,
     minWidth: BADGE,
     height: BADGE,
     paddingHorizontal: spacing.xs,
