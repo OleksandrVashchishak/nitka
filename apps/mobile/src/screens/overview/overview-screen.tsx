@@ -146,11 +146,11 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     paddingBottom: spacing.x3,
   },
+  /* лого стоїть на тому ж лівому краї (16), що й привітання під ним */
   top: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: spacing.md,
   },
   state: {
     padding: spacing.xl,
