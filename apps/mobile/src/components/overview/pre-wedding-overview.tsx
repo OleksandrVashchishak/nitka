@@ -339,8 +339,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   guestsCard: {
-    gap: spacing.xl,
-    padding: spacing.x3,
+    gap: spacing.lg,
+    padding: spacing.xl,
     borderRadius: radii.lg,
     backgroundColor: cabinet.postCard,
     boxShadow: cabinet.guestsCardShadow,
