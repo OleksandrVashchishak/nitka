@@ -150,8 +150,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.lg,
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
   },
   toggle: {
     flexDirection: "row",

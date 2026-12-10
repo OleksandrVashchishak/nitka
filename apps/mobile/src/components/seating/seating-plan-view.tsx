@@ -502,14 +502,14 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  // Шапка щільніша, ніж на інших екранах: місце віддаємо карті.
   header: {
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
   },
   // Сегментований перемикач: три однакові сегменти, активний — білий «острівець».
   tabs: {
     flexDirection: "row",
-    marginTop: spacing.lg,
+    marginTop: spacing.sm,
     marginHorizontal: spacing.xl,
     padding: TAB_INSET,
     borderRadius: radii.pill,
