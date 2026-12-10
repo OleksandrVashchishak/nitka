@@ -1,4 +1,4 @@
-// План розсадки (seating-plan.tsx вебу, ≤767px): шапка «Розсадка» / «План розсадки»,
+// План розсадки (seating-plan.tsx вебу, ≤767px): шапка «Розсадка» на всіх табах,
 // «Не збережено» при помилці авто-збереження, три таби — карта, список гостей, столи.
 // На карті гостей і столи перетягують, тап по порожньому місцю — «Посадити», по гостеві —
 // шторка гостя, по столу — картка столу. «Додати стіл», «Редагувати групи», повний стіл.
@@ -305,7 +305,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
     <View style={styles.root} testID="seat-plan">
       <View style={styles.header}>
         <BackTitle
-          title={tab === "map" ? "План розсадки" : "Розсадка"}
+          title="Розсадка"
           end={
             saveFailed || tab !== "map" ? (
               <View style={styles.headerEnd}>
