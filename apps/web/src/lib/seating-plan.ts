@@ -35,6 +35,8 @@ export const SIDE_NAME_MAX = 64;
 /** Вужче — ім’я не показуємо (лишається підказка при наведенні). */
 export const SIDE_NAME_MIN = 22;
 export const SEAT_RADIUS = 13;
+/** Зазор між новими столами й тим, що вже стоїть на плані. */
+const NEW_TABLE_GAP = 48;
 
 export const HIDDEN_GROUP_COLOR = "#D9D9D9";
 export const PRESIDIUM_COLOR = "#6B7280";
@@ -1050,21 +1052,27 @@ export function addPlanTables(
   let numbered = tables.filter((t) => labeledKinds.has(t.kind)).length;
   const next = [...tables];
   const usedLabels = new Set(tables.map((t) => t.label));
+  // Нові столи — рядком під усім планом, щоб не лягти поверх наявних.
+  const below = tables.length ? canvasContentSize(tables).height - CANVAS_PAD + NEW_TABLE_GAP : CANVAS_PAD;
+  let left = CANVAS_PAD + SEAT_BLEED;
   for (let i = 0; i < tableCount; i += 1) {
     numbered += 1;
     while (labeledKinds.has(kind) && usedLabels.has(defaultTableLabel(kind, numbered))) numbered += 1;
     const label = defaultTableLabel(kind, numbered);
     usedLabels.add(label);
-    next.push({
+    const table: PlanTable = {
       id: planUid(kind),
       kind,
       shape: kind === "kids" ? "round" : undefined,
       label,
-      x: snap(100 + (numbered % 3) * 200),
-      y: snap(480 + Math.floor(numbered / 3) * 40),
+      x: 0,
+      y: 0,
       rotation: 0,
       seats: makeSeats(seatsPerTable),
-    });
+    };
+    const { w } = tableBodySize(table);
+    next.push({ ...table, x: snap(left), y: snap(below + SEAT_BLEED) });
+    left += w + SEAT_BLEED * 2 + NEW_TABLE_GAP;
   }
   return next;
 }

@@ -401,6 +401,10 @@ describe("дії зі столами й гостями", () => {
     const next = addPlanTables(tables, "round", 2, 6);
     expect(next.slice(2).map((t) => t.label)).toEqual(["Стіл 4", "Стіл 5"]);
     expect(next[2].seats).toHaveLength(6);
+    // Нові — під планом і не один на одному.
+    const bottom = Math.max(...tables.map((t) => t.y + tableBodySize(t).h));
+    expect(next[2].y).toBeGreaterThan(bottom);
+    expect(next[3].x).toBeGreaterThan(next[2].x + tableBodySize(next[2]).w);
     expect(addPlanTables([], "kids", 1, 4)[0]).toMatchObject({ label: "Дитячий стіл", shape: "round" });
     expect(parsePositiveInt(" 7 ")).toBe(7);
     expect(parsePositiveInt("0")).toBeNull();

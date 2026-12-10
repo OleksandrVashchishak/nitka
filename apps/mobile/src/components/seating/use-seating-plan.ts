@@ -69,16 +69,34 @@ export function useSeatingPlan({ guests, draft, initialPlan, partnerOneName, par
   });
 
   const { tables } = state;
+  /** План, що чекає на збереження (затримка ще не минула). Вихід з екрана — зберігаємо одразу. */
+  const pending = useRef<PlanTable[] | null>(null);
+  const writeCache = useCallback(
+    (payload: SeatingPlanPayload) =>
+      // Кеш теж тримаємо свіжим: повернення на екран не відкотить план до старої версії.
+      queryClient.setQueryData<SeatingMineResponse>(seatingQueryKey, (prev) => (prev ? { ...prev, plan: payload } : prev)),
+    [queryClient],
+  );
+  useEffect(
+    () => () => {
+      if (!pending.current) return;
+      const payload = planPayload(pending.current, new Set(latest.current.known), latest.current.flat);
+      writeCache(payload);
+      saveSeatingPlan(payload).catch(() => toast.error("Не вдалося зберегти розсадку"));
+    },
+    [writeCache],
+  );
   useEffect(() => {
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    pending.current = tables;
     const timer = setTimeout(() => {
+      pending.current = null;
       const payload = planPayload(tables, new Set(latest.current.known), latest.current.flat);
       saveSeatingPlan(payload)
         .then(() => {
           failedRef.current = false;
           setSaveFailed(false);
-          // Кеш теж тримаємо свіжим: повернення на екран не відкотить план до старої версії.
-          queryClient.setQueryData<SeatingMineResponse>(seatingQueryKey, (prev) => (prev ? { ...prev, plan: payload } : prev));
+          writeCache(payload);
         })
         .catch(() => {
           if (!failedRef.current) toast.error("Не вдалося зберегти розсадку. Пробуємо ще раз…");
@@ -91,7 +109,7 @@ export function useSeatingPlan({ guests, draft, initialPlan, partnerOneName, par
       clearTimeout(timer);
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [tables, saveRetry, queryClient]);
+  }, [tables, saveRetry, writeCache]);
 
   /** Зміна столів (посадка, перетягування) — далі авто-збереження. */
   const setTables = useCallback(

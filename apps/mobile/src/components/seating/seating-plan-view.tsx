@@ -507,8 +507,13 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         kind={addKind}
         onClose={() => setAddKind(null)}
         onAdd={(kind, count, seats) => {
-          setTables((cur) => addPlanTables(cur, kind, count, seats));
+          const next = addPlanTables(tables, kind, count, seats);
+          setTables(() => next);
           setAddKind(null);
+          // Показуємо, де з’явився новий стіл.
+          const added = next[tables.length];
+          const seat = added?.seats[0];
+          if (added && seat && tab === "map") setFocus({ tableId: added.id, seatId: seat.id, nonce: Date.now() });
         }}
       />
       <GuestActionsSheet
