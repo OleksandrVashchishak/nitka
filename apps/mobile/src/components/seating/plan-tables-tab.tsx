@@ -1,17 +1,17 @@
-// Таб «Столи» плану: світла компактна «Додати стіл», далі легкі рядки — значок форми, назва,
+// Таб «Столи» плану: світла компактна «Додати стіл», далі білі плашки без рамок — значок форми, назва,
 // зайнято/місць, шеврон. Тап по рядку — картка столу.
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 
 import { PlanChevronRightIcon } from "@/icons/seating-icons";
 import { tableListShape, type PlanTable } from "@/lib/seating-plan";
-import { brand, cabinet, spacing } from "@/theme";
+import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
 import { AddTableButton } from "./add-table-button";
 
-const ROW_MIN = 54;
-const ROUND = 12;
-const LONG = { width: 20, height: 10 };
+const ROW_MIN = 60;
+const ROUND = 14;
+const LONG = { width: 24, height: 12 };
 const SHAPE_BOX = 20;
 
 type Props = {
@@ -39,9 +39,14 @@ export function PlanTablesTab({ tables, refreshing, onRefresh, onAddTable, onTab
           Столів ще немає.
         </Text>
       }
+      ItemSeparatorComponent={Gap}
       renderItem={({ item }) => <TableRow table={item} onPress={onTablePress} />}
     />
   );
+}
+
+function Gap() {
+  return <View style={styles.gap} />;
 }
 
 function TableRow({ table, onPress }: { table: PlanTable; onPress: (id: string) => void }) {
@@ -74,10 +79,13 @@ function TableRow({ table, onPress }: { table: PlanTable; onPress: (id: string) 
 const styles = StyleSheet.create({
   add: {
     alignItems: "flex-start",
-    marginBottom: spacing.sm,
+    marginBottom: spacing.lg,
   },
   pressed: {
     opacity: 0.6,
+  },
+  gap: {
+    height: spacing.sm,
   },
   chevron: {
     marginLeft: "auto",
@@ -92,8 +100,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.ml,
     minHeight: ROW_MIN,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: cabinet.seatPlanTableLine,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.xxl,
+    backgroundColor: cabinet.surface,
   },
   name: {
     flexShrink: 1,
@@ -107,7 +116,7 @@ const styles = StyleSheet.create({
   },
   shape: {
     borderWidth: 1,
-    borderColor: cabinet.seatPlanCount,
+    borderColor: brand.ink,
     backgroundColor: brand.lime,
   },
   round: {

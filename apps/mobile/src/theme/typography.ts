@@ -219,8 +219,8 @@ export const typography = {
   seatPlanControl: { fontFamily: families.sansMedium, fontSize: 13, lineHeight: 16 },
   /** Активний фільтр і чип групи (.seat-plan-active-chip, .seat-plan-chip: 12/500) */
   seatPlanChip: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 15 },
-  /** Назва столу в табі «Столи» (легший за веб: 16/500) */
-  seatPlanTableName: { fontFamily: families.sansMedium, fontSize: 16, lineHeight: 20 },
+  /** Назва столу на плашці в табі «Столи» (легший за веб: 16/600) */
+  seatPlanTableName: { fontFamily: families.sansSemiBold, fontSize: 16, lineHeight: 20 },
   /** «Групи» над чипами на карті (.seat-plan-groups-head на мобілці: 18/600) */
   seatPlanGroupsHead: { fontFamily: families.sansSemiBold, fontSize: 18, lineHeight: 22 },
   /** «Не збережено» (.seat-plan-autosave: 12/500) */
