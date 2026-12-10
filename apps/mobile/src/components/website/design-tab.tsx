@@ -1,13 +1,16 @@
 // Крок «Дизайн»: чотири теми й заявка на власний дизайн (website-editor-design-tab / -custom-design).
+// Мініатюра теми — початок справжнього сайту в цій темі з даними пари, а не фото з лендингу.
 import { Image } from "expo-image";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { CUSTOM_DESIGN, DESIGNS } from "@/components/website/editor";
+import { SiteWeb } from "@/components/website/site-web";
 import { useAuthStore } from "@/lib/auth-store";
 import { submitContactMessage } from "@/lib/contact-api";
 import { haptics } from "@/lib/haptics";
 import { isCompleteUaPhone } from "@/lib/phone-mask";
+import type { WebsiteContent } from "@/lib/website-api";
 import { siteUrl } from "@/lib/site-url";
 import { toast } from "@/lib/toast";
 import { brand, cabinet, radii, spacing } from "@/theme";
@@ -18,17 +21,20 @@ import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
 
 const THUMB_RATIO = 361 / 177;
+const SITE_THUMB_RATIO = 361 / 333; // як обкладинка на дашборді сайту
 const FEATURES = ["Дизайн з нуля, без шаблонів", "Про вашу історію та стиль", "Особистий дизайнер на зв’язку"];
 
 type Props = {
   templateId: string;
   custom: boolean;
   slug: string;
+  content: WebsiteContent;
+  weddingDate: string | null;
   onSelect: (templateId: string) => void;
   onCustom: () => void;
 };
 
-export function DesignTab({ templateId, custom, slug, onSelect, onCustom }: Props) {
+export function DesignTab({ templateId, custom, slug, content, weddingDate, onSelect, onCustom }: Props) {
   return (
     <View style={styles.root}>
       <Text variant="editorTitle">Оберіть дизайн</Text>
@@ -51,7 +57,19 @@ export function DesignTab({ templateId, custom, slug, onSelect, onCustom }: Prop
               else onSelect(option.id);
             }}
           >
-            <Image source={siteUrl(option.thumb)} style={styles.thumb} contentFit="cover" accessible={false} />
+            {isCustom ? (
+              <Image source={siteUrl(CUSTOM_DESIGN.thumb)} style={styles.thumb} contentFit="cover" accessible={false} />
+            ) : (
+              <View
+                style={[styles.thumb, styles.siteThumb]}
+                pointerEvents="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                testID={`website-design-thumb-${option.id}`}
+              >
+                <SiteWeb templateId={option.id} content={content} weddingDate={weddingDate} cover />
+              </View>
+            )}
             <View style={styles.cardText}>
               <View style={styles.nameRow}>
                 <Text variant="subheading" style={styles.name}>
@@ -153,6 +171,7 @@ const styles = StyleSheet.create({
   name: { flex: 1 },
   badge: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: brand.blaze },
   thumb: { aspectRatio: THUMB_RATIO, borderRadius: radii.lg / 2, backgroundColor: cabinet.photoBackground },
+  siteThumb: { aspectRatio: SITE_THUMB_RATIO, overflow: "hidden" },
   cardText: { gap: spacing.xs, paddingTop: spacing.lg },
   form: { gap: spacing.lg, padding: spacing.xl, borderRadius: radii.lg, backgroundColor: cabinet.surface },
 });

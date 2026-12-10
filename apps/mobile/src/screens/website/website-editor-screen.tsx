@@ -76,6 +76,8 @@ export function WebsiteEditorScreen() {
             templateId={editor.templateId}
             custom={custom}
             slug={editor.slug}
+            content={content}
+            weddingDate={knownWeddingDate(site.wedding)}
             onSelect={(id) => {
               setCustom(false);
               editor.changeTemplate(id);

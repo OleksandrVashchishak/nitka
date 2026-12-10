@@ -10,10 +10,10 @@ export const EDITOR_TABS: readonly { id: EditorTab; label: string }[] = [
 ];
 
 export const DESIGNS = [
-  { id: "classic-white", name: "Сучасний", description: "Елегантна типографія з круглими зображеннями", thumb: "/landing/couple.jpg" },
-  { id: "gentle", name: "Ніжний", description: "М’які тони та квіткові візерунки", thumb: "/landing/compare-1.jpg" },
-  { id: "botanical", name: "Ботанічний", description: "Елегантні органічні лінії листя та мінімалізм", thumb: "/landing/feat-1.jpg" },
-  { id: "fashion", name: "Фешенебельний", description: "Вишуканий дизайн у червоному кольорі", thumb: "/landing/feat-2.jpg" },
+  { id: "classic-white", name: "Сучасний", description: "Елегантна типографія з круглими зображеннями" },
+  { id: "gentle", name: "Ніжний", description: "М’які тони та квіткові візерунки" },
+  { id: "botanical", name: "Ботанічний", description: "Елегантні органічні лінії листя та мінімалізм" },
+  { id: "fashion", name: "Фешенебельний", description: "Вишуканий дизайн у червоному кольорі" },
 ] as const;
 
 /** Не тема, а замовлення: замість вибору — форма заявки. */
