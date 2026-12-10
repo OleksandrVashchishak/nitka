@@ -1,5 +1,5 @@
 // «PDF» і «Дизайн ▾» у шапці плану (.seat-plan-actions на мобілці вебу: короткі підписи,
-// на карті приховані). Ghost — біла з рамкою, wine — бордова; меню «Дизайн» — шторка.
+// на карті приховані). PDF — скляна (як поля фільтрів на градієнті), «Дизайн» — бордова; меню «Дизайн» — шторка.
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { ChevronDownIcon } from "@/icons/list-icons";
@@ -69,11 +69,11 @@ const styles = StyleSheet.create({
     borderWidth: BORDER,
   },
   ghost: {
-    borderColor: brand.ink,
-    backgroundColor: cabinet.surface,
+    borderColor: cabinet.glassFieldBorder,
+    backgroundColor: cabinet.glassField,
   },
   ghostPressed: {
-    backgroundColor: cabinet.surfaceMuted,
+    backgroundColor: cabinet.surface,
   },
   wine: {
     borderColor: brand.wine,
