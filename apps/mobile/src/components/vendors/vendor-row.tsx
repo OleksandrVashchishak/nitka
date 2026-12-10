@@ -65,7 +65,7 @@ export function VendorCard({ row, onMenu }: { row: FilledRow; onMenu: () => void
         </Pressable>
       </View>
       <Cell label="Виконавець" value={row.vendor.name} />
-      <Cell label={row.contactLabel} value={row.contact} />
+      {row.contact !== "—" ? <Cell label={row.contactLabel} value={row.contact} /> : null}
       {row.booked ? (
         <View style={styles.money}>
           <View style={styles.moneyCell}>
