@@ -1,4 +1,16 @@
-import { dateLabelToIso, isoToDateLabel, joinNames, setGalleryImage, slugDraft, slugFromAddress, splitHeadline } from "./editor";
+import {
+  dateLabelToIso,
+  isEmptyEvent,
+  isoToDateLabel,
+  joinNames,
+  pickDetails,
+  setGalleryImage,
+  slugDraft,
+  slugFromAddress,
+  splitHeadline,
+  toggleDetails,
+} from "./editor";
+import type { WebsiteSections } from "@/lib/website-api";
 
 test("headline and names", () => {
   expect(splitHeadline("Олена та Тарас")).toEqual(["Олена", "Тарас"]);
@@ -26,4 +38,17 @@ test("date label both ways", () => {
 test("gallery keeps positions and trims the tail", () => {
   expect(setGalleryImage([], 2, "a")).toEqual(["", "", "a"]);
   expect(setGalleryImage(["", "", "a"], 2, "")).toEqual([]);
+});
+
+test("details block remembers which items were on", () => {
+  const sections = { dressCode: false, registry: true, travel: true, gallery: false, rsvp: true, qa: false } as WebsiteSections;
+  const remembered = pickDetails(sections);
+  const off = toggleDetails(sections, false);
+  expect(pickDetails(off)).toBeNull();
+  expect({ ...off, ...remembered }).toEqual(sections);
+});
+
+test("empty event is deleted without asking", () => {
+  expect(isEmptyEvent({ time: "", title: " ", detail: "" })).toBe(true);
+  expect(isEmptyEvent({ time: "15:00", title: "", detail: "" })).toBe(false);
 });

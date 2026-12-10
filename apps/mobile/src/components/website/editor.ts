@@ -91,6 +91,17 @@ export function toggleDetails(sections: WebsiteSections, on: boolean): WebsiteSe
   return { ...sections, dressCode: false, registry: false, travel: false, gallery: false, rsvp: false, qa: false };
 }
 
+/** Які пункти «Деталей весілля» увімкнені: запам'ятати перед вимкненням усього блоку. */
+export function pickDetails(sections: WebsiteSections): Partial<WebsiteSections> | null {
+  if (!detailsOn(sections)) return null;
+  return Object.fromEntries(DETAIL_KEYS.map((key) => [key, sections[key]]));
+}
+
+/** Подія без часу, назви й локації — видаляємо без підтвердження. */
+export function isEmptyEvent(item: { time: string; title: string; detail: string }) {
+  return !item.time.trim() && !item.title.trim() && !item.detail.trim();
+}
+
 /** «Про наречену…»: увімкнений, але порожній текст веб зберігає як пробіл. */
 export function toggleText(value: string, on: boolean) {
   if (!on) return "";

@@ -1,5 +1,5 @@
 // Крок «Наповнення» — порт website-editor-content-tab.tsx.
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { TimeInput } from "@/components/day-plan/time-input";
@@ -10,6 +10,7 @@ import { TrashIcon } from "@/icons/row-icons";
 import type { WebsiteContent, WebsiteScheduleItem, WebsiteSections } from "@/lib/website-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
+import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { DateInput } from "@/ui/date-input";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
@@ -17,6 +18,7 @@ import { Textarea } from "@/ui/textarea";
 import { Pressable } from "@/ui/pressable";
 
 type BlockId = "hero" | "schedule" | "about" | "details";
+type TextKey = "subheadline" | "groomBio" | "proposalBody";
 type ImageKey = "heroImageUrl" | "coupleImageUrl" | "storyImageUrl" | "brideImageUrl";
 
 type Props = {
@@ -30,6 +32,11 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
   const [open, setOpen] = useState<Record<BlockId, boolean>>({ hero: true, schedule: false, about: false, details: false });
   const sections = content.sections;
   const [bride, groom] = names;
+  // Вимкнений пункт у даних — порожній текст, тож написане тримаємо тут, щоб повернути при увімкненні.
+  const hiddenTexts = useRef<Partial<Record<TextKey, string>>>({});
+  // Які пункти «Деталей весілля» були увімкнені до вимкнення всього блоку.
+  const hiddenDetails = useRef<Partial<WebsiteSections> | null>(null);
+  const [eventToDelete, setEventToDelete] = useState<number | null>(null);
 
   const patch = (partial: Partial<WebsiteContent>) => onChange({ ...content, ...partial });
   const patchSections = (partial: Partial<WebsiteSections>) => patch({ sections: { ...sections, ...partial } });
@@ -54,18 +61,41 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
     />
   );
 
-  const textItem = (key: "subheadline" | "groomBio" | "proposalBody", label: string, placeholder: string, photos: ReactNode) => (
+  const toggleTextItem = (key: TextKey, on: boolean) => {
+    if (!on) {
+      hiddenTexts.current[key] = content[key];
+      patch({ [key]: "" });
+      return;
+    }
+    patch({ [key]: logic.toggleText(hiddenTexts.current[key] ?? "", true) });
+  };
+
+  const toggleDetails = (on: boolean) => {
+    if (!on) {
+      hiddenDetails.current = logic.pickDetails(sections);
+      patch({ sections: logic.toggleDetails(sections, false) });
+      return;
+    }
+    const remembered = hiddenDetails.current;
+    patch({ sections: remembered ? { ...sections, ...remembered } : logic.toggleDetails(sections, true) });
+  };
+
+  const deleteEvent = (index: number) =>
+    patch({ scheduleItems: content.scheduleItems.filter((_, i) => i !== index) });
+
+  const textItem = (key: TextKey, label: string, placeholder: string, photos: ReactNode) => (
     <NestedItem
       label={label}
       testID={`website-nested-${key}`}
       value={content[key].length > 0}
-      onChange={(on) => patch({ [key]: logic.toggleText(content[key], on) })}
+      onChange={(on) => toggleTextItem(key, on)}
     >
       <Textarea
         value={logic.shownText(content[key])}
         placeholder={placeholder}
         testID={`website-text-${key}`}
-        onChangeText={(value) => patch({ [key]: value })}
+        // Порожній текст вимикає пункт, тож стертий до кінця лишаємо пробілом (як у вебі).
+        onChangeText={(value) => patch({ [key]: value || " " })}
       />
       {photos}
     </NestedItem>
@@ -93,7 +123,7 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
   return (
     <View style={styles.root}>
       <Text variant="editorTitle">Оберіть блоки для сайту</Text>
-      <Text color={cabinet.textSubtle}>Оберіть що ви хочете показувати на вашому запрошенні</Text>
+      <Text color={cabinet.textSubtle}>Оберіть, що ви хочете показувати на вашому запрошенні</Text>
 
       <Block id="hero" label="Перший екран" open={open.hero} onToggleOpen={toggleOpen("hero")}>
         <TextInput size="m" label="Імʼя нареченої" value={bride} testID="website-bride" onChangeText={(v) => onNamesChange(v, groom)} />
@@ -135,7 +165,7 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
                 testID={`website-event-delete-${index}`}
                 hitSlop={spacing.lg}
                 style={styles.trash}
-                onPress={() => patch({ scheduleItems: content.scheduleItems.filter((_, i) => i !== index) })}
+                onPress={() => (logic.isEmptyEvent(item) ? deleteEvent(index) : setEventToDelete(index))}
               >
                 <TrashIcon color={brand.blaze} />
               </Pressable>
@@ -210,7 +240,7 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
         open={open.details}
         onToggleOpen={toggleOpen("details")}
         enabled={logic.detailsOn(sections)}
-        onEnabledChange={(on) => patch({ sections: logic.toggleDetails(sections, on) })}
+        onEnabledChange={toggleDetails}
       >
         {sectionItem(
           "registry",
@@ -242,10 +272,22 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
             onChangeText={(rsvpDeadline) => patch({ rsvpDeadline })}
           />,
         )}
-        {sectionItem("qa", "Інша", content.qaItems[0]?.answer ?? "", "Наприклад: додаткові деталі…", (answer) =>
+        {sectionItem("qa", "Інше", content.qaItems[0]?.answer ?? "", "Наприклад: додаткові деталі…", (answer) =>
           patch({ qaItems: logic.setOtherAnswer(content.qaItems, answer) }),
         )}
       </Block>
+
+      <ConfirmSheet
+        open={eventToDelete !== null}
+        title="Видалити подію?"
+        description={`«${content.scheduleItems[eventToDelete ?? 0]?.title || `Подія ${(eventToDelete ?? 0) + 1}`}» зникне з розкладу.`}
+        confirmLabel="Так, видалити"
+        onClose={() => setEventToDelete(null)}
+        onConfirm={() => {
+          if (eventToDelete !== null) deleteEvent(eventToDelete);
+          setEventToDelete(null);
+        }}
+      />
     </View>
   );
 }
