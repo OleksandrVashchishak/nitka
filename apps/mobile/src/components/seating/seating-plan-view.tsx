@@ -3,7 +3,7 @@
 // На карті гостей і столи перетягують, тап по порожньому місцю — «Посадити», по гостеві —
 // шторка гостя, по столу — картка столу. «Додати стіл», «Редагувати групи», повний стіл.
 // На табах гостей і столів у шапці — «PDF» (план з іменами в PDF) і «Дизайн ▾» (шторка:
-// «Дизайн посадкової карти» — скоро, «Дизайн іменних карток» — екран seating-name-cards).
+// «Дизайн іменних карток» — екран seating-name-cards, «Дизайн посадкової карти» — скоро).
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -314,6 +314,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         onTableDragStart={onTableDragStart}
         onTableDragEnd={onTableDragEnd}
         focus={focus}
+        search={{ guests: flat, seatOf, tables, onPick: showOnMap }}
         progress={{ seated: counts.seat.seated, total: counts.seat.all }}
         onShowUnseated={() => {
           setFilters({ ...NO_PLAN_FILTERS, seat: "unseated" });
@@ -497,8 +498,8 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         title="Дизайн для друку"
         testID="seat-design"
         items={[
-          { key: "chart", label: "Дизайн посадкової карти", badge: "Скоро буде!", disabled: true, onPress: () => undefined },
           { key: "name-cards", label: "Дизайн іменних карток", onPress: () => router.push("/seating-name-cards") },
+          { key: "chart", label: "Дизайн посадкової карти", badge: "Скоро буде!", disabled: true, onPress: () => undefined },
         ]}
       />
       <AddTableSheet

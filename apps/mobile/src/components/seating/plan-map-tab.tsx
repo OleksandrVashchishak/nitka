@@ -1,6 +1,7 @@
 // Таб «Карта розсадки»: світла «Додати стіл» і перемикач «Показати імена» (той самий Toggle,
 // що всюди), полотно на всю висоту, знизу — панель «Групи» з кнопкою «Редагувати» і чипами,
 // що вмикають і вимикають колір групи на карті. «Без групи» — окремий чип.
+// Лупа відкриває пошук гостя: поле стає на місце рядка, тап по збігу показує гостя на карті.
 // Під кнопками — «Розсаджено N з M»; «Хто без місця» відкриває список гостей з цим фільтром.
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -15,6 +16,7 @@ import { Pressable } from "@/ui/pressable";
 import { Toggle } from "@/ui/toggle";
 
 import { AddTableButton } from "./add-table-button";
+import { MapGuestSearch, MapSearchButton, type MapSearchProps } from "./map-guest-search";
 import { SeatingPlanCanvas, type PlanCanvasProps } from "./seating-plan-canvas";
 
 /** id чипа «Без групи» (гості без призначення). */
@@ -42,6 +44,7 @@ type Props = Omit<PlanCanvasProps, "showNames"> & {
   onEditGroups: () => void;
   progress: { seated: number; total: number };
   onShowUnseated: () => void;
+  search: MapSearchProps;
 };
 
 export function PlanMapTab({
@@ -54,19 +57,28 @@ export function PlanMapTab({
   onEditGroups,
   progress,
   onShowUnseated,
+  search,
   ...canvas
 }: Props) {
   const insets = useSafeAreaInsets();
   const [groupsOpen, setGroupsOpen] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
     <View style={styles.root}>
       <View style={styles.bar}>
-        <AddTableButton quiet testID="seat-plan-add-table" onPress={onAddTable} />
-        <View style={styles.toggle}>
-          <Text variant="seatPlanControl">Показати імена</Text>
-          <Toggle label="Показати імена" value={showNames} onChange={onShowNamesChange} testID="seat-plan-show-names" />
-        </View>
+        {searchOpen ? (
+          <MapGuestSearch {...search} onClose={() => setSearchOpen(false)} />
+        ) : (
+          <>
+            <AddTableButton quiet testID="seat-plan-add-table" onPress={onAddTable} />
+            <View style={styles.toggle}>
+              <Text variant="seatPlanControl">Імена</Text>
+              <Toggle label="Показати імена" value={showNames} onChange={onShowNamesChange} testID="seat-plan-show-names" />
+              <MapSearchButton onPress={() => setSearchOpen(true)} />
+            </View>
+          </>
+        )}
       </View>
 
       {progress.total > 0 ? (
@@ -174,7 +186,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  // Над картою: список збігів пошуку лягає поверх полотна.
   bar: {
+    zIndex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
