@@ -296,3 +296,32 @@ function listChairs(shape: TableListShape): [number, number][] {
   if (shape === "presidium") return xs.map((x) => [x, 8]);
   return [...xs.map((x): [number, number] => [x, 6]), ...xs.map((x): [number, number] => [x, 22])];
 }
+
+type StepIconProps = { size?: number; color?: string };
+
+/** «−» / «+» у степерах картки столу (крісла). */
+export function StepMinusIcon({ size = 18, color = cabinet.text }: StepIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 18 18" fill="none">
+      <Path d="M4 9h10" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function StepPlusIcon({ size = 18, color = cabinet.text }: StepIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 18 18" fill="none">
+      <Path d="M9 4v10M4 9h10" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** Поворот столу: проти / за годинниковою стрілкою. */
+export function RotateIcon({ size = 18, color = cabinet.text, clockwise = true }: StepIconProps & { clockwise?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 18 18" fill="none" style={clockwise ? undefined : { transform: [{ scaleX: -1 }] }}>
+      <Path d="M14.5 9a5.5 5.5 0 1 1-1.61-3.89" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+      <Path d="M13.5 2.5v3h-3" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

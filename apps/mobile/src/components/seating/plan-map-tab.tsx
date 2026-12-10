@@ -1,6 +1,7 @@
 // Таб «Карта розсадки»: світла «Додати стіл» і перемикач «Показати імена» (той самий Toggle,
 // що всюди), полотно на всю висоту, знизу — панель «Групи» з кнопкою «Редагувати» і чипами,
 // що вмикають і вимикають колір групи на карті. «Без групи» — окремий чип.
+// Під кнопками — «Розсаджено N з M»; «Хто без місця» відкриває список гостей з цим фільтром.
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -39,6 +40,8 @@ type Props = Omit<PlanCanvasProps, "showNames"> & {
   onToggleGroup: (id: string) => void;
   onAddTable: () => void;
   onEditGroups: () => void;
+  progress: { seated: number; total: number };
+  onShowUnseated: () => void;
 };
 
 export function PlanMapTab({
@@ -49,6 +52,8 @@ export function PlanMapTab({
   onToggleGroup,
   onAddTable,
   onEditGroups,
+  progress,
+  onShowUnseated,
   ...canvas
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -63,6 +68,31 @@ export function PlanMapTab({
           <Toggle label="Показати імена" value={showNames} onChange={onShowNamesChange} testID="seat-plan-show-names" />
         </View>
       </View>
+
+      {progress.total > 0 ? (
+        <View style={styles.progress} testID="seat-plan-progress">
+          <Text variant="seatPlanControl" color={cabinet.seatMuted}>
+            {progress.seated >= progress.total
+              ? `Усіх розсаджено: ${progress.total}`
+              : `Розсаджено ${progress.seated} з ${progress.total}`}
+          </Text>
+          {progress.seated < progress.total ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={spacing.md}
+              testID="seat-plan-show-unseated"
+              onPress={() => {
+                haptics.selection();
+                onShowUnseated();
+              }}
+            >
+              <Text variant="seatPlanControl" color={brand.ink} style={styles.link}>
+                Хто без місця
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       <SeatingPlanCanvas {...canvas} showNames={showNames} />
 
@@ -152,6 +182,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.lg,
     paddingBottom: spacing.md,
+  },
+  progress: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.sm,
+  },
+  link: {
+    textDecorationLine: "underline",
   },
   toggle: {
     flexDirection: "row",

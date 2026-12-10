@@ -2,6 +2,7 @@
 // список гостей без місця з власним пошуком; з фільтрів списку діють лише група й сторона
 // (їх і показує шторка «Фільтри»). Тап по гостеві садить його на це місце;
 // ⋮ — закриває «Посадити» і відкриває шторку дій з гостем (як у вебі).
+// Без пошуку зверху — «Підходять за цей стіл»: гості з груп тих, хто вже сидить за столом.
 import { useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 
@@ -22,8 +23,13 @@ import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 
 import { FilterSheetGroups, PlanGuestRow, Toolbar } from "./plan-guests-tab";
+import { splitSuggested } from "./seat-pick-suggest";
 
 const PICK_SECTIONS = ["group", "side"] as const;
+
+type PickRow =
+  | { kind: "guest"; guest: PlanFlatGuest; cluster: ReturnType<typeof clusterFlags> }
+  | { kind: "head"; key: string; label: string };
 
 type Props = {
   /** Місце, на яке садимо; null — шторка закрита. */
@@ -75,17 +81,27 @@ function PickBody(props: Props & { seat: SeatAt }) {
       pickableGuests(props.flat, query, filters, props.seatOf, props.chairHost, props.assignments, props.detachedKeys),
     [props.flat, query, filters, props.seatOf, props.chairHost, props.assignments, props.detachedKeys],
   );
-  const rows = useMemo(
-    () => guests.map((guest, index) => ({ guest, cluster: clusterFlags(guests, index, clusterRootOf) })),
-    [guests, clusterRootOf],
-  );
+  const table = props.tables.find((t) => t.id === seat.tableId);
+  const rows = useMemo<PickRow[]>(() => {
+    const toRows = (list: PlanFlatGuest[]): PickRow[] =>
+      list.map((guest, index) => ({ kind: "guest", guest, cluster: clusterFlags(list, index, clusterRootOf) }));
+    const { suggested, others } = query.trim()
+      ? { suggested: [], others: guests }
+      : splitSuggested(guests, table, props.assignments, clusterRootOf);
+    if (suggested.length === 0) return toRows(guests);
+    return [
+      { kind: "head", key: "head-suggested", label: "Підходять за цей стіл" },
+      ...toRows(suggested),
+      ...(others.length ? [{ kind: "head" as const, key: "head-others", label: "Інші гості" }, ...toRows(others)] : []),
+    ];
+  }, [guests, clusterRootOf, query, table, props.assignments]);
   const badge = (filters.group !== "all" ? 1 : 0) + (filters.side !== "all" ? 1 : 0);
 
   return (
     <>
       <FlatList
         data={rows}
-        keyExtractor={(row) => row.guest.key}
+        keyExtractor={(row) => (row.kind === "head" ? row.key : row.guest.key)}
         style={styles.flex}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
@@ -110,18 +126,24 @@ function PickBody(props: Props & { seat: SeatAt }) {
             Гостей не знайдено.
           </Text>
         }
-        renderItem={({ item }) => (
-          <PlanGuestRow
-            guest={item.guest}
-            cluster={item.cluster}
-            seated={false}
-            color={cabinet.surface}
-            ownerName={ownerName}
-            partnerName={partnerName}
-            onPress={(key) => onPick(seat, key)}
-            onMenu={onGuestMenu}
-          />
-        )}
+        renderItem={({ item }) =>
+          item.kind === "head" ? (
+            <Text variant="sectionLabel" color={cabinet.seatMuted} style={styles.head}>
+              {item.label.toUpperCase()}
+            </Text>
+          ) : (
+            <PlanGuestRow
+              guest={item.guest}
+              cluster={item.cluster}
+              seated={false}
+              color={cabinet.surface}
+              ownerName={ownerName}
+              partnerName={partnerName}
+              onPress={(key) => onPick(seat, key)}
+              onMenu={onGuestMenu}
+            />
+          )
+        }
       />
       <FiltersSheet
         open={filtersOpen}
@@ -156,6 +178,10 @@ const styles = StyleSheet.create({
   list: {
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.x3,
+  },
+  head: {
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
   },
   empty: {
     marginVertical: spacing.x3,

@@ -23,7 +23,7 @@ import {
   type SkPaint,
   type SkPicture,
 } from "@shopify/react-native-skia";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import {
   GestureDetector,
@@ -86,6 +86,9 @@ const CHAIR_OUT = 6; // right / bottom: -6px
 const CHAIR_STEP = 12;
 const CHAIR_BORDER = 1.5;
 const DOUBLE_TAP_ZOOM = 2;
+/** «Показати на карті»: наближення й скільки триває підсвітка місця. */
+const FOCUS_ZOOM = 2.5;
+const FOCUS_HIGHLIGHT_MS = 2500;
 /** Щипок закінчився майже на «вписаному» масштабі — доводимо рівно до нього. */
 const SNAP_TO_FIT = 0.06;
 /** Палець біля краю під час перетягування — карта їде сама (px за оновлення). */
@@ -128,7 +131,14 @@ export type PlanCanvasProps = {
   onGuestDrop: (guestKey: string, target: GuestDropTarget) => void;
   /** Стіл тягнуть: нове положення лівого верхнього кута (без снапу). */
   onTableMove: (tableId: string, x: number, y: number) => void;
+  /** Стіл узяли пальцем / відпустили — для «Скасувати». */
+  onTableDragStart?: (tableId: string) => void;
+  onTableDragEnd?: (tableId: string) => void;
+  /** «Показати на карті»: наблизити до місця й підсвітити його; новий nonce — новий показ. */
+  focus?: PlanFocus | null;
 };
+
+export type PlanFocus = { tableId: string; seatId: string; nonce: number };
 
 type GuestDrag = { key: string; ghost: SkPicture };
 
@@ -142,6 +152,9 @@ export function SeatingPlanCanvas({
   onTablePress,
   onGuestDrop,
   onTableMove,
+  onTableDragStart,
+  onTableDragEnd,
+  focus,
 }: PlanCanvasProps) {
   const fonts = usePlanFonts();
   const [area, setArea] = useState<Size>({ width: 0, height: 0 });
@@ -236,6 +249,29 @@ export function SeatingPlanCanvas({
     return hitTest(targets, p.x, p.y, radius);
   };
 
+  // «Показати на карті»: наближаємо так, щоб місце було в центрі, і підсвічуємо його на кілька секунд.
+  const [focusIndex, setFocusIndex] = useState(-1);
+  const [shownFocus, setShownFocus] = useState(0);
+  const focusTarget = focusIndex >= 0 ? (targets[focusIndex] ?? null) : null;
+  const focusPicture = useMemo(
+    () => (focusTarget ? createPicture((canvas) => drawDropTarget(canvas, focusTarget, tables)) : null),
+    [focusTarget, tables],
+  );
+  if (focus && focus.nonce !== shownFocus && area.width > 0) {
+    setShownFocus(focus.nonce);
+    setFocusIndex(targets.findIndex((t) => t.kind === "seat" && t.tableId === focus.tableId && t.seatId === focus.seatId));
+  }
+  useEffect(() => {
+    if (!focusTarget) return;
+    const s = fit.scale * FOCUS_ZOOM;
+    animateTo(FOCUS_ZOOM, area.width / 2 - fit.x - focusTarget.x * s, area.height / 2 - fit.y - focusTarget.y * s);
+    haptics.selection();
+    const timer = setTimeout(() => setFocusIndex(-1), FOCUS_HIGHLIGHT_MS);
+    return () => clearTimeout(timer);
+    // Лише новий показ; зміна плану під час підсвітки не перезапускає наближення.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownFocus]);
+
   function beginGuestDrag(key: string) {
     const guest = guestMap.get(key);
     if (!guest || !fonts) return;
@@ -251,9 +287,15 @@ export function SeatingPlanCanvas({
     if (dropped && target) onGuestDrop(key, { kind: target.kind, tableId: target.tableId, seatId: target.seatId });
   }
 
-  function beginTableDrag() {
+  function beginTableDrag(tableId: string) {
     haptics.drag();
     setFrozenContent(liveContent);
+    onTableDragStart?.(tableId);
+  }
+
+  function endTableDrag(tableId: string) {
+    setFrozenContent(null);
+    onTableDragEnd?.(tableId);
   }
 
   function pressTarget(index: number) {
@@ -301,7 +343,7 @@ export function SeatingPlanCanvas({
         ghostY.set(e.y);
         scheduleOnRN(beginGuestDrag, d.key);
       } else if (d.mode === MODE_TABLE) {
-        scheduleOnRN(beginTableDrag);
+        scheduleOnRN(beginTableDrag, d.tableId);
       } else {
         start.set({ ...start.get(), x: panX.get(), y: panY.get() });
       }
@@ -338,7 +380,7 @@ export function SeatingPlanCanvas({
     onDeactivate: (e) => {
       const d = drag.get();
       if (d.mode === MODE_GUEST) scheduleOnRN(endGuestDrag, d.key, d.hover, !e.canceled);
-      if (d.mode === MODE_TABLE) scheduleOnRN(setFrozenContent, null);
+      if (d.mode === MODE_TABLE) scheduleOnRN(endTableDrag, d.tableId);
       drag.set({ ...d, mode: MODE_NONE });
     },
   });
@@ -388,6 +430,7 @@ export function SeatingPlanCanvas({
             <Group transform={transform}>
               <Picture picture={picture} />
               {dropPicture ? <Picture picture={dropPicture} /> : null}
+              {focusPicture ? <Picture picture={focusPicture} /> : null}
             </Group>
           ) : null}
           {guestDrag ? (

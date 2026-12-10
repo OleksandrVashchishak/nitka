@@ -15,6 +15,8 @@ import {
 } from "@/lib/seating-plan";
 import { toast } from "@/lib/toast";
 
+import { undoToast } from "./undo-toast";
+
 type Args = {
   flat: PlanFlatGuest[];
   guestMap: Map<string, PlanFlatGuest>;
@@ -36,24 +38,35 @@ export function useSeatPlacement({ flat, guestMap, tables, setTables, seatOf, de
   );
   const guestName = (key: string) => guestMap.get(key)?.name ?? "Гість";
 
-  function commit(outcome: PlaceOutcome<PlanTable>, guestKey: string) {
+  /**
+   * Посадка відбулась. `undo` — посадка пальцем (перетягування, «Пересадити»): тост із «Скасувати»,
+   * що повертає план, яким він був до неї.
+   */
+  function commit(outcome: PlaceOutcome<PlanTable>, guestKey: string, undo = false) {
     if (outcome.status !== "placed") return;
+    const before = tables;
     setTables(() => outcome.tables);
+    let message: string | null = null;
     if (outcome.swappedWith) {
-      toast.info(`${guestName(guestKey)} і ${guestName(outcome.swappedWith)} помінялися місцями`);
+      message = `${guestName(guestKey)} і ${guestName(outcome.swappedWith)} помінялися місцями`;
     } else if (outcome.evicted) {
-      toast.info(`${guestName(outcome.evicted)} тепер без місця`);
+      message = `${guestName(outcome.evicted)} тепер без місця`;
+    } else if (undo) {
+      const table = outcome.tables.find((t) => t.seats.some((s) => s.guestKey === guestKey));
+      message = table ? `${guestName(guestKey)} — ${table.label}` : null;
     }
+    if (message && undo) undoToast(message, () => setTables(() => before));
+    else if (message) toast.info(message);
     if (outcome.leftOut.length) toast.info(`Без місця: ${outcome.leftOut.map(guestName).join(", ")}`);
   }
 
   /** Посадити гостя (з ланцюжком) на місце. false — ланцюжок не вміщається, відкрито конфлікт. */
-  function placeAt(tableId: string, seatId: string, key: string): boolean {
+  function placeAt(tableId: string, seatId: string, key: string, undo = false): boolean {
     // Дитина в кріслі сідає разом із дорослим — саджаємо дорослого.
     const guestKey = chairHost.get(key) ?? key;
     const outcome = placeGuest(tables, tableId, seatId, guestKey, matesOf(guestKey));
     if (outcome.status === "placed") {
-      commit(outcome, guestKey);
+      commit(outcome, guestKey, undo);
       return true;
     }
     setConflict({ tableId, seatId, guestKey, mateKeys: outcome.mates, available: outcome.available });
@@ -61,11 +74,11 @@ export function useSeatPlacement({ flat, guestMap, tables, setTables, seatOf, de
   }
 
   /** Гостя кинули на стіл — на перше вільне місце; стіл повний — питаємо, кого замінити. */
-  function placeAtTable(tableId: string, key: string) {
+  function placeAtTable(tableId: string, key: string, undo = false) {
     const guestKey = chairHost.get(key) ?? key;
     const table = tables.find((t) => t.id === tableId);
     const empty = table?.seats.find((s) => !s.guestKey);
-    if (empty) placeAt(tableId, empty.id, guestKey);
+    if (empty) placeAt(tableId, empty.id, guestKey, undo);
     else if (table && !table.seats.some((s) => s.guestKey === guestKey)) setFullTable({ tableId, guestKey });
   }
 

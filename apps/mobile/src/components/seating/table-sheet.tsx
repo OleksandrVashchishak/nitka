@@ -1,156 +1,195 @@
-// Картка столу (seating-table-modal.tsx, на мобілці вебу — шторка): прев’ю столу,
-// «Зробити довгим / круглим», крісла, «Очистити стіл», «Видалити стіл», поворот;
-// внизу одна кнопка «Зберегти». Правки — у чернетці, на план ідуть по «Зберегти».
-// Тап по кріслу в прев’ю — «Посадити» поверх картки; посадку чернетка підхоплює.
-// Перетягнутий у прев’ю гість пересідає в чернетці (зайняте місце — обмін).
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+// Картка столу (seating-table-modal.tsx, на мобілці вебу — шторка): назва (тап — перейменувати),
+// прев’ю столу, степери «Крісла» і «Поворот», «Зробити довгим / круглим», «Очистити стіл»,
+// «Видалити стіл». Кожна правка одразу йде в план (авто-збереження), без «Зберегти»:
+// так змах шторки вниз нічого не губить. Очищення й видалення — з «Скасувати» в тості.
+// Тап по кріслу в прев’ю — гість або «Посадити»; перетягнутий гість пересідає (зайняте — обмін).
+import { useState, type ReactNode } from "react";
+import { StyleSheet, TextInput, View } from "react-native";
 
 import { CloseIcon } from "@/icons/list-icons";
 import { TrashIcon } from "@/icons/row-icons";
+import { RotateIcon, StepMinusIcon, StepPlusIcon } from "@/icons/seating-icons";
 import { haptics } from "@/lib/haptics";
 import { isRoundTable, type PlanTable } from "@/lib/seating-plan";
 import {
-  TABLE_ROTATIONS,
   addDraftSeat,
   canToggleShape,
   clearDraftSeats,
-  mergeSeatChanges,
   removeDraftSeat,
   rotateDraft,
   tableDraftOf,
   toggleDraftShape,
   type SeatTableDraft,
 } from "@/lib/seating-table-edit";
-import { cabinet, spacing } from "@/theme";
-import { Button } from "@/ui/button";
-import { ConfirmSheet } from "@/ui/confirm-sheet";
+import { brand, cabinet, radii, spacing } from "@/theme";
+import { typography } from "@/theme/typography";
+import { Pressable } from "@/ui/pressable";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
-import { Pressable } from "@/ui/pressable";
 
 import { TablePreview, type PreviewGuest } from "./table-preview";
 import { swapDraftSeats } from "./table-preview-layout";
 
 const HIT_SLOP = 12;
-const ACTION_PADDING_V = 14;
+const ROW_PADDING_V = 7;
+const STEP_BUTTON = 36;
+const STEP_VALUE_MIN = 40;
+const ROTATE_STEP = 30;
+const LABEL_MAX = 40;
 
 type Props = {
   /** Стіл плану; null — шторка закрита. */
   table: PlanTable | null;
   guestOf: (key: string) => PreviewGuest | null;
   onClose: () => void;
-  onSave: (draft: SeatTableDraft) => void;
-  onDelete: (id: string) => void;
-  /** Тап по кріслу: чернетка — щоб щойно додане крісло потрапило в план. */
-  onSeatPress: (draft: SeatTableDraft, seatId: string) => void;
+  /** Правка столу — одразу в план; з `undo` — тост «… · Скасувати». */
+  onChange: (draft: SeatTableDraft, undo?: string) => void;
+  onDelete: (table: PlanTable) => void;
+  onSeatPress: (tableId: string, seatId: string) => void;
 };
 
-export function TableSheet({ table, guestOf, onClose, onSave, onDelete, onSeatPress }: Props) {
-  // Чернетку скидаємо при відкритті / іншому столі; посадку ззовні переносимо в неї.
-  // Поки шторка закривається, показуємо останню чернетку.
+export function TableSheet({ table, guestOf, onClose, onChange, onDelete, onSeatPress }: Props) {
+  // Поки шторка закривається, показуємо останній стіл.
   const [shown, setShown] = useState(table);
-  const [wasOpen, setWasOpen] = useState(table !== null);
-  const [draft, setDraft] = useState<SeatTableDraft | null>(table ? tableDraftOf(table) : null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  if ((table !== null) !== wasOpen) {
-    setWasOpen(table !== null);
-    if (table) {
-      setShown(table);
-      setDraft(tableDraftOf(table));
-      setConfirmDelete(false);
-    }
-  } else if (table && table !== shown) {
-    setShown(table);
-    setDraft(!shown || shown.id !== table.id || !draft ? tableDraftOf(table) : mergeSeatChanges(draft, shown, table));
-  }
+  if (table && table !== shown) setShown(table);
 
-  const open = table !== null && draft !== null;
+  const draft = shown ? tableDraftOf(shown) : null;
   const filled = draft ? draft.seats.filter((s) => s.guestKey).length : 0;
 
-  function edit(fn: (d: SeatTableDraft) => SeatTableDraft) {
+  function edit(fn: (d: SeatTableDraft) => SeatTableDraft, undo?: string) {
+    if (!draft) return;
     haptics.selection();
-    setDraft((d) => (d ? fn(d) : d));
+    onChange(fn(draft), undo);
   }
 
   return (
-    <>
-      <Sheet
-        open={open}
-        onClose={onClose}
-        scrollable
-        testID="seat-table-sheet"
-        footer={
-          <Button tone="dark" size="l" fullWidth testID="seat-table-save" onPress={() => draft && onSave(draft)}>
-            Зберегти
-          </Button>
-        }
-      >
-        {draft ? (
-          <View style={styles.content}>
-            <View style={styles.head}>
-              <Text variant="seatTitle" accessibilityRole="header" style={styles.flex}>
-                {draft.label}
-              </Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onClose}>
-                <CloseIcon />
-              </Pressable>
-            </View>
-
-            <TablePreview
-              draft={draft}
-              guestOf={guestOf}
-              onSeatPress={(seatId) => onSeatPress(draft, seatId)}
-              onSeatMove={(from, to) => edit((d) => swapDraftSeats(d, from, to))}
-            />
-            <Text variant="caption" color={cabinet.seatMuted} style={styles.hint}>
-              Утримайте гостя й перетягніть на інше місце. Двома пальцями — наблизити.
-            </Text>
-
-            <View style={styles.actions}>
-              <View style={styles.col}>
-                {canToggleShape(draft.kind) ? (
-                  <Action testID="seat-table-shape" onPress={() => edit(toggleDraftShape)}>
-                    {isRoundTable(draft) ? "Зробити довгим" : "Зробити круглим"}
-                  </Action>
-                ) : null}
-                <Action testID="seat-table-add-seat" onPress={() => edit(addDraftSeat)}>
-                  Додати крісло
-                </Action>
-                {filled < draft.seats.length ? (
-                  <Action testID="seat-table-remove-seat" onPress={() => edit(removeDraftSeat)}>
-                    Забрати крісло
-                  </Action>
-                ) : null}
-                <Action testID="seat-table-clear" onPress={() => edit(clearDraftSeats)}>
-                  Очистити стіл
-                </Action>
-                <Action testID="seat-table-delete" danger onPress={() => setConfirmDelete(true)}>
-                  Видалити стіл
-                </Action>
-              </View>
-              <View style={styles.col}>
-                {TABLE_ROTATIONS.map((deg) => (
-                  <Action key={deg} testID={`seat-table-rotate-${deg}`} onPress={() => edit((d) => rotateDraft(d, deg))}>
-                    {`Повернути на ${deg}°`}
-                  </Action>
-                ))}
-              </View>
-            </View>
+    <Sheet open={table !== null} onClose={onClose} scrollable testID="seat-table-sheet">
+      {draft && shown ? (
+        <View style={styles.content}>
+          <View style={styles.head}>
+            {/* key: інший стіл — поле з його назвою */}
+            <TableName key={draft.id} label={draft.label} onRename={(label) => edit((d) => ({ ...d, label }))} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onClose}>
+              <CloseIcon />
+            </Pressable>
           </View>
-        ) : null}
-      </Sheet>
-      <ConfirmSheet
-        open={confirmDelete}
-        title="Видалити стіл"
-        description={`Ви впевнені, що хочете видалити «${draft?.label ?? ""}»? Гості з цього столу стануть нерозсадженими.`}
-        onClose={() => setConfirmDelete(false)}
-        onConfirm={() => {
-          setConfirmDelete(false);
-          if (draft) onDelete(draft.id);
-        }}
-      />
-    </>
+
+          <TablePreview
+            draft={draft}
+            guestOf={guestOf}
+            onSeatPress={(seatId) => onSeatPress(draft.id, seatId)}
+            onSeatMove={(from, to) => edit((d) => swapDraftSeats(d, from, to))}
+          />
+          <Text variant="caption" color={cabinet.seatMuted} style={styles.hint}>
+            Утримайте гостя й перетягніть на інше місце. Двома пальцями — наблизити.
+          </Text>
+
+          <StepRow
+            label="Крісла"
+            value={`${draft.seats.length}`}
+            testID="seat-table-seats"
+            minus={{
+              label: "Забрати крісло",
+              icon: <StepMinusIcon />,
+              disabled: filled >= draft.seats.length,
+              onPress: () => edit(removeDraftSeat),
+            }}
+            plus={{ label: "Додати крісло", icon: <StepPlusIcon />, onPress: () => edit(addDraftSeat) }}
+          />
+          <StepRow
+            label="Поворот"
+            value={`${draft.rotation}°`}
+            testID="seat-table-rotate"
+            minus={{
+              label: `Повернути на ${ROTATE_STEP}° проти годинникової стрілки`,
+              icon: <RotateIcon clockwise={false} />,
+              onPress: () => edit((d) => rotateDraft(d, -ROTATE_STEP)),
+            }}
+            plus={{
+              label: `Повернути на ${ROTATE_STEP}° за годинниковою стрілкою`,
+              icon: <RotateIcon />,
+              onPress: () => edit((d) => rotateDraft(d, ROTATE_STEP)),
+            }}
+          />
+
+          {canToggleShape(draft.kind) ? (
+            <Action testID="seat-table-shape" onPress={() => edit(toggleDraftShape)}>
+              {isRoundTable(draft) ? "Зробити довгим" : "Зробити круглим"}
+            </Action>
+          ) : null}
+          {filled > 0 ? (
+            <Action testID="seat-table-clear" onPress={() => edit(clearDraftSeats, `${draft.label}: усі без місця`)}>
+              Очистити стіл
+            </Action>
+          ) : null}
+          <Action testID="seat-table-delete" danger onPress={() => onDelete(shown)}>
+            Видалити стіл
+          </Action>
+        </View>
+      ) : null}
+    </Sheet>
+  );
+}
+
+/** Назва столу: виглядає як заголовок, тап — редагування; порожню не зберігаємо. */
+function TableName({ label, onRename }: { label: string; onRename: (label: string) => void }) {
+  const [value, setValue] = useState(label);
+  function commit() {
+    const next = value.trim();
+    if (!next) setValue(label);
+    else if (next !== label) onRename(next);
+  }
+  return (
+    <TextInput
+      value={value}
+      onChangeText={setValue}
+      onEndEditing={commit}
+      maxLength={LABEL_MAX}
+      returnKeyType="done"
+      selectTextOnFocus
+      accessibilityLabel="Назва столу"
+      accessibilityHint="Торкніться, щоб перейменувати"
+      testID="seat-table-name"
+      style={styles.name}
+    />
+  );
+}
+
+type StepButton = { label: string; icon: ReactNode; disabled?: boolean; onPress: () => void };
+
+type StepRowProps = { label: string; value: string; minus: StepButton; plus: StepButton; testID: string };
+
+function StepRow({ label, value, minus, plus, testID }: StepRowProps) {
+  return (
+    <View style={styles.row} testID={testID}>
+      <Text variant="bodyMedium" style={styles.flex}>
+        {label}
+      </Text>
+      <View style={styles.stepper}>
+        <StepIconButton {...minus} testID={`${testID}-minus`} />
+        <Text variant="bodyMedium" style={styles.stepValue}>
+          {value}
+        </Text>
+        <StepIconButton {...plus} testID={`${testID}-plus`} />
+      </View>
+    </View>
+  );
+}
+
+function StepIconButton({ label, icon, disabled, onPress, testID }: StepButton & { testID: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      disabled={disabled}
+      hitSlop={spacing.xs}
+      testID={testID}
+      style={[styles.stepButton, disabled && styles.disabled]}
+      onPress={onPress}
+    >
+      {icon}
+    </Pressable>
   );
 }
 
@@ -158,10 +197,11 @@ type ActionProps = { children: string; danger?: boolean; testID: string; onPress
 
 function Action({ children, danger, testID, onPress }: ActionProps) {
   return (
-    <Pressable feedback="none"
+    <Pressable
+      feedback="none"
       accessibilityRole="button"
       testID={testID}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       onPress={onPress}
     >
       {danger ? <TrashIcon size={16} color={cabinet.danger} /> : null}
@@ -184,24 +224,45 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     marginBottom: spacing.lg,
   },
+  name: {
+    ...typography.seatTitle,
+    flex: 1,
+    padding: 0,
+    color: brand.ink,
+  },
   hint: {
     marginTop: spacing.sm,
+    marginBottom: spacing.sm,
   },
-  actions: {
-    flexDirection: "row",
-    gap: spacing.xl,
-    paddingTop: spacing.md,
-  },
-  col: {
-    flex: 1,
-  },
-  action: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    paddingVertical: ACTION_PADDING_V,
+    minHeight: STEP_BUTTON + ROW_PADDING_V * 2,
+    paddingVertical: ROW_PADDING_V,
     borderBottomWidth: 1,
     borderBottomColor: cabinet.seatPlanActionLine,
+  },
+  stepper: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  stepButton: {
+    width: STEP_BUTTON,
+    height: STEP_BUTTON,
+    borderRadius: radii.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: cabinet.seatPlanPreview,
+  },
+  stepValue: {
+    minWidth: STEP_VALUE_MIN,
+    textAlign: "center",
+    fontVariant: ["tabular-nums"],
+  },
+  disabled: {
+    opacity: 0.35,
   },
   pressed: {
     opacity: 0.6,

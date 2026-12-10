@@ -1,6 +1,7 @@
 // Дії з гостем плану (seating-plan-popovers.tsx): у вебі — поповер біля місця (GuestSeatPopover)
 // і шторка гостя зі списку (GuestListPopover, variant="sheet"); в апці обидва — шторка.
 // Шапка: ім’я, група (для дитини — де сидить) і стіл; внизу — статус відповіді.
+// «Посадити за стіл…» / «Пересадити за інший стіл…» — вибір стола, «Показати на карті» — місце на карті.
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -28,11 +29,25 @@ type Props = {
   onSwap: (otherKey: string) => void;
   onSetRsvp: (status: RsvpStatus) => void;
   onDetach: () => void;
+  /** Вибрати стіл, за який посадити / пересадити гостя. */
+  onPickTable: () => void;
+  /** Гість сидить — показати його місце на карті. */
+  onShowOnMap: () => void;
 };
 
 type Item = { key: string; label: string; onPress: () => void };
 
-export function GuestActionsSheet({ kind, info, onClose, onFree, onSwap, onSetRsvp, onDetach }: Props) {
+export function GuestActionsSheet({
+  kind,
+  info,
+  onClose,
+  onFree,
+  onSwap,
+  onSetRsvp,
+  onDetach,
+  onPickTable,
+  onShowOnMap,
+}: Props) {
   // Поки шторка закривається, показуємо останнього гостя (і ту саму варіацію шторки).
   const [shown, setShown] = useState(info);
   const [shownKind, setShownKind] = useState(kind);
@@ -43,11 +58,20 @@ export function GuestActionsSheet({ kind, info, onClose, onFree, onSwap, onSetRs
 
   const items: Item[] = [];
   if (shown && shownKind === "seat") {
+    items.push({ key: "move", label: "Пересадити за інший стіл…", onPress: onPickTable });
     items.push({ key: "free", label: "Звільнити місце", onPress: onFree });
     for (const c of shown.swapCandidates) {
       items.push({ key: `swap-${c.key}`, label: `Поміняти місцями з ${uaNameInstrumental(c.name)}`, onPress: () => onSwap(c.key) });
     }
   } else if (shown) {
+    if (!shown.inHighChair) {
+      items.push({
+        key: "move",
+        label: shown.tableLabel ? "Пересадити за інший стіл…" : "Посадити за стіл…",
+        onPress: onPickTable,
+      });
+    }
+    if (shown.tableLabel) items.push({ key: "map", label: "Показати на карті", onPress: onShowOnMap });
     if (shown.rsvpStatus !== "MAYBE") {
       items.push({ key: "maybe", label: "Змінити статус на «Можливо прийде»", onPress: () => onSetRsvp("MAYBE") });
     }
