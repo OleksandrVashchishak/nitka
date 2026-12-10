@@ -1,12 +1,23 @@
 // Чисті функції дашборда сайту — порт website-dashboard.tsx.
 import { knownWeddingDate } from "@/lib/known-wedding-date";
+import { uaNameGenitive } from "@/lib/ua-name-case";
 import type { WeddingWebsite } from "@/lib/website-api";
 
 export type SummaryVariant = "draft" | "unpublished" | "published";
 
 const MONTHS = [
-  "січня", "лютого", "березня", "квітня", "травня", "червня",
-  "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
+  "січня",
+  "лютого",
+  "березня",
+  "квітня",
+  "травня",
+  "червня",
+  "липня",
+  "серпня",
+  "вересня",
+  "жовтня",
+  "листопада",
+  "грудня",
 ];
 
 export function formatUaDate(iso: string) {
@@ -23,29 +34,36 @@ export function formatEditDate(iso: string) {
   return `${dd}.${mm}.${d.getFullYear()}`;
 }
 
+/** Родовий відмінок імені (перше слово): «Оля» → «Олі», «Роман» → «Романа». */
 export function genitiveFirst(name: string) {
   const first = name.trim().split(/\s+/)[0] || name;
-  if (first.endsWith("я") || first.endsWith("а")) return `${first.slice(0, -1)}і`;
-  if (first.endsWith("й")) return `${first.slice(0, -1)}я`;
-  if (first.endsWith("о")) return `${first}а`;
-  return first;
+  return uaNameGenitive(first);
 }
 
-export function summaryVariant(site: Pick<WeddingWebsite, "published" | "publishedAt">): SummaryVariant {
+export function summaryVariant(
+  site: Pick<WeddingWebsite, "published" | "publishedAt">,
+): SummaryVariant {
   if (site.published) return "published";
   return site.publishedAt ? "unpublished" : "draft";
 }
 
-export function summaryTexts(site: Pick<WeddingWebsite, "wedding">) {
+/** Опис на дашборді: «Опис вебсайту» з Налаштувань (його бачать гості з лінком), інакше складений. */
+export function summaryTexts(
+  site: Pick<WeddingWebsite, "wedding"> & {
+    content?: Pick<WeddingWebsite["content"], "shareDescription">;
+  },
+) {
   const one = site.wedding.partnerOneName?.trim() || "Пара";
   const two = site.wedding.partnerTwoName?.trim() || "";
   const weddingDate = knownWeddingDate(site.wedding);
   const date = weddingDate ? ` ${formatUaDate(weddingDate)}` : "";
   return {
     names: two ? `${one} & ${two}` : one,
-    description: two
-      ? `Запрошення на весілля ${genitiveFirst(one)} і ${genitiveFirst(two)}${date}`
-      : `Запрошення на весілля${date}`,
+    description:
+      site.content?.shareDescription?.trim() ||
+      (two
+        ? `Запрошення на весілля ${genitiveFirst(one)} і ${genitiveFirst(two)}${date}`
+        : `Запрошення на весілля${date}`),
     weddingDate,
   };
 }

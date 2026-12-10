@@ -192,7 +192,7 @@ export function WebsiteScreen() {
           {published ? (
             <>
               <Button
-                tone="ghost"
+                tone="dark"
                 size="s"
                 fullWidth
                 testID="website-share"
