@@ -1,5 +1,5 @@
 // «Сайт-запрошення» — крок 2.16a. Еталон: website-dashboard.tsx, website-summary.tsx на мобілці.
-// Замість «Скопіювати лінк» — системне «Поділитися». Редактор — кроки 2.16b–d.
+// Замість «Скопіювати лінк» — «Надіслати запрошення» (системне меню «Поділитися»). Редактор — кроки 2.16b–d.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -13,7 +13,6 @@ import { SiteCover } from "@/components/website/site-cover";
 import { useCustomDesign } from "@/components/website/use-custom-design";
 import { clearTemplateTexts } from "@/components/website/editor";
 import { formatEditDate, summaryTexts, summaryVariant } from "@/components/website/website";
-import { LinkIcon } from "@/icons/website-icons";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
@@ -196,11 +195,10 @@ export function WebsiteScreen() {
                 tone="ghost"
                 size="s"
                 fullWidth
-                icon={<LinkIcon />}
                 testID="website-share"
                 onPress={() => void Share.share({ message: url })}
               >
-                Поділитися
+                Надіслати запрошення
               </Button>
               <Pressable
                 accessibilityRole="button"
