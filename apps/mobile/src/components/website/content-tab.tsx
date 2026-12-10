@@ -142,7 +142,7 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
             </View>
             <View style={styles.eventRow}>
               <View style={styles.time}>
-                <TimeInput label="Час" value={item.time} onChange={(time) => updateEvent(index, { time })} />
+                <TimeInput size="m" label="Час" value={item.time} onChange={(time) => updateEvent(index, { time })} />
               </View>
               <View style={styles.flex}>
                 <TextInput

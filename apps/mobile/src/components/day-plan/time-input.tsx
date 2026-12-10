@@ -15,12 +15,15 @@ import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
 const PLACEHOLDER = "00:00";
+/** Як size у TextInput: m — 41 (редактор сайту), l — FIELD_HEIGHT. */
+const HEIGHTS = { m: 41, l: FIELD_HEIGHT } as const;
 
 type TimeInputProps = {
   label: string;
   /** HH:mm */
   value: string;
   onChange: (value: string) => void;
+  size?: keyof typeof HEIGHTS;
   testID?: string;
 };
 
@@ -31,7 +34,7 @@ function toDate(value: string) {
   return date;
 }
 
-export function TimeInput({ label, value, onChange, testID }: TimeInputProps) {
+export function TimeInput({ label, value, onChange, size = "l", testID }: TimeInputProps) {
   const fieldBase = useFieldBase();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pending, setPending] = useState(() => toDate(value));
@@ -64,7 +67,7 @@ export function TimeInput({ label, value, onChange, testID }: TimeInputProps) {
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value || PLACEHOLDER}`}
         onPress={open}
-        style={[fieldBase, styles.control, sheetOpen && fieldStyles.focused]}
+        style={[fieldBase, styles.control, { height: HEIGHTS[size] }, sheetOpen && fieldStyles.focused]}
       >
         <Text variant="input" color={value ? cabinet.text : cabinet.textSubtle}>
           {value || PLACEHOLDER}
@@ -106,7 +109,6 @@ const styles = StyleSheet.create({
   },
   // Як TextInput і DateInput: спільна м'яка заливка з field-style.
   control: {
-    height: FIELD_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
