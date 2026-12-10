@@ -78,7 +78,6 @@ const SHAPE_BAR = 48; // перекладина / ніжки Т- і П-форм�
 const SHAPE_JOIN = 40; // ніжка Т заходить під перекладину
 const LABEL_GAP = 2;
 const NAME_GAP = 2;
-const NAME_ALT = 13; // .is-alt: через одне — далі від місця
 const NAME_SIDE_GAP = 4;
 const NAME_LINE = 1.15;
 const NAME_LINES = 2;
@@ -602,8 +601,9 @@ function drawSeatName(
   }
   const line = size * NAME_LINE;
   const text = truncateText(name, SIDE_NAME_MAX, measure);
-  const gap = placement.alt ? NAME_ALT : NAME_GAP;
-  const top = placement.side === "top" ? at.y - SEAT / 2 - gap - line : at.y + SEAT / 2 + gap;
+  // Ряди: кожне друге ім’я — з боку стола (між місцем і столом), щоб не було двох поверхів імен.
+  const above = placement.alt ? placement.side === "bottom" : placement.side === "top";
+  const top = above ? at.y - SEAT / 2 - NAME_GAP - line : at.y + SEAT / 2 + NAME_GAP;
   drawCentered(canvas, text, at.x, top, line, font, p);
 }
 

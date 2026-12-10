@@ -44,12 +44,19 @@ export function clampPan(pan: number, fitOffset: number, contentScreen: number, 
 
 export type Point = { x: number; y: number };
 
+/**
+ * У рядах (довгий стіл, президіум) місця відсунуті від стола далі, ніж на вебі:
+ * між місцем і столом стає кожне друге ім’я (одне ім’я над місцем, сусіднє — під ним).
+ */
+export const ROW_SEAT_EXTRA = 14;
+
 /** Центр місця на плані з урахуванням повороту стола. */
 export function seatCentre(table: PlanTable, index: number): Point {
   const { w, h } = tableBodyDims(table.kind, table.shape, table.seats.length);
   const off = seatOffset(table, index);
   const dx = off.x - w / 2;
-  const dy = off.y - h / 2;
+  const away = isRoundTable(table) ? 0 : off.y < h / 2 ? -ROW_SEAT_EXTRA : ROW_SEAT_EXTRA;
+  const dy = off.y - h / 2 + away;
   const rad = ((table.rotation ?? 0) * Math.PI) / 180;
   const cx = table.x + w / 2;
   const cy = table.y + h / 2;
