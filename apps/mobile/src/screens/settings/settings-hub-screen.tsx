@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import { BackTitle } from "@/components/cabinet/page-header";
+import { forceFeedbackPrompt } from "@/components/feedback/use-feedback-prompt";
 import { coupleLabel, SECTION_TITLES, shortWeddingDate, type SettingsSection } from "@/components/settings/settings";
 import { SettingsLinkRow } from "@/components/settings/settings-ui";
 import { useWedding, useWeddingPatch } from "@/components/settings/use-settings";
@@ -168,6 +169,22 @@ export function SettingsHubScreen() {
               <Text variant="small" color={cabinet.textMuted} testID="settings-version">
                 {`Версія ${APP_VERSION}`}
               </Text>
+            ) : null}
+            {__DEV__ ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  void forceFeedbackPrompt().then(() => {
+                    toast.success("Картка відгуку на Огляді");
+                    router.navigate("/");
+                  });
+                }}
+                testID="settings-dev-feedback-prompt"
+              >
+                <Text variant="small" color={cabinet.textMuted} style={styles.underline}>
+                  Тест: показати картку відгуку
+                </Text>
+              </Pressable>
             ) : null}
           </View>
         </ScrollView>

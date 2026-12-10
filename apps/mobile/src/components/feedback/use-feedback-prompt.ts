@@ -10,12 +10,22 @@ import {
   dismissPrompt,
   parsePromptState,
   promptForToday,
+  readyPromptState,
   recordVisit,
   todayKey,
   type FeedbackPromptState,
 } from "./feedback-prompt";
 
 const STORAGE_KEY = "fata.feedback-prompt";
+
+// Відкриті Огляди, яким треба перечитати стан після тестового перемикача.
+const listeners = new Set<() => void>();
+
+/** Лише для тестової збірки: показати картку відгуку на Огляді вже сьогодні. */
+export async function forceFeedbackPrompt() {
+  await setItem(STORAGE_KEY, JSON.stringify(readyPromptState(todayKey())));
+  listeners.forEach((reload) => reload());
+}
 
 export function useFeedbackPrompt() {
   const [visible, setVisible] = useState(false);
@@ -26,9 +36,10 @@ export function useFeedbackPrompt() {
     void setItem(STORAGE_KEY, JSON.stringify(next));
   }, []);
 
-  const check = useCallback(async () => {
+  const check = useCallback(async (fromStorage = false) => {
     const today = todayKey();
-    const stored = state.current ?? parsePromptState(await getItem(STORAGE_KEY), today);
+    const cached = fromStorage ? null : state.current;
+    const stored = cached ?? parsePromptState(await getItem(STORAGE_KEY), today);
     const result = promptForToday(recordVisit(stored, today), today);
     if (result.state !== state.current) save(result.state);
     setVisible(result.visible);
@@ -40,7 +51,12 @@ export function useFeedbackPrompt() {
     const subscription = AppState.addEventListener("change", (status) => {
       if (status === "active") void check();
     });
-    return () => subscription.remove();
+    const reload = () => void check(true);
+    listeners.add(reload);
+    return () => {
+      subscription.remove();
+      listeners.delete(reload);
+    };
   }, [check]);
 
   /** Хрестик: до кінця дня не показуємо, наступного разу — за правилами. */

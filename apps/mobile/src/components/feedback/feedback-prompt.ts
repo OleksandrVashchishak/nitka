@@ -75,6 +75,17 @@ export function completePrompt(state: FeedbackPromptState): FeedbackPromptState 
   return { ...state, done: true };
 }
 
+/** Лише для тестової збірки: стан «пора питати» — місяць у апці, 8 днів, ще не питали. */
+export function readyPromptState(today: string): FeedbackPromptState {
+  const first = new Date(`${today}T00:00:00Z`);
+  first.setUTCDate(first.getUTCDate() - FEEDBACK_PROMPT.minDaysSinceFirstVisit);
+  return {
+    ...initialPromptState(first.toISOString().slice(0, 10)),
+    lastVisit: today,
+    activeDays: FEEDBACK_PROMPT.minActiveDays,
+  };
+}
+
 /** Перевіряє збережений JSON: зіпсований чи старий стан — починаємо з нуля. */
 export function parsePromptState(raw: string | null, today: string): FeedbackPromptState {
   if (!raw) return initialPromptState(today);

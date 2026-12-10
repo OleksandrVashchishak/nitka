@@ -6,6 +6,7 @@ import {
   parsePromptState,
   promptForToday,
   quickFeedbackMessage,
+  readyPromptState,
   recordVisit,
   type FeedbackPromptState,
 } from "./feedback-prompt";
@@ -61,6 +62,12 @@ describe("feedback prompt", () => {
     expect(parsePromptState(JSON.stringify({ a: 1 }), "2026-01-05").firstVisit).toBe("2026-01-05");
     const saved = used({ asks: 2 });
     expect(parsePromptState(JSON.stringify(saved), "2026-01-05")).toEqual(saved);
+  });
+
+  it("test switch makes the card show today", () => {
+    const ready = readyPromptState("2026-03-10");
+    expect(ready).toMatchObject({ firstVisit: "2026-02-08", activeDays: 8, asks: 0, done: false });
+    expect(promptForToday(ready, "2026-03-10").visible).toBe(true);
   });
 
   it("counts days across months", () => {
