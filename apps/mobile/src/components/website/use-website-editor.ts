@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { joinNames, splitHeadline } from "@/components/website/editor";
+import { clearTemplateTexts, joinNames, splitHeadline } from "@/components/website/editor";
 import { haptics } from "@/lib/haptics";
 import { normalizeWebsiteContent } from "@/lib/normalize-website-content";
 import { getMyWebsite, upsertMyWebsite, type WebsiteContent, type WeddingWebsite } from "@/lib/website-api";
@@ -16,15 +16,20 @@ const DELAY = 450;
 /** Редактор можна відкрити й без дашборда: тоді сайт створюється тут, як у вебі. */
 async function openSite() {
   const res = await getMyWebsite();
-  const next =
+  const site =
     res.site ??
     (await upsertMyWebsite({
       slug: res.suggestedSlug,
       templateId: res.templates[0]?.id ?? "classic-white",
       published: false,
-      content: res.defaults,
+      content: clearTemplateTexts(res.defaults, res.defaults),
     }));
-  return { next, normalized: normalizeWebsiteContent(next.content, res.defaults) };
+  const loaded = normalizeWebsiteContent(site.content, res.defaults);
+  const normalized = clearTemplateTexts(loaded, res.defaults);
+  // Сайт, створений раніше, ще має шаблонні тексти: зберігаємо очищене, щоб сайт їх не показував.
+  const changed = JSON.stringify(normalized) !== JSON.stringify(loaded);
+  const next = changed ? await upsertMyWebsite({ content: normalized }) : site;
+  return { next, normalized };
 }
 
 export function useWebsiteEditor() {

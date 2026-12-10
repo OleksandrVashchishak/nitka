@@ -91,6 +91,34 @@ export function toggleDetails(sections: WebsiteSections, on: boolean): WebsiteSe
   return { ...sections, dressCode: false, registry: false, travel: false, gallery: false, rsvp: false, qa: false };
 }
 
+/** Тексти, які сервер підставляє в новий сайт. Пара бачить їх як заповнені поля, тож
+ *  незмінені ховаємо: поле порожнє з підказкою «Наприклад: …», а сайт такий текст не показує. */
+const TEMPLATE_TEXT_KEYS = [
+  "subheadline",
+  "storyBody",
+  "dressCodeBody",
+  "galleryTitle",
+  "travelBody",
+  "registryBody",
+  "rsvpBody",
+] as const;
+
+export function clearTemplateTexts(content: WebsiteContent, defaults: WebsiteContent): WebsiteContent {
+  const same = (value: string | undefined, fallback: string | undefined) =>
+    Boolean(value?.trim()) && value?.trim() === fallback?.trim();
+  const next: WebsiteContent = { ...content };
+  for (const key of TEMPLATE_TEXT_KEYS) {
+    if (same(content[key], defaults[key])) next[key] = "";
+  }
+  const [other, ...restQa] = content.qaItems;
+  if (other && same(other.answer, defaults.qaItems[0]?.answer)) next.qaItems = [{ ...other, answer: "" }, ...restQa];
+  const defaultDetails = defaults.scheduleItems.map((item) => item.detail);
+  next.scheduleItems = content.scheduleItems.map((item) =>
+    defaultDetails.some((detail) => same(item.detail, detail)) ? { ...item, detail: "" } : item,
+  );
+  return next;
+}
+
 /** Які пункти «Деталей весілля» увімкнені: запам'ятати перед вимкненням усього блоку. */
 export function pickDetails(sections: WebsiteSections): Partial<WebsiteSections> | null {
   if (!detailsOn(sections)) return null;

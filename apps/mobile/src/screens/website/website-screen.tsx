@@ -10,6 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { BackTitle } from "@/components/cabinet/page-header";
 import { SiteCover } from "@/components/website/site-cover";
+import { clearTemplateTexts } from "@/components/website/editor";
 import { formatEditDate, summaryTexts, summaryVariant } from "@/components/website/website";
 import { LinkIcon } from "@/icons/website-icons";
 import { getMyWedding } from "@/lib/dashboard-api";
@@ -50,7 +51,7 @@ export function WebsiteScreen() {
         slug: mine.suggestedSlug || mine.site?.slug,
         templateId: mine.templates[0]?.id ?? "classic-white",
         published: false,
-        content: mine.defaults,
+        content: clearTemplateTexts(mine.defaults, mine.defaults),
       }),
     onSuccess: (site) => {
       setSite(site);
