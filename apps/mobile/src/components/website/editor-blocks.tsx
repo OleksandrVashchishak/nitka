@@ -1,51 +1,11 @@
 // Акордеон і перемикачі кроку «Наповнення» (.we-blocks).
-import { useEffect, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { haptics } from "@/lib/haptics";
 import { cabinet, radii, spacing } from "@/theme";
-import { duration, easing } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
-
-type ToggleProps = { label: string; value: boolean; onChange: (value: boolean) => void; testID?: string };
-
-// Порт website-editor-toggle.tsx (трек 36×20, кружечок r7). Системний Switch на iOS 26
-// більший і малювався не по центру рядка — свій має сталий розмір.
-const TRACK_W = 36;
-const TRACK_H = 20;
-const KNOB = 14;
-const KNOB_INSET = (TRACK_H - KNOB) / 2;
-const KNOB_TRAVEL = TRACK_W - KNOB - KNOB_INSET * 2;
-const HIT_SLOP = 12; // 20 + 2×12 = 44
-
-function Toggle({ label, value, onChange, testID }: ToggleProps) {
-  const progress = useSharedValue(value ? 1 : 0);
-
-  useEffect(() => {
-    progress.set(withTiming(value ? 1 : 0, { duration: duration.fast, easing: easing.standard }));
-  }, [value, progress]);
-
-  const knobStyle = useAnimatedStyle(() => ({ transform: [{ translateX: KNOB_TRAVEL * progress.get() }] }));
-
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
-      testID={testID}
-      hitSlop={HIT_SLOP}
-      style={[styles.track, value && styles.trackOn]}
-      onPress={() => {
-        haptics.selection();
-        onChange(!value);
-      }}
-    >
-      <Animated.View style={[styles.knob, knobStyle]} />
-    </Pressable>
-  );
-}
+import { Toggle } from "@/ui/toggle";
 
 type BlockProps = {
   id: string;
@@ -86,7 +46,7 @@ export function Block({ id, label, open, onToggleOpen, enabled, onEnabledChange,
   );
 }
 
-type NestedProps = ToggleProps & { children: ReactNode };
+type NestedProps = Omit<ComponentProps<typeof Toggle>, "disabled"> & { children: ReactNode };
 
 /** Підпункт усередині блоку: без власної картки, відділений тонкою лінією. */
 export function NestedItem({ label, value, onChange, testID, children }: NestedProps) {
@@ -105,17 +65,6 @@ export function NestedItem({ label, value, onChange, testID, children }: NestedP
 
 const styles = StyleSheet.create({
   block: { borderRadius: radii.lg, backgroundColor: cabinet.surface },
-  track: { width: TRACK_W, height: TRACK_H, borderRadius: TRACK_H / 2, backgroundColor: cabinet.planStepIdle },
-  trackOn: { backgroundColor: cabinet.editorToggleOn },
-  knob: {
-    position: "absolute",
-    top: KNOB_INSET,
-    left: KNOB_INSET,
-    width: KNOB,
-    height: KNOB,
-    borderRadius: KNOB / 2,
-    backgroundColor: cabinet.surface,
-  },
   head: { flexDirection: "row", alignItems: "center", gap: spacing.lg, paddingRight: spacing.xl },
   title: { flex: 1, justifyContent: "center", minHeight: 56, paddingLeft: spacing.xl },
   flex: { flex: 1 },

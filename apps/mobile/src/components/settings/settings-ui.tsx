@@ -2,18 +2,18 @@
 // «назад + заголовок», картка (.cabinet-settings-card: білий, радіус 6, padding 20/16, gap 24),
 // рядок списку (.cabinet-settings-export-row / -notif-row на #f9f9f9) і перемикач.
 import type { ReactNode } from "react";
-import { RefreshControl, StyleSheet, Switch, View, type ViewStyle } from "react-native";
+import { RefreshControl, StyleSheet, View, type ViewStyle } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackTitle } from "@/components/cabinet/page-header";
 import { SlideChevronIcon } from "@/icons/inspiration-icons";
-import { haptics } from "@/lib/haptics";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { cabinet, radii, spacing } from "@/theme";
 import { PageLoader } from "@/ui/page-loader";
 import { Pressable } from "@/ui/pressable";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
+import { Toggle } from "@/ui/toggle";
 
 type ShellProps = {
   title: string;
@@ -136,23 +136,9 @@ type ToggleProps = {
   onChange: (next: boolean) => void;
 };
 
-/** SettingsToggle вебу: увімкнено — #ff4200, вимкнено — #d7d7d7. В апці — системний Switch. */
+/** Перемикач налаштувань — той самий зелений, що й на сайті-запрошенні (ui/toggle). */
 export function SettingsToggle({ value, label, disabled, testID, onChange }: ToggleProps) {
-  return (
-    <Switch
-      value={value}
-      disabled={disabled}
-      accessibilityLabel={label}
-      testID={testID}
-      trackColor={{ false: cabinet.settingsToggleOff, true: brand.blaze }}
-      thumbColor={cabinet.surface}
-      ios_backgroundColor={cabinet.settingsToggleOff}
-      onValueChange={(next) => {
-        haptics.selection();
-        onChange(next);
-      }}
-    />
-  );
+  return <Toggle value={value} label={label} disabled={disabled} testID={testID} onChange={onChange} />;
 }
 
 const styles = StyleSheet.create({
