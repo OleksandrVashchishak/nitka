@@ -450,7 +450,7 @@ let NotificationsService = NotificationsService_1 = class NotificationsService {
                     data: { type: input.type, href: rendered.href },
                 })
                 : Promise.resolve(),
-            settings.channels.email
+            settings.channels.email && (await this.claimEmailSlot(userId, input.type))
                 ? this.sendEmail(userId, {
                     subject: body.length > 90 ? `${body.slice(0, 87)}…` : body,
                     body,
@@ -474,6 +474,24 @@ let NotificationsService = NotificationsService_1 = class NotificationsService {
             sound: 'default',
         }));
         return this.sendExpo(messages);
+    }
+    async claimEmailSlot(userId, type) {
+        if (!notification_catalog_1.EMAIL_TYPES.has(type))
+            return false;
+        const now = new Date();
+        if (notification_catalog_1.CATEGORY_BY_TYPE[type] === 'system') {
+            await this.prisma.$executeRaw `
+        UPDATE users SET notif_emailed_at = ${utcTs(now)}::timestamp WHERE id = ${userId}
+      `;
+            return true;
+        }
+        const since = new Date(now.getTime() - notification_catalog_1.EMAIL_GAP_DAYS * 24 * 60 * 60 * 1000);
+        const claimed = await this.prisma.$executeRaw `
+      UPDATE users SET notif_emailed_at = ${utcTs(now)}::timestamp
+      WHERE id = ${userId}
+        AND (notif_emailed_at IS NULL OR notif_emailed_at <= ${utcTs(since)}::timestamp)
+    `;
+        return claimed > 0;
     }
     async sendEmail(userId, payload) {
         const shouldSend = Boolean(process.env.SMTP_HOST?.trim()) || process.env.EMAIL_LOG === '1';

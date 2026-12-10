@@ -4,6 +4,9 @@ export type NotificationCategory = 'tasks' | 'guests' | 'partnerActivity' | 'inv
 export declare const CATEGORY_BY_TYPE: Record<NotificationType, NotificationCategory>;
 export declare const REMINDER_TYPES: ReadonlySet<NotificationType>;
 export declare const DEADLINE_TYPES: ReadonlySet<NotificationType>;
+export declare const EMAIL_TYPES: ReadonlySet<NotificationType>;
+export declare const EMAIL_GAP_DAYS = 3;
+export declare function shouldEmail(type: NotificationType, lastEmailedAt: Date | null, now?: Date): boolean;
 export type TaskFrequency = 'normal' | 'less';
 export type NotificationSettings = {
     tasks: boolean;

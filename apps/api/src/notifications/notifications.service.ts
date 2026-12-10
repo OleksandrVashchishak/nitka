@@ -4,7 +4,10 @@ import { EmailService } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { resolveWeddingForUser } from '../weddings/wedding-access';
 import {
+  CATEGORY_BY_TYPE,
   DEFAULT_SETTINGS,
+  EMAIL_GAP_DAYS,
+  EMAIL_TYPES,
   isTypeEnabled,
   NOTIFICATION_TYPES,
   plainText,
@@ -610,7 +613,7 @@ export class NotificationsService {
             data: { type: input.type, href: rendered.href },
           })
         : Promise.resolve(),
-      settings.channels.email
+      settings.channels.email && (await this.claimEmailSlot(userId, input.type))
         ? this.sendEmail(userId, {
             subject: body.length > 90 ? `${body.slice(0, 87)}…` : body,
             body,
@@ -639,6 +642,28 @@ export class NotificationsService {
     }));
 
     return this.sendExpo(messages);
+  }
+
+  /**
+   * Лист лише про важливе і не частіше EMAIL_GAP_DAYS (shouldEmail). Слот займаємо
+   * одним UPDATE, щоб два сповіщення одночасно не пройшли обидва.
+   */
+  private async claimEmailSlot(userId: string, type: NotificationType): Promise<boolean> {
+    if (!EMAIL_TYPES.has(type)) return false;
+    const now = new Date();
+    if (CATEGORY_BY_TYPE[type] === 'system') {
+      await this.prisma.$executeRaw`
+        UPDATE users SET notif_emailed_at = ${utcTs(now)}::timestamp WHERE id = ${userId}
+      `;
+      return true;
+    }
+    const since = new Date(now.getTime() - EMAIL_GAP_DAYS * 24 * 60 * 60 * 1000);
+    const claimed = await this.prisma.$executeRaw`
+      UPDATE users SET notif_emailed_at = ${utcTs(now)}::timestamp
+      WHERE id = ${userId}
+        AND (notif_emailed_at IS NULL OR notif_emailed_at <= ${utcTs(since)}::timestamp)
+    `;
+    return claimed > 0;
   }
 
   private async sendEmail(

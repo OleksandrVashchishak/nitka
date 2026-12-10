@@ -141,7 +141,7 @@ export function SettingsNotificationsScreen() {
           <SettingsRow
             icon={<MailIcon />}
             label="Email"
-            description="Сповіщення на вашу пошту"
+            description="Лише найважливіше і не частіше ніж раз на кілька днів"
             end={
               <SettingsToggle
                 value={prefs.channels.email}

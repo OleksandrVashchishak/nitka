@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VENDOR_CATEGORY_ACC = exports.GENERIC_LATE = exports.GENERIC_EARLY = exports.WORDS = exports.DEFAULT_SETTINGS = exports.DEADLINE_TYPES = exports.REMINDER_TYPES = exports.CATEGORY_BY_TYPE = exports.NOTIFICATION_TYPES = void 0;
+exports.VENDOR_CATEGORY_ACC = exports.GENERIC_LATE = exports.GENERIC_EARLY = exports.WORDS = exports.DEFAULT_SETTINGS = exports.EMAIL_GAP_DAYS = exports.EMAIL_TYPES = exports.DEADLINE_TYPES = exports.REMINDER_TYPES = exports.CATEGORY_BY_TYPE = exports.NOTIFICATION_TYPES = void 0;
+exports.shouldEmail = shouldEmail;
 exports.isTypeEnabled = isTypeEnabled;
 exports.pluralUk = pluralUk;
 exports.countWord = countWord;
@@ -109,6 +110,22 @@ exports.DEADLINE_TYPES = new Set([
     'deadline_today',
     'task_overdue',
 ]);
+exports.EMAIL_TYPES = new Set([
+    'partner_joined',
+    'partner_invite_declined',
+    'guests_no_response_deadline',
+    'invitation_unpublished',
+    'dayplan_share',
+    'post_wedding_feedback',
+]);
+exports.EMAIL_GAP_DAYS = 3;
+function shouldEmail(type, lastEmailedAt, now = new Date()) {
+    if (!exports.EMAIL_TYPES.has(type))
+        return false;
+    if (exports.CATEGORY_BY_TYPE[type] === 'system' || !lastEmailedAt)
+        return true;
+    return now.getTime() - lastEmailedAt.getTime() >= exports.EMAIL_GAP_DAYS * 24 * 60 * 60 * 1000;
+}
 exports.DEFAULT_SETTINGS = {
     tasks: true,
     taskFrequency: 'normal',

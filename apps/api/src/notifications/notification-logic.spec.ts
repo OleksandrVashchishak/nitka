@@ -7,9 +7,11 @@ import { describe, it } from 'node:test';
 import {
   countWord,
   DEFAULT_SETTINGS,
+  EMAIL_GAP_DAYS,
   isTypeEnabled,
   plainText,
   renderNotification,
+  shouldEmail,
   WORDS,
 } from './notification-catalog';
 import {
@@ -313,5 +315,26 @@ describe('відмінювання (сценарій 20)', () => {
 describe('дати за Києвом', () => {
   it('23:30 UTC взимку — вже наступний день у Києві', () => {
     assert.equal(kyivDay(new Date('2027-01-10T23:30:00Z')), '2027-01-11');
+  });
+});
+
+describe('email: лише важливе і рідко', () => {
+  const now = new Date('2026-06-10T12:00:00Z');
+  const daysAgo = (n: number) => new Date(now.getTime() - n * 24 * 60 * 60 * 1000);
+
+  it('звичайні нагадування й дії партнера — без листа', () => {
+    assert.equal(shouldEmail('deadline_today', null, now), false);
+    assert.equal(shouldEmail('partner_guests_added', null, now), false);
+    assert.equal(shouldEmail('countdown', null, now), false);
+  });
+
+  it('важливе — не частіше ніж раз на EMAIL_GAP_DAYS', () => {
+    assert.equal(shouldEmail('invitation_unpublished', null, now), true);
+    assert.equal(shouldEmail('dayplan_share', daysAgo(1), now), false);
+    assert.equal(shouldEmail('dayplan_share', daysAgo(EMAIL_GAP_DAYS), now), true);
+  });
+
+  it('системні (партнер приєднався) — без паузи', () => {
+    assert.equal(shouldEmail('partner_joined', daysAgo(0), now), true);
   });
 });

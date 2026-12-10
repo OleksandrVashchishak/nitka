@@ -125,6 +125,35 @@ export const DEADLINE_TYPES: ReadonlySet<NotificationType> = new Set([
   'task_overdue',
 ]);
 
+// ───────────────────────── Email
+
+/**
+ * На пошту — лише найважливіше: разові події, які легко проґавити, якщо не заходиш у
+ * застосунок. Решта — тільки в застосунку (і в пушах). Порядок частоти — EMAIL_GAP_DAYS.
+ */
+export const EMAIL_TYPES: ReadonlySet<NotificationType> = new Set([
+  'partner_joined',
+  'partner_invite_declined',
+  'guests_no_response_deadline',
+  'invitation_unpublished',
+  'dayplan_share',
+  'post_wedding_feedback',
+]);
+
+/** Між листами про нагадування — щонайменше стільки днів (системні — без паузи). */
+export const EMAIL_GAP_DAYS = 3;
+
+/** Чи слати лист: тип важливий і від минулого листа минула пауза. */
+export function shouldEmail(
+  type: NotificationType,
+  lastEmailedAt: Date | null,
+  now: Date = new Date(),
+): boolean {
+  if (!EMAIL_TYPES.has(type)) return false;
+  if (CATEGORY_BY_TYPE[type] === 'system' || !lastEmailedAt) return true;
+  return now.getTime() - lastEmailedAt.getTime() >= EMAIL_GAP_DAYS * 24 * 60 * 60 * 1000;
+}
+
 export type TaskFrequency = 'normal' | 'less';
 
 export type NotificationSettings = {

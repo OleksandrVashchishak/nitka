@@ -84,6 +84,7 @@ export declare class NotificationsService {
     private renderRows;
     private deliver;
     private sendPush;
+    private claimEmailSlot;
     private sendEmail;
     private sendExpo;
 }
