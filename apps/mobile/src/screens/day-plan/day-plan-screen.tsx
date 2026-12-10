@@ -134,6 +134,7 @@ export function DayPlanScreen() {
     <EmptyState
       testID="day-plan-empty"
       fill
+      style={styles.emptyCard}
       art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
       title="Розпочнемо планування весільного дня"
       description="Внесіть події"
@@ -259,6 +260,10 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: cabinet.background,
+  },
+  // Картка одразу під шапкою: без marginTop EmptyState, як на «Сайт-запрошенні» (24 pt від заголовка).
+  emptyCard: {
+    marginTop: 0,
   },
   header: {
     paddingHorizontal: spacing.xl,
