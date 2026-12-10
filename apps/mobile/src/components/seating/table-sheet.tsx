@@ -2,6 +2,7 @@
 // «Зробити довгим / круглим», крісла, «Очистити стіл», «Видалити стіл», поворот;
 // внизу одна кнопка «Зберегти». Правки — у чернетці, на план ідуть по «Зберегти».
 // Тап по кріслу в прев’ю — «Посадити» поверх картки; посадку чернетка підхоплює.
+// Перетягнутий у прев’ю гість пересідає в чернетці (зайняте місце — обмін).
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -29,6 +30,7 @@ import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
 import { TablePreview, type PreviewGuest } from "./table-preview";
+import { swapDraftSeats } from "./table-preview-layout";
 
 const HIT_SLOP = 12;
 const ACTION_PADDING_V = 14;
@@ -95,7 +97,15 @@ export function TableSheet({ table, guestOf, onClose, onSave, onDelete, onSeatPr
               </Pressable>
             </View>
 
-            <TablePreview draft={draft} guestOf={guestOf} onSeatPress={(seatId) => onSeatPress(draft, seatId)} />
+            <TablePreview
+              draft={draft}
+              guestOf={guestOf}
+              onSeatPress={(seatId) => onSeatPress(draft, seatId)}
+              onSeatMove={(from, to) => edit((d) => swapDraftSeats(d, from, to))}
+            />
+            <Text variant="caption" color={cabinet.seatMuted} style={styles.hint}>
+              Утримайте гостя й перетягніть на інше місце. Двома пальцями — наблизити.
+            </Text>
 
             <View style={styles.actions}>
               <View style={styles.col}>
@@ -173,6 +183,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.lg,
     marginBottom: spacing.lg,
+  },
+  hint: {
+    marginTop: spacing.sm,
   },
   actions: {
     flexDirection: "row",
