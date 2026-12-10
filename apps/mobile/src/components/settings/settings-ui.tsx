@@ -76,19 +76,34 @@ export function SettingsFields({ children }: { children: ReactNode }) {
 type RowProps = {
   icon: ReactNode;
   label: string;
+  /** Пояснення під підписом (Figma «Settings / Сповіщення») */
+  description?: string;
   end: ReactNode;
+  /** Вкладене під рядком, на тому ж сірому тлі (частота нагадувань) */
+  children?: ReactNode;
   style?: ViewStyle;
 };
 
 /** Рядок на сірому (#f9f9f9): іконка 24, підпис, дія справа. */
-export function SettingsRow({ icon, label, end, style }: RowProps) {
-  return (
-    <View style={[styles.row, style]}>
+export function SettingsRow({ icon, label, description, end, children, style }: RowProps) {
+  const main = (
+    <View style={styles.rowMain}>
       <View style={styles.rowIcon}>{icon}</View>
-      <Text variant="labelM" style={styles.flex}>
-        {label}
-      </Text>
+      <View style={styles.rowText}>
+        <Text variant="labelM">{label}</Text>
+        {description ? (
+          <Text variant="caption" color={cabinet.textSubtle}>
+            {description}
+          </Text>
+        ) : null}
+      </View>
       {end}
+    </View>
+  );
+  return (
+    <View style={[styles.row, description && styles.rowTall, style]}>
+      {main}
+      {children}
     </View>
   );
 }
@@ -173,9 +188,8 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.lg,
+    justifyContent: "center",
+    gap: spacing.xl,
     minHeight: 48,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lx,
@@ -190,6 +204,18 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     borderRadius: radii.md,
     backgroundColor: cabinet.surface,
+  },
+  rowTall: {
+    paddingVertical: spacing.lg,
+  },
+  rowMain: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.lg,
+  },
+  rowText: {
+    flex: 1,
+    gap: spacing.xxs,
   },
   rowIcon: {
     width: 24,

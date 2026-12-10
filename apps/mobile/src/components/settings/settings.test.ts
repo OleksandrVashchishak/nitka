@@ -11,6 +11,7 @@ import {
   shortWeddingDate,
   weddingPatchPayload,
 } from "./settings";
+import { applyPrefsPatch, DEFAULT_NOTIFICATION_PREFS, notificationsIntro, notificationTopics } from "./notification-prefs";
 
 function wedding(patch: Partial<Wedding> = {}): Wedding {
   return {
@@ -85,4 +86,31 @@ test("HTML плану дня: події за часом, екранування
   expect(html.indexOf("Церемонія")).toBeLessThan(html.indexOf("Банкет"));
   expect(html).toContain("Банкет &lt;зал&gt;");
   expect(dayPlanHtml("—", [])).toContain("Подій поки немає");
+});
+
+describe("сповіщення", () => {
+  const solo = { hasPartner: false, partnerName: null };
+  const couple = { hasPartner: true, partnerName: "Роман" };
+
+  test("«Дії партнера» — лише коли партнер приєднався", () => {
+    expect(notificationTopics(solo).map((t) => t.key)).not.toContain("partnerActivity");
+    const partner = notificationTopics(couple).find((t) => t.key === "partnerActivity");
+    expect(partner?.description).toBe("Що Роман додає або змінює");
+  });
+
+  test("вступ згадує партнера в родовому відмінку", () => {
+    expect(notificationsIntro(solo)).toBe("Оберіть, про що вам нагадувати.");
+    expect(notificationsIntro(couple)).toBe(
+      "Оберіть, про що вам нагадувати. Налаштування діють лише для вас — у Романа свої.",
+    );
+    expect(notificationsIntro({ hasPartner: true, partnerName: null })).toContain("у партнера свої");
+  });
+
+  test("оптимістичний патч: канали — всередині channels", () => {
+    const next = applyPrefsPatch(DEFAULT_NOTIFICATION_PREFS, { email: false, taskFrequency: "less", tips: false });
+    expect(next.channels).toEqual({ push: true, email: false });
+    expect(next.taskFrequency).toBe("less");
+    expect(next.tips).toBe(false);
+    expect(next).not.toHaveProperty("email");
+  });
 });

@@ -51,10 +51,12 @@ export type RadioOptionProps = {
   onSelect: () => void;
   disabled?: boolean;
   children: string;
+  /** Другий рядок дрібніше (Налаштування › Сповіщення: частота нагадувань) */
+  description?: string;
   testID?: string;
 };
 
-export function RadioOption({ selected, onSelect, disabled, children, testID }: RadioOptionProps) {
+export function RadioOption({ selected, onSelect, disabled, children, description, testID }: RadioOptionProps) {
   const reduceMotion = useReducedMotion();
   const pressed = useSharedValue(1);
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: pressed.get() }] }));
@@ -74,11 +76,30 @@ export function RadioOption({ selected, onSelect, disabled, children, testID }: 
         onSelect();
       }}
     >
-      <Animated.View style={[styles.option, selected && styles.optionSelected, disabled && styles.disabled, pressStyle]}>
+      <Animated.View
+        style={[
+          styles.option,
+          description ? styles.optionTall : null,
+          selected && styles.optionSelected,
+          disabled && styles.disabled,
+          pressStyle,
+        ]}
+      >
         <Radio checked={selected} />
-        <Text variant="bodyMedium" color={cabinet.textStrong} style={styles.label}>
-          {children}
-        </Text>
+        {description ? (
+          <View style={styles.texts}>
+            <Text variant="bodyMedium" color={cabinet.textStrong}>
+              {children}
+            </Text>
+            <Text variant="caption" color={cabinet.textSubtle}>
+              {description}
+            </Text>
+          </View>
+        ) : (
+          <Text variant="bodyMedium" color={cabinet.textStrong} style={styles.label}>
+            {children}
+          </Text>
+        )}
       </Animated.View>
     </Pressable>
   );
@@ -118,6 +139,13 @@ const styles = StyleSheet.create({
     borderColor: cabinet.line,
     borderRadius: radii.x4,
     backgroundColor: cabinet.surface,
+  },
+  optionTall: {
+    alignItems: "flex-start",
+  },
+  texts: {
+    flex: 1,
+    gap: spacing.xxs,
   },
   optionSelected: {
     backgroundColor: brand.lime,
