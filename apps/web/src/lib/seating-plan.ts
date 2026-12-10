@@ -403,20 +403,45 @@ export function autoSeat(
     for (const t of next) for (const s of t.seats) if (s.guestKey) seated.add(s.guestKey);
   }
 
+  const clusterOf = new Map(flat.map((g) => [g.key, g.clusterKey]));
+  const freeSeats = (t: PlanTable) => t.seats.filter((s) => !s.guestKey).length;
+
+  // Сім'я (один ланцюжок) сідає разом: шукаємо стіл, де вільно на всіх, —
+  // спершу той, де вже сидить хтось із них. Не влазить ніде — по одному, як раніше.
   function fill(kind: PlanTable["kind"] | "any", keys: string[]) {
+    const fits = (t: PlanTable) =>
+      kind === "any" ? t.kind !== "presidium" && t.kind !== "kids" : t.kind === kind;
+    const units = new Map<string, string[]>();
     for (const key of keys) {
-      if (seated.has(key)) continue;
-      if (only && !only.has(key)) continue;
-      const table = next.find(
+      if (seated.has(key) || (only && !only.has(key))) continue;
+      const cluster = clusterOf.get(key) ?? key;
+      const unit = units.get(cluster);
+      if (unit) unit.push(key);
+      else units.set(cluster, [key]);
+    }
+    // Спершу ті, чия рідня вже сидить, — щоб чужі не зайняли місце поруч із нею.
+    const mateSeated = new Set<string>();
+    for (const t of next) {
+      for (const s of t.seats) if (s.guestKey) mateSeated.add(clusterOf.get(s.guestKey) ?? s.guestKey);
+    }
+    const ordered = [...units].sort(
+      ([a], [b]) => Number(mateSeated.has(b)) - Number(mateSeated.has(a)),
+    );
+    for (const [cluster, unit] of ordered) {
+      const candidates = next.filter(fits);
+      const withMate = candidates.find(
         (t) =>
-          (kind === "any" ? t.kind !== "presidium" && t.kind !== "kids" : t.kind === kind) &&
-          t.seats.some((s) => !s.guestKey),
+          freeSeats(t) >= unit.length &&
+          t.seats.some((s) => s.guestKey && clusterOf.get(s.guestKey) === cluster),
       );
-      if (!table) continue;
-      const seat = table.seats.find((s) => !s.guestKey);
-      if (!seat) continue;
-      seat.guestKey = key;
-      seated.add(key);
+      const whole = withMate ?? candidates.find((t) => freeSeats(t) >= unit.length);
+      for (const key of unit) {
+        const table = whole ?? candidates.find((t) => freeSeats(t) > 0);
+        const seat = table?.seats.find((s) => !s.guestKey);
+        if (!seat) continue;
+        seat.guestKey = key;
+        seated.add(key);
+      }
     }
   }
 

@@ -3,7 +3,7 @@
 // Двома пальцями прев’ю наближається, наближене зсувається одним; утримати гостя —
 // перетягнути на інше крісло. Тісні імена над / під довгим столом — у два ряди.
 // Геометрія — спільна з вебом (@/lib/seating-table-edit).
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import {
   GestureDetector,
@@ -12,7 +12,7 @@ import {
   usePinchGesture,
   useSimultaneousGestures,
 } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { haptics } from "@/lib/haptics";
@@ -28,7 +28,7 @@ import {
   type SeatTableDraft,
 } from "@/lib/seating-table-edit";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { typography } from "@/theme/typography";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -116,10 +116,16 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
 
   const [dragFrom, setDragFrom] = useState(-1);
   const [dropAt, setDropAt] = useState(-1);
-  const [zoomed, setZoomed] = useState(false);
+  // Зум, у якому сцена справді намальована: розтягнутий transform-ом текст на iOS розмитий,
+  // тому під час щипка — transform, а після нього сцена перемальовується в новому розмірі.
+  const [drawnZoom, setDrawnZoom] = useState(1);
+  const zoomed = drawnZoom > 1;
+  const u = fit * drawnZoom; // одиниця сцени → точки екрана
+  const c = u * seatScale; // те саме для крісла й імені
 
   // Зум k ∈ [1, 4] навколо центру прев’ю, зсув (x, y) — у пікселях екрана.
   const k = useSharedValue(1);
+  const drawnK = useSharedValue(1);
   const panX = useSharedValue(0);
   const panY = useSharedValue(0);
   const start = useSharedValue({ k: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
@@ -127,8 +133,12 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
   const ghostX = useSharedValue(0);
   const ghostY = useSharedValue(0);
 
+  useLayoutEffect(() => {
+    drawnK.set(drawnZoom);
+  }, [drawnK, drawnZoom]);
+
   const zoomStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: panX.get() }, { translateY: panY.get() }, { scale: k.get() }],
+    transform: [{ translateX: panX.get() }, { translateY: panY.get() }, { scale: k.get() / drawnK.get() }],
   }));
   const ghostStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: ghostX.get() - GHOST / 2 }, { translateY: ghostY.get() - GHOST / 2 - GHOST_LIFT }],
@@ -142,15 +152,6 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
     k.set(nextK);
     panX.set(clampPreviewPan(x, box.width, nextK));
     panY.set(clampPreviewPan(y, box.height, nextK));
-  };
-
-  const reset = () => {
-    "worklet";
-    const config = { duration: duration.base, easing: easing.standard };
-    k.set(withTiming(1, config));
-    panX.set(withTiming(0, config));
-    panY.set(withTiming(0, config));
-    scheduleOnRN(setZoomed, false);
   };
 
   const seatAt = (x: number, y: number) => {
@@ -174,8 +175,9 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
       clampTo(nextK, x, y);
     },
     onDeactivate: () => {
-      if (k.get() <= RESET_THRESHOLD) reset();
-      else scheduleOnRN(setZoomed, true);
+      // Майже без зуму — назад до вписаного вигляду.
+      if (k.get() <= RESET_THRESHOLD) clampTo(1, 0, 0);
+      scheduleOnRN(setDrawnZoom, k.get());
     },
   });
 
@@ -245,6 +247,9 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
 
   const dragged = dragFrom >= 0 ? draft.seats[dragFrom] : undefined;
   const draggedGuest = dragged?.guestKey ? guestOf(dragged.guestKey) : null;
+  const stroke = Math.max(1, BODY_STROKE * u);
+  const sceneW = stageW * u;
+  const sceneH = stageH * u;
 
   return (
     <GestureDetector gesture={gesture}>
@@ -253,89 +258,121 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
         onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
         testID="seat-table-preview"
       >
-        <Animated.View style={[{ width: wrapW, height: wrapH }, zoomStyle]}>
-          <View
+        {/* Місце сцени у вписаному вигляді; сама сцена — поверх, у намальованому зумі. */}
+        <View style={{ width: wrapW, height: wrapH }}>
+          <Animated.View
             style={[
-              styles.stage,
-              {
-                width: stageW,
-                height: stageH,
-                left: (wrapW - stageW) / 2,
-                top: (wrapH - stageH) / 2,
-                transform: [{ rotate: `${draft.rotation}deg` }, { scale: fit }],
-              },
+              styles.scene,
+              { width: sceneW, height: sceneH, left: (wrapW - sceneW) / 2, top: (wrapH - sceneH) / 2 },
+              zoomStyle,
             ]}
           >
-            {shaped ? (
-              <ShapeSilhouette kind={draft.kind} />
-            ) : (
-              <View
-                style={[
-                  styles.body,
-                  round ? styles.bodyRound : styles.bodyLong,
-                  !round && stage.grown && { width: GROWN_LONG_BODY },
-                  round && draft.rotation ? { transform: [{ rotate: `${-draft.rotation}deg` }] } : null,
-                ]}
-              >
-                <Text variant="seatTableLabel" numberOfLines={1} style={styles.center}>
-                  {draft.label}
-                </Text>
-                <Text variant="seatTableCount" color={cabinet.seatMuted}>
-                  {filled}/{total}
-                </Text>
-              </View>
-            )}
-
-            {draft.seats.map((seat, index) => {
-              const guest = seat.guestKey ? guestOf(seat.guestKey) : null;
-              const at = previewSeatPosition(draft.kind, index, total, draft.shape);
-              const side = previewNameSide(draft.kind, index, total, draft.shape);
-              const dir = side === "radial" ? previewRadialDir(index, total, draft.rotation) : null;
-              const slot = slots[index] ?? { row: 0, width: NAME_W };
-              const lifted = index === dragFrom;
-              return (
-                <View
-                  key={seat.id}
-                  style={[
-                    styles.anchor,
-                    {
-                      left: (at.left / 100) * stageW,
-                      top: (at.top / 100) * stageH,
-                      transform: [{ rotate: `${-draft.rotation}deg` }, { scale: seatScale }],
-                    },
-                  ]}
-                >
-                  {guest ? (
-                    <View style={[nameStyle(side, dir, slot), lifted && styles.faded]} pointerEvents="none">
-                      <Text variant="seatTableName" numberOfLines={2} style={nameAlign(dir)}>
-                        {guest.name}
-                      </Text>
-                    </View>
-                  ) : null}
-                  {index === dropAt ? <View style={styles.dropRing} pointerEvents="none" /> : null}
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={guest ? guest.name : "Порожнє місце"}
-                    accessibilityHint={guest ? "Утримайте й перетягніть на інше місце" : undefined}
-                    testID={`seat-table-seat-${index}`}
-                    hitSlop={spacing.xs}
+            <View style={[StyleSheet.absoluteFill, { transform: [{ rotate: `${draft.rotation}deg` }] }]}>
+              {shaped ? (
+                <ShapeSilhouette kind={draft.kind} u={u} stroke={stroke} />
+              ) : (
+                <View style={[StyleSheet.absoluteFill, styles.centerContent]}>
+                  <View
                     style={[
-                      styles.chip,
-                      guest && !lifted ? { backgroundColor: guest.color } : styles.chipEmpty,
+                      styles.body,
+                      {
+                        borderWidth: stroke,
+                        gap: spacing.xs * u,
+                        paddingHorizontal: spacing.sm * u,
+                      },
+                      round
+                        ? { width: ROUND_BODY * u, height: ROUND_BODY * u, borderRadius: (ROUND_BODY / 2) * u }
+                        : {
+                            width: stage.grown ? GROWN_LONG_BODY : LONG_BODY.width * u,
+                            height: LONG_BODY.height * u,
+                            borderRadius: radii.md * u,
+                          },
+                      round && draft.rotation ? { transform: [{ rotate: `${-draft.rotation}deg` }] } : null,
                     ]}
-                    onPress={() => onSeatPress(seat.id)}
                   >
-                    {guest && !lifted ? (
-                      <Text variant="seatTableChip" color={cabinet.surface}>
-                        {seatInitials(guest.name)}
-                      </Text>
-                    ) : null}
-                  </Pressable>
+                    <Text variant="seatTableLabel" numberOfLines={1} style={[styles.center, sized("seatTableLabel", u)]}>
+                      {draft.label}
+                    </Text>
+                    <Text variant="seatTableCount" color={cabinet.seatMuted} style={sized("seatTableCount", u)}>
+                      {filled}/{total}
+                    </Text>
+                  </View>
                 </View>
-              );
-            })}
-          </View>
-        </Animated.View>
+              )}
+
+              {draft.seats.map((seat, index) => {
+                const guest = seat.guestKey ? guestOf(seat.guestKey) : null;
+                const at = previewSeatPosition(draft.kind, index, total, draft.shape);
+                const side = previewNameSide(draft.kind, index, total, draft.shape);
+                const dir = side === "radial" ? previewRadialDir(index, total, draft.rotation) : null;
+                const slot = slots[index] ?? { row: 0, width: NAME_W };
+                const lifted = index === dragFrom;
+                const chip = CHIP * c;
+                return (
+                  <View
+                    key={seat.id}
+                    style={[
+                      styles.anchor,
+                      {
+                        left: (at.left / 100) * sceneW,
+                        top: (at.top / 100) * sceneH,
+                        transform: [{ rotate: `${-draft.rotation}deg` }],
+                      },
+                    ]}
+                  >
+                    {guest ? (
+                      <View style={[nameStyle(side, dir, slot, c), lifted && styles.faded]} pointerEvents="none">
+                        <Text
+                          variant="seatTableName"
+                          numberOfLines={2}
+                          style={[nameAlign(dir), sized("seatTableName", c)]}
+                        >
+                          {guest.name}
+                        </Text>
+                      </View>
+                    ) : null}
+                    {index === dropAt ? (
+                      <View
+                        style={[
+                          styles.dropRing,
+                          {
+                            left: -chip / 2 - DROP_RING,
+                            top: -chip / 2 - DROP_RING,
+                            width: chip + DROP_RING * 2,
+                            height: chip + DROP_RING * 2,
+                            borderRadius: chip / 2 + DROP_RING,
+                          },
+                        ]}
+                        pointerEvents="none"
+                      />
+                    ) : null}
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={guest ? guest.name : "Порожнє місце"}
+                      accessibilityHint={guest ? "Утримайте й перетягніть на інше місце" : undefined}
+                      testID={`seat-table-seat-${index}`}
+                      hitSlop={spacing.xs}
+                      style={[
+                        styles.chip,
+                        { left: -chip / 2, top: -chip / 2, width: chip, height: chip, borderRadius: chip / 2 },
+                        guest && !lifted
+                          ? { backgroundColor: guest.color }
+                          : [styles.chipEmpty, { borderWidth: Math.max(1, BODY_STROKE * c) }],
+                      ]}
+                      onPress={() => onSeatPress(seat.id)}
+                    >
+                      {guest && !lifted ? (
+                        <Text variant="seatTableChip" color={cabinet.surface} style={sized("seatTableChip", c)}>
+                          {seatInitials(guest.name)}
+                        </Text>
+                      ) : null}
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </View>
+          </Animated.View>
+        </View>
 
         {draggedGuest ? (
           <Animated.View
@@ -352,20 +389,29 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
   );
 }
 
-function ShapeSilhouette({ kind }: { kind: SeatTableDraft["kind"] }) {
+/** Розмір шрифту варіанта, помножений на масштаб сцени (без transform — текст лишається чітким). */
+function sized(variant: "seatTableLabel" | "seatTableCount" | "seatTableName" | "seatTableChip", scale: number) {
+  const t = typography[variant];
+  return { fontSize: t.fontSize * scale, lineHeight: t.lineHeight * scale };
+}
+
+function ShapeSilhouette({ kind, u, stroke }: { kind: SeatTableDraft["kind"]; u: number; stroke: number }) {
+  const bar = SHAPE_BAR * u;
+  const overlap = SHAPE_OVERLAP * u;
+  const barStyle = [styles.bar, { borderWidth: stroke, borderRadius: radii.md * u }];
   if (kind === "t-shape") {
     return (
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <View style={[styles.bar, styles.tTop]} />
-        <View style={[styles.bar, styles.tStem]} />
+        <View style={[barStyle, { top: 0, left: 0, right: 0, height: bar }]} />
+        <View style={[barStyle, { top: overlap, bottom: 0, left: "50%", width: bar, marginLeft: -bar / 2 }]} />
       </View>
     );
   }
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <View style={[styles.bar, styles.pTop]} />
-      <View style={[styles.bar, styles.pLeg, styles.pLeft]} />
-      <View style={[styles.bar, styles.pLeg, styles.pRight]} />
+      <View style={[barStyle, { top: 0, left: overlap, right: overlap, height: bar }]} />
+      <View style={[barStyle, { top: 0, bottom: 0, width: bar, left: 0 }]} />
+      <View style={[barStyle, { top: 0, bottom: 0, width: bar, right: 0 }]} />
     </View>
   );
 }
@@ -373,11 +419,17 @@ function ShapeSilhouette({ kind }: { kind: SeatTableDraft["kind"] }) {
 type Dir = ReturnType<typeof previewRadialDir> | null;
 
 /** Де ім’я відносно крісла: над / під ним, а біля круглого стола — з того боку, куди дивиться місце. */
-function nameStyle(side: ReturnType<typeof previewNameSide>, dir: Dir, slot: NameSlot) {
-  if (dir === "right") return [styles.nameSide, { left: CHIP / 2 + RADIAL_GAP }];
-  if (dir === "left") return [styles.nameSide, styles.nameSideLeft, { right: CHIP / 2 + RADIAL_GAP }];
-  const gap = CHIP / 2 + NAME_GAP + slot.row * NAME_ROW;
-  const h = { position: "absolute" as const, left: -slot.width / 2, width: slot.width, alignItems: "center" as const };
+function nameStyle(side: ReturnType<typeof previewNameSide>, dir: Dir, slot: NameSlot, c: number) {
+  const box = { position: "absolute" as const, top: (-NAME_BOX / 2) * c, height: NAME_BOX * c, width: NAME_W * c };
+  if (dir === "right") return [styles.nameSide, box, { left: (CHIP / 2 + RADIAL_GAP) * c }];
+  if (dir === "left") return [styles.nameSide, styles.nameSideLeft, box, { right: (CHIP / 2 + RADIAL_GAP) * c }];
+  const gap = (CHIP / 2 + NAME_GAP + slot.row * NAME_ROW) * c;
+  const h = {
+    position: "absolute" as const,
+    left: (-slot.width / 2) * c,
+    width: slot.width * c,
+    alignItems: "center" as const,
+  };
   if (side === "top" || dir === "top") return [h, { bottom: gap }];
   return [h, { top: gap }];
 }
@@ -397,62 +449,24 @@ const styles = StyleSheet.create({
     backgroundColor: cabinet.seatPlanPreview,
     overflow: "hidden",
   },
-  stage: {
+  scene: {
     position: "absolute",
+  },
+  centerContent: {
     alignItems: "center",
     justifyContent: "center",
   },
   body: {
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    borderWidth: BODY_STROKE,
     borderColor: cabinet.seatPlanTableStroke,
     backgroundColor: cabinet.surface,
-  },
-  bodyRound: {
-    width: ROUND_BODY,
-    height: ROUND_BODY,
-    borderRadius: ROUND_BODY / 2,
-  },
-  bodyLong: {
-    ...LONG_BODY,
-    borderRadius: radii.md,
   },
   bar: {
     position: "absolute",
-    borderWidth: BODY_STROKE,
     borderColor: cabinet.seatPlanTableStroke,
-    borderRadius: radii.md,
     backgroundColor: cabinet.surface,
   },
-  tTop: {
-    top: 0,
-    left: 0,
-    right: 0,
-    height: SHAPE_BAR,
-  },
-  tStem: {
-    top: SHAPE_OVERLAP,
-    bottom: 0,
-    left: "50%",
-    width: SHAPE_BAR,
-    marginLeft: -SHAPE_BAR / 2,
-  },
-  pTop: {
-    top: 0,
-    left: SHAPE_OVERLAP,
-    right: SHAPE_OVERLAP,
-    height: SHAPE_BAR,
-  },
-  pLeg: {
-    top: 0,
-    bottom: 0,
-    width: SHAPE_BAR,
-  },
-  pLeft: { left: 0 },
-  pRight: { right: 0 },
   // Точка місця: нульовий розмір, крісло й ім’я відкладаються від неї.
   anchor: {
     position: "absolute",
@@ -462,25 +476,15 @@ const styles = StyleSheet.create({
   },
   chip: {
     position: "absolute",
-    left: -CHIP / 2,
-    top: -CHIP / 2,
-    width: CHIP,
-    height: CHIP,
-    borderRadius: CHIP / 2,
     alignItems: "center",
     justifyContent: "center",
   },
   chipEmpty: {
-    borderWidth: BODY_STROKE,
     borderStyle: "dashed",
     borderColor: cabinet.seatPlanSeatDash,
     backgroundColor: cabinet.surface,
   },
   nameSide: {
-    position: "absolute",
-    top: -NAME_BOX / 2,
-    height: NAME_BOX,
-    width: NAME_W,
     justifyContent: "center",
   },
   nameSideLeft: {
@@ -489,11 +493,6 @@ const styles = StyleSheet.create({
   faded: { opacity: 0.3 },
   dropRing: {
     position: "absolute",
-    left: -CHIP / 2 - DROP_RING,
-    top: -CHIP / 2 - DROP_RING,
-    width: CHIP + DROP_RING * 2,
-    height: CHIP + DROP_RING * 2,
-    borderRadius: CHIP / 2 + DROP_RING,
     borderWidth: 2,
     borderColor: brand.ink,
   },

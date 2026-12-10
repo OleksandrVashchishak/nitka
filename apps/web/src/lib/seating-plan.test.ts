@@ -123,6 +123,30 @@ describe("autoSeat", () => {
     expect(seatedKeys(kids)).toEqual(["kid"]);
   });
 
+  it("keeps a family at one table instead of splitting it at the table edge", () => {
+    const flat = [
+      guest("a"),
+      guest("b"),
+      guest("c"),
+      guest("mum"),
+      guest("dad", { clusterKey: "mum" }),
+      guest("son", { clusterKey: "mum" }),
+      guest("d"),
+    ];
+    const tables = buildTables(tablesDraft({ hasPresidium: false, hasKidsTable: false }));
+    const [round1, round2] = autoSeat(tables, flat, guestsDraft());
+    expect(seatedKeys(round1)).toEqual(["a", "b", "c", "d"]);
+    expect(seatedKeys(round2)).toEqual(["mum", "dad", "son"]);
+  });
+
+  it("seats an ungrouped child at the table of their grouped parents", () => {
+    const flat = [guest("x"), guest("mum"), guest("son", { clusterKey: "mum" })];
+    const draft = guestsDraft({ assignments: { mum: "g1" } });
+    const tables = buildTables(tablesDraft({ hasPresidium: false, hasKidsTable: false, roundSeatsPerTable: "2" }));
+    const [round1] = autoSeat(tables, flat, draft);
+    expect(seatedKeys(round1)).toEqual(["mum", "son"]);
+  });
+
   it("with `only` seats a new child next to their parent and leaves adults alone", () => {
     const parent = guest("p");
     const child = guest("c", { isChild: true, childNeed: "with_parents", clusterKey: "p" });
