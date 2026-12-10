@@ -1,19 +1,22 @@
-// «Дизайн іменних карток» (name-cards-design.tsx вебу, ≤767px) — екран стека над «Розсадкою».
-// Список дизайнів з мініатюрами, «Обраний», «Подивитись» — прев’ю листа A4; внизу «Зберегти PDF».
-// Мініатюри й прев’ю — WebView з розміткою і стилями вебу (@/lib/name-cards-page), PDF — expo-print.
+// «Іменні картки» — екран стека над «Розсадкою», у стилі апки (шапка як у розсадці, рожеве сяйво).
+// Зверху — велике прев’ю лицьової частини картки з іменем справжнього гостя (‹ › — гортати гостей),
+// «Аркуш A4» — шторка з першим аркушем для друку. Нижче — сітка дизайнів 3×2 (обраний — темна рамка
+// з галочкою), внизу — темна «Зберегти PDF». Картки — WebView з розміткою і стилями вебу
+// (@/lib/name-cards-page), PDF — expo-print.
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
+import { BackTitle } from "@/components/cabinet/page-header";
 import { guestsQueryKey } from "@/components/guests/query-keys";
 import { printFontsHead } from "@/components/seating/print-fonts";
 import { sharePdf } from "@/components/seating/seating-print";
+import { SheetHead } from "@/components/vendors/sheet-parts";
 import { useCoupleNames, weddingQueryKey } from "@/hooks/use-couple-names";
-import { BrandLogo } from "@/icons/brand-logo";
-import { NameCardsBackIcon, NameCardsViewChevronIcon } from "@/icons/seating-icons";
+import { CheckIcon } from "@/icons/list-icons";
+import { NameCardsBackIcon } from "@/icons/seating-icons";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { getGuestList } from "@/lib/guests-api";
 import { haptics } from "@/lib/haptics";
@@ -22,6 +25,7 @@ import {
   NAME_CARD_DEMO_DATE_LONG,
   NAME_CARD_DEMO_NAMES,
   NAME_CARD_DESIGNS,
+  NAME_CARDS_PER_PAGE,
   chunkNames,
   extraPagesLabel,
   formatNameCardDate,
@@ -31,10 +35,11 @@ import {
 import type { NameCardDates } from "@/lib/name-cards-html";
 import {
   A4_LANDSCAPE,
+  NAME_CARD_THUMB,
   NAME_CARDS_FONTS_URL,
+  nameCardFrontPage,
   nameCardPreviewPage,
   nameCardPrintPage,
-  nameCardThumbPage,
   nameCardsGlyphs,
 } from "@/lib/name-cards-page";
 import { coupleGuests, flattenPlanGuests } from "@/lib/seating-plan";
@@ -44,27 +49,22 @@ import { knownWeddingDate } from "@/lib/wedding-date";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
-import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
+import { ScreenGlow } from "@/ui/screen-glow";
+import { Sheet } from "@/ui/sheet";
+import { Text } from "@/ui/text";
 
-const HEADER_HEIGHT = 56;
-const BACK_SIZE = 32;
-const BACK_RADIUS = 8;
-const LOGO = { width: 115, height: 24 };
-const THUMB_HEIGHT = 474; // .name-cards-editor__thumb на мобілці
-const THUMB_RADIUS = 6;
-const CARD_RADIUS = 9;
-const CARD_PAD = 11;
-const BADGE_MIN_W = 72;
-const BADGE_HEIGHT = 20;
-const VIEW_MARGIN_H = 17;
+const THUMB_COLUMNS = 3;
+const GRID_GAP = 8;
+const TILE_PAD = 6;
+const TILE_RADIUS = 10;
 const ACTIVE_BORDER = 2;
+const CHECK = 18;
+const PREVIEW_PAD = 14;
+const PREVIEW_RADIUS = 14;
+const CARD_RADIUS = 6;
+const PILL_HEIGHT = 32;
 const HIT_SLOP = 12;
-
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace("/seating");
-}
 
 export function SeatingNameCardsScreen() {
   const guests = useQuery({ queryKey: guestsQueryKey, queryFn: getGuestList });
@@ -79,6 +79,10 @@ export function SeatingNameCardsScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-seating-name-cards">
+      <ScreenGlow />
+      <View style={styles.header}>
+        <BackTitle title="Іменні картки" />
+      </View>
       {guests.data ? <NameCardsEditor names={names} weddingDate={weddingDate} /> : <PageLoader label="Завантажуємо гостей…" />}
     </SafeAreaView>
   );
@@ -86,8 +90,10 @@ export function SeatingNameCardsScreen() {
 
 function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate: string | null }) {
   const insets = useSafeAreaInsets();
-  const [designId, setDesignId] = useState<NameCardDesignId>("simple");
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const { width: screenW } = useWindowDimensions();
+  const [designId, setDesignId] = useState<NameCardDesignId>("botanical");
+  const [guestIndex, setGuestIndex] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const hasRealGuests = names.length > 0;
 
@@ -97,19 +103,38 @@ function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate:
     short: formatNameCardDate(weddingDate) || (hasRealGuests ? "" : NAME_CARD_DEMO_DATE),
     long: formatNameCardDateLong(weddingDate) || (hasRealGuests ? "" : NAME_CARD_DEMO_DATE_LONG),
   };
-  // Мініатюри завжди з прикладом картки (як у макеті), не з реальним гостем.
-  const thumbShort = formatNameCardDate(weddingDate) || NAME_CARD_DEMO_DATE;
-  const thumbLong = formatNameCardDateLong(weddingDate) || NAME_CARD_DEMO_DATE_LONG;
-  const thumbPages = useMemo(
+  // Плитки — з датою-прикладом, якщо дати ще немає (як мініатюри у вебі).
+  const tileDates: NameCardDates = {
+    short: formatNameCardDate(weddingDate) || NAME_CARD_DEMO_DATE,
+    long: formatNameCardDateLong(weddingDate) || NAME_CARD_DEMO_DATE_LONG,
+  };
+
+  const contentW = screenW - spacing.xl * 2;
+  const previewW = contentW - PREVIEW_PAD * 2;
+  const tileW = (contentW - GRID_GAP * (THUMB_COLUMNS - 1)) / THUMB_COLUMNS - (TILE_PAD + 1) * 2;
+  const shownIndex = Math.min(guestIndex, previewNames.length - 1);
+  const shownName = previewNames[shownIndex] ?? "";
+  // Плитки — з першим гостем: не перемальовуються, коли гортаєш прев’ю.
+  const tileName = previewNames[0] ?? "";
+  const tileKey = `${tileName}|${tileDates.short}|${tileDates.long}|${Math.round(tileW)}`;
+  const tilePages = useMemo(
     () =>
       Object.fromEntries(
-        NAME_CARD_DESIGNS.map(({ id }) => [id, nameCardThumbPage(NAME_CARD_DEMO_NAMES[0] ?? "", id, { short: thumbShort, long: thumbLong })]),
+        NAME_CARD_DESIGNS.map(({ id }) => [id, nameCardFrontPage(tileName, id, tileDates, tileW)]),
       ) as Record<NameCardDesignId, string>,
-    [thumbShort, thumbLong],
+    // tileKey збирає все, від чого залежать плитки.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tileKey],
   );
-  const previewHtml = previewOpen
+  const previewHtml = nameCardFrontPage(shownName, designId, cardDates, previewW);
+  const sheetHtml = sheetOpen
     ? nameCardPreviewPage(pages[0] ?? [], designId, cardDates, extraPagesLabel(Math.max(0, pages.length - 1)))
     : null;
+
+  function stepGuest(delta: number) {
+    haptics.selection();
+    setGuestIndex((i) => (i + delta + previewNames.length) % previewNames.length);
+  }
 
   async function savePdf() {
     if (!hasRealGuests) {
@@ -132,211 +157,250 @@ function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate:
 
   return (
     <View style={styles.root}>
-      <View style={styles.header}>
-        <Pressable feedback="none"
-          accessibilityRole="button"
-          accessibilityLabel={previewOpen ? "Назад до дизайнів" : "Назад"}
-          hitSlop={HIT_SLOP}
-          testID="name-cards-back"
-          style={({ pressed }) => [styles.back, pressed && styles.pressed]}
-          onPress={() => (previewOpen ? setPreviewOpen(false) : leave())}
-        >
-          <NameCardsBackIcon />
-        </Pressable>
-        <BrandLogo width={LOGO.width} height={LOGO.height} />
-      </View>
+      <ScrollView contentContainerStyle={styles.content} testID="name-cards-list">
+        <Text variant="small" color={cabinet.textMuted} style={styles.lead}>
+          {hasRealGuests
+            ? `${cardsLabel(names.length)} · ${NAME_CARDS_PER_PAGE} на аркуші A4`
+            : "Приклад картки — додайте гостей, щоб зберегти PDF"}
+        </Text>
 
-      {previewHtml ? (
-        <WebView
-          testID="name-cards-preview"
-          originWhitelist={["*"]}
-          source={{ html: previewHtml, baseUrl: siteUrl() }}
-          style={styles.preview}
-          bounces={false}
-        />
-      ) : (
-        <ScrollView contentContainerStyle={styles.aside} testID="name-cards-list">
-          <Text variant="nameCardsTitle" accessibilityRole="header">
-            Оберіть дизайн
-          </Text>
-          <Text variant="nameCardsLead" color={cabinet.nameCardsLead} style={styles.lead}>
-            Оберіть вигляд вашої посадкової карти.
-          </Text>
-          <View style={styles.list}>
-            {NAME_CARD_DESIGNS.map((option) => {
-              const active = option.id === designId;
-              return (
-                <View key={option.id} style={[styles.card, active && styles.cardActive]}>
-                  <Pressable feedback="scale"
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    accessibilityLabel={option.name}
-                    testID={`name-cards-design-${option.id}`}
-                    style={[styles.cardMain, active && styles.cardMainActive]}
-                    onPress={() => {
-                      if (!active) haptics.selection();
-                      setDesignId(option.id);
-                    }}
-                  >
-                    <View style={styles.thumb} pointerEvents="none">
-                      <WebView
-                        originWhitelist={["*"]}
-                        source={{ html: thumbPages[option.id], baseUrl: siteUrl() }}
-                        scrollEnabled={false}
-                        style={styles.thumbWeb}
-                      />
-                    </View>
-                    <View style={styles.cardHead}>
-                      <Text variant="nameCardsName" color={cabinet.nameCardsName} style={styles.flexShrink}>
-                        {option.name}
-                      </Text>
-                      {active ? (
-                        <View style={styles.badge}>
-                          <Text variant="nameCardsBadge" color={cabinet.surface} style={styles.upper}>
-                            Обраний
-                          </Text>
-                        </View>
-                      ) : null}
-                    </View>
-                  </Pressable>
-                  <Pressable feedback="none"
-                    accessibilityRole="button"
-                    testID={`name-cards-view-${option.id}`}
-                    style={({ pressed }) => [styles.view, pressed && styles.viewPressed]}
-                    onPress={() => {
-                      setDesignId(option.id);
-                      setPreviewOpen(true);
-                    }}
-                  >
-                    <Text variant="nameCardsView" color={cabinet.nameCardsName}>
-                      Подивитись
-                    </Text>
-                    <NameCardsViewChevronIcon />
-                  </Pressable>
-                </View>
-              );
-            })}
+        <View style={styles.preview}>
+          <CardFront html={previewHtml} width={previewW} testID="name-cards-preview-card" />
+          <View style={styles.previewBar}>
+            <View style={styles.guestNav}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Попередній гість"
+                hitSlop={HIT_SLOP}
+                disabled={previewNames.length < 2}
+                testID="name-cards-prev"
+                onPress={() => stepGuest(-1)}
+              >
+                <NameCardsBackIcon />
+              </Pressable>
+              <Text variant="small" color={cabinet.textMuted} style={styles.counter}>
+                {`${shownIndex + 1} з ${previewNames.length}`}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Наступний гість"
+                hitSlop={HIT_SLOP}
+                disabled={previewNames.length < 2}
+                testID="name-cards-next"
+                style={styles.flip}
+                onPress={() => stepGuest(1)}
+              >
+                <NameCardsBackIcon />
+              </Pressable>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              testID="name-cards-sheet"
+              style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}
+              onPress={() => {
+                haptics.selection();
+                setSheetOpen(true);
+              }}
+            >
+              <Text variant="small" color={brand.ink}>
+                Аркуш A4
+              </Text>
+            </Pressable>
           </View>
-        </ScrollView>
-      )}
+        </View>
+
+        <Text variant="small" color={cabinet.textMuted} style={styles.section}>
+          Дизайн
+        </Text>
+        <View style={styles.grid}>
+          {NAME_CARD_DESIGNS.map((option) => {
+            const active = option.id === designId;
+            return (
+              <Pressable
+                key={option.id}
+                feedback="scale"
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={option.name}
+                testID={`name-cards-design-${option.id}`}
+                style={[styles.tile, active && styles.tileActive]}
+                onPress={() => {
+                  if (!active) haptics.selection();
+                  setDesignId(option.id);
+                }}
+              >
+                <CardFront html={tilePages[option.id]} width={tileW} />
+                <Text variant="caption" numberOfLines={1} style={styles.tileName}>
+                  {option.name}
+                </Text>
+                {active ? (
+                  <View style={styles.check} pointerEvents="none">
+                    <CheckIcon size={12} color={cabinet.surface} />
+                  </View>
+                ) : null}
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: spacing.lg + insets.bottom }]}>
-        <Button tone="blaze" size="l" fullWidth loading={saving} testID="name-cards-pdf" onPress={savePdf}>
+        <Button tone="dark" size="l" fullWidth loading={saving} testID="name-cards-pdf" onPress={savePdf}>
           Зберегти PDF
         </Button>
       </View>
+
+      <Sheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        fullHeight
+        testID="name-cards-a4"
+        header={<SheetHead title="Аркуш A4" onClose={() => setSheetOpen(false)} />}
+      >
+        {sheetHtml ? (
+          <WebView
+            testID="name-cards-preview"
+            originWhitelist={["*"]}
+            source={{ html: sheetHtml, baseUrl: siteUrl() }}
+            style={styles.sheetWeb}
+            bounces={false}
+          />
+        ) : null}
+      </Sheet>
     </View>
   );
+}
+
+/** Лицьова частина картки: мініатюра вписана в ширину, видно лише її нижню половину. */
+function CardFront({ html, width, testID }: { html: string; width: number; testID?: string }) {
+  const zoom = width / NAME_CARD_THUMB.width;
+  const fullH = NAME_CARD_THUMB.height * zoom;
+  return (
+    <View style={[styles.front, { width, height: fullH / 2 }]} pointerEvents="none" testID={testID}>
+      <WebView
+        originWhitelist={["*"]}
+        source={{ html, baseUrl: siteUrl() }}
+        scrollEnabled={false}
+        style={[styles.frontWeb, { width, height: fullH, top: -fullH / 2 }]}
+      />
+    </View>
+  );
+}
+
+/** «46 карток», «1 картка», «3 картки». */
+function cardsLabel(n: number) {
+  const abs = n % 100;
+  const last = n % 10;
+  if (abs > 10 && abs < 20) return `${n} карток`;
+  if (last === 1) return `${n} картка`;
+  if (last >= 2 && last <= 4) return `${n} картки`;
+  return `${n} карток`;
 }
 
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: cabinet.surface,
+  },
+  header: {
+    paddingHorizontal: spacing.xl,
   },
   root: {
     flex: 1,
   },
-  flexShrink: {
-    flexShrink: 1,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.lg,
-    height: HEADER_HEIGHT,
-    paddingHorizontal: spacing.xl,
-  },
-  back: {
-    width: BACK_SIZE,
-    height: BACK_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: BACK_RADIUS,
-    backgroundColor: cabinet.nameCardsBack,
-  },
-  preview: {
-    flex: 1,
-  },
-  aside: {
-    paddingTop: spacing.md,
+  content: {
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.x3,
   },
   lead: {
-    marginTop: spacing.md,
-    marginBottom: spacing.xxl,
+    marginTop: spacing.xs,
+    marginBottom: spacing.lg,
   },
-  list: {
-    gap: spacing.lx,
+  preview: {
+    padding: PREVIEW_PAD,
+    borderRadius: PREVIEW_RADIUS,
+    backgroundColor: cabinet.seatPlanPreview,
   },
-  card: {
+  front: {
+    overflow: "hidden",
     borderRadius: CARD_RADIUS,
-    borderWidth: 1,
-    borderColor: cabinet.nameCardsCardLine,
-    backgroundColor: cabinet.nameCardsCard,
-    overflow: "hidden",
-  },
-  cardActive: {
-    borderWidth: ACTIVE_BORDER,
-    borderColor: brand.blaze,
-  },
-  cardMain: {
-    paddingTop: CARD_PAD,
-    paddingHorizontal: CARD_PAD,
-  },
-  // Рамка товща на 1px — відступ менший на 1px, щоб мініатюра не стрибала.
-  cardMainActive: {
-    paddingTop: CARD_PAD - 1,
-    paddingHorizontal: CARD_PAD - 1,
-  },
-  thumb: {
-    height: THUMB_HEIGHT,
-    borderRadius: THUMB_RADIUS,
-    overflow: "hidden",
     backgroundColor: cabinet.surface,
   },
-  thumbWeb: {
-    flex: 1,
+  frontWeb: {
+    position: "absolute",
+    left: 0,
     backgroundColor: cabinet.surface,
   },
-  cardHead: {
+  previewBar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: spacing.md,
-    paddingTop: spacing.lg + spacing.sm,
-    paddingHorizontal: spacing.sm,
+    marginTop: spacing.md,
   },
-  badge: {
-    minWidth: BADGE_MIN_W,
-    height: BADGE_HEIGHT,
-    paddingHorizontal: spacing.md,
+  guestNav: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  counter: {
+    fontVariant: ["tabular-nums"],
+  },
+  flip: {
+    transform: [{ scaleX: -1 }],
+  },
+  pill: {
+    height: PILL_HEIGHT,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: cabinet.divider,
+    backgroundColor: cabinet.surface,
+  },
+  pillPressed: {
+    backgroundColor: cabinet.surfaceMuted,
+  },
+  section: {
+    marginTop: spacing.xl,
+    marginBottom: spacing.md,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: GRID_GAP,
+  },
+  tile: {
+    padding: TILE_PAD,
+    borderRadius: TILE_RADIUS,
+    borderWidth: 1,
+    borderColor: cabinet.divider,
+    backgroundColor: cabinet.surface,
+  },
+  // Рамка товща на 1px — відступ менший на 1px, щоб плитка не стрибала.
+  tileActive: {
+    padding: TILE_PAD - 1,
+    borderWidth: ACTIVE_BORDER,
+    borderColor: brand.ink,
+  },
+  tileName: {
+    marginTop: spacing.xs,
+    textAlign: "center",
+  },
+  check: {
+    position: "absolute",
+    top: -CHECK / 3,
+    right: -CHECK / 3,
+    width: CHECK,
+    height: CHECK,
+    borderRadius: CHECK / 2,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radii.pill,
-    backgroundColor: brand.blaze,
+    backgroundColor: brand.ink,
   },
-  upper: {
-    textTransform: "uppercase",
-  },
-  view: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: spacing.lx,
-    marginBottom: spacing.xl,
-    marginHorizontal: VIEW_MARGIN_H,
-  },
-  viewPressed: {
-    opacity: 0.6,
+  sheetWeb: {
+    flex: 1,
   },
   footer: {
     paddingTop: spacing.lg,
-    paddingHorizontal: spacing.x3,
-    backgroundColor: cabinet.surface,
+    paddingHorizontal: spacing.xl,
   },
 });

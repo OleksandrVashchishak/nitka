@@ -42,6 +42,28 @@ export function nameCardThumbPage(name: string, designId: NameCardDesignId, date
   );
 }
 
+/**
+ * Мініатюра в «віртуальному» розмірі мобілки вебу: складена картка 474px заввишки, верхня
+ * половина — звороток, нижня — лицьова частина з іменем. Екран показує лише нижню половину.
+ */
+export const NAME_CARD_THUMB = { width: 330, height: 474 } as const;
+
+/**
+ * Мініатюра, вписана в WebView шириною `frameWidth`: верстка на NAME_CARD_THUMB.width,
+ * масштаб — CSS zoom, тож текст лишається чітким на будь-якому розмірі.
+ */
+export function nameCardFrontPage(name: string, designId: NameCardDesignId, dates: NameCardDates, frameWidth: number) {
+  const zoom = frameWidth > 0 ? frameWidth / NAME_CARD_THUMB.width : 1;
+  return documentHtml(
+    `<div class="name-cards-print"><div class="name-cards-editor__thumb">${nameCardThumbHtml(name, designId, dates, assetBase())}</div></div>`,
+    {
+      extraCss:
+        `html{zoom:${zoom.toFixed(4)}}body{background:#fff;overflow:hidden}.name-cards-print{display:block}` +
+        ".name-cards-print .name-cards-editor__thumb{border-radius:0}",
+    },
+  );
+}
+
 /** Прев’ю дизайну («Подивитись»): «Формат для друку - A4», перший лист і «+N сторінок…». */
 export function nameCardPreviewPage(names: string[], designId: NameCardDesignId, dates: NameCardDates, extraLabel: string | null) {
   const more = extraLabel ? `<p class="name-cards-editor__more">${escapeHtml(extraLabel)}</p>` : "";
