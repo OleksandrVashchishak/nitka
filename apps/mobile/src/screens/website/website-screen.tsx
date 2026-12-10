@@ -115,6 +115,7 @@ export function WebsiteScreen() {
         <EmptyState
           testID="website-empty"
           fill
+          style={styles.emptyCard}
           art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
           title="Створимо ваш сайт-запрошення?"
           description="Створи тут запрошення — живий сайт для твого свята — і надішли його гостям прямо звідси."
@@ -265,6 +266,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
+  },
+  // Картка одразу під шапкою: без marginTop EmptyState, як і зведення сайту (24 pt від заголовка).
+  emptyCard: {
+    marginTop: 0,
   },
   summary: {
     gap: spacing.lg,

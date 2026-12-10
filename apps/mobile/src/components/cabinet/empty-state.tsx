@@ -1,7 +1,7 @@
 // Порт cabinet-empty-state.tsx (.cabinet-empty): біла картка з заголовком, текстом і діями.
 // variant "soft" — легкий стан усередині списку (.cabinet-empty--soft).
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
@@ -16,6 +16,7 @@ type EmptyStateProps = {
   variant?: "card" | "soft";
   /** Картка розтягується на всю висоту екрана, вміст по центру (.cabinet-empty min-height на мобілці) */
   fill?: boolean;
+  style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
@@ -28,6 +29,7 @@ export function EmptyState({
   actions,
   variant = "card",
   fill,
+  style,
   testID,
 }: EmptyStateProps) {
   const content = (
@@ -60,6 +62,7 @@ export function EmptyState({
         styles.base,
         variant === "card" ? styles.card : styles.soft,
         fill && styles.fill,
+        style,
       ]}
       testID={testID}
     >
