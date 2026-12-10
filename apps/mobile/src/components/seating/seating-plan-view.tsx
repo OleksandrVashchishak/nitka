@@ -81,7 +81,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
     partnerOneName: ownerName,
     partnerTwoName: partnerName,
   });
-  const [tab, setTab] = useState<PlanTab>("guests");
+  const [tab, setTab] = useState<PlanTab>("map");
   const [showNames, setShowNames] = useState(true);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<PlanFilters>(NO_PLAN_FILTERS);
