@@ -2,14 +2,16 @@
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { PencilLineIcon } from "@/icons/website-icons";
+import { TrashIcon } from "@/icons/row-icons";
 import { haptics } from "@/lib/haptics";
 import { imageUrl } from "@/lib/image-url";
 import { toast } from "@/lib/toast";
 import { uploadImage } from "@/lib/upload-image";
-import { cabinet, radii, spacing } from "@/theme";
-import { Button } from "@/ui/button";
+import { brand, cabinet, radii, spacing } from "@/theme";
+import { Pressable } from "@/ui/pressable";
 import { Text } from "@/ui/text";
 
 type Props = { label: string; value: string; onChange: (url: string) => void; hint?: string; testID?: string };
@@ -35,26 +37,48 @@ export function ImageField({ label, value, onChange, hint, testID }: Props) {
 
   return (
     <View style={styles.root}>
-      <Text color={cabinet.textMuted}>{label}</Text>
-      {value ? <Image source={imageUrl(value)} style={styles.photo} contentFit="cover" accessible={false} /> : null}
-      <View style={styles.actions}>
-        <Button
-          tone="ghost"
-          size="s"
-          fullWidth
-          loading={uploading}
-          loadingText="Стискаємо й завантажуємо…"
-          testID={testID}
-          onPress={() => void pick()}
-        >
-          {value ? "Змінити фото" : "Додати фото"}
-        </Button>
+      <Text variant="label">{label}</Text>
+      {/* Дії — на самому фото: натиск на фото чи «Змінити» відкриває галерею, кошик прибирає. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={value ? `${label}: змінити фото` : `${label}: додати фото`}
+        disabled={uploading}
+        testID={testID}
+        style={[styles.photo, !value && styles.empty]}
+        onPress={() => void pick()}
+      >
         {value ? (
-          <Button tone="ghost" size="s" fullWidth disabled={uploading} onPress={() => onChange("")}>
-            Прибрати
-          </Button>
+          <>
+            <Image source={imageUrl(value)} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+            <View style={styles.overlayActions}>
+              <View style={styles.chip} pointerEvents="none">
+                <PencilLineIcon />
+                <Text variant="buttonS">Змінити</Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${label}: прибрати фото`}
+                disabled={uploading}
+                hitSlop={spacing.sm}
+                style={styles.round}
+                onPress={() => onChange("")}
+              >
+                <TrashIcon size={16} color={brand.blaze} />
+              </Pressable>
+            </View>
+          </>
+        ) : (
+          <Text variant="buttonS">+ Додати фото</Text>
+        )}
+        {uploading ? (
+          <View style={styles.busy}>
+            <ActivityIndicator color={cabinet.surface} />
+            <Text variant="caption" color={cabinet.surface}>
+              Стискаємо й завантажуємо…
+            </Text>
+          </View>
         ) : null}
-      </View>
+      </Pressable>
       {hint ? (
         <Text variant="caption" color={cabinet.textSubtle}>
           {hint}
@@ -64,8 +88,46 @@ export function ImageField({ label, value, onChange, hint, testID }: Props) {
   );
 }
 
+const CONTROL = 32;
+
 const styles = StyleSheet.create({
-  root: { gap: spacing.md },
-  photo: { height: 140, borderRadius: radii.lg, backgroundColor: cabinet.photoBackground },
-  actions: { gap: spacing.md },
+  root: { gap: spacing.sm },
+  photo: {
+    height: 140,
+    borderRadius: radii.lg,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: cabinet.photoBackground,
+  },
+  empty: { backgroundColor: cabinet.fieldFill },
+  overlayActions: { position: "absolute", right: spacing.md, bottom: spacing.md, flexDirection: "row", gap: spacing.sm },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    height: CONTROL,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.pill,
+    backgroundColor: cabinet.surface,
+  },
+  round: {
+    width: CONTROL,
+    height: CONTROL,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: CONTROL / 2,
+    backgroundColor: cabinet.surface,
+  },
+  busy: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    backgroundColor: cabinet.overlay,
+  },
 });
