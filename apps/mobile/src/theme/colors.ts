@@ -175,6 +175,7 @@ export const cabinet = {
   seatRsvpPending: "#c47a3a", // ClockIcon у меню гостя
   // Розсадка: план (styles/seating/plan.scss, .seat-plan-* ≤767px)
   seatPlanTabLine: "rgba(26, 26, 26, 0.05)", // .seat-plan-mobile-tabs: лінія під табами
+  seatPlanTabTrack: "rgba(26, 26, 26, 0.06)", // мобілка: доріжка сегментованих табів плану
   seatPlanChipBorder: "#d0d0d0", // .seat-plan-active-chip
   seatPlanTableLine: "#d8d8d8", // .seat-plan-tables-item: роздільник
   seatPlanCount: "#737373", // .seat-plan-tables-item-count

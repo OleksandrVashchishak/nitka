@@ -38,7 +38,7 @@ import {
 } from "@/lib/seating-plan";
 import { applyTableDraft } from "@/lib/seating-table-edit";
 import { toast } from "@/lib/toast";
-import { brand, cabinet, spacing } from "@/theme";
+import { brand, cabinet, radii, spacing } from "@/theme";
 import { ActionSheet } from "@/ui/action-sheet";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -47,7 +47,7 @@ import { AddTableSheet } from "./add-table-sheet";
 import { FullTableSheet, type FullTableView } from "./full-table-sheet";
 import { GuestActionsSheet, type GuestSheetKind } from "./guest-actions-sheet";
 import { PlanGuestsTab } from "./plan-guests-tab";
-import { PlanMapTab, type GroupChip } from "./plan-map-tab";
+import { NO_GROUP_CHIP, PlanMapTab, type GroupChip } from "./plan-map-tab";
 import { PlanPrintButtons } from "./plan-print-buttons";
 import { PlanTablesTab } from "./plan-tables-tab";
 import { SeatConflictSheet } from "./seat-conflict-sheet";
@@ -60,7 +60,9 @@ import { useSeatPlacement } from "./use-seat-placement";
 import { useSetGuestRsvp, useUpdateSeatingDraft } from "./use-seating";
 import { useSeatingPlan } from "./use-seating-plan";
 
-const TAB_LINE = 2;
+const TAB_HEIGHT = 34;
+const TAB_INSET = 3;
+const TAB_SHADOW_RADIUS = 4;
 const AUTOSAVE_DOT = 6;
 
 type Props = {
@@ -117,7 +119,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
   const colorOf = useCallback(
     (guestKey: string) => {
       const assign = assignments[guestKey] ?? null;
-      return typeof assign === "string" && hiddenGroups.has(assign) ? HIDDEN_GROUP_COLOR : colorForAssign(assign, groups);
+      return hiddenGroups.has(assign ?? NO_GROUP_CHIP) ? HIDDEN_GROUP_COLOR : colorForAssign(assign, groups);
     },
     [assignments, groups, hiddenGroups],
   );
@@ -145,8 +147,12 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
       ...(draft.tables.hasPresidium ? [{ id: "presidium", label: "Президіум", color: colorForAssign("presidium", groups) }] : []),
       ...namedGroups.map((g) => ({ id: g.id, label: g.name, color: colorForAssign(g.id, groups) })),
       ...(draft.tables.hasKidsTable ? [{ id: "kids", label: "Діти", color: KIDS_COLOR }] : []),
+      // «Без групи» — окремим чипом, щойно є хоч один такий гість (або всі без групи).
+      ...(flat.some((g) => (assignments[g.key] ?? null) === null)
+        ? [{ id: NO_GROUP_CHIP, label: "Без групи", color: colorForAssign(null, groups) }]
+        : []),
     ],
-    [draft.tables.hasPresidium, draft.tables.hasKidsTable, namedGroups, groups],
+    [draft.tables.hasPresidium, draft.tables.hasKidsTable, namedGroups, groups, flat, assignments],
   );
 
   const onSeatPress = useCallback((tableId: string, seatId: string, guestKey: string | null) => {
@@ -500,24 +506,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
   },
+  // Сегментований перемикач: три однакові сегменти, активний — білий «острівець».
   tabs: {
     flexDirection: "row",
-    marginTop: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: cabinet.seatPlanTabLine,
+    marginTop: spacing.lg,
+    marginHorizontal: spacing.xl,
+    padding: TAB_INSET,
+    borderRadius: radii.pill,
+    backgroundColor: cabinet.seatPlanTabTrack,
   },
   tab: {
     flex: 1,
     alignItems: "center",
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.lx,
+    justifyContent: "center",
+    height: TAB_HEIGHT,
     paddingHorizontal: spacing.xs,
-    marginBottom: -1,
-    borderBottomWidth: TAB_LINE,
-    borderBottomColor: "transparent",
+    borderRadius: radii.pill,
   },
   tabActive: {
-    borderBottomColor: brand.ink,
+    backgroundColor: cabinet.surface,
+    shadowColor: cabinet.seatPlanPanelShadow,
+    shadowOpacity: 1,
+    shadowRadius: TAB_SHADOW_RADIUS,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
   },
   autosave: {
     flexDirection: "row",

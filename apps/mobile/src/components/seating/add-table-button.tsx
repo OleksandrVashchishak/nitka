@@ -1,5 +1,5 @@
-// «Додати стіл ▾» (.seat-plan-btn--dark на мобілці вебу): над картою — компактна,
-// у табі «Столи» — на всю ширину. Меню видів столу — шторка (ActionSheet) у плані.
+// «Додати стіл ▾»: над картою — компактна й світла (quiet), щоб не перебивати карту;
+// у табі «Столи» — темна на всю ширину. Меню видів столу — шторка (ActionSheet) у плані.
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { ChevronDownIcon } from "@/icons/list-icons";
@@ -9,23 +9,29 @@ import { Text } from "@/ui/text";
 
 const HEIGHT = 36;
 
-type Props = { fullWidth?: boolean; testID: string; onPress: () => void };
+type Props = { fullWidth?: boolean; quiet?: boolean; testID: string; onPress: () => void };
 
-export function AddTableButton({ fullWidth, testID, onPress }: Props) {
+export function AddTableButton({ fullWidth, quiet, testID, onPress }: Props) {
+  const color = quiet ? brand.ink : cabinet.surface;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityHint="Обрати вид столу"
       testID={testID}
-      style={({ pressed }) => [styles.button, fullWidth && styles.full, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.button,
+        fullWidth && styles.full,
+        quiet && styles.quiet,
+        pressed && (quiet ? styles.quietPressed : styles.pressed),
+      ]}
       onPress={onPress}
     >
-      <PlanAddIcon />
-      <Text variant="seatPlanButton" color={cabinet.surface}>
+      <PlanAddIcon color={color} />
+      <Text variant="seatPlanButton" color={color}>
         Додати стіл
       </Text>
       <View>
-        <ChevronDownIcon size={16} color={cabinet.surface} />
+        <ChevronDownIcon size={16} color={color} />
       </View>
     </Pressable>
   );
@@ -47,5 +53,13 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: cabinet.inkPressed,
+  },
+  quiet: {
+    borderWidth: 1,
+    borderColor: cabinet.divider,
+    backgroundColor: cabinet.surface,
+  },
+  quietPressed: {
+    backgroundColor: cabinet.surfaceMuted,
   },
 });

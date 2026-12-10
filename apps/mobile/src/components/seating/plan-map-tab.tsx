@@ -1,8 +1,8 @@
-// Таб «Карта розсадки» (.seat-plan.is-tab-map вебу): «Додати стіл» і «Показати імена»,
-// полотно на всю висоту, знизу — панель «Групи» з олівцем («Редагувати групи») і чипами,
-// що вмикають і вимикають колір групи на карті.
+// Таб «Карта розсадки»: світла «Додати стіл» і перемикач «Показати імена» (той самий Toggle,
+// що всюди), полотно на всю висоту, знизу — панель «Групи» з кнопкою «Редагувати» і чипами,
+// що вмикають і вимикають колір групи на карті. «Без групи» — окремий чип.
 import { useState } from "react";
-import { StyleSheet, Switch, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChevronDownIcon } from "@/icons/list-icons";
@@ -11,14 +11,20 @@ import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
+import { Toggle } from "@/ui/toggle";
 
 import { AddTableButton } from "./add-table-button";
 import { SeatingPlanCanvas, type PlanCanvasProps } from "./seating-plan-canvas";
 
-const CHIP_HEIGHT = 28;
-const CHIP_DOT = 16;
-const CHIP_OFF_OPACITY = 0.6;
+/** id чипа «Без групи» (гості без призначення). */
+export const NO_GROUP_CHIP = "__none";
+
+const CHIP_HEIGHT = 32;
+const CHIP_DOT = 12;
 const DOT_RING = 1.5;
+/** Фон увімкненого чипа — колір групи з прозорістю ~14% (hex-альфа). */
+const CHIP_TINT_ALPHA = "24";
+const HEAD_ICON_BOX = 36;
 const PANEL_SHADOW_RADIUS = 12;
 const PANEL_SHADOW_Y = -2;
 const COLLAPSED_ROTATION = "180deg";
@@ -51,24 +57,11 @@ export function PlanMapTab({
   return (
     <View style={styles.root}>
       <View style={styles.bar}>
-        <AddTableButton testID="seat-plan-add-table" onPress={onAddTable} />
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: showNames }}
-          testID="seat-plan-show-names"
-          style={styles.toggle}
-          onPress={() => onShowNamesChange(!showNames)}
-        >
-          <Switch
-            value={showNames}
-            onValueChange={onShowNamesChange}
-            trackColor={{ false: cabinet.seatPlanSwitchOff, true: cabinet.seatPlanSwitchOn }}
-            thumbColor={cabinet.surface}
-            ios_backgroundColor={cabinet.seatPlanSwitchOff}
-            importantForAccessibility="no"
-          />
+        <AddTableButton quiet testID="seat-plan-add-table" onPress={onAddTable} />
+        <View style={styles.toggle}>
           <Text variant="seatPlanControl">Показати імена</Text>
-        </Pressable>
+          <Toggle label="Показати імена" value={showNames} onChange={onShowNamesChange} testID="seat-plan-show-names" />
+        </View>
       </View>
 
       <SeatingPlanCanvas {...canvas} showNames={showNames} />
@@ -88,16 +81,19 @@ export function PlanMapTab({
             accessibilityRole="button"
             accessibilityLabel="Редагувати групи"
             testID="seat-plan-edit-groups"
-            hitSlop={spacing.md}
+            hitSlop={spacing.sm}
+            style={({ pressed }) => [styles.edit, pressed && styles.editPressed]}
             onPress={onEditGroups}
           >
             <PlanPencilIcon />
+            <Text variant="seatPlanControl">Редагувати</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: groupsOpen }}
             accessibilityLabel={groupsOpen ? "Згорнути групи" : "Розгорнути групи"}
-            hitSlop={spacing.md}
+            hitSlop={spacing.sm}
+            style={styles.collapse}
             onPress={() => setGroupsOpen((v) => !v)}
           >
             <View style={!groupsOpen && styles.collapsed}>
@@ -105,6 +101,11 @@ export function PlanMapTab({
             </View>
           </Pressable>
         </View>
+        {groupsOpen && groupChips.length > 0 ? (
+          <Text variant="seatPlanChip" color={cabinet.textMuted}>
+            Натисніть на групу, щоб сховати або показати її колір на карті
+          </Text>
+        ) : null}
         {groupsOpen && groupChips.length > 0 ? (
           <View style={styles.chips}>
             {groupChips.map((chip) => {
@@ -116,7 +117,10 @@ export function PlanMapTab({
                   accessibilityState={{ selected: !off }}
                   accessibilityHint={off ? "Показати колір групи" : "Сховати колір групи"}
                   testID={`seat-plan-group-${chip.id}`}
-                  style={[styles.chip, off && styles.chipOff]}
+                  style={[
+                    styles.chip,
+                    off ? styles.chipOff : { backgroundColor: `${chip.color}${CHIP_TINT_ALPHA}`, borderColor: chip.color },
+                  ]}
                   onPress={() => {
                     haptics.selection();
                     onToggleGroup(chip.id);
@@ -152,7 +156,26 @@ const styles = StyleSheet.create({
   toggle: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.ml,
+  },
+  edit: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    height: HEAD_ICON_BOX,
+    paddingHorizontal: spacing.ml,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: cabinet.divider,
+  },
+  editPressed: {
+    backgroundColor: cabinet.surfaceMuted,
+  },
+  collapse: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: HEAD_ICON_BOX,
+    height: HEAD_ICON_BOX,
   },
   panel: {
     gap: spacing.lg,
@@ -170,7 +193,7 @@ const styles = StyleSheet.create({
   panelHead: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   flex: {
     flex: 1,
@@ -188,16 +211,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
     height: CHIP_HEIGHT,
-    paddingLeft: spacing.sm,
-    paddingRight: spacing.ml,
+    paddingRight: spacing.lg,
+    paddingLeft: spacing.ml,
     borderWidth: 1,
-    borderColor: cabinet.glassFieldBorder,
     borderRadius: radii.pill,
-    backgroundColor: cabinet.glassField,
   },
   chipOff: {
+    borderStyle: "dashed",
+    borderColor: cabinet.divider,
     backgroundColor: "transparent",
-    opacity: CHIP_OFF_OPACITY,
   },
   dot: {
     width: CHIP_DOT,
