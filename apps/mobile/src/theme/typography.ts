@@ -71,10 +71,8 @@ export const typography = {
   navLabelInactive: { fontFamily: families.sansMedium, fontSize: 12, lineHeight: 14 },
   /** Заголовок екрана «Ще» (Figma mobile-more: Montserrat 24/600) */
   moreTitle: { fontFamily: families.sansSemiBold, fontSize: 24, lineHeight: 28 },
-  /** Пункт меню «Ще» (.cabinet-more-item: 18/500, 1.2) */
-  moreItem: { fontFamily: families.sansMedium, fontSize: 18, lineHeight: 22 },
-  /** Службовий пункт «Ще» (Налаштування, Підтримка, Відгуки): тихіший за інструменти */
-  moreServiceItem: { fontFamily: families.sansMedium, fontSize: 15, lineHeight: 18 },
+  /** Рядок у картці «Ще» (16/500) */
+  moreItem: { fontFamily: families.sansMedium, fontSize: 16, lineHeight: 20 },
   /** Ім'я в рядку списку (.cabinet-guest-name: 14/500, 1.2) */
   rowTitle: { fontFamily: families.sansMedium, fontSize: 14, lineHeight: 17 },
   /** Статус у рядку (.cabinet-guest-status на мобілці: 13/500) */
