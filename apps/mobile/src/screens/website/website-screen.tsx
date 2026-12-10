@@ -118,7 +118,7 @@ export function WebsiteScreen() {
           style={styles.emptyCard}
           art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
           title="Створимо ваш сайт-запрошення?"
-          description="Створи тут запрошення — живий сайт для твого свята — і надішли його гостям прямо звідси."
+          description="Створи тут запрошення — живий сайт для твого свята."
           actions={
             <Button
               tone="ink"
