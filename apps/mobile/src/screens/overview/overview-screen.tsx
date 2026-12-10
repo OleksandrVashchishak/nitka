@@ -3,7 +3,8 @@
 // Крок 2.2 розбито (PLAN.md): 2.2a — контейнер і після весілля, 2.2b — до весілля, 2.2c — задачі.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
@@ -28,6 +29,8 @@ import { ScreenGlow } from "@/ui/screen-glow";
 const LOGO_WIDTH = 130;
 const LOGO_HEIGHT = 27;
 const BELL_WIDTH = 20;
+/** Під полем коментаря ще кнопка «Надіслати» (36) і низ картки */
+const KEYBOARD_GAP = 80;
 
 export function OverviewScreen() {
   const userName = useAuthStore((state) => state.user?.name ?? "");
@@ -102,7 +105,10 @@ export function OverviewScreen() {
 
   return (
     <Shell post={isPost}>
-      <ScrollView
+      {/* Поле коментаря в картці відгуку: Огляд підтягується, щоб над клавіатурою було видно і поле, і «Надіслати». */}
+      <KeyboardAwareScrollView
+        bottomOffset={KEYBOARD_GAP}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} colors={[brand.wine]} tintColor={brand.wine} />}
         testID="overview-scroll"
@@ -131,7 +137,7 @@ export function OverviewScreen() {
             />
           </View>
         ) : null}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </Shell>
   );
 }
