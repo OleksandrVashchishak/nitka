@@ -137,7 +137,7 @@ export function DayPlanScreen() {
       style={styles.emptyCard}
       art={<Image source={emptyArt} style={ART} contentFit="contain" accessible={false} />}
       title="Розпочнемо планування весільного дня"
-      description="Внесіть події"
+      description="Розплануйте весільний день по годинах і надішліть план підрядникам посиланням — усі знатимуть, що й коли відбувається."
       actions={
         <>
           <Button
