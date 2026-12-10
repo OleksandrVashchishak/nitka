@@ -144,7 +144,6 @@ export function DayPlanScreen() {
             tone="ink"
             size="m"
             fullWidth
-            icon={<PlusCircleIcon color={brand.lime} />}
             testID="day-plan-empty-add"
             onPress={openAdd}
           >
