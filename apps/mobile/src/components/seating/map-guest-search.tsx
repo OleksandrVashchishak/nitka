@@ -14,6 +14,7 @@ import { Text } from "@/ui/text";
 const FIELD_HEIGHT = 36;
 const MAX_RESULTS = 6;
 const HIT_HEIGHT = 44;
+const INPUT_LIFT = 3;
 const RESULTS_SHADOW_RADIUS = 16;
 
 export type MapSearchProps = {
@@ -161,10 +162,12 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: cabinet.glassField,
   },
+  // Montserrat на iOS сідає нижче центру — трохи піднімаємо текст до лупи.
   input: {
     flex: 1,
     height: FIELD_HEIGHT,
     padding: 0,
+    paddingBottom: INPUT_LIFT,
     color: brand.ink,
     fontFamily: families.sansMedium,
     fontSize: typography.seatPlanControl.fontSize,

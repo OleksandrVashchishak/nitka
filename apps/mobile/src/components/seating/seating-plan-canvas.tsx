@@ -46,6 +46,7 @@ import {
   isRoundTable,
   seatInitials,
   seatNamePlacement,
+  type SeatNamePlacement,
   sideNameRoom,
   type PlanFlatGuest,
   type PlanTable,
@@ -79,6 +80,8 @@ const SHAPE_BAR = 48; // перекладина / ніжки Т- і П-форм�
 const SHAPE_JOIN = 40; // ніжка Т заходить під перекладину
 const LABEL_GAP = 2;
 const NAME_GAP = 2;
+/** Ряд від 45° до 135° вважаємо вертикальним: імена — збоку. */
+const VERTICAL_FROM = 45;
 const NAME_SIDE_GAP = 4;
 const NAME_LINE = 1.15;
 const NAME_LINES = 2;
@@ -607,7 +610,7 @@ function drawPlan(canvas: SkCanvas, input: DrawInput, fonts: Fonts) {
       const room = nameRoom.get(`${table.id}:${seat.id}`) ?? SIDE_NAME_MAX;
       if (room < SIDE_NAME_MIN) return;
       // Імена — після всіх столів, щоб сусідній стіл їх не перекривав.
-      names.push(() => drawSeatName(canvas, guest.name, at, seatNamePlacement(table, index), room, fonts.name, ink));
+      names.push(() => drawSeatName(canvas, guest.name, at, namePlacement(table, index, at.x - cx), room, fonts.name, ink));
     });
   }
   for (const draw of names) draw();
@@ -647,11 +650,25 @@ function drawTableBody(
   rect(0, 0, w, h);
 }
 
+/**
+ * Де ім’я. Ряд, повернутий вертикально (довгий стіл на 90°), — імена збоку назовні:
+ * над / під місцем у стовпчику вони налазили б на сусідів.
+ */
+function namePlacement(table: PlanTable, index: number, dxFromCentre: number): SeatNamePlacement {
+  if (!isRoundTable(table)) {
+    const rot = (((table.rotation ?? 0) % 180) + 180) % 180;
+    if (rot > VERTICAL_FROM && rot < 180 - VERTICAL_FROM) {
+      return { side: dxFromCentre > 0 ? "right" : "left", alt: false, wrap: true };
+    }
+  }
+  return seatNamePlacement(table, index);
+}
+
 function drawSeatName(
   canvas: SkCanvas,
   name: string,
   at: Point,
-  placement: ReturnType<typeof seatNamePlacement>,
+  placement: SeatNamePlacement,
   room: number,
   font: SkFont,
   p: SkPaint,
