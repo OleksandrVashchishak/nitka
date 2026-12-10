@@ -145,8 +145,9 @@ export const cabinet = {
   inspirationAction: "#5b5252", // .cabinet-inspiration-viewer-action
   dropzone: "#fafafa", // .cabinet-inspiration-dropzone
   dropzonePressed: "#f5f5f5", // dropzone:active, рядок вибраного фото
-  viewerNav: "rgba(255, 255, 255, 0.85)", // стрілки переглядача
-  viewerCounter: "rgba(26, 26, 26, 0.6)", // лічильник переглядача
+  viewerBackground: "#000000", // переглядач фото на весь екран
+  viewerControl: "rgba(255, 255, 255, 0.16)", // кнопки поверх фото
+  viewerText: "#ffffff",
   // Підтримка й Відгуки (styles/cabinet/support.scss, feedback.scss)
   supportError: "#c45b4a", // .cabinet-support-error
   // Налаштування (styles/cabinet/settings.scss)

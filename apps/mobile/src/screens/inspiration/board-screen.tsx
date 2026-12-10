@@ -1,39 +1,49 @@
 // Одна дошка (InspirationBoardInner): шапка «назад / назва / + / меню» і фото у дві колонки.
+// «+» одразу відкриває галерею чи камеру й вантажить у цю дошку; тап по фото — перегляд
+// на весь екран; довге натискання — «Поширити» / «Видалити».
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AddImagesSheet } from "@/components/inspiration/add-images-sheet";
 import { BoardNameSheet } from "@/components/inspiration/board-name-sheet";
-import { addImages, removeBoard, renameBoard } from "@/components/inspiration/inspiration";
+import { removeBoard, removeImage, renameBoard } from "@/components/inspiration/inspiration";
 import { PhotoColumns } from "@/components/inspiration/photo-columns";
+import { shareImage } from "@/components/inspiration/share-image";
+import { useBoardUpload } from "@/components/inspiration/use-board-upload";
 import { useChangeBoards, useInspirationBoards } from "@/components/inspiration/use-inspiration";
 import { BackIcon } from "@/icons/cabinet-icons";
-import { BoardFabIcon } from "@/icons/inspiration-icons";
+import { BoardFabIcon, PlusIcon, ShareNodesIcon } from "@/icons/inspiration-icons";
 import { MoreIcon } from "@/icons/list-icons";
 import { EditIcon, TrashIcon } from "@/icons/row-icons";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
-import { brand, cabinet, spacing } from "@/theme";
+import { brand, cabinet, radii, spacing } from "@/theme";
 import { ActionSheet } from "@/ui/action-sheet";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
+import { Pressable } from "@/ui/pressable";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
-import { Pressable } from "@/ui/pressable";
 
 const BACK_SIZE = 40;
+const EMPTY_HEIGHT = 180;
+
+type PhotoTarget = { index: number; src: string };
 
 export function BoardScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, add } = useLocalSearchParams<{ id: string; add?: string }>();
   const query = useInspirationBoards();
   const change = useChangeBoards();
+  const upload = useBoardUpload(id);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
-  const [addBoardId, setAddBoardId] = useState<string | null>(null);
+  // З порожньої картки на списку дошок («Завантажити фото») — одразу вибір джерела.
+  const [sourceOpen, setSourceOpen] = useState(add === "1");
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [photoMenu, setPhotoMenu] = useState<PhotoTarget | null>(null);
+  const [photoDelete, setPhotoDelete] = useState<PhotoTarget | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const boards = query.data ?? [];
@@ -41,17 +51,22 @@ export function BoardScreen() {
 
   if (!board) return <PageLoader label="Завантажуємо дошку…" />;
 
-  async function saveImages(boardId: string, urls: string[]) {
-    await change.mutateAsync(addImages(boardId, urls));
-    haptics.success();
-    setAddBoardId(null);
-    if (boardId !== id) router.setParams({ id: boardId });
-  }
+  const openPhoto = (index: number) =>
+    router.push({ pathname: "/inspiration-photo", params: { id: board.id, photo: String(index) } });
 
   async function refresh() {
     setRefreshing(true);
     await query.refetch();
     setRefreshing(false);
+  }
+
+  async function share(src: string) {
+    try {
+      await shareImage(src);
+    } catch {
+      haptics.error();
+      toast.error("Не вдалося поширити зображення");
+    }
   }
 
   return (
@@ -77,8 +92,9 @@ export function BoardScreen() {
           accessibilityLabel="Додати зображення"
           testID="board-add-image"
           hitSlop={spacing.xs}
+          disabled={upload.progress !== null}
           style={styles.fab}
-          onPress={() => setAddBoardId(board.id)}
+          onPress={() => setSourceOpen(true)}
         >
           <BoardFabIcon />
         </Pressable>
@@ -104,19 +120,91 @@ export function BoardScreen() {
           />
         }
       >
+        {upload.progress ? (
+          <View style={styles.progress} accessibilityLiveRegion="polite" testID="board-upload-progress">
+            <ActivityIndicator size="small" color={brand.wine} />
+            <Text variant="bodyMedium" color={cabinet.inspirationMuted}>
+              {`Завантажуємо ${Math.min(upload.progress.done + 1, upload.progress.total)} з ${upload.progress.total}…`}
+            </Text>
+          </View>
+        ) : null}
+
         {board.images.length ? (
           <PhotoColumns
             images={board.images}
-            onPress={(index) =>
-              router.push({ pathname: "/inspiration-photo", params: { id: board.id, photo: String(index) } })
-            }
+            onPress={openPhoto}
+            onLongPress={(index) => {
+              haptics.selection();
+              setPhotoMenu({ index, src: board.images[index] });
+            }}
           />
-        ) : (
-          <Text color={cabinet.inspirationMuted} style={styles.empty}>
-            Поки немає зображень — додай перше.
-          </Text>
+        ) : upload.progress ? null : (
+          <Pressable
+            feedback="scale"
+            accessibilityRole="button"
+            testID="board-empty-add"
+            style={styles.empty}
+            onPress={() => setSourceOpen(true)}
+          >
+            <PlusIcon size={20} color={cabinet.inspirationMuted} />
+            <Text variant="bodyMedium" color={cabinet.inspirationMuted}>
+              Додати перші фото
+            </Text>
+          </Pressable>
         )}
       </ScrollView>
+
+      <ActionSheet
+        open={sourceOpen}
+        onClose={() => setSourceOpen(false)}
+        testID="add-images-source"
+        items={[
+          { key: "library", label: "Обрати з галереї", onPress: () => void upload.add("library") },
+          { key: "camera", label: "Зробити фото", onPress: () => void upload.add("camera") },
+        ]}
+      />
+
+      <ActionSheet
+        open={photoMenu !== null}
+        onClose={() => setPhotoMenu(null)}
+        testID="photo-actions"
+        items={[
+          {
+            key: "share",
+            label: "Поширити",
+            icon: <ShareNodesIcon />,
+            onPress: () => {
+              if (photoMenu) void share(photoMenu.src);
+            },
+          },
+          {
+            key: "delete",
+            label: "Видалити",
+            icon: <TrashIcon />,
+            danger: true,
+            onPress: () => setPhotoDelete(photoMenu),
+          },
+        ]}
+      />
+
+      <ConfirmSheet
+        open={photoDelete !== null}
+        title="Видалити зображення"
+        description="Ви впевнені, що хочете видалити це зображення з дошки?"
+        loading={change.isPending}
+        onClose={() => setPhotoDelete(null)}
+        onConfirm={() => {
+          const target = photoDelete;
+          if (!target) return;
+          change.mutate(removeImage(board.id, target.index, target.src), {
+            onSuccess: () => {
+              haptics.warning();
+              toast.success("Зображення прибрано з дошки");
+              setPhotoDelete(null);
+            },
+          });
+        }}
+      />
 
       <BoardNameSheet
         open={nameOpen}
@@ -133,8 +221,6 @@ export function BoardScreen() {
           })
         }
       />
-
-      <AddImagesSheet boardId={addBoardId} boards={boards} onClose={() => setAddBoardId(null)} onSave={saveImages} />
 
       <ActionSheet
         open={menuOpen}
@@ -197,7 +283,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.x6,
   },
+  progress: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
   empty: {
-    marginTop: spacing.x6,
+    height: EMPTY_HEIGHT,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.md,
+    marginTop: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: cabinet.surface,
   },
 });

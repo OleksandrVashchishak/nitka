@@ -17,9 +17,18 @@ export default function CabinetLayout() {
       <Stack.Screen name="smart-planning" />
       {/* Сповіщення (2.7): тап по дзвіночку Огляду */}
       <Stack.Screen name="notifications" />
-      {/* Дошка натхнення (2.14): одна дошка й перегляд фото */}
+      {/* Дошка натхнення (2.14): одна дошка й перегляд фото на весь екран — прозора
+          модалка, щоб при свайпі вниз крізь чорний фон проступала дошка */}
       <Stack.Screen name="inspiration-board" />
-      <Stack.Screen name="inspiration-photo" />
+      <Stack.Screen
+        name="inspiration-photo"
+        options={{
+          presentation: "transparentModal",
+          animation: "fade",
+          gestureEnabled: false,
+          contentStyle: { backgroundColor: "transparent" },
+        }}
+      />
       <Stack.Screen name="website-edit" />
       {/* Візард розсадки (2.15a): у вебі — оверлей над «Розсадкою», тут — екран стека */}
       <Stack.Screen name="seating-wizard" />

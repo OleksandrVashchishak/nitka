@@ -1,5 +1,5 @@
-# Step 2.14: inspiration boards. Creates a board, checks the add-images sheet, deletes it,
-# then opens a starter board and the photo viewer. Seed data stays as it was.
+# Step 2.14: inspiration boards. Creates a board, checks the photo source sheet, deletes it,
+# then opens a starter board and the fullscreen photo viewer. Seed data stays as it was.
 # Needs untouched boards (a fresh seed or no own boards). No Cyrillic in flows. Picking a photo uses system UI and is checked by hand.
 appId: ${APP_ID}
 ---
@@ -48,15 +48,15 @@ appId: ${APP_ID}
     id: "board-add-image"
 - extendedWaitUntil:
     visible:
-      id: "add-images-pick"
+      id: "add-images-source-library"
     timeout: 5000
 - waitForAnimationToEnd
 - takeScreenshot: 2.14-add
-- tapOn:
-    id: "add-images-cancel"
+- swipe:
+    direction: DOWN
 - extendedWaitUntil:
     notVisible:
-      id: "add-images-pick"
+      id: "add-images-source-library"
     timeout: 5000
 - tapOn:
     id: "board-menu"
@@ -96,7 +96,13 @@ appId: ${APP_ID}
     visible:
       id: "photo-counter"
     timeout: 10000
-- tapOn:
-    id: "photo-next"
+- swipe:
+    direction: LEFT
 - waitForAnimationToEnd
 - takeScreenshot: 2.14-viewer
+- tapOn:
+    id: "photo-close"
+- extendedWaitUntil:
+    visible:
+      id: "photo-0"
+    timeout: 5000

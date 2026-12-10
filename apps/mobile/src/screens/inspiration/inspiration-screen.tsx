@@ -8,10 +8,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { BackTitle } from "@/components/cabinet/page-header";
-import { AddImagesSheet } from "@/components/inspiration/add-images-sheet";
 import { BoardCard } from "@/components/inspiration/board-card";
 import { BoardNameSheet } from "@/components/inspiration/board-name-sheet";
-import { addBoard, addImages, removeBoard, renameBoard } from "@/components/inspiration/inspiration";
+import { addBoard, removeBoard, renameBoard } from "@/components/inspiration/inspiration";
 import { useChangeBoards, useInspirationBoards } from "@/components/inspiration/use-inspiration";
 import { PlusIcon } from "@/icons/inspiration-icons";
 import { EditIcon, TrashIcon } from "@/icons/row-icons";
@@ -33,7 +32,6 @@ export function InspirationScreen() {
 
   const [nameOpen, setNameOpen] = useState(false);
   const [renaming, setRenaming] = useState<InspirationBoard | null>(null);
-  const [addBoardId, setAddBoardId] = useState<string | null>(null);
   const [menuTarget, setMenuTarget] = useState<InspirationBoard | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<InspirationBoard | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -41,7 +39,9 @@ export function InspirationScreen() {
   if (query.isPending) return <PageLoader label="Завантажуємо дошки…" />;
 
   const boards = query.data ?? [];
-  const openBoard = (id: string) => router.push({ pathname: "/inspiration-board", params: { id } });
+  // add=1 — дошка одразу відкриє вибір фото (галерея чи камера).
+  const openBoard = (id: string, add = false) =>
+    router.push({ pathname: "/inspiration-board", params: add ? { id, add: "1" } : { id } });
 
   function saveName(title: string) {
     const target = renaming;
@@ -51,13 +51,6 @@ export function InspirationScreen() {
         setNameOpen(false);
       },
     });
-  }
-
-  async function saveImages(boardId: string, urls: string[]) {
-    await change.mutateAsync(addImages(boardId, urls));
-    haptics.success();
-    setAddBoardId(null);
-    openBoard(boardId);
   }
 
   async function refresh() {
@@ -104,7 +97,7 @@ export function InspirationScreen() {
                 <BoardCard
                   board={board}
                   onOpen={() => openBoard(board.id)}
-                  onUpload={() => setAddBoardId(board.id)}
+                  onUpload={() => openBoard(board.id, true)}
                   onMenu={() => setMenuTarget(board)}
                 />
               </Animated.View>
@@ -139,8 +132,6 @@ export function InspirationScreen() {
         onClose={() => setNameOpen(false)}
         onSave={saveName}
       />
-
-      <AddImagesSheet boardId={addBoardId} boards={boards} onClose={() => setAddBoardId(null)} onSave={saveImages} />
 
       <ActionSheet
         open={menuTarget !== null}

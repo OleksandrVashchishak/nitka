@@ -5,19 +5,20 @@ import { StyleSheet, View } from "react-native";
 import { imageUrl } from "@/lib/image-url";
 import { inspirationTileAspect } from "@/lib/inspiration-boards";
 import { cabinet, radii, spacing } from "@/theme";
+import { duration } from "@/theme/motion";
 import { Pressable } from "@/ui/pressable";
 
 import { splitColumns } from "./inspiration";
 
 type PhotoColumnsProps = {
   images: string[];
-  /** Не показувати (активне фото в переглядачі) */
-  hidden?: number;
   onPress: (index: number) => void;
+  /** Довге натискання — дії з фото */
+  onLongPress: (index: number) => void;
 };
 
-export function PhotoColumns({ images, hidden, onPress }: PhotoColumnsProps) {
-  const shown = images.map((src, index) => ({ src, index })).filter((item) => item.index !== hidden);
+export function PhotoColumns({ images, onPress, onLongPress }: PhotoColumnsProps) {
+  const shown = images.map((src, index) => ({ src, index }));
   const columns = splitColumns(shown.map((item) => inspirationTileAspect(item.index)));
   return (
     <View style={styles.row}>
@@ -31,12 +32,15 @@ export function PhotoColumns({ images, hidden, onPress }: PhotoColumnsProps) {
                 accessibilityRole="imagebutton"
                 accessibilityLabel={`Відкрити зображення ${index + 1}`}
                 testID={`photo-${index}`}
+                accessibilityHint="Утримуйте, щоб поширити чи видалити"
                 onPress={() => onPress(index)}
+                onLongPress={() => onLongPress(index)}
               >
                 <Image
                   source={{ uri: imageUrl(src) }}
                   style={[styles.photo, { aspectRatio: inspirationTileAspect(index) }]}
                   contentFit="cover"
+                  transition={duration.fast}
                 />
               </Pressable>
             );

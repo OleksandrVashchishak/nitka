@@ -1,67 +1,57 @@
-// Перегляд фото (cabinet-inspiration-viewer-page на ≤767px): «Назад», велике фото зі
-// свайпом, стрілками й лічильником, «Поширити» / «Видалити», решта фото у дві колонки.
-// Свайп — нативна посторінкова прокрутка (без переходу по колу, на відміну від стрілок).
-import { File, Paths } from "expo-file-system";
-import { Image } from "expo-image";
+// Перегляд фото на весь екран, як у «Фото» на айфоні: чорний фон, свайп між фото,
+// щипок і подвійний тап — зум, свайп вниз — закрити, тап — сховати / показати кнопки.
+// Поверх: «Закрити», лічильник, «Поширити» і «Видалити».
 import { router, useLocalSearchParams } from "expo-router";
-import * as Sharing from "expo-sharing";
-import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
+import { FlatList, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { removeImage } from "@/components/inspiration/inspiration";
-import { PhotoColumns } from "@/components/inspiration/photo-columns";
+import { shareImage } from "@/components/inspiration/share-image";
 import { useChangeBoards, useInspirationBoards } from "@/components/inspiration/use-inspiration";
-import { BackIcon } from "@/icons/cabinet-icons";
-import { ShareNodesIcon, SlideChevronIcon } from "@/icons/inspiration-icons";
+import { ZoomablePhoto } from "@/components/inspiration/zoomable-photo";
+import { ShareNodesIcon } from "@/icons/inspiration-icons";
+import { CloseIcon } from "@/icons/list-icons";
 import { TrashIcon } from "@/icons/row-icons";
 import { haptics } from "@/lib/haptics";
-import { imageUrl } from "@/lib/image-url";
 import { toast } from "@/lib/toast";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { cabinet, radii, spacing } from "@/theme";
+import { enterFade, exitFade } from "@/theme/motion";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
-import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
+import { Text } from "@/ui/text";
 
-const HERO_ASPECT = 355 / 262;
-const NAV_SIZE = 32;
-
-async function shareImage(src: string) {
-  const url = imageUrl(src);
-  const extension = /\.(png|webp|gif)(\?|$)/i.exec(url)?.[1]?.toLowerCase() ?? "jpg";
-  const file = await File.downloadFileAsync(url, new File(Paths.cache, `fata-inspiration.${extension}`), {
-    idempotent: true,
-  });
-  await Sharing.shareAsync(file.uri, { mimeType: `image/${extension === "jpg" ? "jpeg" : extension}` });
-}
+const CONTROL = 44;
 
 export function PhotoScreen() {
   const { id, photo } = useLocalSearchParams<{ id: string; photo: string }>();
   const query = useInspirationBoards();
   const change = useChangeBoards();
-  const width = useWindowDimensions().width - spacing.xl * 2;
-  const pager = useRef<ScrollViewInstance>(null);
+  const page = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const dismissProgress = useSharedValue(0);
+
   const [index, setIndex] = useState(() => Number.parseInt(photo ?? "0", 10) || 0);
+  const [chrome, setChrome] = useState(true);
+  const [zoomed, setZoomed] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
+
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: 1 - dismissProgress.get() }));
 
   const board = query.data?.find((item) => item.id === id);
   const count = board?.images.length ?? 0;
 
-  if (!board || !count) return <PageLoader label="Завантажуємо дошку…" />;
+  if (!board || !count) return <PageLoader label="Завантажуємо фото…" />;
 
   const current = Math.min(Math.max(index, 0), count - 1);
   const src = board.images[current];
-  const height = width / HERO_ASPECT;
-
-  function show(next: number, animated: boolean) {
-    setIndex(next);
-    pager.current?.scrollTo({ x: next * width, animated });
-  }
 
   function onScrollEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    setIndex(Math.round(event.nativeEvent.contentOffset.x / width));
+    setIndex(Math.round(event.nativeEvent.contentOffset.x / page.width));
   }
 
   async function share() {
@@ -83,91 +73,100 @@ export function PhotoScreen() {
         haptics.warning();
         toast.success("Зображення прибрано з дошки");
         setDeleteOpen(false);
+        // Після видалення список зсувається: на цьому місці вже наступне фото.
         if (count === 1) router.back();
-        else show(Math.min(current, count - 2), false);
+        else setIndex(Math.min(current, count - 2));
       },
       () => undefined,
     );
   }
 
   return (
-    <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-inspiration-photo">
-      <ScrollView contentContainerStyle={styles.content}>
-        <Pressable accessibilityRole="button" testID="header-back" style={styles.back} onPress={() => router.back()}>
-          <BackIcon />
-          <Text variant="bodyStrong" color={cabinet.inspirationAction}>
-            Назад
-          </Text>
-        </Pressable>
+    <View style={styles.root} testID="screen-inspiration-photo">
+      <StatusBar style="light" hidden={!chrome} animated />
+      <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]} />
 
-        <View style={[styles.stage, { height }]}>
-          <ScrollView
-            ref={pager}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            contentOffset={{ x: current * width, y: 0 }}
-            onMomentumScrollEnd={onScrollEnd}
+      <FlatList
+        data={board.images}
+        keyExtractor={(image, i) => `${image}-${i}`}
+        horizontal
+        pagingEnabled
+        scrollEnabled={!zoomed}
+        showsHorizontalScrollIndicator={false}
+        initialScrollIndex={current}
+        getItemLayout={(_, i) => ({ length: page.width, offset: page.width * i, index: i })}
+        windowSize={3}
+        initialNumToRender={1}
+        maxToRenderPerBatch={2}
+        onMomentumScrollEnd={onScrollEnd}
+        renderItem={({ item }) => (
+          <ZoomablePhoto
+            src={item}
+            page={page}
+            dismissProgress={dismissProgress}
+            onZoomChange={setZoomed}
+            onTap={() => setChrome((shown) => !shown)}
+            onDismiss={() => router.back()}
+          />
+        )}
+      />
+
+      {chrome ? (
+        <>
+          <Animated.View
+            entering={enterFade()}
+            exiting={exitFade()}
+            pointerEvents="box-none"
+            style={[styles.bar, styles.top, { paddingTop: insets.top + spacing.md }]}
           >
-            {board.images.map((image, i) => (
-              <Image key={`${image}-${i}`} source={{ uri: imageUrl(image) }} style={{ width, height }} contentFit="contain" />
-            ))}
-          </ScrollView>
-          {count > 1 ? (
-            <>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Попереднє зображення"
-                testID="photo-prev"
-                hitSlop={spacing.md}
-                style={[styles.nav, styles.prev, { top: (height - NAV_SIZE) / 2 }]}
-                onPress={() => show((current - 1 + count) % count, current > 0)}
-              >
-                <View style={styles.flip}>
-                  <SlideChevronIcon />
-                </View>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Наступне зображення"
-                testID="photo-next"
-                hitSlop={spacing.md}
-                style={[styles.nav, styles.next, { top: (height - NAV_SIZE) / 2 }]}
-                onPress={() => show((current + 1) % count, current < count - 1)}
-              >
-                <SlideChevronIcon />
-              </Pressable>
-              <View style={styles.counter}>
-                <Text variant="segmentS" color={cabinet.surface} testID="photo-counter">
-                  {`${current + 1} / ${count}`}
-                </Text>
-              </View>
-            </>
-          ) : null}
-        </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Закрити"
+              testID="photo-close"
+              hitSlop={spacing.md}
+              style={styles.control}
+              onPress={() => router.back()}
+            >
+              <CloseIcon size={16} color={cabinet.viewerText} />
+            </Pressable>
+            {count > 1 ? (
+              <Text variant="bodyStrong" color={cabinet.viewerText} testID="photo-counter" style={styles.counter}>
+                {`${current + 1} з ${count}`}
+              </Text>
+            ) : null}
+            <View style={styles.spacer} />
+          </Animated.View>
 
-        <View style={styles.actions}>
-          <Pressable accessibilityRole="button" testID="photo-share" style={styles.action} onPress={() => void share()}>
-            <ShareNodesIcon color={cabinet.inspirationAction} />
-            <Text variant="bodyStrong" color={cabinet.inspirationAction}>
-              Поширити
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            testID="photo-delete"
-            style={styles.action}
-            onPress={() => setDeleteOpen(true)}
+          <Animated.View
+            entering={enterFade()}
+            exiting={exitFade()}
+            pointerEvents="box-none"
+            style={[styles.bar, styles.bottom, { paddingBottom: insets.bottom + spacing.md }]}
           >
-            <TrashIcon color={brand.blaze} />
-            <Text variant="bodyStrong" color={brand.blaze}>
-              Видалити
-            </Text>
-          </Pressable>
-        </View>
-
-        <PhotoColumns images={board.images} hidden={current} onPress={(next) => show(next, false)} />
-      </ScrollView>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Поширити"
+              testID="photo-share"
+              disabled={sharing}
+              hitSlop={spacing.md}
+              style={styles.control}
+              onPress={() => void share()}
+            >
+              <ShareNodesIcon color={cabinet.viewerText} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Видалити"
+              testID="photo-delete"
+              hitSlop={spacing.md}
+              style={styles.control}
+              onPress={() => setDeleteOpen(true)}
+            >
+              <TrashIcon color={cabinet.viewerText} />
+            </Pressable>
+          </Animated.View>
+        </>
+      ) : null}
 
       <ConfirmSheet
         open={deleteOpen}
@@ -177,71 +176,44 @@ export function PhotoScreen() {
         onClose={() => setDeleteOpen(false)}
         onConfirm={confirmDelete}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
+  root: {
     flex: 1,
-    backgroundColor: cabinet.background,
   },
-  content: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.x6,
+  backdrop: {
+    backgroundColor: cabinet.viewerBackground,
   },
-  back: {
-    flexDirection: "row",
-    alignSelf: "flex-start",
-    alignItems: "center",
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-    marginBottom: spacing.md,
-  },
-  stage: {
-    overflow: "hidden",
-    borderRadius: radii.lg,
-    backgroundColor: cabinet.photoBackground,
-  },
-  nav: {
+  bar: {
     position: "absolute",
-    width: NAV_SIZE,
-    height: NAV_SIZE,
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.xl,
+  },
+  top: {
+    top: 0,
+  },
+  bottom: {
+    bottom: 0,
+  },
+  counter: {
+    fontVariant: ["tabular-nums"],
+  },
+  control: {
+    width: CONTROL,
+    height: CONTROL,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radii.pill,
-    backgroundColor: cabinet.viewerNav,
+    backgroundColor: cabinet.viewerControl,
   },
-  prev: {
-    left: spacing.md,
-  },
-  next: {
-    right: spacing.md,
-  },
-  flip: {
-    transform: [{ rotate: "180deg" }],
-  },
-  counter: {
-    position: "absolute",
-    bottom: spacing.lg,
-    alignSelf: "center",
-    pointerEvents: "none",
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.ml,
-    borderRadius: radii.pill,
-    backgroundColor: cabinet.viewerCounter,
-  },
-  actions: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: spacing.xs,
-    marginBottom: spacing.md,
-  },
-  action: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    paddingVertical: spacing.lg,
+  spacer: {
+    width: CONTROL,
   },
 });
