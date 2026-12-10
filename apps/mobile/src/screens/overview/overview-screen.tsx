@@ -7,6 +7,8 @@ import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
+import { FeedbackPromptCard } from "@/components/feedback/feedback-prompt-card";
+import { useFeedbackPrompt } from "@/components/feedback/use-feedback-prompt";
 import { coupleNames, daysUntil } from "@/components/overview/overview";
 import { PostWeddingOverview } from "@/components/overview/post-wedding-overview";
 import { PreWeddingOverview } from "@/components/overview/pre-wedding-overview";
@@ -32,6 +34,7 @@ export function OverviewScreen() {
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const wedding = useQuery({ queryKey: overviewKeys.wedding, queryFn: getMyWedding });
+  const feedback = useFeedbackPrompt();
 
   async function refresh() {
     setRefreshing(true);
@@ -118,6 +121,16 @@ export function OverviewScreen() {
             daysLeft={daysLeft}
           />
         )}
+        {feedback.visible ? (
+          <View style={styles.feedback}>
+            <FeedbackPromptCard
+              wedding={wedding.data}
+              onDismiss={feedback.dismiss}
+              onRated={feedback.complete}
+              onDone={feedback.hide}
+            />
+          </View>
+        ) : null}
       </ScrollView>
     </Shell>
   );
@@ -153,5 +166,9 @@ const styles = StyleSheet.create({
   },
   state: {
     padding: spacing.xl,
+  },
+  // Тиха картка відгуку — остання на Огляді
+  feedback: {
+    marginTop: spacing.x3,
   },
 });
