@@ -35,20 +35,40 @@ export function toggleDraftShape(draft: SeatTableDraft): SeatTableDraft {
 }
 
 export function addDraftSeat(draft: SeatTableDraft): SeatTableDraft {
-  return { ...draft, seats: [...draft.seats, { id: planUid("seat"), guestKey: null }] };
+  const seat = { id: planUid("seat"), guestKey: null };
+  const n = draft.seats.length;
+  // Нове крісло — туди, де ніхто з гостей не перескочить в інший ряд довгого стола.
+  for (let at = n; at >= 0; at--) {
+    const seats = [...draft.seats.slice(0, at), seat, ...draft.seats.slice(at)];
+    if (rowsKept(draft, seats, (i) => (i < at ? i : i + 1))) return { ...draft, seats };
+  }
+  return { ...draft, seats: [...draft.seats, seat] };
 }
 
-/** Забираємо останнє порожнє крісло. */
+/** Забираємо порожнє крісло — останнє з тих, після яких гості лишаються у своїх рядах. */
 export function removeDraftSeat(draft: SeatTableDraft): SeatTableDraft {
-  let idx = -1;
+  let fallback = -1;
   for (let i = draft.seats.length - 1; i >= 0; i--) {
-    if (!draft.seats[i].guestKey) {
-      idx = i;
-      break;
-    }
+    if (draft.seats[i].guestKey) continue;
+    if (fallback < 0) fallback = i;
+    const seats = draft.seats.filter((_, j) => j !== i);
+    if (rowsKept(draft, seats, (j) => (j < i ? j : j - 1))) return { ...draft, seats };
   }
-  if (idx < 0) return draft;
-  return { ...draft, seats: draft.seats.filter((_, i) => i !== idx) };
+  if (fallback < 0) return draft;
+  return { ...draft, seats: draft.seats.filter((_, i) => i !== fallback) };
+}
+
+/** Кожен гість після зміни крісел — у тому самому ряду (верх / низ) свого стола. */
+function rowsKept(draft: SeatTableDraft, next: SeatTableDraft["seats"], moved: (i: number) => number) {
+  if (isRoundTable(draft)) return true;
+  const before = draft.seats.length;
+  return draft.seats.every((s, i) => {
+    if (!s.guestKey) return true;
+    return (
+      previewNameSide(draft.kind, i, before, draft.shape) ===
+      previewNameSide(draft.kind, moved(i), next.length, draft.shape)
+    );
+  });
 }
 
 export function clearDraftSeats(draft: SeatTableDraft): SeatTableDraft {

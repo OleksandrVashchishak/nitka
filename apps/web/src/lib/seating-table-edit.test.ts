@@ -45,6 +45,17 @@ describe("чернетка столу", () => {
     expect(keysOf(clearDraftSeats(d))).toEqual([null, null, null, null]);
   });
 
+  it("довгий стіл: «+» і «−» не перекидають гостей у інший ряд", () => {
+    const side = (d: SeatTableDraft) =>
+      d.seats.flatMap((s, i) => (s.guestKey ? [`${s.guestKey}:${previewNameSide(d.kind, i, d.seats.length, d.shape)}`] : []));
+    const long = tableDraftOf(table(["a", "b", null, "c", "d", "e"], { kind: "long" }));
+    expect(side(addDraftSeat(long))).toEqual(side(long));
+    expect(side(addDraftSeat(addDraftSeat(long)))).toEqual(side(long));
+    const gap = tableDraftOf(table(["a", "b", null, "c", null, "e"], { kind: "long" }));
+    expect(side(removeDraftSeat(gap))).toEqual(side(gap));
+    expect(removeDraftSeat(gap).seats).toHaveLength(5);
+  });
+
   it("mergeSeatChanges: переносить лише змінені місця, гість не сидить двічі", () => {
     const prev = table(["a", null, null]);
     // у чернетці додали крісло й повернули стіл
