@@ -6,6 +6,7 @@ import {
   parseCompanions,
   type ChildNeed,
 } from "@/lib/guest-party";
+import { uaNameGenitive } from "@/lib/ua-name-case";
 
 /**
  * Єдине джерело списку гостей для розсадки (wizard, модалка груп, план).
@@ -247,6 +248,32 @@ export function applyLinkedAssign<T extends string | null>(
     next[mate.key] = value;
   }
   return next;
+}
+
+/**
+ * «Від’єднати від …» у меню гостя: кого саме відʼєднати і підпис пункту.
+ * Працює з обох боків ланцюжка: голова з одним супутником відʼєднує супутника
+ * (результат той самий), голова родини з кількома — сама виходить, решта лишається разом.
+ * null — гість ні з ким не повʼязаний.
+ */
+export function detachChoice(
+  rows: SeatingFlatGuest[],
+  detachedKeys: Set<string>,
+  key: string,
+): { detachKey: string; label: string } | null {
+  const row = rows.find((r) => r.key === key);
+  if (!row || detachedKeys.has(key)) return null;
+  const root = row.linkedTo ?? row.key;
+  const mates = rows.filter(
+    (r) => r.key !== key && (r.linkedTo ?? r.key) === root && !detachedKeys.has(r.key),
+  );
+  if (mates.length === 0) return null;
+  const head = mates.find((m) => m.key === root);
+  const named = head ?? (mates.length === 1 ? mates[0] : null);
+  return {
+    detachKey: !row.linkedTo && mates.length === 1 ? mates[0].key : key,
+    label: named ? `Від’єднати від ${uaNameGenitive(named.name)}` : "Від’єднати від родини",
+  };
 }
 
 /** Єдина палітра груп гостей: бейджі у візарді/модалці та легенда плану. */

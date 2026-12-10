@@ -6,7 +6,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useProgressiveCount } from "@/hooks/use-progressive-count";
 import type { SeatingGuestAssign, SeatingGuestGroup } from "@/lib/seating-draft";
-import { applyLinkedAssign, clusterFlags, orderDetachedLast, type SeatingFlatGuest } from "@/lib/seating-guests";
+import { applyLinkedAssign, clusterFlags, detachChoice, orderDetachedLast, type SeatingFlatGuest } from "@/lib/seating-guests";
 import { cabinet, spacing } from "@/theme";
 import { ActionSheet } from "@/ui/action-sheet";
 import { Text } from "@/ui/text";
@@ -64,8 +64,7 @@ export function GroupsEditor({
   const openAssign = useCallback((row: SeatingFlatGuest) => setAssignRow(row), []);
   const openMenu = useCallback((row: SeatingFlatGuest) => setMenuRow(row), []);
 
-  const menuLinkedName =
-    menuRow?.linkedTo && !detachedKeys.has(menuRow.key) ? (flatGuests.find((g) => g.key === menuRow.linkedTo)?.name ?? null) : null;
+  const menuDetach = menuRow ? detachChoice(flatGuests, detachedKeys, menuRow.key) : null;
 
   return (
     <>
@@ -135,10 +134,10 @@ export function GroupsEditor({
       />
 
       <GuestMenuSheet
-        guest={menuRow ? { name: menuRow.name, status: menuRow.rsvpStatus, linkedName: menuLinkedName } : null}
+        guest={menuRow ? { name: menuRow.name, status: menuRow.rsvpStatus, detachLabel: menuDetach?.label ?? null } : null}
         onClose={() => setMenuRow(null)}
         onDetach={() => {
-          if (menuRow) onDetach(menuRow.key);
+          if (menuDetach) onDetach(menuDetach.detachKey);
         }}
       />
     </>

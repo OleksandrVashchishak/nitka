@@ -4,6 +4,7 @@ import { buildGuestNotes, type GuestCompanion } from "@/lib/guest-party";
 import {
   applyLinkedAssign,
   clusterFlags,
+  detachChoice,
   orderDetachedLast,
   flattenSeatingGuests,
   highChairHosts,
@@ -219,5 +220,33 @@ describe("highChairHosts", () => {
     expect(hosts.get("k")).toBe("a");
     expect(hosts.has("z")).toBe(false);
     expect(highChairHosts(rows, (r) => r.linkedTo ?? r.key, new Set(["k"])).has("k")).toBe(false);
+  });
+});
+
+describe("detachChoice", () => {
+  const pair = flattenSeatingGuests([
+    guest("a", "Андрій Терпенко", { partyId: "t" }),
+    guest("z", "Зоряна Терпенко", { partyId: "t" }),
+  ]);
+
+  it("відʼєднати можна з обох боків пари", () => {
+    expect(detachChoice(pair, new Set(), "z")).toEqual({ detachKey: "z", label: "Від’єднати від Андрія Терпенко" });
+    expect(detachChoice(pair, new Set(), "a")?.detachKey).toBe("z");
+    expect(detachChoice(pair, new Set(), "a")?.label).toMatch(/^Від’єднати від Зоряни/);
+  });
+
+  it("після відʼєднання пункту більше немає", () => {
+    expect(detachChoice(pair, new Set(["z"]), "a")).toBeNull();
+    expect(detachChoice(pair, new Set(["z"]), "z")).toBeNull();
+  });
+
+  it("голова родини з кількома виходить сама, решта лишається разом", () => {
+    const family = flattenSeatingGuests([
+      guest("a", "Антон Кіз", { partyId: "k" }),
+      guest("b", "Анна Кіз", { partyId: "k" }),
+      guest("c", "Гліб Кіз", { partyId: "k" }),
+    ]);
+    expect(detachChoice(family, new Set(), "a")).toEqual({ detachKey: "a", label: "Від’єднати від родини" });
+    expect(detachChoice(family, new Set(["a"]), "b")).toEqual({ detachKey: "b", label: "Від’єднати від Гліба Кіз" });
   });
 });

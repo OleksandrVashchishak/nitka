@@ -5,13 +5,12 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { SeatClockIcon, SeatRsvpYesIcon } from "@/icons/seating-icons";
 import type { RsvpStatus } from "@/lib/guests-api";
 import { rsvpFooterLabel } from "@/lib/seating-guests";
-import { uaNameGenitive } from "@/lib/ua-name-case";
 import { cabinet, spacing } from "@/theme";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 
 type GuestMenuSheetProps = {
-  guest: { name: string; status: RsvpStatus; linkedName: string | null } | null;
+  guest: { name: string; status: RsvpStatus; detachLabel: string | null } | null;
   onDetach: () => void;
   onClose: () => void;
 };
@@ -26,7 +25,7 @@ export function GuestMenuSheet({ guest, onDetach, onClose }: GuestMenuSheetProps
           <Text variant="subheading" numberOfLines={1} style={styles.title}>
             {guest.name}
           </Text>
-          {guest.linkedName ? (
+          {guest.detachLabel ? (
             <>
               <Pressable
                 testID="seat-guest-detach"
@@ -37,7 +36,7 @@ export function GuestMenuSheet({ guest, onDetach, onClose }: GuestMenuSheetProps
                   onDetach();
                 }}
               >
-                <Text variant="bodyMedium">{`Від’єднати від ${uaNameGenitive(guest.linkedName)}`}</Text>
+                <Text variant="bodyMedium">{guest.detachLabel}</Text>
               </Pressable>
               <View style={styles.divider} />
             </>
