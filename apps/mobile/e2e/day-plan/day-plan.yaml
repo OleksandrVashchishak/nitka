@@ -20,7 +20,7 @@ appId: ${APP_ID}
     timeout: 15000
 - waitForAnimationToEnd
 - takeScreenshot: 2.13-day-plan
-# add: default time 08:00 puts the event first
+# add: a new event starts where the last one ends, so it lands last (seed has 5)
 - tapOn:
     id: "day-plan-add"
 - extendedWaitUntil:
@@ -36,12 +36,12 @@ appId: ${APP_ID}
     id: "day-plan-form-save"
 - extendedWaitUntil:
     visible:
-      id: "day-plan-title-0"
+      id: "day-plan-title-5"
       text: "E2EEvent"
     timeout: 10000
 # edit: change the duration
 - tapOn:
-    id: "day-plan-edit-0"
+    id: "day-plan-edit-5"
 - extendedWaitUntil:
     visible:
       id: "day-plan-form-duration"
@@ -60,16 +60,16 @@ appId: ${APP_ID}
       id: "day-plan-form-title"
     timeout: 10000
 - waitForAnimationToEnd
-# drag the first card down by the grip
+# drag the last card up by the grip
 - swipe:
     from:
-      id: "day-plan-grip-0"
-    direction: DOWN
+      id: "day-plan-grip-5"
+    direction: UP
     duration: 1500
 - waitForAnimationToEnd
 - takeScreenshot: 2.13-reordered
 - assertVisible:
-    id: "day-plan-title-5"
+    id: "day-plan-title-0"
     text: "E2EEvent"
 # delete everything, then restore the ready-made list
 - repeat:

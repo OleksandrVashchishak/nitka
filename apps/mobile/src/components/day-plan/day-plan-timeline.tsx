@@ -26,7 +26,7 @@ import { duration, easing, enterDown, exitFade, stagger } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-import { dropIndex } from "./day-plan";
+import { dropIndex, eventEndTime, spacingBefore, type EventSpacing } from "./day-plan";
 
 const CARD_HEIGHT = 70;
 const ROW_GAP = 2;
@@ -117,6 +117,7 @@ export function DayPlanTimeline({ events, scroll, readOnly = false, onEdit, onDe
           index={index}
           count={count}
           delay={initialIds.has(event.id) ? Math.min(index, stagger.max) * stagger.step : 0}
+          spacing={spacingBefore(events, index)}
           drag={drag}
           scrollOffset={scroll.offset}
           readOnly={readOnly}
@@ -135,6 +136,8 @@ type RowProps = Pick<TimelineProps, "onEdit" | "onDelete" | "onReorder"> & {
   index: number;
   count: number;
   delay: number;
+  /** Накладка чи перерва відносно попередньої події */
+  spacing: EventSpacing;
   drag: Drag;
   scrollOffset: SharedValue<number>;
 };
@@ -144,6 +147,7 @@ function TimelineRow({
   index,
   count,
   delay,
+  spacing: gap,
   drag,
   scrollOffset,
   readOnly,
@@ -221,9 +225,12 @@ function TimelineRow({
       style={raisedStyle}
     >
       <View style={styles.row}>
-        <Animated.View style={dimStyle}>
+        <Animated.View style={[styles.times, dimStyle]}>
           <Text variant="dayPlanTime" style={styles.time}>
             {event.time}
+          </Text>
+          <Text variant="taskDate" color={cabinet.textMuted} style={styles.time} testID={`day-plan-end-${index}`}>
+            {eventEndTime(event)}
           </Text>
         </Animated.View>
         <Animated.View style={[styles.marker, dimStyle]} />
@@ -256,10 +263,25 @@ function TimelineRow({
               <Text variant="rowTitle" numberOfLines={1} style={styles.title} testID={`day-plan-title-${index}`}>
                 {event.title}
               </Text>
-              <View style={styles.badge}>
-                <Text variant="tag" color={cabinet.tagLilacText}>
-                  {formatDurationUk(event.durationMin)}
-                </Text>
+              <View style={styles.meta}>
+                <View style={styles.badge}>
+                  <Text variant="tag" color={cabinet.tagLilacText} testID={`day-plan-duration-${index}`}>
+                    {formatDurationUk(event.durationMin)}
+                  </Text>
+                </View>
+                {gap ? (
+                  <Text
+                    variant="tag"
+                    numberOfLines={1}
+                    color={gap.kind === "overlap" ? brand.blaze : cabinet.textMuted}
+                    style={styles.note}
+                    testID={`day-plan-${gap.kind}-${index}`}
+                  >
+                    {gap.kind === "overlap"
+                      ? `накладка ${formatDurationUk(gap.minutes)}`
+                      : `перерва ${formatDurationUk(gap.minutes)}`}
+                  </Text>
+                ) : null}
               </View>
             </View>
             {readOnly ? null : (
@@ -310,6 +332,9 @@ const styles = StyleSheet.create({
     height: CARD_HEIGHT,
     marginBottom: ROW_GAP,
   },
+  times: {
+    gap: 2,
+  },
   time: {
     width: TIME_WIDTH,
     textAlign: "right",
@@ -359,6 +384,15 @@ const styles = StyleSheet.create({
   title: {
     alignSelf: "stretch",
     marginTop: 3,
+  },
+  meta: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "stretch",
+    gap: spacing.md,
+  },
+  note: {
+    flexShrink: 1,
   },
   badge: {
     minWidth: 46,

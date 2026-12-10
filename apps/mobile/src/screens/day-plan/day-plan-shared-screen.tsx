@@ -113,7 +113,7 @@ function DayPlanShared({ token }: { token: string }) {
   }
 
   function openAdd() {
-    setForm(emptyEventForm());
+    setForm(emptyEventForm(events));
     setFormOpen(true);
   }
 

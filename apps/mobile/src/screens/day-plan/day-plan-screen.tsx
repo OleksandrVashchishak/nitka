@@ -70,7 +70,7 @@ export function DayPlanScreen() {
   const hasPlan = events.length > 0;
 
   function openAdd() {
-    setForm(emptyEventForm());
+    setForm(emptyEventForm(events));
     setFormOpen(true);
   }
 
