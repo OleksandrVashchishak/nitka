@@ -1,18 +1,20 @@
-// Поле «Час» (<input type="time"> у вебі): виглядає як TextInput, час вибирають нативним
+// Поле «Час» (<input type="time"> у вебі): виглядає як TextInput (field-style), час вибирають нативним
 // пікером. Android — системний діалог, iOS — барабан у шторці + «Готово» (як DateInput).
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import { Keyboard, Platform, StyleSheet, View } from "react-native";
 
+import { ClockIcon } from "@/icons/day-plan-icons";
 import { formatDayPlanTime, parseDayPlanTime } from "@/lib/day-plan";
 import { haptics } from "@/lib/haptics";
-import { cabinet, radii, spacing } from "@/theme";
+import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
+import { FIELD_HEIGHT, fieldStyles, useFieldBase } from "@/ui/field-style";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-const CONTROL_HEIGHT = 47; // .fata-text-input__control--l
+const PLACEHOLDER = "00:00";
 
 type TimeInputProps = {
   label: string;
@@ -30,6 +32,7 @@ function toDate(value: string) {
 }
 
 export function TimeInput({ label, value, onChange, testID }: TimeInputProps) {
+  const fieldBase = useFieldBase();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pending, setPending] = useState(() => toDate(value));
 
@@ -59,11 +62,14 @@ export function TimeInput({ label, value, onChange, testID }: TimeInputProps) {
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${value}`}
+        accessibilityLabel={`${label}: ${value || PLACEHOLDER}`}
         onPress={open}
-        style={styles.control}
+        style={[fieldBase, styles.control, sheetOpen && fieldStyles.focused]}
       >
-        <Text variant="input">{value}</Text>
+        <Text variant="input" color={value ? cabinet.text : cabinet.textSubtle}>
+          {value || PLACEHOLDER}
+        </Text>
+        <ClockIcon />
       </Pressable>
 
       {Platform.OS === "ios" ? (
@@ -98,14 +104,13 @@ const styles = StyleSheet.create({
   root: {
     gap: spacing.sm,
   },
+  // Як TextInput і DateInput: спільна м'яка заливка з field-style.
   control: {
-    height: CONTROL_HEIGHT,
-    justifyContent: "center",
-    paddingHorizontal: spacing.xl,
-    borderWidth: 1,
-    borderColor: cabinet.line,
-    borderRadius: radii.xs,
-    backgroundColor: cabinet.surface,
+    height: FIELD_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.md,
   },
   sheet: {
     paddingHorizontal: spacing.x3,
