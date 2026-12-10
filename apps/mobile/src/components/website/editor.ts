@@ -79,7 +79,8 @@ export function setGalleryImage(gallery: string[], index: number, url: string) {
   return next;
 }
 
-const DETAIL_KEYS = ["dressCode", "registry", "travel", "gallery", "rsvp", "qa"] as const;
+// rsvp — окремий блок редактора, не входить у «Деталі весілля».
+const DETAIL_KEYS = ["dressCode", "registry", "travel", "gallery", "qa"] as const;
 
 export function detailsOn(sections: WebsiteSections) {
   return DETAIL_KEYS.some((key) => sections[key]);
@@ -88,7 +89,7 @@ export function detailsOn(sections: WebsiteSections) {
 /** Головний перемикач «Деталі весілля»: вмикає дрескод і подарунки, вимикає все. */
 export function toggleDetails(sections: WebsiteSections, on: boolean): WebsiteSections {
   if (on) return { ...sections, dressCode: true, registry: true };
-  return { ...sections, dressCode: false, registry: false, travel: false, gallery: false, rsvp: false, qa: false };
+  return { ...sections, dressCode: false, registry: false, travel: false, gallery: false, qa: false };
 }
 
 /** Тексти, які сервер підставляє в новий сайт. Пара бачить їх як заповнені поля, тож
@@ -111,7 +112,10 @@ export function clearTemplateTexts(content: WebsiteContent, defaults: WebsiteCon
     if (same(content[key], defaults[key])) next[key] = "";
   }
   const [other, ...restQa] = content.qaItems;
-  if (other && same(other.answer, defaults.qaItems[0]?.answer)) next.qaItems = [{ ...other, answer: "" }, ...restQa];
+  if (other) {
+    const answer = same(other.answer, defaults.qaItems[0]?.answer) ? "" : other.answer;
+    next.qaItems = [{ question: OTHER_TITLE, answer }, ...restQa];
+  }
   const defaultDetails = defaults.scheduleItems.map((item) => item.detail);
   next.scheduleItems = content.scheduleItems.map((item) =>
     defaultDetails.some((detail) => same(item.detail, detail)) ? { ...item, detail: "" } : item,
@@ -140,6 +144,10 @@ export function shownText(value: string) {
   return value === " " ? "" : value;
 }
 
+/** Пункт «Інше» на сайті — перший qaItem; заголовок на сайті — його question. Редактор питання не
+ *  показує, тож це завжди «Інше» (раніше лишалось шаблонне «Квіти» з сервера). */
+export const OTHER_TITLE = "Інше";
+
 export function setOtherAnswer(items: WebsiteContent["qaItems"], answer: string) {
-  return [{ question: items[0]?.question || "Інша", answer }, ...items.slice(1)];
+  return [{ question: OTHER_TITLE, answer }, ...items.slice(1)];
 }

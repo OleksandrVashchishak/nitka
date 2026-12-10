@@ -17,7 +17,7 @@ import { TextInput } from "@/ui/text-input";
 import { Textarea } from "@/ui/textarea";
 import { Pressable } from "@/ui/pressable";
 
-type BlockId = "hero" | "schedule" | "about" | "details";
+type BlockId = "hero" | "schedule" | "about" | "details" | "rsvp";
 type TextKey = "subheadline" | "groomBio" | "proposalBody";
 type ImageKey = "heroImageUrl" | "coupleImageUrl" | "storyImageUrl" | "brideImageUrl";
 
@@ -29,7 +29,7 @@ type Props = {
 };
 
 export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
-  const [open, setOpen] = useState<Record<BlockId, boolean>>({ hero: true, schedule: false, about: false, details: false });
+  const [open, setOpen] = useState<Record<BlockId, boolean>>({ hero: true, schedule: false, about: false, details: false, rsvp: false });
   const sections = content.sections;
   const [bride, groom] = names;
   // Вимкнений пункт у даних — порожній текст, тож написане тримаємо тут, щоб повернути при увімкненні.
@@ -258,23 +258,33 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
         {sectionItem("gallery", "Дитячі зони", content.galleryTitle, "Наприклад: буде няня та ігрова зона…", (galleryTitle) =>
           patch({ galleryTitle }),
         )}
-        {sectionItem(
-          "rsvp",
-          "Підтвердіть присутність",
-          content.rsvpBody,
-          "Наприклад: просимо підтвердити присутність до 1 серпня",
-          (rsvpBody) => patch({ rsvpBody }),
-          <TextInput
-            size="m"
-            label="Дата «До…»"
-            value={content.rsvpDeadline ?? ""}
-            placeholder="15.06.2027"
-            onChangeText={(rsvpDeadline) => patch({ rsvpDeadline })}
-          />,
-        )}
         {sectionItem("qa", "Інше", content.qaItems[0]?.answer ?? "", "Наприклад: додаткові деталі…", (answer) =>
           patch({ qaItems: logic.setOtherAnswer(content.qaItems, answer) }),
         )}
+      </Block>
+
+      {/* На сайті це окремий блок після деталей, тож і тут — свій перемикач. */}
+      <Block
+        id="rsvp"
+        label="Підтвердіть присутність"
+        open={open.rsvp}
+        onToggleOpen={toggleOpen("rsvp")}
+        enabled={sections.rsvp}
+        onEnabledChange={(rsvp) => patchSections({ rsvp })}
+      >
+        <Textarea
+          value={content.rsvpBody}
+          placeholder="Наприклад: просимо підтвердити присутність до 1 серпня"
+          testID="website-text-rsvp"
+          onChangeText={(rsvpBody) => patch({ rsvpBody })}
+        />
+        <TextInput
+          size="m"
+          label="Дата «До…»"
+          value={content.rsvpDeadline ?? ""}
+          placeholder="15.06.2027"
+          onChangeText={(rsvpDeadline) => patch({ rsvpDeadline })}
+        />
       </Block>
 
       <ConfirmSheet
