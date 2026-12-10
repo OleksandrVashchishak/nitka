@@ -86,15 +86,16 @@ export function parseInviteMethod(
   return isInviteMethod(match?.[1]) ? match[1] : "phone";
 }
 
-/** Ключ родини: явний `party:`, інакше — однакове прізвище (останнє слово імені). */
-function familyKey(g: { name?: string; notes: string | null }): string | null {
+/**
+ * Ключ родини — лише явний `party:` (гостей внесли разом). Однакове прізвище не рахуємо:
+ * однофамільці не обов'язково сидять разом.
+ */
+function familyKey(g: { notes: string | null }): string | null {
   const partyId = parsePartyId(g.notes);
-  if (partyId) return `party:${partyId}`;
-  const words = (g.name ?? "").trim().toLowerCase().split(/\s+/);
-  return words.length >= 2 ? `surname:${words[words.length - 1]}` : null;
+  return partyId ? `party:${partyId}` : null;
 }
 
-/** Ставить гостей однієї родини поруч (`party:` або однакове прізвище); leaderOf — id першого гостя родини для решти. */
+/** Ставить гостей однієї родини (`party:`) поруч; leaderOf — id першого гостя родини для решти. */
 export function orderByParty<
   T extends { id: string; name?: string; notes: string | null },
 >(guests: T[]): { ordered: T[]; leaderOf: Map<string, string> } {

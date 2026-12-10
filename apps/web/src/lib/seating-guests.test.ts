@@ -42,6 +42,15 @@ function guest(
 }
 
 describe("flattenSeatingGuests", () => {
+  it("однофамільці, внесені окремо, не об'єднуються", () => {
+    const rows = flattenSeatingGuests([
+      guest("lesia", "Леся Дружка"),
+      guest("ira", "Іра Дружка"),
+    ]);
+    expect(rows.map((r) => r.linkedTo)).toEqual([null, null]);
+    expect(rows.every((r) => !r.isPlusOne)).toBe(true);
+  });
+
   it("дитина не буває головою ланцюжка — головою стає перший дорослий", () => {
     const rows = flattenSeatingGuests([
       guest("anya", "Аня Микитюк", {
