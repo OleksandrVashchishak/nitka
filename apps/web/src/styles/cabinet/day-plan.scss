@@ -19,6 +19,7 @@
 
     .cabinet-day-plan-row-shell.is-visible:not(.is-exiting) {
       .cabinet-day-plan-time,
+      .cabinet-day-plan-time-end,
       .cabinet-day-plan-marker,
       .cabinet-day-plan-card {
         animation: none;
@@ -29,6 +30,7 @@
 
 .cabinet-day-plan-row-shell.is-dragging {
   .cabinet-day-plan-time,
+  .cabinet-day-plan-time-end,
   .cabinet-day-plan-marker {
     opacity: 0.2;
   }
@@ -169,6 +171,7 @@
 
 .cabinet-day-plan-row-shell:not(.is-visible):not(.is-exiting) {
   .cabinet-day-plan-time,
+  .cabinet-day-plan-time-end,
   .cabinet-day-plan-marker,
   .cabinet-day-plan-card {
     opacity: 0;
@@ -178,12 +181,14 @@
 
 .cabinet-day-plan-row-shell.is-visible:not(.is-exiting) {
   .cabinet-day-plan-time,
+  .cabinet-day-plan-time-end,
   .cabinet-day-plan-marker,
   .cabinet-day-plan-card {
     animation: day-plan-part-in var(--motion-duration-slow) var(--motion-ease-enter) both;
   }
 
-  .cabinet-day-plan-time {
+  .cabinet-day-plan-time,
+  .cabinet-day-plan-time-end {
     animation-delay: calc(var(--row-i, 0) * 55ms);
   }
 
@@ -342,6 +347,7 @@
   .cabinet-day-plan-row-shell:not(.is-visible):not(.is-exiting),
   .cabinet-day-plan-row-shell.is-visible:not(.is-exiting) {
     .cabinet-day-plan-time,
+    .cabinet-day-plan-time-end,
     .cabinet-day-plan-marker,
     .cabinet-day-plan-card {
       opacity: 1;
@@ -430,5 +436,63 @@
 
   .cabinet-day-plan-shared-head {
     flex-direction: column;
+  }
+}
+
+// Час кінця під часом початку, накладка / перерва біля тривалості.
+.cabinet-day-plan-times {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cabinet-day-plan-time-end {
+  font-family: var(--font-sans), Montserrat, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  color: #7f8791;
+}
+
+.cabinet-day-plan-card-meta {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.cabinet-day-plan-card-note {
+  white-space: nowrap;
+  font-family: var(--font-sans), Montserrat, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #7f8791;
+
+  &--overlap {
+    color: #ff4200;
+  }
+}
+
+@media (max-width: 767px) {
+  .cabinet-day-plan-times {
+    gap: 2px;
+    text-align: right;
+  }
+
+  .cabinet-day-plan-time-end {
+    line-height: 14px;
+  }
+
+  .cabinet-day-plan-card-meta {
+    flex-shrink: 1;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .cabinet-day-plan-card-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
   }
 }

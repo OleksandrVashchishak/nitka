@@ -14,6 +14,8 @@ import {
 type Props = {
   mode: "create" | "edit";
   initial?: DayPlanEvent | null;
+  /** Час нової події (кінець найпізнішої з наявних) */
+  defaultTime?: string;
   onClose: () => void;
   onSave: (payload: {
     title: string;
@@ -22,9 +24,9 @@ type Props = {
   }) => void;
 };
 
-export function DayPlanEventModal({ mode, initial, onClose, onSave }: Props) {
+export function DayPlanEventModal({ mode, initial, defaultTime = "08:00", onClose, onSave }: Props) {
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [time, setTime] = useState(initial?.time ?? "08:00");
+  const [time, setTime] = useState(initial?.time ?? defaultTime);
   const [durationMin, setDurationMin] = useState(initial?.durationMin ?? 60);
   const [open, setOpen] = useState(true);
 

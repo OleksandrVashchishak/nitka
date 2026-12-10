@@ -74,6 +74,43 @@ export function formatDayPlanTime(totalMinutes: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+/** Хвилини від півночі, коли подія закінчується (може бути > 24 год). */
+function dayPlanEndMinutes(event: DayPlanEvent) {
+  return parseDayPlanTime(event.time) + Math.max(0, event.durationMin);
+}
+
+/** "12:00", 60 хв → "13:00" */
+export function dayPlanEventEnd(event: DayPlanEvent): string {
+  return formatDayPlanTime(dayPlanEndMinutes(event));
+}
+
+/** Час нової події: там, де закінчується найпізніша з наявних; без подій — 08:00. */
+export function nextDayPlanStart(events: DayPlanEvent[]): string {
+  if (events.length === 0) return "08:00";
+  return formatDayPlanTime(Math.max(...events.map(dayPlanEndMinutes)));
+}
+
+/** Коротші паузи між подіями — це просто перехід, їх не показуємо. */
+const DAY_PLAN_MIN_GAP = 15;
+
+export type DayPlanSpacing = { kind: "overlap" | "gap"; minutes: number } | null;
+
+/** Накладка або перерва перед подією відносно кінця попередньої (список відсортований). */
+export function dayPlanSpacingBefore(events: DayPlanEvent[], index: number): DayPlanSpacing {
+  const prev = events[index - 1];
+  const current = events[index];
+  if (!prev || !current) return null;
+  const diff = parseDayPlanTime(current.time) - dayPlanEndMinutes(prev);
+  if (diff < 0) return { kind: "overlap", minutes: -diff };
+  if (diff >= DAY_PLAN_MIN_GAP) return { kind: "gap", minutes: diff };
+  return null;
+}
+
+/** "накладка 30 хв" / "перерва 1 год" */
+export function formatDayPlanSpacing(spacing: NonNullable<DayPlanSpacing>): string {
+  return `${spacing.kind === "overlap" ? "накладка" : "перерва"} ${formatDurationUk(spacing.minutes)}`;
+}
+
 /**
  * Ланцюжок без дірок: перша подія стартує в `startTime`,
  * наступні — одразу після кінця попередньої.

@@ -24,6 +24,7 @@ import {
   loadDayPlanWithMigration,
   reorderDayPlanEvents,
   saveDayPlanRemote,
+  nextDayPlanStart,
   sortDayPlanEvents,
   type DayPlanEvent,
 } from "@/lib/day-plan";
@@ -261,7 +262,12 @@ function DayPlanInner() {
             className: "cabinet-day-plan-empty-art",
           }}
           title="Розпочнемо планування весільного дня"
-          description={<p>Внесіть події</p>}
+          description={
+            <p>
+              Розплануйте весільний день по годинах і надішліть план підрядникам
+              посиланням — усі знатимуть, що й коли відбувається.
+            </p>
+          }
           actions={
             <>
               <Button
@@ -272,7 +278,6 @@ function DayPlanInner() {
                 onClick={openCreate}
                 disabled={!weddingId}
               >
-                <IconDayPlanPlus />
                 Внести подію
               </Button>
               <Button
@@ -294,6 +299,7 @@ function DayPlanInner() {
         <DayPlanEventModal
           mode={modal}
           initial={editing}
+          defaultTime={nextDayPlanStart(events)}
           onClose={() => {
             setModal(null);
             setEditing(null);

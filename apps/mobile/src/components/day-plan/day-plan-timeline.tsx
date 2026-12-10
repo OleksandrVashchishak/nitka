@@ -19,14 +19,21 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { GripIcon, PencilIcon } from "@/icons/day-plan-icons";
 import { TrashIcon } from "@/icons/row-icons";
-import { formatDurationUk, type DayPlanEvent } from "@/lib/day-plan";
+import {
+  dayPlanEventEnd,
+  dayPlanSpacingBefore,
+  formatDayPlanSpacing,
+  formatDurationUk,
+  type DayPlanEvent,
+  type DayPlanSpacing,
+} from "@/lib/day-plan";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { duration, easing, enterDown, exitFade, stagger } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-import { dropIndex, eventEndTime, spacingBefore, type EventSpacing } from "./day-plan";
+import { dropIndex } from "./day-plan";
 
 const CARD_HEIGHT = 70;
 const ROW_GAP = 2;
@@ -117,7 +124,7 @@ export function DayPlanTimeline({ events, scroll, readOnly = false, onEdit, onDe
           index={index}
           count={count}
           delay={initialIds.has(event.id) ? Math.min(index, stagger.max) * stagger.step : 0}
-          spacing={spacingBefore(events, index)}
+          spacing={dayPlanSpacingBefore(events, index)}
           drag={drag}
           scrollOffset={scroll.offset}
           readOnly={readOnly}
@@ -137,7 +144,7 @@ type RowProps = Pick<TimelineProps, "onEdit" | "onDelete" | "onReorder"> & {
   count: number;
   delay: number;
   /** Накладка чи перерва відносно попередньої події */
-  spacing: EventSpacing;
+  spacing: DayPlanSpacing;
   drag: Drag;
   scrollOffset: SharedValue<number>;
 };
@@ -230,7 +237,7 @@ function TimelineRow({
             {event.time}
           </Text>
           <Text variant="taskDate" color={cabinet.textMuted} style={styles.time} testID={`day-plan-end-${index}`}>
-            {eventEndTime(event)}
+            {dayPlanEventEnd(event)}
           </Text>
         </Animated.View>
         <Animated.View style={[styles.marker, dimStyle]} />
@@ -277,9 +284,7 @@ function TimelineRow({
                     style={styles.note}
                     testID={`day-plan-${gap.kind}-${index}`}
                   >
-                    {gap.kind === "overlap"
-                      ? `накладка ${formatDurationUk(gap.minutes)}`
-                      : `перерва ${formatDurationUk(gap.minutes)}`}
+                    {formatDayPlanSpacing(gap)}
                   </Text>
                 ) : null}
               </View>

@@ -13,6 +13,7 @@ import { useAuthStore } from "@/lib/auth-store";
 import {
   formatDayPlanDate,
   reorderDayPlanEvents,
+  nextDayPlanStart,
   sortDayPlanEvents,
   type DayPlanEvent,
 } from "@/lib/day-plan";
@@ -216,6 +217,7 @@ export function DayPlanSharedPage() {
         <DayPlanEventModal
           mode={modal}
           initial={editing}
+          defaultTime={nextDayPlanStart(events)}
           onClose={() => {
             setModal(null);
             setEditing(null);

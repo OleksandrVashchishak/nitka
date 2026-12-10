@@ -14,7 +14,13 @@ import {
   IconTimelineMarker,
   IconTimelineMarkerMobile,
 } from "@/components/day-plan/day-plan-icons";
-import { formatDurationUk, type DayPlanEvent } from "@/lib/day-plan";
+import {
+  dayPlanEventEnd,
+  dayPlanSpacingBefore,
+  formatDayPlanSpacing,
+  formatDurationUk,
+  type DayPlanEvent,
+} from "@/lib/day-plan";
 import "@/styles/cabinet/day-plan.scss";
 
 const EXIT_MS = 300;
@@ -315,6 +321,11 @@ export function DayPlanTimeline({
     dropMoved && dropIndex >= others.length && others.length > 0,
   );
 
+  // Накладка чи перерва перед кожною подією — за поточним (відсортованим) списком.
+  const spacingById = new Map(
+    events.map((event, index) => [event.id, dayPlanSpacingBefore(events, index)]),
+  );
+
   return (
     <>
       <ol
@@ -328,6 +339,7 @@ export function DayPlanTimeline({
         {display.map((item) => {
           const isVisible = visibleIds.has(item.key) && !item.exiting;
           const isDragging = draggingId === item.key;
+          const spacing = spacingById.get(item.key) ?? null;
           const showDropBefore = dropLineBeforeKey === item.key;
           const showDropAfter =
             dropLineAfterLast &&
@@ -356,12 +368,21 @@ export function DayPlanTimeline({
             >
               <div className="cabinet-day-plan-row-shell-inner">
                 <div className="cabinet-day-plan-row">
-                  <time
-                    className="cabinet-day-plan-time"
-                    dateTime={item.event.time}
-                  >
-                    {item.event.time}
-                  </time>
+                  <span className="cabinet-day-plan-times">
+                    <time
+                      className="cabinet-day-plan-time"
+                      dateTime={item.event.time}
+                    >
+                      {item.event.time}
+                    </time>
+                    <time
+                      className="cabinet-day-plan-time-end"
+                      dateTime={dayPlanEventEnd(item.event)}
+                      aria-label={`до ${dayPlanEventEnd(item.event)}`}
+                    >
+                      {dayPlanEventEnd(item.event)}
+                    </time>
+                  </span>
 
                   <span className="cabinet-day-plan-marker" aria-hidden>
                     <IconTimelineMarker className="cabinet-day-plan-marker-desktop" />
@@ -393,8 +414,17 @@ export function DayPlanTimeline({
                       <h3 className="cabinet-day-plan-card-title">
                         {item.event.title}
                       </h3>
-                      <span className="cabinet-day-plan-card-duration">
-                        {formatDurationUk(item.event.durationMin)}
+                      <span className="cabinet-day-plan-card-meta">
+                        <span className="cabinet-day-plan-card-duration">
+                          {formatDurationUk(item.event.durationMin)}
+                        </span>
+                        {spacing ? (
+                          <span
+                            className={`cabinet-day-plan-card-note cabinet-day-plan-card-note--${spacing.kind}`}
+                          >
+                            {formatDayPlanSpacing(spacing)}
+                          </span>
+                        ) : null}
                       </span>
                     </div>
                     {canMutate ? (

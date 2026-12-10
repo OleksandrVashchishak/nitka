@@ -2,12 +2,11 @@ import {
   canSaveEvent,
   dropIndex,
   emptyEventForm,
-  eventEndTime,
   formFromEvent,
   removeEvent,
   saveEvent,
-  spacingBefore,
 } from "./day-plan";
+import { dayPlanEventEnd, dayPlanSpacingBefore, formatDayPlanSpacing } from "@/lib/day-plan";
 
 const events = [
   { id: "a", title: "Зачіска", time: "09:00", durationMin: 60 },
@@ -48,7 +47,7 @@ describe("day plan", () => {
   });
 
   it("рахує час кінця", () => {
-    expect(eventEndTime({ id: "x", title: "Фото", time: "13:00", durationMin: 90 })).toBe("14:30");
+    expect(dayPlanEventEnd({ id: "x", title: "Фото", time: "13:00", durationMin: 90 })).toBe("14:30");
   });
 
   it("бачить накладку і перерву, дрібні паузи пропускає", () => {
@@ -58,9 +57,10 @@ describe("day plan", () => {
       { id: "c", title: "Одягання", time: "11:10", durationMin: 30 },
       { id: "d", title: "Фото", time: "13:00", durationMin: 60 },
     ];
-    expect(spacingBefore(list, 0)).toBeNull();
-    expect(spacingBefore(list, 1)).toEqual({ kind: "overlap", minutes: 30 });
-    expect(spacingBefore(list, 2)).toBeNull();
-    expect(spacingBefore(list, 3)).toEqual({ kind: "gap", minutes: 80 });
+    expect(dayPlanSpacingBefore(list, 0)).toBeNull();
+    expect(dayPlanSpacingBefore(list, 1)).toEqual({ kind: "overlap", minutes: 30 });
+    expect(dayPlanSpacingBefore(list, 2)).toBeNull();
+    expect(dayPlanSpacingBefore(list, 3)).toEqual({ kind: "gap", minutes: 80 });
+    expect(formatDayPlanSpacing({ kind: "gap", minutes: 80 })).toBe("перерва 1 год 20 хв");
   });
 });
