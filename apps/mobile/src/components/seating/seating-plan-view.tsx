@@ -307,14 +307,10 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         <BackTitle
           title="Розсадка"
           end={
-            saveFailed || tab !== "map" ? (
-              <View style={styles.headerEnd}>
-                {saveFailed ? <SaveFailed /> : null}
-                {tab !== "map" ? (
-                  <PlanPrintButtons saving={savingPdf} onPdf={savePdf} onDesign={() => setDesignMenuOpen(true)} />
-                ) : null}
-              </View>
-            ) : null
+            <View style={styles.headerEnd}>
+              {saveFailed ? <SaveFailed /> : null}
+              <PlanPrintButtons saving={savingPdf} onPdf={savePdf} onDesign={() => setDesignMenuOpen(true)} />
+            </View>
           }
         />
       </View>
