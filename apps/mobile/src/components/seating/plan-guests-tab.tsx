@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.x3,
   },
   toolbarWrap: {
-    paddingTop: spacing.xl,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
     gap: spacing.lg,
   },
