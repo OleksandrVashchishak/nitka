@@ -45,7 +45,9 @@ import {
   type NameSlot,
 } from "./table-preview-layout";
 
-const PREVIEW_PAD_V = 64;
+const PREVIEW_PAD_V = 72;
+/** Робоче поле не менше за це — є де наблизити й перетягувати. */
+const PREVIEW_MIN_H = 340;
 const PREVIEW_PAD_H = 8;
 /** Запас під чіпи й імена, що виступають за сцену (як у вебі). */
 const NAME_BLEED = 48;
@@ -91,18 +93,24 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
   // На мобілці вебу круглий стіл без росту — 190px (CSS), решта — з розрахунку.
   const stageW = round && !stage.grown ? ROUND_STAGE : stage.width;
   const stageH = round && !stage.grown ? ROUND_STAGE : stage.height;
-  const fit = availW > 0 ? Math.min(1, availW / Math.max(stageW, stageH)) : 1;
+  // Місце під сцену — рамка повернутого стола: стовпчик на 90° отримує всю свою висоту.
+  const rad = (draft.rotation * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+  const frameW = stageW * cos + stageH * sin;
+  const frameH = stageW * sin + stageH * cos;
+  const fit = availW > 0 ? Math.min(1, availW / Math.max(stageW, stageH, frameW)) : 1;
   const seatScale = previewSeatScale(draft.kind, draft.seats.length);
   const filled = draft.seats.filter((s) => s.guestKey).length;
   const total = draft.seats.length;
   const slots = nameSlots(draft, stageW, NAME_W);
   const padV = PREVIEW_PAD_V + (hasSecondRow(slots) ? NAME_ROW * fit : 0);
-  const wrapW = stageW * fit;
-  const wrapH = stageH * fit;
+  const wrapW = frameW * fit;
+  const wrapH = frameH * fit;
 
-  // Центри крісел у координатах прев’ю (до зуму) — для перетягування гостя.
-  const originX = (box.width - wrapW) / 2;
-  const originY = (box.height - wrapH) / 2;
+  // Центри крісел у координатах прев’ю (до зуму) — для перетягування гостя. Сцена по центру прев’ю.
+  const originX = (box.width - stageW * fit) / 2;
+  const originY = (box.height - stageH * fit) / 2;
   const points = draft.seats.map((_, index) => {
     const p = seatPoint(previewSeatPosition(draft.kind, index, total, draft.shape), {
       width: stageW,
@@ -255,7 +263,7 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
   return (
     <GestureDetector gesture={gesture}>
       <View
-        style={[styles.preview, { paddingVertical: padV }]}
+        style={[styles.preview, { paddingVertical: padV, minHeight: PREVIEW_MIN_H }]}
         onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
         testID="seat-table-preview"
       >
