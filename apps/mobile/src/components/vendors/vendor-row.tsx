@@ -1,4 +1,4 @@
-// Картки списку (.cabinet-vendors-row на ≤767px): тип без підрядника («+ Додати», кошик) і
+// Картки списку (.cabinet-vendors-row на ≤767px): тип без підрядника (світла «Додати», як «Внести» на огляді, кошик) і
 // доданий підрядник (тип, статус, «…», виконавець, контакт, до сплати й завдаток).
 import { StyleSheet, View } from "react-native";
 
@@ -12,7 +12,6 @@ import { Pressable } from "@/ui/pressable";
 import type { VendorListRow } from "./vendors";
 
 const MIN_HEIGHT = 78;
-const ADD_WIDTH = 136; // у вебі 120: у RN-кнопки більший відступ, «+ Додати» переносилось
 const ICON_BUTTON = 32;
 const DOT = 6;
 const HIT_SLOP = 6;
@@ -23,14 +22,12 @@ type FilledRow = Extract<VendorListRow, { kind: "vendor" }>;
 export function VendorTypeRow({ row, onAdd, onRemove }: { row: EmptyRow; onAdd: () => void; onRemove: () => void }) {
   return (
     <View style={[styles.card, styles.emptyCard]}>
-      <Text variant="subheading" style={styles.flex} maxFontSizeMultiplier={fontScale.display}>
+      <Text variant="ctaTitle" style={styles.flex} maxFontSizeMultiplier={fontScale.display}>
         {row.title}
       </Text>
-      <View style={styles.add}>
-        <Button tone="ink" size="m" fullWidth testID={`vendor-add-${row.slug}`} onPress={onAdd}>
-          + Додати
-        </Button>
-      </View>
+      <Button tone="outline" size="s" testID={`vendor-add-${row.slug}`} onPress={onAdd}>
+        Додати
+      </Button>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Видалити тип підрядника: ${row.title}`}
@@ -49,7 +46,7 @@ export function VendorCard({ row, onMenu }: { row: FilledRow; onMenu: () => void
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text variant="subheading" style={styles.flex} maxFontSizeMultiplier={fontScale.display}>
+        <Text variant="ctaTitle" style={styles.flex} maxFontSizeMultiplier={fontScale.display}>
           {row.title}
         </Text>
         <View style={[styles.badge, row.booked && styles.badgeBooked]}>
@@ -106,14 +103,11 @@ const styles = StyleSheet.create({
   emptyCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.xl,
+    gap: spacing.md,
     minHeight: MIN_HEIGHT,
   },
   flex: {
     flex: 1,
-  },
-  add: {
-    width: ADD_WIDTH,
   },
   iconButton: {
     width: ICON_BUTTON,
