@@ -16,14 +16,14 @@ const vendor = (patch: Partial<ExternalVendor>) =>
   ({ id: "v1", name: "Ліля", category: "photo", stage: "SAVED", phone: null, website: null, quotedPrice: null, notes: null, ...patch }) as ExternalVendor;
 
 describe("vendors", () => {
-  it("orders rows by plan, adds unplanned types and counts bookings", () => {
+  it("puts booked first, then added vendors, then empty types, and counts bookings", () => {
     const rows = vendorRows({
       plan: ["venue", "photo"],
       manual: [vendor({ stage: "CHOSEN", quotedPrice: 500 }), vendor({ id: "v2", category: "dj" })],
     });
-    expect(rows.map((row) => row.key)).toEqual(["type-venue", "v1", "v2"]);
-    expect(rows[1]).toMatchObject({ booked: true, contact: "—", deposit: "—" });
-    expect(rows[1].kind === "vendor" && rows[1].balance).toContain("500");
+    expect(rows.map((row) => row.key)).toEqual(["v1", "v2", "type-venue"]);
+    expect(rows[0]).toMatchObject({ booked: true, contactLabel: "Телефон", contact: "—", deposit: "—" });
+    expect(rows[0].kind === "vendor" && rows[0].balance).toContain("500");
     expect(vendorStats(rows)).toEqual({ total: 3, booked: 1, notBooked: 2 });
   });
 

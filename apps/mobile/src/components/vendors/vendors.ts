@@ -70,6 +70,12 @@ function contactValue(vendor: ExternalVendor, meta: VendorMeta) {
   return vendor.phone || vendor.website || "—";
 }
 
+/** Підпис над контактом у картці: у формі спосіб «Телефоном», а тут — просто «Телефон». */
+function contactLabel(method: VendorContactMethod) {
+  if (method === "phone") return "Телефон";
+  return VENDOR_CONTACT_METHODS.find((m) => m.id === method)?.label ?? "Контакти";
+}
+
 function vendorRow(vendor: ExternalVendor): VendorListRow {
   const meta = parseVendorMeta(vendor.notes);
   const booked = vendor.stage === "CHOSEN";
@@ -80,21 +86,23 @@ function vendorRow(vendor: ExternalVendor): VendorListRow {
     vendor,
     title: vendor.category === "other" && meta.customLabel ? meta.customLabel : vendorManagerCategoryLabel(vendor.category),
     booked,
-    contactLabel: VENDOR_CONTACT_METHODS.find((m) => m.id === method)?.label ?? "Контакти",
+    contactLabel: contactLabel(method),
     contact: contactValue(vendor, meta),
     balance: booked ? formatVendorMoney(meta.balance ?? vendor.quotedPrice, meta.balanceCurrency) : "—",
     deposit: booked ? formatVendorMoney(meta.deposit, meta.depositCurrency) : "—",
   };
 }
 
-/** Типи з плану (по порядку), далі типи, які є лише в доданих підрядників. */
+/** Спершу заброньовані, далі додані без броні, далі типи без підрядника; всередині — порядок плану. */
 export function vendorRows({ plan, manual }: VendorPipeline): VendorListRow[] {
   const slugs = [...new Set([...plan, ...manual.map((v) => v.category)])];
-  return slugs.flatMap((slug): VendorListRow[] => {
+  const rows = slugs.flatMap((slug): VendorListRow[] => {
     const vendors = manual.filter((v) => v.category === slug);
     if (vendors.length) return vendors.map(vendorRow);
     return [{ kind: "empty", key: `type-${slug}`, slug, title: resolveVendorCategoryEntry(slug).name }];
   });
+  const rank = (row: VendorListRow) => (row.kind === "empty" ? 2 : row.booked ? 0 : 1);
+  return rows.sort((a, b) => rank(a) - rank(b));
 }
 
 /** Заплановані типи без підрядника теж «не заброньовані». */

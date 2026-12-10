@@ -56,7 +56,7 @@ const emptyArt = require("../../../assets/images/empty-vendors.png");
 
 const ART = { width: 280, height: 183 };
 const STAT_HEIGHT = 97; // .cabinet-vendors-stat
-const ROW_GAP = 4;
+const ROW_GAP = spacing.lg; // 4 було замало: картки зливались
 
 export function VendorsScreen() {
   const query = useQuery({
@@ -71,6 +71,7 @@ export function VendorsScreen() {
   const [draft, setDraft] = useState<string[]>([]);
   const [menuTarget, setMenuTarget] = useState<ExternalVendor | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ExternalVendor | null>(null);
+  const [typeTarget, setTypeTarget] = useState<{ slug: string; title: string } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   // Stagger лише на першу появу списку (до 8 рядків).
@@ -166,7 +167,7 @@ export function VendorsScreen() {
         <VendorTypeRow
           row={item}
           onAdd={() => openAdd(item.slug)}
-          onRemove={() => removeType.mutate(item.slug)}
+          onRemove={() => setTypeTarget({ slug: item.slug, title: item.title })}
         />
       ) : (
         <SwipeableRow
@@ -326,7 +327,7 @@ export function VendorsScreen() {
               >
                 <Text
                   variant="linkS"
-                  color={cabinet.textMuted}
+                  color={cabinet.link}
                   style={styles.underline}
                 >
                   Змінити список типів підрядників
@@ -397,6 +398,23 @@ export function VendorsScreen() {
             });
         }}
       />
+      <ConfirmSheet
+        open={typeTarget !== null}
+        title="Видалити тип підрядника"
+        description={
+          typeTarget
+            ? `Ви впевнені, що хочете прибрати «${typeTarget.title}» зі списку?`
+            : "Ви впевнені, що хочете прибрати цей тип зі списку?"
+        }
+        loading={removeType.isPending}
+        onClose={() => setTypeTarget(null)}
+        onConfirm={() => {
+          if (typeTarget)
+            removeType.mutate(typeTarget.slug, {
+              onSuccess: () => setTypeTarget(null),
+            });
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -464,7 +482,8 @@ const styles = StyleSheet.create({
   stat: {
     flex: 1,
     minHeight: STAT_HEIGHT,
-    justifyContent: "center",
+    // Цифри в одну лінію: підпис буває в один і два рядки, тож не центруємо по висоті
+    justifyContent: "flex-start",
     gap: spacing.md,
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.ml,

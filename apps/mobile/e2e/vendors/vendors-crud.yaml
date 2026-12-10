@@ -170,6 +170,12 @@ appId: ${APP_ID}
 - tapOn:
     id: "vendor-remove-type-choreographer"
 - extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- tapOn:
+    id: "confirm-yes"
+- extendedWaitUntil:
     notVisible:
       id: "vendor-remove-type-choreographer"
     timeout: 10000
