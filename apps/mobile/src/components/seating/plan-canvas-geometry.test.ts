@@ -8,6 +8,7 @@ import {
   hitTest,
   screenToPlan,
   seatCentre,
+  shortName,
   truncateText,
   wrapText,
 } from "./plan-canvas-geometry";
@@ -90,4 +91,10 @@ test("screenToPlan — обернене до вписаного вигляду �
   const fit = { scale: 0.5, x: 10, y: 20 };
   expect(screenToPlan(10 + 50, 20 + 100, fit, 1, 0, 0)).toEqual({ x: 100, y: 200 });
   expect(screenToPlan(10 + 100 - 30, 20, fit, 2, -30, 0)).toEqual({ x: 100, y: 0 });
+});
+
+test("shortName: прізвище — до ініціала, потім обрізання", () => {
+  expect(shortName("Оля Кіз", 10, measure)).toBe("Оля Кіз");
+  expect(shortName("Мандра Епштейн", 9, measure)).toBe("Мандра Е.");
+  expect(shortName("Олександра Епштейн", 5, measure)).toBe("Олек…");
 });

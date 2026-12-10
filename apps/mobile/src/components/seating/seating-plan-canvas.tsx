@@ -63,6 +63,7 @@ import {
   hitTest,
   screenToPlan,
   seatCentre,
+  shortName,
   truncateText,
   wrapText,
   type HitTarget,
@@ -689,7 +690,7 @@ function drawSeatName(
     return;
   }
   const line = size * NAME_LINE;
-  const text = truncateText(name, SIDE_NAME_MAX, measure);
+  const text = shortName(name, SIDE_NAME_MAX, measure);
   // Ряди: кожне друге ім’я — з боку стола (між місцем і столом), щоб не було двох поверхів імен.
   const above = placement.alt ? placement.side === "bottom" : placement.side === "top";
   const top = above ? at.y - SEAT / 2 - NAME_GAP - line : at.y + SEAT / 2 + NAME_GAP;

@@ -61,7 +61,8 @@ export function PlanMapTab({
   ...canvas
 }: Props) {
   const insets = useSafeAreaInsets();
-  const [groupsOpen, setGroupsOpen] = useState(true);
+  // Згорнута за замовчуванням: карті потрібне місце, групи — за тапом.
+  const [groupsOpen, setGroupsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (

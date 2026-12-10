@@ -3,7 +3,7 @@
 // «Видалити стіл». Кожна правка одразу йде в план (авто-збереження), без «Зберегти»:
 // так змах шторки вниз нічого не губить. Очищення й видалення — з «Скасувати» в тості.
 // Тап по кріслу в прев’ю — гість або «Посадити»; перетягнутий гість пересідає (зайняте — обмін).
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 import { CloseIcon } from "@/icons/list-icons";
@@ -34,7 +34,7 @@ const HIT_SLOP = 12;
 const ROW_PADDING_V = 7;
 const STEP_BUTTON = 36;
 const STEP_VALUE_MIN = 40;
-const ROTATE_STEP = 30;
+const ROTATE_STEP = 45; // 45° / 90°: ряди лишаються рівними, імена читаються
 const LABEL_MAX = 40;
 
 type Props = {
@@ -134,6 +134,19 @@ export function TableSheet({ table, guestOf, onClose, onChange, onDelete, onSeat
 /** Назва столу: виглядає як заголовок, тап — редагування; порожню не зберігаємо. */
 function TableName({ label, onRename }: { label: string; onRename: (label: string) => void }) {
   const [value, setValue] = useState(label);
+  // Шторку закрили з відкритою клавіатурою — onEndEditing може не прийти, тож зберігаємо й тоді.
+  const latest = useRef({ value, label, onRename });
+  useEffect(() => {
+    latest.current = { value, label, onRename };
+  });
+  useEffect(
+    () => () => {
+      const { value: typed, label: was, onRename: rename } = latest.current;
+      const next = typed.trim();
+      if (next && next !== was) rename(next);
+    },
+    [],
+  );
   function commit() {
     const next = value.trim();
     if (!next) setValue(label);

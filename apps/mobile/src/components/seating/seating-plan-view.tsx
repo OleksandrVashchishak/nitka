@@ -522,7 +522,10 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         onClose={closeGuestSheet}
         onFree={() => guestInfo && freeGuest(guestInfo.key)}
         onSwap={(otherKey) => {
-          if (guestInfo) setTables((cur) => swapSeatGuests(cur, guestInfo.key, otherKey));
+          if (guestInfo) {
+            const names = `${guestInfo.name} і ${guestMap.get(otherKey)?.name ?? "гість"}`;
+            changeWithUndo(`${names} помінялися місцями`, (cur) => swapSeatGuests(cur, guestInfo.key, otherKey));
+          }
           closeGuestSheet();
         }}
         onSetRsvp={(status) => {

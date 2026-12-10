@@ -58,6 +58,8 @@ export type Point = { x: number; y: number };
  * між місцем і столом стає кожне друге ім’я (одне ім’я над місцем, сусіднє — під ним).
  */
 export const ROW_SEAT_EXTRA = 14;
+/** Висота рядка імені над крайнім кріслом ряду (9px × 1.15 і зазор). */
+const ROW_NAME_ROOM = 14;
 
 /** Центр місця на плані з урахуванням повороту стола. */
 export function seatCentre(table: PlanTable, index: number): Point {
@@ -179,6 +181,19 @@ export function truncateText(text: string, maxWidth: number, measure: (s: string
   return lo > 0 ? text.slice(0, lo).trimEnd() + ELLIPSIS : ELLIPSIS;
 }
 
+/** Ім’я в один рядок: не влазить — «Мандра Е.» замість «Мандра Еп…», далі вже обрізаємо. */
+export function shortName(text: string, maxWidth: number, measure: (s: string) => number) {
+  const name = text.trim();
+  if (measure(name) <= maxWidth) return name;
+  const [first, ...rest] = name.split(/\s+/);
+  const last = rest.at(-1);
+  if (first && last) {
+    const initial = `${first} ${last[0]}.`;
+    if (measure(initial) <= maxWidth) return initial;
+  }
+  return truncateText(first ?? name, maxWidth, measure);
+}
+
 /** Перенос по словах у `maxLines` рядків; останній обрізається з «…» (-webkit-line-clamp). */
 export function wrapText(text: string, maxWidth: number, maxLines: number, measure: (s: string) => number) {
   const words = text.trim().split(/\s+/).filter(Boolean);
@@ -216,8 +231,10 @@ export function keepPlanInBounds(tables: PlanTable[]): PlanTable[] {
     const rad = (rot * Math.PI) / 180;
     const bw = Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad));
     const bh = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
-    minX = Math.min(minX, table.x + w / 2 - bw / 2 - SEAT_BLEED);
-    minY = Math.min(minY, table.y + h / 2 - bh / 2 - SEAT_BLEED);
+    // Ряди: крісла відсунуті на ROW_SEAT_EXTRA, над ними ще рядок імені.
+    const bleed = isRoundTable(table) ? SEAT_BLEED : SEAT_BLEED + ROW_SEAT_EXTRA + ROW_NAME_ROOM;
+    minX = Math.min(minX, table.x + w / 2 - bw / 2 - bleed);
+    minY = Math.min(minY, table.y + h / 2 - bh / 2 - bleed);
   }
   const dx = minX < CANVAS_PAD / 2 ? snap(CANVAS_PAD - minX) : 0;
   const dy = minY < CANVAS_PAD / 2 ? snap(CANVAS_PAD - minY) : 0;
