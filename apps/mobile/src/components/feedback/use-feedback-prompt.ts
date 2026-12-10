@@ -14,7 +14,7 @@ import {
   recordVisit,
   todayKey,
   type FeedbackPromptState,
-} from "./feedback-prompt";
+} from "@/lib/feedback-prompt";
 
 const STORAGE_KEY = "fata.feedback-prompt";
 

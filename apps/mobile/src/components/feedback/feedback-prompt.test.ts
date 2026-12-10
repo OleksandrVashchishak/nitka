@@ -9,7 +9,7 @@ import {
   readyPromptState,
   recordVisit,
   type FeedbackPromptState,
-} from "./feedback-prompt";
+} from "@/lib/feedback-prompt";
 
 const used = (patch: Partial<FeedbackPromptState> = {}): FeedbackPromptState => ({
   ...initialPromptState("2026-01-01"),

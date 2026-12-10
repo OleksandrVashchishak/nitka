@@ -1,7 +1,7 @@
-// Коли ненав'язливо спитати про відгук (чиста логіка, без сховища й UI).
-// Питаємо, лише коли людина точно користується апкою: минуло 30+ днів від першого відкриття
-// й було 8+ різних днів у апці. Щонайбільше 3 рази, між ними — 30 днів. Відповіла — більше не питаємо.
-// Стан живе на телефоні (use-feedback-prompt.ts), день — локальна дата "YYYY-MM-DD".
+// Коли ненав'язливо спитати про відгук (чиста логіка, без сховища й UI) — спільне для вебу й апки.
+// Питаємо, лише коли людина точно користується fata.studio: минуло 30+ днів від першого відкриття
+// й було 8+ різних днів у кабінеті. Щонайбільше 3 рази, між ними — 30 днів. Відповіла — більше не питаємо.
+// Стан живе на пристрої (апка — сховище апки, веб — localStorage), день — локальна дата "YYYY-MM-DD".
 
 export const FEEDBACK_PROMPT = {
   minDaysSinceFirstVisit: 30,
@@ -113,8 +113,9 @@ function isPromptState(value: unknown): value is FeedbackPromptState {
 }
 
 /** Текст листа в «Відгуки» (той самий канал, що й повна форма). */
-export function quickFeedbackMessage(rating: number, comment = "") {
-  return ["Швидкий відгук з апки", `Оцінка продукту: ${rating}/10`, comment.trim() || null]
+export function quickFeedbackMessage(rating: number, comment = "", from: "app" | "web" = "app") {
+  const title = from === "app" ? "Швидкий відгук з апки" : "Швидкий відгук із сайту";
+  return [title, `Оцінка продукту: ${rating}/10`, comment.trim() || null]
     .filter(Boolean)
     .join("\n\n");
 }

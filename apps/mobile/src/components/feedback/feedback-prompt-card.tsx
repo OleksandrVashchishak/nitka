@@ -18,7 +18,7 @@ import { Pressable } from "@/ui/pressable";
 import { Text } from "@/ui/text";
 import { Textarea } from "@/ui/textarea";
 
-import { quickFeedbackMessage } from "./feedback-prompt";
+import { quickFeedbackMessage } from "@/lib/feedback-prompt";
 
 const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const RATING_HEIGHT = 36;

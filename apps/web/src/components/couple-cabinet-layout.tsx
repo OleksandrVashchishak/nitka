@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { CabinetBottomNav } from "@/components/cabinet-bottom-nav";
 import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
+import { FeedbackPromptPopup } from "@/components/feedback-prompt-popup";
 import { IconSms } from "@/components/icon-sms";
 import { Button } from "@/components/ui/button";
 import { isCabinetFullScreenRoute, isCabinetMoreRoute } from "@/lib/cabinet-more-menu";
@@ -52,6 +53,7 @@ export function CoupleCabinetLayout({ children }: { children: ReactNode }) {
           {children}
         </div>
         <CabinetBottomNav />
+        <FeedbackPromptPopup />
       </div>
     </CabinetCtx.Provider>
   );

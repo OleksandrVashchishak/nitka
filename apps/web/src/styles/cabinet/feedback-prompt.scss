@@ -1,0 +1,138 @@
+// «Як вам fata.studio?» — салатове віконце в нижньому правому куті кабінету, лише на десктопі.
+.feedback-prompt {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 360px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--cab-lime, #f0febb);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.14);
+  font-family: var(--font-sans), Montserrat, sans-serif;
+  color: #1a1a1a;
+  animation: feedback-prompt-in var(--motion-duration-slow, 320ms) var(--motion-ease-enter, ease-out) both;
+
+  @media (max-width: 1023px) {
+    display: none;
+  }
+}
+
+@keyframes feedback-prompt-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.feedback-prompt__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feedback-prompt__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.feedback-prompt__hint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #7f7e7c;
+}
+
+.feedback-prompt__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: #1a1a1a;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.feedback-prompt__ratings {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.feedback-prompt__rating {
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-base, 180ms) ease,
+    color var(--motion-duration-base, 180ms) ease;
+
+  &:hover:not(:disabled) {
+    background: #e5f5a3;
+  }
+
+  &.is-active {
+    background: #1a1a1a;
+    color: var(--cab-lime, #f0febb);
+  }
+
+  &:disabled:not(.is-active) {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.feedback-prompt__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #7f7e7c;
+}
+
+.feedback-prompt__comment {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  resize: vertical;
+
+  &:focus {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 0;
+  }
+}
+
+.feedback-prompt .fata-button {
+  align-self: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-prompt {
+    animation: none;
+  }
+}
