@@ -7,7 +7,7 @@
   min-height: 0;
   padding: 24px 16px;
   border-right: 1px solid var(--we-line);
-  background: var(--we-white);
+  background: var(--we-preview-bg);
   overflow: hidden;
 
   &__head {
@@ -47,85 +47,63 @@
     padding-right: 4px;
   }
 
+  /* Біла картка без рамки на сірому фоні: назва зліва, перемикач справа. */
   &__block {
     flex-shrink: 0;
-    border: 1px solid #eaeaea;
-    border-radius: 8px;
-    background: #fff;
+    border-radius: 12px;
+    background: var(--we-white);
   }
 
   &__row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     width: 100%;
-    min-height: 44px;
-    padding: 12px;
-    border: 0;
-    background: transparent;
-    text-align: left;
+    min-height: 52px;
+    padding: 0 16px 0 0;
   }
 
   &__row-hit {
     display: flex;
     align-items: center;
-    gap: 8px;
     flex: 1;
     min-width: 0;
-    padding: 0;
+    align-self: stretch;
+    padding: 0 0 0 16px;
     border: 0;
+    border-radius: 12px 0 0 12px;
     background: transparent;
     text-align: left;
-    cursor: pointer;
   }
 
-  &__row-side {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 0;
-    background: transparent;
+  button.we-blocks__row-hit {
     cursor: pointer;
-    color: #292d32;
+
+    &:focus-visible {
+      outline: 2px solid var(--we-orange);
+      outline-offset: -2px;
+    }
   }
 
   &__label {
     margin: 0;
     font-family: var(--we-font);
     font-weight: 600;
-    font-size: 14px;
-    line-height: 100%;
+    font-size: 15px;
+    line-height: 120%;
     letter-spacing: 0;
     color: var(--we-ink-strong);
-  }
 
-  &__chevron {
-    display: inline-flex;
-    flex-shrink: 0;
-    color: #292d32;
-    transition: transform 0.15s ease;
-
-    &--open {
-      transform: rotate(180deg);
+    &--off {
+      color: var(--we-muted);
     }
   }
 
   &__body {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin: 0 12px 12px;
-    padding: 16px 12px 12px;
-    border: 1px solid #eaeaea;
-    border-radius: 8px;
-    background: #f9fafb;
-  }
-
-  &__fields {
-    display: flex;
-    flex-direction: column;
     gap: 16px;
+    padding: 4px 16px 16px;
   }
 
   &__textarea {
@@ -133,10 +111,10 @@
     width: 100%;
     height: auto;
     min-height: 72px;
-    padding: 8px 12px;
-    border: 1px solid #eaeaea;
-    border-radius: 5px;
-    background: #fff;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--we-preview-bg);
     font-family: var(--we-font);
     font-weight: 500;
     font-size: 14px;
@@ -149,16 +127,25 @@
 
   &__textarea:focus {
     border-color: #d4d4d8;
+    background: var(--we-white);
   }
 
+  &__textarea::placeholder {
+    color: var(--we-muted-soft);
+  }
+
+  /* Подія — без власної рамки, відділена тонкою лінією. */
   &__event {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 12px;
-    border: 1px solid #eaeaea;
-    border-radius: 8px;
-    background: #fff;
+    padding-top: 16px;
+    border-top: 1px solid var(--we-line);
+
+    &:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
   }
 
   &__event-head {
@@ -180,7 +167,7 @@
 
   &__event-grid {
     display: grid;
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: 96px 1fr;
     gap: 8px 10px;
 
     @media (max-width: 768px) {
@@ -199,9 +186,9 @@
     width: 100%;
     min-height: 36px;
     padding: 8px 12px;
-    border: 1px solid #eaeaea;
+    border: 1px dashed #d4d4d8;
     border-radius: 8px;
-    background: #fff;
+    background: var(--we-white);
     font-family: var(--we-font);
     font-weight: 500;
     font-size: 14px;
@@ -219,26 +206,24 @@
     }
   }
 
-  &__nested {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
+  /* Пункт блоку: тонка лінія зверху, назва зліва, перемикач справа — без вкладених рамок. */
   &__nested-item {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid #eaeaea;
-    border-radius: 8px;
-    background: #fff;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--we-line);
+
+    &:first-child {
+      padding-top: 4px;
+      border-top: 0;
+    }
   }
 
   &__nested-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
   }
 
   &__nested-label {
@@ -247,8 +232,18 @@
     font-family: var(--we-font);
     font-weight: 600;
     font-size: 14px;
-    line-height: 100%;
+    line-height: 120%;
     color: var(--we-ink-strong);
+
+    &--off {
+      color: var(--we-muted);
+    }
+  }
+
+  &__nested-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   &__photo {
@@ -275,59 +270,6 @@
     color: var(--we-muted-soft);
   }
 
-  &__photo-preview {
-    overflow: hidden;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    border: 1px solid #eaeaea;
-    border-radius: 8px;
-    background: #fff;
-  }
-
-  &__photo-img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  &__photo-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  &__photo-actions .we-blocks__add {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  &__photo-clear {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 36px;
-    padding: 8px 12px;
-    border: 1px solid #eaeaea;
-    border-radius: 8px;
-    background: #fff;
-    font-family: var(--we-font);
-    font-weight: 500;
-    font-size: 14px;
-    line-height: 100%;
-    color: #71717a;
-    cursor: pointer;
-
-    &:hover {
-      background: #fafafa;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-  }
-
   &__photo-input {
     display: none;
   }
@@ -349,9 +291,150 @@
       padding-right: 0;
     }
 
-    &__body {
-      margin: 0 12px 12px;
-      padding: 16px 12px 12px;
+  }
+}
+
+/* Фото в редакторі: дії на самому фото замість двох великих кнопок під ним. */
+.we-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--we-preview-bg);
+
+  &__pick {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  &__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__actions {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__chip,
+  &__trash {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+
+    &:hover {
+      background: var(--we-white);
     }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+
+  &__chip {
+    gap: 6px;
+    padding: 0 12px;
+    font-family: var(--we-font);
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--we-ink-strong);
+  }
+
+  &__trash {
+    width: 30px;
+    color: var(--we-orange);
+  }
+
+  /* На комп'ютері дії з'являються при наведенні, на дотикових екранах видно завжди. */
+  @media (hover: hover) {
+    &__actions {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    &:hover &__actions,
+    &:focus-within &__actions {
+      opacity: 1;
+    }
+  }
+
+  &--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: auto;
+    min-height: 88px;
+    border: 1px dashed #d4d4d8;
+    font-family: var(--we-font);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--we-ink);
+    cursor: pointer;
+
+    &:hover {
+      background: #ececef;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__uploading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.82);
+    font-family: var(--we-font);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--we-ink);
+  }
+
+  &__spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #d4d4d8;
+    border-top-color: var(--we-ink);
+    border-radius: 50%;
+    animation: we-photo-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes we-photo-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

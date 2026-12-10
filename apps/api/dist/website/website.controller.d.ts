@@ -27,6 +27,7 @@ export declare class WebsiteController {
                 partnerOneName: string;
                 partnerTwoName: string;
                 date: Date;
+                dateUndecided: boolean;
                 city: string;
             };
         };
@@ -51,6 +52,7 @@ export declare class WebsiteController {
             partnerOneName: string;
             partnerTwoName: string;
             date: Date;
+            dateUndecided: boolean;
             city: string;
         };
     }>;
@@ -67,6 +69,7 @@ export declare class WebsiteController {
             partnerOneName: string;
             partnerTwoName: string;
             date: Date;
+            dateUndecided: boolean;
             city: string;
         };
     }>;

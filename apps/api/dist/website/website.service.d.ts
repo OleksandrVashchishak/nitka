@@ -69,11 +69,17 @@ export type WebsiteContent = {
     shareDescription: string;
     groomBio: string;
     proposalBody: string;
+    customDesign: WebsiteCustomDesign;
+};
+export type WebsiteCustomDesign = {
+    chosen: boolean;
+    requestedAt: string;
 };
 export declare class WebsiteService {
     private readonly prisma;
     private readonly notifications;
     constructor(prisma: PrismaService, notifications: NotificationsService);
+    private withDateFlag;
     private getPublishedAt;
     private touchPublishedAt;
     getMine(userId: string): Promise<{
@@ -99,6 +105,7 @@ export declare class WebsiteService {
                 partnerOneName: string;
                 partnerTwoName: string;
                 date: Date;
+                dateUndecided: boolean;
                 city: string;
             };
         };
@@ -123,6 +130,7 @@ export declare class WebsiteService {
             partnerOneName: string;
             partnerTwoName: string;
             date: Date;
+            dateUndecided: boolean;
             city: string;
         };
     }>;
@@ -139,6 +147,7 @@ export declare class WebsiteService {
             partnerOneName: string;
             partnerTwoName: string;
             date: Date;
+            dateUndecided: boolean;
             city: string;
         };
     }>;

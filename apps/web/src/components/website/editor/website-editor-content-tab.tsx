@@ -1,23 +1,27 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import {
-  IconChevron,
-  WebsiteToggle,
-} from "@/components/website/editor/website-editor-toggle";
+import { useRef, useState, type ReactNode } from "react";
+import { WebsiteToggle } from "@/components/website/editor/website-editor-toggle";
 import { DateInput } from "@/components/ui/date-input";
+import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
 import { IconTrash } from "@/components/icon-trash";
 import { WebsiteImageField } from "@/components/website/editor/website-image-field";
 import { Select } from "@/components/ui/select";
 import { TextInput } from "@/components/ui/text-input";
 import { Textarea } from "@/components/ui/textarea";
+import { OTHER_TITLE } from "@/lib/normalize-website-content";
 import type {
   WebsiteContent,
   WebsiteScheduleItem,
   WebsiteSections,
 } from "@/lib/website-api";
+// Вікно «Видалити подію?» (DeleteConfirmModal) стилізоване в кабінетних стилях.
+import "@/styles/cabinet/cabinet.scss";
 
-type BlockId = "hero" | "timer" | "schedule" | "about" | "details";
+type BlockId = "hero" | "timer" | "schedule" | "about" | "details" | "rsvp";
+
+/** Тексти «Про нас», які вмикаються самим текстом: порожній рядок — пункт вимкнений. */
+type TextKey = "subheadline" | "groomBio" | "proposalBody";
 
 type Props = {
   content: WebsiteContent;
@@ -27,6 +31,9 @@ type Props = {
   onNamesChange: (bride: string, groom: string) => void;
   mobilePreview?: boolean;
 };
+
+// «Підтвердіть присутність» — окремий блок, не входить у «Деталі весілля».
+const DETAIL_KEYS = ["registry", "dressCode", "travel", "gallery", "qa"] as const;
 
 const TIME_OPTIONS = Array.from({ length: 96 }, (_, i) =>
   `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`,
@@ -39,6 +46,10 @@ function dateLabelToIso(label?: string) {
   return `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
 }
 
+function isEmptyEvent(item: WebsiteScheduleItem) {
+  return !item.time.trim() && !item.title.trim() && !item.detail.trim();
+}
+
 export function WebsiteEditorContentTab({
   content,
   brideName,
@@ -47,22 +58,14 @@ export function WebsiteEditorContentTab({
   onNamesChange,
   mobilePreview = false,
 }: Props) {
-  const [open, setOpen] = useState<Record<BlockId, boolean>>({
-    hero: true,
-    timer: false,
-    schedule: false,
-    about: false,
-    details: false,
-  });
+  const [openId, setOpenId] = useState<BlockId | null>("hero");
+  const [eventToDelete, setEventToDelete] = useState<number | null>(null);
+  // Вимкнений пункт ховаємо з сайту, але текст і підпункти пам'ятаємо — увімкнули назад, і все на місці.
+  const hiddenTexts = useRef<Partial<Record<TextKey, string>>>({});
+  const hiddenDetails = useRef<Partial<WebsiteSections> | null>(null);
 
   const sections = content.sections;
-  const detailsOn =
-    sections.dressCode ||
-    sections.registry ||
-    sections.travel ||
-    sections.gallery ||
-    sections.rsvp ||
-    sections.qa;
+  const detailsOn = DETAIL_KEYS.some((key) => sections[key]);
 
   function patch(partial: Partial<WebsiteContent>) {
     onChange({ ...content, ...partial });
@@ -73,7 +76,12 @@ export function WebsiteEditorContentTab({
   }
 
   function toggleOpen(id: BlockId) {
-    setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenId((prev) => (prev === id ? null : id));
+  }
+
+  /** Увімкнули блок — розгортаємо його, вимкнули — згортаємо. */
+  function openOnToggle(id: BlockId, on: boolean) {
+    setOpenId((prev) => (on ? id : prev === id ? null : prev));
   }
 
   function updateEvent(index: number, partial: Partial<WebsiteScheduleItem>) {
@@ -87,6 +95,15 @@ export function WebsiteEditorContentTab({
     patch({
       scheduleItems: content.scheduleItems.filter((_, i) => i !== index),
     });
+  }
+
+  function askRemoveEvent(index: number) {
+    const item = content.scheduleItems[index];
+    if (!item || isEmptyEvent(item)) {
+      removeEvent(index);
+      return;
+    }
+    setEventToDelete(index);
   }
 
   function addEvent() {
@@ -106,30 +123,81 @@ export function WebsiteEditorContentTab({
     patch({ galleryImages: next });
   }
 
-  function setDetailsMaster(on: boolean) {
-    if (on) {
-      patchSections({
-        dressCode: true,
-        registry: true,
-        travel: sections.travel,
-        gallery: sections.gallery,
-        rsvp: sections.rsvp,
-        qa: sections.qa,
-      });
+  function toggleText(key: TextKey, on: boolean) {
+    if (!on) {
+      hiddenTexts.current[key] = content[key];
+      patch({ [key]: "" });
       return;
     }
-    patchSections({
-      dressCode: false,
-      registry: false,
-      travel: false,
-      gallery: false,
-      rsvp: false,
-      qa: false,
-    });
+    const remembered = hiddenTexts.current[key] ?? "";
+    patch({ [key]: remembered.trim() ? remembered : " " });
   }
 
-  const bride = brideName;
-  const groom = groomName;
+  function toggleDetails(on: boolean) {
+    if (!on) {
+      hiddenDetails.current = Object.fromEntries(
+        DETAIL_KEYS.map((key) => [key, sections[key]]),
+      );
+      patchSections(Object.fromEntries(DETAIL_KEYS.map((key) => [key, false])));
+      return;
+    }
+    patchSections(hiddenDetails.current ?? { dressCode: true, registry: true });
+  }
+
+  function textItem(
+    key: TextKey,
+    label: string,
+    placeholder: string,
+    photos: ReactNode,
+  ) {
+    return (
+      <NestedItem
+        label={label}
+        checked={content[key].length > 0}
+        onCheckedChange={(v) => toggleText(key, v)}
+      >
+        <Textarea
+          plain
+          inputClassName="we-blocks__textarea"
+          value={content[key] === " " ? "" : content[key]}
+          // Порожній текст вимикає пункт, тож стертий до кінця лишаємо пробілом.
+          onChange={(e) => patch({ [key]: e.target.value || " " })}
+          placeholder={placeholder}
+        />
+        {photos}
+      </NestedItem>
+    );
+  }
+
+  function sectionItem(
+    section: keyof WebsiteSections,
+    label: string,
+    value: string,
+    placeholder: string,
+    onText: (value: string) => void,
+  ) {
+    return (
+      <NestedItem
+        label={label}
+        checked={sections[section]}
+        onCheckedChange={(v) => patchSections({ [section]: v })}
+      >
+        <Textarea
+          plain
+          inputClassName="we-blocks__textarea"
+          value={value}
+          onChange={(e) => onText(e.target.value)}
+          placeholder={placeholder}
+        />
+      </NestedItem>
+    );
+  }
+
+  const eventLabel =
+    eventToDelete === null
+      ? ""
+      : content.scheduleItems[eventToDelete]?.title.trim() ||
+        `Подія ${eventToDelete + 1}`;
 
   return (
     <section className="we-blocks" aria-labelledby="we-blocks-title">
@@ -138,7 +206,7 @@ export function WebsiteEditorContentTab({
           Оберіть блоки для сайту
         </h1>
         <p className="we-blocks__text">
-          Оберіть що ви хочете показувати на вашому запрошенні
+          Оберіть, що ви хочете показувати на вашому запрошенні
         </p>
       </div>
 
@@ -146,57 +214,55 @@ export function WebsiteEditorContentTab({
         <Block
           id="hero"
           label="Перший екран"
-          open={open.hero}
+          open={openId === "hero"}
           onToggleOpen={() => toggleOpen("hero")}
         >
-          <div className="we-blocks__fields">
-            <TextInput
-              size="s"
-              label="Імʼя нареченої"
-              value={bride}
-              onChange={(e) => onNamesChange(e.target.value, groom)}
-            />
-            <TextInput
-              size="s"
-              label="Імʼя нареченого"
-              value={groom}
-              onChange={(e) => onNamesChange(bride, e.target.value)}
-            />
-            <DateInput
-              label="Дата"
-              inputClassName="fata-date-input__control--m"
-              value={dateLabelToIso(content.dateLabel)}
-              onChange={(e) => {
-                const m = e.target.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-                if (m) patch({ dateLabel: `${m[3]}.${m[2]}.${m[1]}` });
-              }}
-            />
-            <WebsiteImageField
-              label="Головне фото"
-              value={content.heroImageUrl}
-              onChange={(url) => patch({ heroImageUrl: url })}
-              hint="До 500 КБ — великі фото стиснемо автоматично"
-            />
-          </div>
+          <TextInput
+            size="s"
+            label="Імʼя нареченої"
+            value={brideName}
+            onChange={(e) => onNamesChange(e.target.value, groomName)}
+          />
+          <TextInput
+            size="s"
+            label="Імʼя нареченого"
+            value={groomName}
+            onChange={(e) => onNamesChange(brideName, e.target.value)}
+          />
+          <DateInput
+            label="Дата"
+            inputClassName="fata-date-input__control--m"
+            value={dateLabelToIso(content.dateLabel)}
+            onChange={(e) => {
+              const m = e.target.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+              if (m) patch({ dateLabel: `${m[3]}.${m[2]}.${m[1]}` });
+            }}
+          />
+          <WebsiteImageField
+            label="Головне фото"
+            value={content.heroImageUrl}
+            onChange={(url) => patch({ heroImageUrl: url })}
+            hint="До 500 КБ — великі фото стиснемо автоматично"
+          />
         </Block>
 
         <Block
           id="timer"
           label="Таймер"
-          open={open.timer}
-          onToggleOpen={() => toggleOpen("timer")}
           enabled={Boolean(content.timerEnabled)}
           onEnabledChange={(v) => patch({ timerEnabled: v })}
-          toggleOnly
         />
 
         <Block
           id="schedule"
           label="Розклад"
-          open={open.schedule}
+          open={openId === "schedule"}
           onToggleOpen={() => toggleOpen("schedule")}
           enabled={sections.schedule}
-          onEnabledChange={(v) => patchSections({ schedule: v })}
+          onEnabledChange={(v) => {
+            patchSections({ schedule: v });
+            openOnToggle("schedule", v);
+          }}
         >
           {content.scheduleItems.map((item, index) => (
             <div key={`event-${index}`} className="we-blocks__event">
@@ -206,7 +272,7 @@ export function WebsiteEditorContentTab({
                   type="button"
                   className="we-trash"
                   aria-label={`Видалити подію ${index + 1}`}
-                  onClick={() => removeEvent(index)}
+                  onClick={() => askRemoveEvent(index)}
                 >
                   <IconTrash size={14} />
                 </button>
@@ -218,7 +284,7 @@ export function WebsiteEditorContentTab({
                   value={item.time}
                   onChange={(e) => updateEvent(index, { time: e.target.value })}
                 >
-                  <option value="">—</option>
+                  <option value="">00:00</option>
                   {item.time && !TIME_OPTIONS.includes(item.time) ? (
                     <option value={item.time}>{item.time}</option>
                   ) : null}
@@ -235,7 +301,7 @@ export function WebsiteEditorContentTab({
                   onChange={(e) =>
                     updateEvent(index, { title: e.target.value })
                   }
-                  placeholder="Церемонія"
+                  placeholder="Наприклад: Церемонія"
                 />
                 <TextInput
                   size="s"
@@ -244,7 +310,7 @@ export function WebsiteEditorContentTab({
                   onChange={(e) =>
                     updateEvent(index, { detail: e.target.value })
                   }
-                  placeholder="Адреса або локація"
+                  placeholder="Наприклад: садиба «Веселка», Львів"
                 />
               </div>
             </div>
@@ -262,106 +328,57 @@ export function WebsiteEditorContentTab({
         <Block
           id="about"
           label="Про нас"
-          open={open.about}
+          open={openId === "about"}
           onToggleOpen={() => toggleOpen("about")}
           enabled={sections.story}
-          onEnabledChange={(v) => patchSections({ story: v })}
+          onEnabledChange={(v) => {
+            patchSections({ story: v });
+            openOnToggle("about", v);
+          }}
         >
-          <div className="we-blocks__nested">
-            <NestedItem
-              label="Наша історія"
-              checked={sections.story}
-              onCheckedChange={(v) => patchSections({ story: v })}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.storyBody}
-                onChange={(e) => patch({ storyBody: e.target.value })}
-                placeholder="Наприклад: Ми познайомились…"
-              />
-              <WebsiteImageField
-                label="Фото історії"
-                value={content.storyImageUrl}
-                onChange={(url) => patch({ storyImageUrl: url })}
-              />
-            </NestedItem>
-            <NestedItem
-              label="Про наречену"
-              checked={content.subheadline.length > 0}
-              onCheckedChange={(v) => {
-                if (v) {
-                  patch({
-                    subheadline: content.subheadline.trim()
-                      ? content.subheadline
-                      : " ",
-                  });
-                } else {
-                  patch({ subheadline: "" });
-                }
-              }}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.subheadline === " " ? "" : content.subheadline}
-                onChange={(e) => patch({ subheadline: e.target.value })}
-                placeholder="Наприклад: Наречена любить…"
-              />
-              <WebsiteImageField
-                label="Фото нареченої"
-                value={content.brideImageUrl}
-                onChange={(url) => patch({ brideImageUrl: url })}
-              />
-            </NestedItem>
-            <NestedItem
-              label="Про нареченого"
-              checked={content.groomBio.length > 0}
-              onCheckedChange={(v) => {
-                if (v) {
-                  patch({
-                    groomBio: content.groomBio.trim() ? content.groomBio : " ",
-                  });
-                } else {
-                  patch({ groomBio: "" });
-                }
-              }}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.groomBio === " " ? "" : content.groomBio}
-                onChange={(e) => patch({ groomBio: e.target.value })}
-                placeholder="Наприклад: Наречений полюбляє…"
-              />
-              <WebsiteImageField
-                label="Фото нареченого"
-                value={content.galleryImages[0] ?? ""}
-                onChange={(url) => setGalleryImage(0, url)}
-              />
-            </NestedItem>
-            <NestedItem
-              label="Як відбулась пропозиція"
-              checked={content.proposalBody.length > 0}
-              onCheckedChange={(v) => {
-                if (v) {
-                  patch({
-                    proposalBody: content.proposalBody.trim()
-                      ? content.proposalBody
-                      : " ",
-                  });
-                } else {
-                  patch({ proposalBody: "" });
-                }
-              }}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.proposalBody === " " ? "" : content.proposalBody}
-                onChange={(e) => patch({ proposalBody: e.target.value })}
-                placeholder="Наприклад: Ми поїхали в гори…"
-              />
+          <NestedItem
+            label="Наша історія"
+            checked={sections.story}
+            onCheckedChange={(v) => patchSections({ story: v })}
+          >
+            <Textarea
+              plain
+              inputClassName="we-blocks__textarea"
+              value={content.storyBody}
+              onChange={(e) => patch({ storyBody: e.target.value })}
+              placeholder="Наприклад: Ми познайомились…"
+            />
+            <WebsiteImageField
+              label="Фото історії"
+              value={content.storyImageUrl}
+              onChange={(url) => patch({ storyImageUrl: url })}
+            />
+          </NestedItem>
+          {textItem(
+            "subheadline",
+            "Про наречену",
+            "Наприклад: Наречена любить…",
+            <WebsiteImageField
+              label="Фото нареченої"
+              value={content.brideImageUrl}
+              onChange={(url) => patch({ brideImageUrl: url })}
+            />,
+          )}
+          {textItem(
+            "groomBio",
+            "Про нареченого",
+            "Наприклад: Наречений полюбляє…",
+            <WebsiteImageField
+              label="Фото нареченого"
+              value={content.galleryImages[0] ?? ""}
+              onChange={(url) => setGalleryImage(0, url)}
+            />,
+          )}
+          {textItem(
+            "proposalBody",
+            "Як відбулась пропозиція",
+            "Наприклад: Ми поїхали в гори…",
+            <>
               <WebsiteImageField
                 label={mobilePreview ? "Фото зверху" : "Фото зліва"}
                 value={content.galleryImages[1] ?? ""}
@@ -372,120 +389,108 @@ export function WebsiteEditorContentTab({
                 value={content.galleryImages[2] ?? ""}
                 onChange={(url) => setGalleryImage(2, url)}
               />
-            </NestedItem>          </div>
+            </>,
+          )}
         </Block>
 
         <Block
           id="details"
           label="Деталі весілля"
-          open={open.details}
+          open={openId === "details"}
           onToggleOpen={() => toggleOpen("details")}
           enabled={detailsOn}
-          onEnabledChange={setDetailsMaster}
+          onEnabledChange={(v) => {
+            toggleDetails(v);
+            openOnToggle("details", v);
+          }}
         >
-          <div className="we-blocks__nested">
-            <NestedItem
-              label="Що дарувати"
-              checked={sections.registry}
-              onCheckedChange={(v) => patchSections({ registry: v })}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.registryBody}
-                onChange={(e) => patch({ registryBody: e.target.value })}
-                placeholder="Наприклад: не приносьте квіти, а приносьте донати, на зоні церемонії буде скринька для збору донатів"
-              />
-            </NestedItem>
-            <NestedItem
-              label="Дрескод"
-              checked={sections.dressCode}
-              onCheckedChange={(v) => patchSections({ dressCode: v })}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.dressCodeBody}
-                onChange={(e) => patch({ dressCodeBody: e.target.value })}
-                placeholder="Наприклад: приходьте в світлому"
-              />
-            </NestedItem>
-            <NestedItem
-              label="Контакти організаторів"
-              checked={sections.travel}
-              onCheckedChange={(v) => patchSections({ travel: v })}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.travelBody}
-                onChange={(e) => patch({ travelBody: e.target.value })}
-                placeholder="Наприклад: телефон координатора…"
-              />
-            </NestedItem>
-            <NestedItem
-              label="Дитячі зони"
-              checked={sections.gallery}
-              onCheckedChange={(v) => patchSections({ gallery: v })}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.galleryTitle}
-                onChange={(e) => patch({ galleryTitle: e.target.value })}
-                placeholder="Наприклад: буде няня та ігрова зона…"
-              />
-            </NestedItem>
-            <NestedItem
-              label="Підтвердіть присутність"
-              checked={sections.rsvp}
-              onCheckedChange={(v) => patchSections({ rsvp: v })}
-            >
-              <TextInput
-                size="s"
-                label="Дата «До…»"
-                value={content.rsvpDeadline ?? ""}
-                onChange={(e) => patch({ rsvpDeadline: e.target.value })}
-                placeholder="15.06.2027"
-              />
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.rsvpBody}
-                onChange={(e) => patch({ rsvpBody: e.target.value })}
-                placeholder="Наприклад: просимо підтвердити присутність до 1 серпня"
-              />
-            </NestedItem>
-            <NestedItem
-              label="Інша"
-              checked={sections.qa}
-              onCheckedChange={(v) => patchSections({ qa: v })}
-            >
-              <Textarea
-                plain
-                inputClassName="we-blocks__textarea"
-                value={content.qaItems[0]?.answer ?? ""}
-                onChange={(e) =>
-                  patch({
-                    qaItems: [
-                      {
-                        question: content.qaItems[0]?.question || "Інша",
-                        answer: e.target.value,
-                      },
-                      ...content.qaItems.slice(1),
-                    ],
-                  })
-                }
-                placeholder="Наприклад: додаткові деталі…"
-              />
-            </NestedItem>
-          </div>
+          {sectionItem(
+            "registry",
+            "Що дарувати",
+            content.registryBody,
+            "Наприклад: не приносьте квіти, а приносьте донати, на зоні церемонії буде скринька для збору донатів",
+            (registryBody) => patch({ registryBody }),
+          )}
+          {sectionItem(
+            "dressCode",
+            "Дрескод",
+            content.dressCodeBody,
+            "Наприклад: приходьте в світлому",
+            (dressCodeBody) => patch({ dressCodeBody }),
+          )}
+          {sectionItem(
+            "travel",
+            "Контакти організаторів",
+            content.travelBody,
+            "Наприклад: телефон координатора…",
+            (travelBody) => patch({ travelBody }),
+          )}
+          {sectionItem(
+            "gallery",
+            "Дитячі зони",
+            content.galleryTitle,
+            "Наприклад: буде няня та ігрова зона…",
+            (galleryTitle) => patch({ galleryTitle }),
+          )}
+          {sectionItem(
+            "qa",
+            OTHER_TITLE,
+            content.qaItems[0]?.answer ?? "",
+            "Наприклад: додаткові деталі…",
+            (answer) =>
+              patch({
+                qaItems: [
+                  { question: OTHER_TITLE, answer },
+                  ...content.qaItems.slice(1),
+                ],
+              }),
+          )}
+        </Block>
+
+        {/* На сайті це окремий блок після деталей, тож і тут — свій перемикач. */}
+        <Block
+          id="rsvp"
+          label="Підтвердіть присутність"
+          open={openId === "rsvp"}
+          onToggleOpen={() => toggleOpen("rsvp")}
+          enabled={sections.rsvp}
+          onEnabledChange={(v) => {
+            patchSections({ rsvp: v });
+            openOnToggle("rsvp", v);
+          }}
+        >
+          <Textarea
+            plain
+            inputClassName="we-blocks__textarea"
+            value={content.rsvpBody}
+            onChange={(e) => patch({ rsvpBody: e.target.value })}
+            placeholder="Наприклад: просимо підтвердити присутність до 1 серпня"
+          />
+          <TextInput
+            size="s"
+            label="Дата «До…»"
+            value={content.rsvpDeadline ?? ""}
+            onChange={(e) => patch({ rsvpDeadline: e.target.value })}
+            placeholder="15.06.2027"
+          />
         </Block>
       </div>
+
+      <DeleteConfirmModal
+        open={eventToDelete !== null}
+        title="Видалити подію?"
+        description={`«${eventLabel}» зникне з розкладу.`}
+        onClose={() => setEventToDelete(null)}
+        onConfirm={() => {
+          if (eventToDelete !== null) removeEvent(eventToDelete);
+          setEventToDelete(null);
+        }}
+      />
     </section>
   );
 }
 
+/** Пункт усередині блоку: тонка лінія зверху, назва зліва, перемикач справа. */
 function NestedItem({
   label,
   checked,
@@ -500,86 +505,78 @@ function NestedItem({
   return (
     <div className="we-blocks__nested-item">
       <div className="we-blocks__nested-row">
+        <p
+          className={`we-blocks__nested-label${checked ? "" : " we-blocks__nested-label--off"}`}
+        >
+          {label}
+        </p>
         <WebsiteToggle
           checked={checked}
           onChange={onCheckedChange}
           label={label}
         />
-        <p className="we-blocks__nested-label">{label}</p>
       </div>
-      {checked ? children : null}
+      {checked && children ? (
+        <div className="we-blocks__nested-body">{children}</div>
+      ) : null}
     </div>
   );
 }
 
+/**
+ * Біла картка блоку: назва зліва (клік розгортає), перемикач справа. Вимкнений блок не розгортається.
+ * Без `onToggleOpen` — лише перемикач (таймер).
+ */
 function Block({
   id,
   label,
-  open,
+  open = false,
   onToggleOpen,
   enabled,
   onEnabledChange,
-  toggleOnly,
   children,
 }: {
   id: BlockId;
   label: string;
-  open: boolean;
-  onToggleOpen: () => void;
+  open?: boolean;
+  onToggleOpen?: () => void;
   enabled?: boolean;
   onEnabledChange?: (v: boolean) => void;
-  toggleOnly?: boolean;
   children?: ReactNode;
 }) {
-  const hasToggle = typeof enabled === "boolean" && onEnabledChange;
-  const canExpand = !toggleOnly;
+  const hasToggle = typeof enabled === "boolean" && Boolean(onEnabledChange);
+  const off = hasToggle && !enabled;
+  const canExpand = Boolean(onToggleOpen && children) && !off;
+  const expanded = canExpand && open;
+  const labelClass = `we-blocks__label${off ? " we-blocks__label--off" : ""}`;
 
   return (
     <div
-      className={`we-blocks__block${open && canExpand ? " we-blocks__block--open" : ""}`}
+      className={`we-blocks__block${expanded ? " we-blocks__block--open" : ""}`}
       data-block={id}
     >
       <div className="we-blocks__row">
-        {hasToggle ? (
+        {canExpand ? (
+          <button
+            type="button"
+            className="we-blocks__row-hit"
+            onClick={onToggleOpen}
+            aria-expanded={expanded}
+          >
+            <span className={labelClass}>{label}</span>
+          </button>
+        ) : (
+          <span className={`we-blocks__row-hit ${labelClass}`}>{label}</span>
+        )}
+        {hasToggle && onEnabledChange ? (
           <WebsiteToggle
             checked={Boolean(enabled)}
             onChange={onEnabledChange}
             label={label}
           />
         ) : null}
-
-        {canExpand ? (
-          <button
-            type="button"
-            className="we-blocks__row-hit"
-            onClick={onToggleOpen}
-            aria-expanded={open}
-          >
-            <p className="we-blocks__label">{label}</p>
-          </button>
-        ) : (
-          <p className="we-blocks__label">{label}</p>
-        )}
-
-        {canExpand ? (
-          <button
-            type="button"
-            className="we-blocks__row-side"
-            aria-expanded={open}
-            aria-label={open ? "Згорнути" : "Розгорнути"}
-            onClick={onToggleOpen}
-          >
-            <span
-              className={`we-blocks__chevron${open ? " we-blocks__chevron--open" : ""}`}
-            >
-              <IconChevron />
-            </span>
-          </button>
-        ) : null}
       </div>
-      {open && canExpand && children ? (
-        <div className="we-blocks__body">{children}</div>
-      ) : null}
+      {expanded ? <div className="we-blocks__body">{children}</div> : null}
     </div>
   );
 }

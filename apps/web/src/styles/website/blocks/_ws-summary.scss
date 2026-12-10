@@ -16,14 +16,46 @@
     background: #ddd;
   }
 
-  &__cover-frame {
-    display: block;
-    width: 1440px;
-    height: calc(100% / var(--ws-prev-scale, 0.5));
-    border: 0;
-    transform: scale(var(--ws-prev-scale, 0.5));
-    transform-origin: 0 0;
-    pointer-events: none;
+  &__cover--custom {
+    position: relative;
+  }
+
+  &__cover-img {
+    object-fit: cover;
+    object-position: top;
+  }
+
+  &__request {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  &__eyebrow {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fff0ea;
+    color: #ff4200;
+    font-family: Inter, var(--ws-font);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  &__request-title {
+    margin: 4px 0 0;
+    font-family: var(--ws-font);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 140%;
+    color: var(--ws-ink);
+  }
+
+  &__request &__divider {
+    align-self: stretch;
+    margin-top: 4px;
   }
 
   // Рендериться всередині iframe (стилі синхронізує PreviewIframe)

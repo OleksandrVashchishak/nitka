@@ -1,14 +1,21 @@
 "use client";
 
 import Image from "next/image";
+import type { ReactNode } from "react";
+import { SiteCover } from "@/components/website/site-cover";
 import {
   CUSTOM_DESIGN,
   DESIGN_OPTIONS,
   type DesignOption,
 } from "@/components/website/editor/design-catalog";
+import type { WebsiteContent } from "@/lib/website-api";
 
 type Props = {
   selectedId: string;
+  content: WebsiteContent;
+  weddingDate?: string | null;
+  /** Вузький екран: великі картки, у мініатюрі — десктопний початок сайту. */
+  narrow: boolean;
   onSelect: (option: DesignOption) => void;
   onSelectCustom: () => void;
 };
@@ -16,7 +23,7 @@ type Props = {
 type CardProps = {
   name: string;
   description: string;
-  thumb: string;
+  thumb: ReactNode;
   active: boolean;
   onClick: () => void;
 };
@@ -30,15 +37,7 @@ function CatalogCard({ name, description, thumb, active, onClick }: CardProps) {
       aria-pressed={active}
       onClick={onClick}
     >
-      <div className="we-catalog__thumb">
-        <Image
-          src={thumb}
-          alt=""
-          width={361}
-          height={177}
-          className="we-catalog__thumb-img"
-        />
-      </div>
+      <div className="we-catalog__thumb">{thumb}</div>
       <div className="we-catalog__body">
         <div className="we-catalog__name-row">
           <p className="we-catalog__name">{name}</p>
@@ -52,6 +51,9 @@ function CatalogCard({ name, description, thumb, active, onClick }: CardProps) {
 
 export function WebsiteEditorDesignTab({
   selectedId,
+  content,
+  weddingDate,
+  narrow,
   onSelect,
   onSelectCustom,
 }: Props) {
@@ -73,7 +75,16 @@ export function WebsiteEditorDesignTab({
             key={option.id}
             name={option.name}
             description={option.description}
-            thumb={option.thumb}
+            thumb={
+              // Справжній початок сайту в цій темі з даними пари.
+              <SiteCover
+                className="we-catalog__cover"
+                templateId={option.templateId}
+                content={content}
+                weddingDate={weddingDate}
+                siteWidth={narrow ? 1440 : 390}
+              />
+            }
             active={option.id === selectedId}
             onClick={() => onSelect(option)}
           />
@@ -81,7 +92,15 @@ export function WebsiteEditorDesignTab({
         <CatalogCard
           name={CUSTOM_DESIGN.name}
           description={CUSTOM_DESIGN.description}
-          thumb={CUSTOM_DESIGN.thumb}
+          thumb={
+            <Image
+              src={CUSTOM_DESIGN.thumb}
+              alt=""
+              width={668}
+              height={502}
+              className="we-catalog__thumb-img"
+            />
+          }
           active={selectedId === CUSTOM_DESIGN.id}
           onClick={onSelectCustom}
         />

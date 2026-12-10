@@ -11,6 +11,7 @@ import { WebsiteSummary } from "@/components/website/website-summary";
 import { knownWeddingDate } from "@/lib/known-wedding-date";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { getErrorMessage, toast } from "@/lib/toast";
+import { uaNameGenitive } from "@/lib/ua-name-case";
 import {
   getMyWebsite,
   upsertMyWebsite,
@@ -43,14 +44,10 @@ function formatEditDate(iso: string) {
   }
 }
 
+/** Родовий відмінок імені (перше слово): «Оля» → «Олі», «Роман» → «Романа». */
 function genitiveFirst(name: string) {
   const first = name.trim().split(/\s+/)[0] || name;
-  if (first.endsWith("я") || first.endsWith("а")) {
-    return `${first.slice(0, -1)}і`;
-  }
-  if (first.endsWith("й")) return `${first.slice(0, -1)}я`;
-  if (first.endsWith("о")) return `${first}а`;
-  return first;
+  return uaNameGenitive(first);
 }
 
 function WebsiteDashboardInner() {
@@ -147,12 +144,21 @@ function WebsiteDashboardInner() {
     }
   }
 
-  async function onCopyLink() {
+  /** Системне «Поділитися» (телефон), а де його нема — копіюємо лінк. */
+  async function onShare() {
     if (!site) return;
     const url = `${origin}${site.publicPath}`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ url });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Лінк скопійовано");
+      toast.success("Лінк скопійовано", "Надішліть його гостям");
     } catch {
       toast.error("Не вдалось скопіювати");
     }
@@ -198,11 +204,13 @@ function WebsiteDashboardInner() {
   const names = two ? `${one} & ${two}` : one;
   const weddingDate = site ? knownWeddingDate(site.wedding) : null;
   const dateLabel = weddingDate ? formatUaDate(weddingDate) : "";
-  const description = two
-    ? `Запрошення на весілля ${genitiveFirst(one)} і ${genitiveFirst(two)}${
-        dateLabel ? ` ${dateLabel}` : ""
-      }`
-    : `Запрошення на весілля${dateLabel ? ` ${dateLabel}` : ""}`;
+  const description =
+    site?.content.shareDescription?.trim() ||
+    (two
+      ? `Запрошення на весілля ${genitiveFirst(one)} і ${genitiveFirst(two)}${
+          dateLabel ? ` ${dateLabel}` : ""
+        }`
+      : `Запрошення на весілля${dateLabel ? ` ${dateLabel}` : ""}`);
   const displayUrl = site
     ? `${origin.replace(/^https?:\/\//, "")}${site.publicPath}`
     : "";
@@ -227,7 +235,10 @@ function WebsiteDashboardInner() {
       {error ? <p className="ws-dashboard__error">{error}</p> : null}
 
       {!site || !summaryVariant ? (
-        <WebsiteEmptyState creating={creating} onCreate={() => void onCreate()} />
+        <WebsiteEmptyState
+          creating={creating}
+          onCreate={() => void onCreate()}
+        />
       ) : (
         <div className="ws-dashboard__solo">
           <WebsiteSummary
@@ -241,7 +252,7 @@ function WebsiteDashboardInner() {
             publicHref={publicHref}
             lastEditedLabel={formatEditDate(site.updatedAt)}
             busy={busy}
-            onCopyLink={() => void onCopyLink()}
+            onShare={() => void onShare()}
             onPublish={() => void onPublish()}
             onUnpublish={() => void onUnpublish()}
             onEdit={onEdit}

@@ -12,9 +12,37 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.WebsiteService = void 0;
 const common_1 = require("@nestjs/common");
 const slug_1 = require("../common/slug");
+const wedding_date_1 = require("../common/wedding-date");
 const notifications_service_1 = require("../notifications/notifications.service");
 const prisma_service_1 = require("../prisma/prisma.service");
 const wedding_access_1 = require("../weddings/wedding-access");
+const LEGACY_TEMPLATE_TEXTS = new Set([
+    'Запрошуємо розділити наш день',
+    'Коротко розкажіть, як усе почалось — кілька теплих речень буде достатньо.',
+    'Елегантний / cocktail. Відтінки зелені та крему вітаються.',
+    'Буде няня та ігрова зона.',
+    'Додаткові деталі для гостей.',
+    'Телефон координатора: +380…',
+    'Якщо хочете зробити подарунок — ось кілька ідей.',
+    'Будь ласка, підтвердіть участь до 1 червня.',
+    'Місце церемонії',
+    'Локація святкування',
+]);
+const OTHER_TITLE = 'Інше';
+function userText(value, fallback) {
+    const text = String(value ?? fallback);
+    return LEGACY_TEMPLATE_TEXTS.has(text.trim()) ? '' : text;
+}
+function asCustomDesign(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return { chosen: false, requestedAt: '' };
+    }
+    const raw = value;
+    return {
+        chosen: raw.chosen === true,
+        requestedAt: typeof raw.requestedAt === 'string' ? raw.requestedAt : '',
+    };
+}
 const TEMPLATE_IDS = new Set([
     'classic',
     'classic-white',
@@ -87,44 +115,43 @@ function defaultContent(wedding) {
     const two = wedding.partnerTwoName.trim() || 'Наречений';
     return {
         headline: `${one} і ${two}`,
-        subheadline: 'Запрошуємо розділити наш день',
+        subheadline: '',
         dateFormat: 'uk',
-        dateLabel: formatDate(wedding.date, 'uk'),
+        dateLabel: wedding.dateUndecided
+            ? wedding_date_1.DATE_TBD_LABEL
+            : formatDate(wedding.date, 'uk'),
         cityLabel: wedding.city.trim() || 'Місто уточнюється',
         accentColor: '',
         heroImageUrl: '',
         coupleImageUrl: '',
         storyTitle: 'Наша історія',
-        storyBody: 'Коротко розкажіть, як усе почалось — кілька теплих речень буде достатньо.',
+        storyBody: '',
         storyImageUrl: '',
         brideImageUrl: '',
         scheduleTitle: 'Деталі нашого свята',
         scheduleItems: [
-            { time: '15:00', title: 'Церемонія', detail: 'Місце церемонії' },
-            { time: '17:00', title: 'Банкет', detail: 'Локація святкування' },
+            { time: '15:00', title: 'Церемонія', detail: '' },
+            { time: '17:00', title: 'Банкет', detail: '' },
         ],
         dressCodeTitle: 'Дрес-код',
-        dressCodeBody: 'Елегантний / cocktail. Відтінки зелені та крему вітаються.',
-        galleryTitle: 'Буде няня та ігрова зона.',
+        dressCodeBody: '',
+        galleryTitle: '',
         galleryImages: [],
         qaTitle: 'Q + A',
         qaItems: [
-            {
-                question: 'Квіти',
-                answer: 'Додаткові деталі для гостей.',
-            },
+            { question: OTHER_TITLE, answer: '' },
         ],
         travelTitle: 'Контакти організаторів',
-        travelBody: 'Телефон координатора: +380…',
+        travelBody: '',
         travelItems: [
             { title: 'Готель', detail: 'Назва готелю / адреса' },
             { title: 'Парковка', detail: 'Де зручно залишити авто' },
         ],
         registryTitle: 'Побажання щодо подарунків',
-        registryBody: 'Якщо хочете зробити подарунок — ось кілька ідей.',
+        registryBody: '',
         registryItems: [{ title: 'Наша банка мрій', url: '', detail: '' }],
         rsvpTitle: 'Підтвердіть свою присутність',
-        rsvpBody: 'Будь ласка, підтвердіть участь до 1 червня.',
+        rsvpBody: '',
         rsvpUrl: '',
         rsvpDeadline: '',
         footerNote: 'З любовʼю, ми',
@@ -136,6 +163,7 @@ function defaultContent(wedding) {
         shareDescription: '',
         groomBio: '',
         proposalBody: '',
+        customDesign: { chosen: false, requestedAt: '' },
     };
 }
 function asStringArray(value, fallback) {
@@ -151,7 +179,9 @@ const TITLE_ALIASES = {
     'Коли треба дати відповідь': 'Підтвердіть свою присутність',
     'Програма дня': 'Деталі нашого свята',
     'День нашого весілля': 'Деталі нашого свята',
-    'Чи можна з дітьми?': 'Квіти',
+    'Чи можна з дітьми?': OTHER_TITLE,
+    Квіти: OTHER_TITLE,
+    Інша: OTHER_TITLE,
 };
 function canonicalTitle(value, fallback) {
     const raw = String(value ?? '').trim();
@@ -186,15 +216,15 @@ function asContent(value, fallback) {
             .map((item) => ({
             time: String(item.time ?? ''),
             title: String(item.title ?? ''),
-            detail: String(item.detail ?? ''),
+            detail: userText(item.detail, ''),
         }))
         : fallback.scheduleItems;
     const qaItems = Array.isArray(raw.qaItems)
         ? raw.qaItems
             .filter((item) => Boolean(item && typeof item === 'object'))
             .map((item) => ({
-            question: canonicalTitle(item.question, 'Квіти'),
-            answer: String(item.answer ?? ''),
+            question: canonicalTitle(item.question, OTHER_TITLE),
+            answer: userText(item.answer, ''),
         }))
         : fallback.qaItems;
     const travelItems = Array.isArray(raw.travelItems)
@@ -215,39 +245,41 @@ function asContent(value, fallback) {
         }))
         : fallback.registryItems;
     const dateFormat = raw.dateFormat === 'en' ? 'en' : 'uk';
-    const galleryTitleRaw = String(raw.galleryTitle ?? fallback.galleryTitle);
+    const galleryTitleRaw = userText(raw.galleryTitle, fallback.galleryTitle);
     const galleryTitle = galleryTitleRaw === 'Фото' ? '' : galleryTitleRaw;
     return {
         headline: String(raw.headline ?? fallback.headline),
-        subheadline: String(raw.subheadline ?? fallback.subheadline),
+        subheadline: userText(raw.subheadline, fallback.subheadline),
         dateFormat,
-        dateLabel: String(raw.dateLabel ?? fallback.dateLabel),
+        dateLabel: String(raw.dateLabel === wedding_date_1.DATE_TBD_LABEL
+            ? fallback.dateLabel
+            : (raw.dateLabel ?? fallback.dateLabel)),
         cityLabel: String(raw.cityLabel ?? fallback.cityLabel),
         accentColor: String(raw.accentColor ?? fallback.accentColor ?? ''),
         heroImageUrl: String(raw.heroImageUrl ?? fallback.heroImageUrl ?? ''),
         coupleImageUrl: String(raw.coupleImageUrl ?? fallback.coupleImageUrl ?? ''),
         storyTitle: String(raw.storyTitle ?? fallback.storyTitle),
-        storyBody: String(raw.storyBody ?? fallback.storyBody),
+        storyBody: userText(raw.storyBody, fallback.storyBody),
         storyImageUrl: String(raw.storyImageUrl ?? fallback.storyImageUrl ?? ''),
         brideImageUrl: String(raw.brideImageUrl ?? fallback.brideImageUrl ?? ''),
         scheduleTitle: canonicalTitle(raw.scheduleTitle ?? fallback.scheduleTitle, 'Деталі нашого свята'),
         scheduleItems,
         dressCodeTitle: canonicalTitle(raw.dressCodeTitle ?? fallback.dressCodeTitle, 'Дрес-код'),
-        dressCodeBody: String(raw.dressCodeBody ?? fallback.dressCodeBody),
+        dressCodeBody: userText(raw.dressCodeBody, fallback.dressCodeBody),
         galleryTitle,
         galleryImages: asStringArray(raw.galleryImages, fallback.galleryImages),
         qaTitle: String(raw.qaTitle ?? fallback.qaTitle),
         qaItems: qaItems.length ? qaItems : fallback.qaItems,
         travelTitle: canonicalTitle(raw.travelTitle ?? fallback.travelTitle, 'Контакти організаторів'),
-        travelBody: String(raw.travelBody ?? fallback.travelBody),
+        travelBody: userText(raw.travelBody, fallback.travelBody),
         travelItems: travelItems.length ? travelItems : fallback.travelItems,
         registryTitle: canonicalTitle(raw.registryTitle ?? fallback.registryTitle, 'Побажання щодо подарунків'),
-        registryBody: String(raw.registryBody ?? fallback.registryBody),
+        registryBody: userText(raw.registryBody, fallback.registryBody),
         registryItems: registryItems.length
             ? registryItems
             : fallback.registryItems,
         rsvpTitle: canonicalTitle(raw.rsvpTitle ?? fallback.rsvpTitle, 'Підтвердіть свою присутність'),
-        rsvpBody: String(raw.rsvpBody ?? fallback.rsvpBody),
+        rsvpBody: userText(raw.rsvpBody, fallback.rsvpBody),
         rsvpUrl: String(raw.rsvpUrl ?? fallback.rsvpUrl ?? ''),
         rsvpDeadline: String(raw.rsvpDeadline ?? fallback.rsvpDeadline ?? ''),
         footerNote: String(raw.footerNote ?? fallback.footerNote),
@@ -259,6 +291,7 @@ function asContent(value, fallback) {
         shareDescription: String(raw.shareDescription ?? fallback.shareDescription ?? ''),
         groomBio: String(raw.groomBio ?? fallback.groomBio ?? ''),
         proposalBody: String(raw.proposalBody ?? fallback.proposalBody ?? ''),
+        customDesign: asCustomDesign(raw.customDesign),
     };
 }
 function serialize(site, wedding) {
@@ -276,6 +309,7 @@ function serialize(site, wedding) {
             partnerOneName: wedding.partnerOneName,
             partnerTwoName: wedding.partnerTwoName,
             date: wedding.date,
+            dateUndecided: wedding.dateUndecided,
             city: wedding.city,
         },
     };
@@ -284,6 +318,12 @@ let WebsiteService = class WebsiteService {
     constructor(prisma, notifications) {
         this.prisma = prisma;
         this.notifications = notifications;
+    }
+    async withDateFlag(wedding) {
+        return {
+            ...wedding,
+            dateUndecided: await (0, wedding_date_1.readDateUndecided)(this.prisma, wedding.id),
+        };
     }
     async getPublishedAt(siteId) {
         try {
@@ -315,7 +355,8 @@ let WebsiteService = class WebsiteService {
         }
     }
     async getMine(userId) {
-        const { wedding } = await (0, wedding_access_1.requireWeddingForUser)(this.prisma, userId);
+        const access = await (0, wedding_access_1.requireWeddingForUser)(this.prisma, userId);
+        const wedding = await this.withDateFlag(access.wedding);
         const site = await this.prisma.weddingWebsite.findUnique({
             where: { weddingId: wedding.id },
         });
@@ -342,7 +383,8 @@ let WebsiteService = class WebsiteService {
         };
     }
     async upsertMine(userId, dto) {
-        const { wedding } = await (0, wedding_access_1.requireWeddingForUser)(this.prisma, userId);
+        const access = await (0, wedding_access_1.requireWeddingForUser)(this.prisma, userId);
+        const wedding = await this.withDateFlag(access.wedding);
         const existing = await this.prisma.weddingWebsite.findUnique({
             where: { weddingId: wedding.id },
         });
@@ -416,7 +458,7 @@ let WebsiteService = class WebsiteService {
             throw new common_1.NotFoundException('Сайт не знайдено');
         }
         const publishedAt = await this.getPublishedAt(site.id);
-        return serialize({ ...site, publishedAt }, site.wedding);
+        return serialize({ ...site, publishedAt }, await this.withDateFlag(site.wedding));
     }
     suggestSlug(wedding) {
         const base = (0, slug_1.slugify)(`${wedding.partnerOneName}-${wedding.partnerTwoName}`);

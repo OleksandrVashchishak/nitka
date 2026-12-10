@@ -10,8 +10,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { BackTitle } from "@/components/cabinet/page-header";
 import { SiteCover } from "@/components/website/site-cover";
-import { useCustomDesign } from "@/components/website/use-custom-design";
-import { clearTemplateTexts } from "@/components/website/editor";
 import { formatEditDate, summaryTexts, summaryVariant } from "@/components/website/website";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
@@ -38,7 +36,6 @@ export function WebsiteScreen() {
   const client = useQueryClient();
   const query = useQuery({ queryKey: KEY, queryFn: loadWebsite });
   const [refreshing, setRefreshing] = useState(false);
-  const customDesign = useCustomDesign(query.data?.mine.site?.id ?? "");
 
   function setSite(site: WeddingWebsite) {
     client.setQueryData<Awaited<ReturnType<typeof loadWebsite>>>(KEY, (prev) =>
@@ -53,7 +50,7 @@ export function WebsiteScreen() {
         slug: mine.suggestedSlug || mine.site?.slug,
         templateId: mine.templates[0]?.id ?? "classic-white",
         published: false,
-        content: clearTemplateTexts(mine.defaults, mine.defaults),
+        content: mine.defaults,
       }),
     onSuccess: (site) => {
       setSite(site);
@@ -139,10 +136,12 @@ export function WebsiteScreen() {
       );
     }
     const published = variant === "published";
+    // Кастомний дизайн і заявка зберігаються в контенті сайту — їх бачать і веб, і апка.
+    const customDesign = site.content.customDesign;
     return (
       <View style={styles.summary}>
         {/* Востаннє обрали кастомний — показуємо його фото, а не тему, яку не обирали. */}
-        {customDesign.chosen ? (
+        {customDesign?.chosen ? (
           <Image
             source={customArt}
             style={styles.customCover}
@@ -154,7 +153,7 @@ export function WebsiteScreen() {
         ) : (
           <SiteCover templateId={site.templateId} content={site.content} weddingDate={texts.weddingDate} />
         )}
-        {customDesign.chosen && customDesign.requestedAt ? (
+        {customDesign?.chosen && customDesign.requestedAt ? (
           <View style={styles.card} testID="website-custom-request">
             <View style={styles.eyebrow}>
               <Text variant="notifGroup" color={brand.blaze}>

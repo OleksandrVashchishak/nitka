@@ -25,8 +25,7 @@ export function WebsiteEmptyState({ creating, onCreate }: Props) {
         Створимо ваш сайт-запрошення?
       </h2>
       <p className="ws-empty__text">
-        Створи тут запрошення — живий сайт для твого свята — і надішли його
-        гостям прямо звідси.
+        Створи тут запрошення — живий сайт для твого свята.
       </p>
       <div className="ws-empty__cta">
         <button

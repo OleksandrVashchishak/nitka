@@ -1,0 +1,15 @@
+// SiteCover: сайт верстається у своїй ширині й зменшується під контейнер.
+.site-cover {
+  position: relative;
+  overflow: hidden;
+
+  &__frame {
+    display: block;
+    width: var(--site-cover-w, 1440px);
+    height: calc(100% / var(--site-cover-scale, 0.5));
+    border: 0;
+    transform: scale(var(--site-cover-scale, 0.5));
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+}

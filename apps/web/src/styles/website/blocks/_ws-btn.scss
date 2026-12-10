@@ -36,6 +36,16 @@
     opacity: 0.9;
   }
 
+  &--burgundy {
+    background: #61040f;
+    border-color: #61040f;
+    color: #fff;
+  }
+
+  &--burgundy:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
   &--empty {
     width: auto;
     min-width: 229px;

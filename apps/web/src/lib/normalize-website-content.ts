@@ -1,5 +1,6 @@
 import type {
   WebsiteContent,
+  WebsiteCustomDesign,
   WebsiteQaItem,
   WebsiteSections,
 } from "@/lib/website-api";
@@ -15,6 +16,9 @@ const DEFAULT_SECTIONS: WebsiteSections = {
   rsvp: false,
 };
 
+/** Пункт «Інше» на сайті — перший qaItem; його заголовок у редакторі не змінюється. */
+export const OTHER_TITLE = "Інше";
+
 /** Old shipped defaults → current template labels. */
 const TITLE_ALIASES: Record<string, string> = {
   Registry: "Побажання щодо подарунків",
@@ -24,7 +28,9 @@ const TITLE_ALIASES: Record<string, string> = {
   "Коли треба дати відповідь": "Підтвердіть свою присутність",
   "Програма дня": "Деталі нашого свята",
   "День нашого весілля": "Деталі нашого свята",
-  "Чи можна з дітьми?": "Квіти",
+  "Чи можна з дітьми?": OTHER_TITLE,
+  Квіти: OTHER_TITLE,
+  Інша: OTHER_TITLE,
 };
 
 function canonicalTitle(value: unknown, fallback: string) {
@@ -38,7 +44,7 @@ function canonicalQaItems(items: unknown): WebsiteQaItem[] {
   return items.map((item) => {
     const row = (item ?? {}) as Partial<WebsiteQaItem>;
     return {
-      question: canonicalTitle(row.question, "Квіти"),
+      question: canonicalTitle(row.question, OTHER_TITLE),
       answer: String(row.answer ?? ""),
     };
   });
@@ -99,5 +105,15 @@ export function normalizeWebsiteContent(
     shareDescription: String(base.shareDescription ?? ""),
     groomBio: String(base.groomBio ?? ""),
     proposalBody: String(base.proposalBody ?? ""),
+    customDesign: normalizeCustomDesign(base.customDesign),
+  };
+}
+
+function normalizeCustomDesign(value: unknown): WebsiteCustomDesign {
+  if (!value || typeof value !== "object") return { chosen: false, requestedAt: "" };
+  const raw = value as Partial<WebsiteCustomDesign>;
+  return {
+    chosen: raw.chosen === true,
+    requestedAt: typeof raw.requestedAt === "string" ? raw.requestedAt : "",
   };
 }

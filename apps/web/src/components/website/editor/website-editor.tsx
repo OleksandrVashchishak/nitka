@@ -117,7 +117,11 @@ function WebsiteEditorInner() {
       setContent(normalized);
       setSlug(res.site.slug);
       setTemplateId(res.site.templateId);
-      setDesignId(designIdFromTemplate(res.site.templateId));
+      setDesignId(
+        normalized.customDesign?.chosen
+          ? CUSTOM_DESIGN.id
+          : designIdFromTemplate(res.site.templateId),
+      );
       const [bride, groom] = splitHeadline(
         normalized.headline ||
           `${res.site.wedding.partnerOneName} та ${res.site.wedding.partnerTwoName}`,
@@ -174,10 +178,38 @@ function WebsiteEditorInner() {
     }, 450);
   }
 
+  /** Кастомний дизайн — не тема: пам'ятаємо вибір і заявку в контенті, тема лишається остання. */
+  function patchCustomDesign(
+    partial: Partial<NonNullable<WebsiteContent["customDesign"]>>,
+  ) {
+    if (!content) return null;
+    const current = content.customDesign ?? { chosen: false, requestedAt: "" };
+    const next = { ...content, customDesign: { ...current, ...partial } };
+    setContent(next);
+    return next;
+  }
+
   function onSelectDesign(option: DesignOption) {
     setDesignId(option.id);
     setTemplateId(option.templateId);
-    queueSave({ templateId: option.templateId });
+    const next = content?.customDesign?.chosen
+      ? patchCustomDesign({ chosen: false })
+      : null;
+    queueSave({ templateId: option.templateId, ...(next ? { content: next } : {}) });
+  }
+
+  function onSelectCustom() {
+    setDesignId(CUSTOM_DESIGN.id);
+    const next = patchCustomDesign({ chosen: true });
+    if (next) queueSave({ content: next });
+  }
+
+  function onCustomRequested() {
+    const next = patchCustomDesign({
+      chosen: true,
+      requestedAt: new Date().toISOString(),
+    });
+    if (next) queueSave({ content: next });
   }
 
   function onContentChange(next: WebsiteContent) {
@@ -338,11 +370,20 @@ function WebsiteEditorInner() {
           {tab === "design" ? (
             <WebsiteEditorDesignTab
               selectedId={designId}
+              content={content}
+              weddingDate={knownWeddingDate(site.wedding)}
+              narrow={narrowScreen}
               onSelect={onSelectDesign}
-              onSelectCustom={() => setDesignId(CUSTOM_DESIGN.id)}
+              onSelectCustom={onSelectCustom}
             />
           ) : null}
-          {customDesign ? <WebsiteEditorCustomDesign slug={slug} /> : null}
+          {customDesign ? (
+            <WebsiteEditorCustomDesign
+              slug={slug}
+              requestedAt={content.customDesign?.requestedAt ?? ""}
+              onRequested={onCustomRequested}
+            />
+          ) : null}
           {tab === "content" ? (
             <WebsiteEditorContentTab
               content={content}

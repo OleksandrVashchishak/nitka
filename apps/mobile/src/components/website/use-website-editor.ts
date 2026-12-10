@@ -3,10 +3,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { clearTemplateTexts, joinNames, splitHeadline } from "@/components/website/editor";
+import { joinNames, splitHeadline } from "@/components/website/editor";
 import { haptics } from "@/lib/haptics";
 import { normalizeWebsiteContent } from "@/lib/normalize-website-content";
-import { getMyWebsite, upsertMyWebsite, type WebsiteContent, type WeddingWebsite } from "@/lib/website-api";
+import {
+  getMyWebsite,
+  upsertMyWebsite,
+  type WebsiteContent,
+  type WebsiteCustomDesign,
+  type WeddingWebsite,
+} from "@/lib/website-api";
 
 export type AutosaveState = "saved" | "saving" | "error";
 type Patch = Parameters<typeof upsertMyWebsite>[0];
@@ -16,20 +22,15 @@ const DELAY = 450;
 /** Редактор можна відкрити й без дашборда: тоді сайт створюється тут, як у вебі. */
 async function openSite() {
   const res = await getMyWebsite();
-  const site =
+  const next =
     res.site ??
     (await upsertMyWebsite({
       slug: res.suggestedSlug,
       templateId: res.templates[0]?.id ?? "classic-white",
       published: false,
-      content: clearTemplateTexts(res.defaults, res.defaults),
+      content: res.defaults,
     }));
-  const loaded = normalizeWebsiteContent(site.content, res.defaults);
-  const normalized = clearTemplateTexts(loaded, res.defaults);
-  // Сайт, створений раніше, ще має шаблонні тексти: зберігаємо очищене, щоб сайт їх не показував.
-  const changed = JSON.stringify(normalized) !== JSON.stringify(loaded);
-  const next = changed ? await upsertMyWebsite({ content: normalized }) : site;
-  return { next, normalized };
+  return { next, normalized: normalizeWebsiteContent(next.content, res.defaults) };
 }
 
 export function useWebsiteEditor() {
@@ -136,6 +137,13 @@ export function useWebsiteEditor() {
     }
   }
 
+  /** «Кастомний дизайн» — не тема: вибір і заявку пам'ятаємо в контенті сайту. */
+  function changeCustomDesign(partial: Partial<WebsiteCustomDesign>) {
+    if (!content) return;
+    const current = content.customDesign ?? { chosen: false, requestedAt: "" };
+    changeContent({ ...content, customDesign: { ...current, ...partial } });
+  }
+
   function changeTemplate(id: string) {
     setTemplateId(id);
     queue({ templateId: id });
@@ -154,6 +162,6 @@ export function useWebsiteEditor() {
 
   return {
     loading, error, retry, site, content, slug, names, templateId, autosave, busy,
-    changeContent, changeTemplate, changeNames, changeSlug, setPublished,
+    changeContent, changeCustomDesign, changeTemplate, changeNames, changeSlug, setPublished,
   };
 }

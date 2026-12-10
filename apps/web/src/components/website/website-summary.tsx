@@ -1,21 +1,21 @@
 "use client";
 
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
-import { renderWebsiteTemplate } from "@/components/website-templates";
-import { PreviewIframe } from "@/components/website/editor/preview-iframe";
+import Image from "next/image";
+import { CUSTOM_DESIGN } from "@/components/website/editor/design-catalog";
+import { SiteCover } from "@/components/website/site-cover";
 import {
   IconExternalLink,
-  IconLink,
   IconPencil,
 } from "@/components/website/website-icons";
 import type { WebsiteContent } from "@/lib/website-api";
 
-const PREVIEW_SITE_WIDTH = 1440;
+function formatDate(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `${dd}.${mm}.${d.getFullYear()}`;
+}
 
 export type WebsiteSummaryVariant = "draft" | "unpublished" | "published";
 
@@ -30,7 +30,7 @@ type Props = {
   publicHref: string;
   lastEditedLabel?: string;
   busy: boolean;
-  onCopyLink: () => void;
+  onShare: () => void;
   onPublish: () => void;
   onUnpublish: () => void;
   onEdit: () => void;
@@ -47,43 +47,57 @@ export function WebsiteSummary({
   publicHref,
   lastEditedLabel,
   busy,
-  onCopyLink,
+  onShare,
   onPublish,
   onUnpublish,
   onEdit,
 }: Props) {
-  const coverRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-
-  useLayoutEffect(() => {
-    const el = coverRef.current;
-    if (!el) return;
-    const update = () => setScale(el.clientWidth / PREVIEW_SITE_WIDTH);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   const published = variant === "published";
   const draft = variant === "draft";
+  // Обрали кастомний — не показуємо тему, якої пара не обирала; заявку — окремим блоком у картці.
+  const custom = content.customDesign;
+  const requestedAt = custom?.chosen ? custom.requestedAt : "";
 
   return (
     <aside className="ws-summary">
-      <div
-        ref={coverRef}
-        className="ws-summary__cover"
-        style={{ "--ws-prev-scale": scale } as CSSProperties}
-        aria-hidden
-      >
-        <PreviewIframe className="ws-summary__cover-frame" scrollable={false}>
-          <div className="ws-summary__site">
-            {renderWebsiteTemplate(templateId, content, { weddingDate })}
-          </div>
-        </PreviewIframe>
-      </div>
+      {custom?.chosen ? (
+        <div
+          className="ws-summary__cover ws-summary__cover--custom"
+          aria-hidden
+        >
+          <Image
+            src={CUSTOM_DESIGN.thumb}
+            alt=""
+            fill
+            sizes="(max-width: 1100px) 361px, 60vw"
+            className="ws-summary__cover-img"
+          />
+        </div>
+      ) : (
+        <SiteCover
+          className="ws-summary__cover"
+          siteClassName="ws-summary__site"
+          templateId={templateId}
+          content={content}
+          weddingDate={weddingDate}
+          siteWidth={1440}
+        />
+      )}
 
       <div className="ws-summary__card">
+        {requestedAt ? (
+          <div className="ws-summary__request">
+            <span className="ws-summary__eyebrow">Індивідуальний дизайн</span>
+            <p className="ws-summary__request-title">
+              Заявку надіслано {formatDate(requestedAt)}
+            </p>
+            <p className="ws-summary__meta">
+              Ми передзвонимо, щоб обговорити ваші ідеї та деталі. А поки можете
+              наповнювати сайт текстами й фото.
+            </p>
+            <hr className="ws-summary__divider" />
+          </div>
+        ) : null}
         <div className="ws-summary__head">
           <h2 className="ws-summary__names">{names}</h2>
           {published ? (
@@ -153,13 +167,10 @@ export function WebsiteSummary({
             </a>
             <button
               type="button"
-              className="ws-btn ws-btn--outline"
-              onClick={onCopyLink}
+              className="ws-btn ws-btn--burgundy"
+              onClick={onShare}
             >
-              <span className="ws-btn__icon">
-                <IconLink />
-              </span>
-              Скопіювати лінк
+              Надіслати запрошення
             </button>
             <button
               type="button"

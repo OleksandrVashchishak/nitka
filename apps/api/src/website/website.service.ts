@@ -85,7 +85,45 @@ export type WebsiteContent = {
   shareDescription: string;
   groomBio: string;
   proposalBody: string;
+  /** «Кастомний дизайн»: пара обрала його замість теми й/або лишила заявку (ISO-дата або ""). */
+  customDesign: WebsiteCustomDesign;
 };
+
+export type WebsiteCustomDesign = { chosen: boolean; requestedAt: string };
+
+/** Шаблонні тексти, якими раніше заповнювали новий сайт. Тепер поля порожні з підказкою «Наприклад: …»,
+ *  а старі збережені шаблони прибираємо при читанні, щоб гості не бачили їх на сайті. */
+const LEGACY_TEMPLATE_TEXTS = new Set([
+  'Запрошуємо розділити наш день',
+  'Коротко розкажіть, як усе почалось — кілька теплих речень буде достатньо.',
+  'Елегантний / cocktail. Відтінки зелені та крему вітаються.',
+  'Буде няня та ігрова зона.',
+  'Додаткові деталі для гостей.',
+  'Телефон координатора: +380…',
+  'Якщо хочете зробити подарунок — ось кілька ідей.',
+  'Будь ласка, підтвердіть участь до 1 червня.',
+  'Місце церемонії',
+  'Локація святкування',
+]);
+
+/** Пункт «Інше» на сайті — перший qaItem; його заголовок у редакторі не змінюється. */
+const OTHER_TITLE = 'Інше';
+
+function userText(value: unknown, fallback: string) {
+  const text = String(value ?? fallback);
+  return LEGACY_TEMPLATE_TEXTS.has(text.trim()) ? '' : text;
+}
+
+function asCustomDesign(value: unknown): WebsiteCustomDesign {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { chosen: false, requestedAt: '' };
+  }
+  const raw = value as Record<string, unknown>;
+  return {
+    chosen: raw.chosen === true,
+    requestedAt: typeof raw.requestedAt === 'string' ? raw.requestedAt : '',
+  };
+}
 
 const TEMPLATE_IDS = new Set([
   'classic',
@@ -169,7 +207,7 @@ function defaultContent(wedding: {
   const two = wedding.partnerTwoName.trim() || 'Наречений';
   return {
     headline: `${one} і ${two}`,
-    subheadline: 'Запрошуємо розділити наш день',
+    subheadline: '',
     dateFormat: 'uk',
     dateLabel: wedding.dateUndecided
       ? DATE_TBD_LABEL
@@ -179,37 +217,33 @@ function defaultContent(wedding: {
     heroImageUrl: '',
     coupleImageUrl: '',
     storyTitle: 'Наша історія',
-    storyBody:
-      'Коротко розкажіть, як усе почалось — кілька теплих речень буде достатньо.',
+    storyBody: '',
     storyImageUrl: '',
     brideImageUrl: '',
     scheduleTitle: 'Деталі нашого свята',
     scheduleItems: [
-      { time: '15:00', title: 'Церемонія', detail: 'Місце церемонії' },
-      { time: '17:00', title: 'Банкет', detail: 'Локація святкування' },
+      { time: '15:00', title: 'Церемонія', detail: '' },
+      { time: '17:00', title: 'Банкет', detail: '' },
     ],
     dressCodeTitle: 'Дрес-код',
-    dressCodeBody: 'Елегантний / cocktail. Відтінки зелені та крему вітаються.',
-    galleryTitle: 'Буде няня та ігрова зона.',
+    dressCodeBody: '',
+    galleryTitle: '',
     galleryImages: [],
     qaTitle: 'Q + A',
     qaItems: [
-      {
-        question: 'Квіти',
-        answer: 'Додаткові деталі для гостей.',
-      },
+      { question: OTHER_TITLE, answer: '' },
     ],
     travelTitle: 'Контакти організаторів',
-    travelBody: 'Телефон координатора: +380…',
+    travelBody: '',
     travelItems: [
       { title: 'Готель', detail: 'Назва готелю / адреса' },
       { title: 'Парковка', detail: 'Де зручно залишити авто' },
     ],
     registryTitle: 'Побажання щодо подарунків',
-    registryBody: 'Якщо хочете зробити подарунок — ось кілька ідей.',
+    registryBody: '',
     registryItems: [{ title: 'Наша банка мрій', url: '', detail: '' }],
     rsvpTitle: 'Підтвердіть свою присутність',
-    rsvpBody: 'Будь ласка, підтвердіть участь до 1 червня.',
+    rsvpBody: '',
     rsvpUrl: '',
     rsvpDeadline: '',
     footerNote: 'З любовʼю, ми',
@@ -221,6 +255,7 @@ function defaultContent(wedding: {
     shareDescription: '',
     groomBio: '',
     proposalBody: '',
+    customDesign: { chosen: false, requestedAt: '' },
   };
 }
 
@@ -238,7 +273,9 @@ const TITLE_ALIASES: Record<string, string> = {
   'Коли треба дати відповідь': 'Підтвердіть свою присутність',
   'Програма дня': 'Деталі нашого свята',
   'День нашого весілля': 'Деталі нашого свята',
-  'Чи можна з дітьми?': 'Квіти',
+  'Чи можна з дітьми?': OTHER_TITLE,
+  Квіти: OTHER_TITLE,
+  Інша: OTHER_TITLE,
 };
 
 function canonicalTitle(value: unknown, fallback: string) {
@@ -277,7 +314,7 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
         .map((item) => ({
           time: String(item.time ?? ''),
           title: String(item.title ?? ''),
-          detail: String(item.detail ?? ''),
+          detail: userText(item.detail, ''),
         }))
     : fallback.scheduleItems;
 
@@ -287,8 +324,8 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
           Boolean(item && typeof item === 'object'),
         )
         .map((item) => ({
-          question: canonicalTitle(item.question, 'Квіти'),
-          answer: String(item.answer ?? ''),
+          question: canonicalTitle(item.question, OTHER_TITLE),
+          answer: userText(item.answer, ''),
         }))
     : fallback.qaItems;
 
@@ -316,12 +353,12 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
     : fallback.registryItems;
 
   const dateFormat = raw.dateFormat === 'en' ? 'en' : 'uk';
-  const galleryTitleRaw = String(raw.galleryTitle ?? fallback.galleryTitle);
+  const galleryTitleRaw = userText(raw.galleryTitle, fallback.galleryTitle);
   const galleryTitle = galleryTitleRaw === 'Фото' ? '' : galleryTitleRaw;
 
   return {
     headline: String(raw.headline ?? fallback.headline),
-    subheadline: String(raw.subheadline ?? fallback.subheadline),
+    subheadline: userText(raw.subheadline, fallback.subheadline),
     dateFormat,
     // Збережений «Дату ще уточнимо» не тримаємо: щойно дату оберуть, покажемо її.
     dateLabel: String(
@@ -334,7 +371,7 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
     heroImageUrl: String(raw.heroImageUrl ?? fallback.heroImageUrl ?? ''),
     coupleImageUrl: String(raw.coupleImageUrl ?? fallback.coupleImageUrl ?? ''),
     storyTitle: String(raw.storyTitle ?? fallback.storyTitle),
-    storyBody: String(raw.storyBody ?? fallback.storyBody),
+    storyBody: userText(raw.storyBody, fallback.storyBody),
     storyImageUrl: String(raw.storyImageUrl ?? fallback.storyImageUrl ?? ''),
     brideImageUrl: String(raw.brideImageUrl ?? fallback.brideImageUrl ?? ''),
     scheduleTitle: canonicalTitle(
@@ -346,7 +383,7 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
       raw.dressCodeTitle ?? fallback.dressCodeTitle,
       'Дрес-код',
     ),
-    dressCodeBody: String(raw.dressCodeBody ?? fallback.dressCodeBody),
+    dressCodeBody: userText(raw.dressCodeBody, fallback.dressCodeBody),
     galleryTitle,
     galleryImages: asStringArray(raw.galleryImages, fallback.galleryImages),
     qaTitle: String(raw.qaTitle ?? fallback.qaTitle),
@@ -355,13 +392,13 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
       raw.travelTitle ?? fallback.travelTitle,
       'Контакти організаторів',
     ),
-    travelBody: String(raw.travelBody ?? fallback.travelBody),
+    travelBody: userText(raw.travelBody, fallback.travelBody),
     travelItems: travelItems.length ? travelItems : fallback.travelItems,
     registryTitle: canonicalTitle(
       raw.registryTitle ?? fallback.registryTitle,
       'Побажання щодо подарунків',
     ),
-    registryBody: String(raw.registryBody ?? fallback.registryBody),
+    registryBody: userText(raw.registryBody, fallback.registryBody),
     registryItems: registryItems.length
       ? registryItems
       : fallback.registryItems,
@@ -369,7 +406,7 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
       raw.rsvpTitle ?? fallback.rsvpTitle,
       'Підтвердіть свою присутність',
     ),
-    rsvpBody: String(raw.rsvpBody ?? fallback.rsvpBody),
+    rsvpBody: userText(raw.rsvpBody, fallback.rsvpBody),
     rsvpUrl: String(raw.rsvpUrl ?? fallback.rsvpUrl ?? ''),
     rsvpDeadline: String(raw.rsvpDeadline ?? fallback.rsvpDeadline ?? ''),
     footerNote: String(raw.footerNote ?? fallback.footerNote),
@@ -383,6 +420,7 @@ function asContent(value: unknown, fallback: WebsiteContent): WebsiteContent {
     ),
     groomBio: String(raw.groomBio ?? fallback.groomBio ?? ''),
     proposalBody: String(raw.proposalBody ?? fallback.proposalBody ?? ''),
+    customDesign: asCustomDesign(raw.customDesign),
   };
 }
 

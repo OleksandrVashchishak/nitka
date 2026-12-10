@@ -74,7 +74,12 @@ export type WebsiteContent = {
   shareDescription: string;
   groomBio: string;
   proposalBody: string;
+  /** «Кастомний дизайн»: обрали замість теми й/або лишили заявку (ISO-дата або ""). Тема сайту
+   *  при цьому лишається остання обрана — нею сайт і показується, поки дизайнер не зробить свій. */
+  customDesign?: WebsiteCustomDesign;
 };
+
+export type WebsiteCustomDesign = { chosen: boolean; requestedAt: string };
 
 export type WebsiteTemplateMeta = {
   id: string;
