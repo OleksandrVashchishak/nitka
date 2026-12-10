@@ -397,6 +397,12 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
           toast.success("Стіл видалено");
         }}
         onSeatPress={(tableDraft, seatId) => {
+          // Зайняте крісло — відкриваємо гостя, як на карті.
+          const seated = tableDraft.seats.find((seat) => seat.id === seatId)?.guestKey ?? null;
+          if (seated) {
+            setGuestSheet({ kind: "seat", key: seated });
+            return;
+          }
           // Щойно додане в картці крісло ще не в плані — додаємо його, щоб на нього посадити.
           setTables((cur) =>
             cur.map((t) =>
