@@ -20,17 +20,19 @@ test("fitView вписує план і не збільшує понад 1:1", ()
   expect(fitView({ width: 400, height: 400 }, { width: 200, height: 100 })).toEqual({ scale: 1, x: 100, y: 150 });
 });
 
-test("clampZoom тримає 1…4", () => {
-  expect(clampZoom(0.5)).toBe(1);
+test("clampZoom тримає 0.4…4", () => {
+  expect(clampZoom(0.1)).toBe(0.4);
   expect(clampZoom(9)).toBe(4);
 });
 
-test("clampPan: маленький план по центру, великий — без порожнього поля біля краю", () => {
-  // план 200 у області 400, вписаний зі зсувом 100 → без зуму зсув 0
-  expect(clampPan(50, 100, 200, 400)).toBe(0);
-  // план 800 у області 400, вписаний з 0: зсув від -400 до 0
-  expect(clampPan(30, 0, 800, 400)).toBeCloseTo(0);
-  expect(clampPan(-999, 0, 800, 400)).toBe(-400);
+test("clampPan: план можна відвести за край, поки видно 80px", () => {
+  // план 200 у області 400, вписаний зі зсувом 100: від -220 (лишилось 80 зліва… справа) до 220
+  expect(clampPan(0, 100, 200, 400)).toBe(0);
+  expect(clampPan(-999, 100, 200, 400)).toBe(-220);
+  expect(clampPan(999, 100, 200, 400)).toBe(220);
+  // план 800 у області 400, вписаний з 0: від -720 до 320
+  expect(clampPan(-999, 0, 800, 400)).toBe(-720);
+  expect(clampPan(999, 0, 800, 400)).toBe(320);
   expect(clampPan(-120, 0, 800, 400)).toBe(-120);
 });
 

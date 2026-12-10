@@ -1,5 +1,5 @@
-// Таб «Столи» плану (.seat-plan-tables-mobile вебу): «Додати стіл» на всю ширину, далі рядки —
-// назва, зайнято/місць, значок форми, шеврон. Тап по рядку — картка столу.
+// Таб «Столи» плану: світла компактна «Додати стіл», далі легкі рядки — значок форми, назва,
+// зайнято/місць, шеврон. Тап по рядку — картка столу.
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 
 import { PlanChevronRightIcon } from "@/icons/seating-icons";
@@ -9,9 +9,10 @@ import { Text } from "@/ui/text";
 
 import { AddTableButton } from "./add-table-button";
 
-const ROW_MIN = 67;
-const ROUND = 18;
-const LONG = { width: 39, height: 19 };
+const ROW_MIN = 54;
+const ROUND = 12;
+const LONG = { width: 20, height: 10 };
+const SHAPE_BOX = 20;
 
 type Props = {
   tables: PlanTable[];
@@ -30,7 +31,7 @@ export function PlanTablesTab({ tables, refreshing, onRefresh, onAddTable, onTab
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       ListHeaderComponent={
         <View style={styles.add}>
-          <AddTableButton fullWidth testID="seat-plan-tables-add" onPress={onAddTable} />
+          <AddTableButton quiet testID="seat-plan-tables-add" onPress={onAddTable} />
         </View>
       }
       ListEmptyComponent={
@@ -54,13 +55,15 @@ function TableRow({ table, onPress }: { table: PlanTable; onPress: (id: string) 
       accessibilityLabel={`${table.label}: зайнято ${filled} з ${table.seats.length}`}
       onPress={() => onPress(table.id)}
     >
+      <View style={styles.shapeBox}>
+        {shape ? <View style={[styles.shape, shape === "round" ? styles.round : styles.long]} /> : null}
+      </View>
       <Text variant="seatPlanTableName" numberOfLines={1} style={styles.name}>
         {table.label}
       </Text>
-      <Text variant="seatPlanControl" color={cabinet.seatPlanCount} style={styles.count}>
+      <Text variant="small" color={cabinet.seatPlanCount} style={styles.count}>
         {filled}/{table.seats.length}
       </Text>
-      {shape ? <View style={[styles.shape, shape === "round" ? styles.round : styles.long]} /> : null}
       <View style={styles.chevron}>
         <PlanChevronRightIcon />
       </View>
@@ -70,7 +73,8 @@ function TableRow({ table, onPress }: { table: PlanTable; onPress: (id: string) 
 
 const styles = StyleSheet.create({
   add: {
-    marginBottom: spacing.lg,
+    alignItems: "flex-start",
+    marginBottom: spacing.sm,
   },
   pressed: {
     opacity: 0.6,
@@ -88,7 +92,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.ml,
     minHeight: ROW_MIN,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: cabinet.seatPlanTableLine,
   },
   name: {
@@ -97,9 +101,13 @@ const styles = StyleSheet.create({
   count: {
     fontVariant: ["tabular-nums"],
   },
+  shapeBox: {
+    width: SHAPE_BOX,
+    alignItems: "center",
+  },
   shape: {
     borderWidth: 1,
-    borderColor: brand.ink,
+    borderColor: cabinet.seatPlanCount,
     backgroundColor: brand.lime,
   },
   round: {

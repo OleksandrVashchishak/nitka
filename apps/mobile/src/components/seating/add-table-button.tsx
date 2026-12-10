@@ -1,5 +1,5 @@
 // «Додати стіл ▾»: над картою — компактна й світла (quiet), щоб не перебивати карту;
-// у табі «Столи» — темна на всю ширину. Меню видів столу — шторка (ActionSheet) у плані.
+// у табі «Столи» теж світла й компактна; темна на всю ширину — fullWidth без quiet. Меню видів столу — шторка (ActionSheet) у плані.
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { ChevronDownIcon } from "@/icons/list-icons";

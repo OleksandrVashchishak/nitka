@@ -18,7 +18,8 @@ export function fitView(area: Size, content: Size): Fit {
   };
 }
 
-export const MIN_ZOOM = 1;
+/** Можна віддалити далі за «вписаний» вигляд — щоб бачити порожнє поле довкола, як у Figma. */
+export const MIN_ZOOM = 0.4;
 export const MAX_ZOOM = 4;
 
 export function clampZoom(k: number) {
@@ -26,15 +27,18 @@ export function clampZoom(k: number) {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, k));
 }
 
+/** Скільки плану (px екрана) лишається видно, коли його відвели за край. */
+export const PAN_KEEP_VISIBLE = 80;
+
 /**
- * Зсув (поверх «вписаного» положення) по одній осі. Менший за область план стоїть по центру;
- * більший — не відʼїжджає так, щоб зʼявилось порожнє поле біля краю.
+ * Зсув (поверх «вписаного» положення) по одній осі. Робоче поле ширше за екран:
+ * план можна відвести за будь-який край, аж поки від нього лишиться PAN_KEEP_VISIBLE.
  */
 export function clampPan(pan: number, fitOffset: number, contentScreen: number, area: number) {
   "worklet";
-  if (contentScreen <= area) return (area - contentScreen) / 2 - fitOffset;
-  const min = area - contentScreen - fitOffset;
-  const max = -fitOffset;
+  const keep = Math.min(PAN_KEEP_VISIBLE, contentScreen, area);
+  const min = keep - contentScreen - fitOffset;
+  const max = area - keep - fitOffset;
   return Math.min(max, Math.max(min, pan));
 }
 

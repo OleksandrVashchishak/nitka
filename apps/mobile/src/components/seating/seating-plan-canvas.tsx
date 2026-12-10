@@ -87,14 +87,18 @@ const CHAIR_OUT = 6; // right / bottom: -6px
 const CHAIR_STEP = 12;
 const CHAIR_BORDER = 1.5;
 const DOUBLE_TAP_ZOOM = 2;
-const RESET_THRESHOLD = 1.01;
+/** Щипок закінчився майже на «вписаному» масштабі — доводимо рівно до нього. */
+const SNAP_TO_FIT = 0.06;
+/** Палець біля краю під час перетягування — карта їде сама (px за оновлення). */
+const EDGE_ZONE = 48;
+const EDGE_STEP = 8;
 // Перетягування (.is-dragging, .is-drop-target, .seat-plan-drag-ghost)
 const DRAGGED_SEAT_OPACITY = 0.4;
 const DROP_BORDER = 1.5;
 const DROP_GLOW = 3;
 const TABLE_DROP_RING = 2;
 /** Мінімальна зона дотику місця на екрані (місце на вписаному плані дрібне). */
-const SEAT_TOUCH = 28;
+const SEAT_TOUCH = 44; // мінімальна зона дотику iOS — по маленькому місцю палець не промахується
 const GHOST_WIDTH = 80;
 const GHOST_DOT = 26;
 const GHOST_GAP = 2;
@@ -172,13 +176,13 @@ export function SeatingPlanCanvas({
     [dropTarget, tables],
   );
 
-  // Зум поверх «вписаного» вигляду: k ∈ [1, 4], зсув (x, y) — у пікселях екрана.
+  // Зум поверх «вписаного» вигляду: k ∈ [0.4, 4] (менше 1 — віддалено за «вписаний» вигляд), зсув (x, y) — у пікселях екрана.
   const k = useSharedValue(1);
   const panX = useSharedValue(0);
   const panY = useSharedValue(0);
   const start = useSharedValue({ k: 1, x: 0, y: 0, focalX: 0, focalY: 0 });
   /** Що тягне палець: карту, гостя чи стіл; для стола — початкове й останнє (снап) положення. */
-  const drag = useSharedValue({ mode: MODE_NONE, key: "", tableId: "", ox: 0, oy: 0, lastX: 0, lastY: 0, hover: -1 });
+  const drag = useSharedValue({ mode: MODE_NONE, key: "", tableId: "", ox: 0, oy: 0, px: 0, py: 0, lastX: 0, lastY: 0, hover: -1 });
   const ghostX = useSharedValue(0);
   const ghostY = useSharedValue(0);
 
@@ -215,6 +219,14 @@ export function SeatingPlanCanvas({
     const px = (fx - fit.x - fromX) / (fit.scale * fromK);
     const py = (fy - fit.y - fromY) / (fit.scale * fromK);
     return { x: fx - fit.x - px * fit.scale * toK, y: fy - fit.y - py * fit.scale * toK };
+  };
+
+  /** Під час перетягування палець біля краю області — зсуваємо карту в той бік. */
+  const edgePan = (sx: number, sy: number) => {
+    "worklet";
+    const dx = sx < EDGE_ZONE ? EDGE_STEP : sx > area.width - EDGE_ZONE ? -EDGE_STEP : 0;
+    const dy = sy < EDGE_ZONE ? EDGE_STEP : sy > area.height - EDGE_ZONE ? -EDGE_STEP : 0;
+    if (dx !== 0 || dy !== 0) clampTo(k.get(), panX.get() + dx, panY.get() + dy);
   };
 
   /** Індекс цілі під точкою екрана; зона місця — не менша за SEAT_TOUCH на екрані. */
@@ -263,7 +275,7 @@ export function SeatingPlanCanvas({
       clampTo(nextK, anchor.x + e.focalX - from.focalX, anchor.y + e.focalY - from.focalY);
     },
     onDeactivate: () => {
-      if (k.get() <= RESET_THRESHOLD) animateTo(1, 0, 0);
+      if (Math.abs(k.get() - 1) <= SNAP_TO_FIT) animateTo(1, panX.get(), panY.get());
     },
   });
 
@@ -272,7 +284,7 @@ export function SeatingPlanCanvas({
     onBegin: (e) => {
       const i = targetAt(e.x, e.y);
       const t = i >= 0 ? targets[i] : null;
-      const base = { key: "", tableId: "", ox: 0, oy: 0, lastX: 0, lastY: 0, hover: -1 };
+      const base = { key: "", tableId: "", ox: 0, oy: 0, px: panX.get(), py: panY.get(), lastX: 0, lastY: 0, hover: -1 };
       if (t && t.kind === "seat" && t.guestKey) {
         drag.set({ ...base, mode: MODE_GUEST, key: t.guestKey });
       } else if (t && t.kind === "table") {
@@ -297,6 +309,7 @@ export function SeatingPlanCanvas({
     },
     onUpdate: (e) => {
       const d = drag.get();
+      if (d.mode === MODE_GUEST || d.mode === MODE_TABLE) edgePan(e.x, e.y);
       if (d.mode === MODE_GUEST) {
         ghostX.set(e.x);
         ghostY.set(e.y);
@@ -309,8 +322,9 @@ export function SeatingPlanCanvas({
       }
       if (d.mode === MODE_TABLE) {
         const s = fit.scale * k.get();
-        const x = d.ox + e.translationX / s;
-        const y = d.oy + e.translationY / s;
+        // Карта могла поїхати біля краю — віднімаємо цей зсув, щоб стіл лишався під пальцем.
+        const x = d.ox + (e.translationX - (panX.get() - d.px)) / s;
+        const y = d.oy + (e.translationY - (panY.get() - d.py)) / s;
         const snapX = Math.max(0, Math.round(x / GRID) * GRID);
         const snapY = Math.max(0, Math.round(y / GRID) * GRID);
         if (snapX !== d.lastX || snapY !== d.lastY) {
@@ -333,7 +347,7 @@ export function SeatingPlanCanvas({
   const doubleTap = useTapGesture({
     numberOfTaps: 2,
     onActivate: (e) => {
-      if (k.get() > RESET_THRESHOLD) {
+      if (Math.abs(k.get() - 1) > SNAP_TO_FIT) {
         animateTo(1, 0, 0);
         return;
       }
