@@ -23,7 +23,9 @@ import { CardLink } from "./card-link";
 import { CtaCard } from "./cta-card";
 import { InspirationCarousel } from "./inspiration-carousel";
 import {
+  dayPlanEventsLabel,
   dayPlanSummary,
+  moreDayPlanEventsLabel,
   daysLabel,
   formatMoneyUsdUk,
   guestSummary,
@@ -31,7 +33,6 @@ import {
   readiness,
   showPartnerInvite,
   showReadiness,
-  unplannedMomentsLabel,
   vendorPlanProgress,
 } from "./overview";
 import { PartnerInviteBanner } from "./partner-invite-banner";
@@ -197,7 +198,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
                 План весільного дня
               </Text>
               <View style={styles.badge}>
-                <Text variant="valueS">{`${plan.planned}/${plan.target}`}</Text>
+                <Text variant="valueS">{dayPlanEventsLabel(plan.planned)}</Text>
               </View>
             </View>
             <View style={styles.timeline}>
@@ -213,11 +214,11 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
                 </View>
               ))}
             </View>
-            {plan.unplanned > 0 ? (
+            {plan.hidden > 0 ? (
               <>
                 <View style={styles.divider} />
                 <Text variant="bodyTight" color={cabinet.textSubtle}>
-                  {unplannedMomentsLabel(plan.unplanned)}
+                  {moreDayPlanEventsLabel(plan.hidden)}
                 </Text>
               </>
             ) : null}

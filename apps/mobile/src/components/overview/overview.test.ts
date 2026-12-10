@@ -2,11 +2,13 @@ import type { DashboardInsights, VendorPipeline, Wedding } from "@/lib/dashboard
 
 import {
   coupleNames,
+  dayPlanEventsLabel,
   dayPlanSummary,
   daysLabel,
   daysUntil,
   formatMoneyUsd,
   formatMoneyUsdUk,
+  moreDayPlanEventsLabel,
   guestPhrase,
   guestSummary,
   overviewSpend,
@@ -15,7 +17,6 @@ import {
   readiness,
   showPartnerInvite,
   showReadiness,
-  unplannedMomentsLabel,
   vendorPhrase,
   vendorPlanProgress,
 } from "./overview";
@@ -106,9 +107,6 @@ describe("pre-wedding texts", () => {
     expect(daysLabel(22)).toBe("22 дні");
     expect(daysLabel(0)).toBe("сьогодні");
     expect(daysLabel(-3)).toBe("вже відбулось");
-    expect(unplannedMomentsLabel(7)).toBe("7 моментів ще не заплановано");
-    expect(unplannedMomentsLabel(1)).toBe("1 момент ще не запланований");
-    expect(unplannedMomentsLabel(3)).toBe("3 моменти ще не заплановані");
   });
 
   it("formats money with uk-UA grouping", () => {
@@ -172,10 +170,17 @@ describe("showPartnerInvite", () => {
 
 describe("dayPlanSummary", () => {
   const event = (i: number) => ({ id: `e${i}`, title: `Подія ${i}`, time: `1${i}:00`, durationMin: 30 });
-  it("previews 4 events against a target of 12", () => {
+  it("previews 4 events and counts the rest, without a made-up target", () => {
     const summary = dayPlanSummary([1, 2, 3, 4, 5].map(event));
     expect(summary.preview).toHaveLength(4);
-    expect(summary).toMatchObject({ planned: 5, target: 12, unplanned: 7 });
-    expect(dayPlanSummary(Array.from({ length: 14 }, (_, i) => event(i)))).toMatchObject({ target: 14, unplanned: 0 });
+    expect(summary).toMatchObject({ planned: 5, hidden: 1 });
+    expect(dayPlanSummary([1, 2, 3, 4].map(event))).toMatchObject({ planned: 4, hidden: 0 });
+  });
+
+  it("labels the event count", () => {
+    expect(dayPlanEventsLabel(4)).toBe("4 події");
+    expect(dayPlanEventsLabel(5)).toBe("5 подій");
+    expect(dayPlanEventsLabel(1)).toBe("1 подія");
+    expect(moreDayPlanEventsLabel(3)).toBe("Ще 3 події в плані");
   });
 });

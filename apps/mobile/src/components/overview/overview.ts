@@ -80,18 +80,12 @@ export function postWeddingStats({ wedding, insights, pipeline, budgetItems }: S
 
 // ── До весілля (couple-overview.tsx) ────────────────────────────────────────
 
-/** Скільки «слотів» плану дня показуємо в бейджі на огляді (Figma). */
-export const DAY_PLAN_OVERVIEW_TARGET = 12;
 export const DAY_PLAN_OVERVIEW_PREVIEW = 4;
 
 /** «150 днів» / «сьогодні» / «вже відбулось» — жирна частина привітання. */
 export function daysLabel(daysLeft: number) {
   if (daysLeft > 0) return `${daysLeft} ${plural(daysLeft, "день", "дні", "днів")}`;
   return daysLeft === 0 ? "сьогодні" : "вже відбулось";
-}
-
-export function unplannedMomentsLabel(n: number) {
-  return `${n} ${plural(n, "момент ще не запланований", "моменти ще не заплановані", "моментів ще не заплановано")}`;
 }
 
 /** Як formatMoneyUsd у couple-overview.tsx (uk-UA: «$9 268»). */
@@ -154,14 +148,18 @@ export function guestSummary(insights: DashboardInsights | null | undefined, wed
   };
 }
 
-/** План дня на огляді: перші 4 події, бейдж «заплановано / ціль», скільки ще не заплановано. */
+/** План дня на огляді: перші 4 події, скільки їх усього і скільки не влізло в прев'ю. */
 export function dayPlanSummary(events: DayPlanEvent[]) {
-  const planned = events.length;
-  const target = Math.max(DAY_PLAN_OVERVIEW_TARGET, planned);
-  return {
-    preview: events.slice(0, DAY_PLAN_OVERVIEW_PREVIEW),
-    planned,
-    target,
-    unplanned: Math.max(0, target - planned),
-  };
+  const preview = events.slice(0, DAY_PLAN_OVERVIEW_PREVIEW);
+  return { preview, planned: events.length, hidden: events.length - preview.length };
+}
+
+/** «4 події» — бейдж картки плану дня. */
+export function dayPlanEventsLabel(n: number) {
+  return `${n} ${plural(n, "подія", "події", "подій")}`;
+}
+
+/** «Ще 3 події в плані» — під прев'ю, коли показано не все. */
+export function moreDayPlanEventsLabel(n: number) {
+  return `Ще ${dayPlanEventsLabel(n)} в плані`;
 }
