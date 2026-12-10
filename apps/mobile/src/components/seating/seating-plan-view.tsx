@@ -27,7 +27,6 @@ import {
   freeGuestCluster,
   guestPopoverInfo,
   guestSeats,
-  moveTable,
   planFilterCounts,
   swapSeatGuests,
   tableNumber,
@@ -52,6 +51,7 @@ import { PlanPrintButtons } from "./plan-print-buttons";
 import { PlanTablesTab } from "./plan-tables-tab";
 import { SeatConflictSheet } from "./seat-conflict-sheet";
 import { SeatPickSheet } from "./seat-pick-sheet";
+import { keepPlanInBounds, moveTableFree } from "./plan-canvas-geometry";
 import { usePlanFonts, type GuestDropTarget, type PlanFocus } from "./seating-plan-canvas";
 import { sharePlanPdf } from "./seating-print";
 import { PLAN_TABS, activeFilterChips, sideLabels, type PlanTab } from "./seating-plan-view-state";
@@ -112,6 +112,10 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
     latestTables.current = tables;
   });
   const tableDragBefore = useRef<PlanTable[] | null>(null);
+  // Стіл, що стоїть на самому краю плану (збережений раніше), — крісла не обрізаються.
+  useEffect(() => {
+    if (!tableDragBefore.current) setTables(keepPlanInBounds);
+  }, [tables, setTables]);
   const updateDraft = useUpdateSeatingDraft();
   const setRsvp = useSetGuestRsvp();
 
@@ -180,7 +184,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
     [placeAt, placeAtTable],
   );
   const onTableMove = useCallback(
-    (tableId: string, x: number, y: number) => setTables((cur) => moveTable(cur, tableId, x, y)),
+    (tableId: string, x: number, y: number) => setTables((cur) => moveTableFree(cur, tableId, x, y)),
     [setTables],
   );
 
@@ -191,6 +195,8 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
     (tableId: string) => {
       const before = tableDragBefore.current;
       tableDragBefore.current = null;
+      // Стіл могли відтягти за лівий / верхній край — зсуваємо план, щоб нічого не обрізалось.
+      setTables(keepPlanInBounds);
       const was = before?.find((t) => t.id === tableId);
       const now = latestTables.current.find((t) => t.id === tableId);
       if (!before || !was || !now || (was.x === now.x && was.y === now.y)) return;

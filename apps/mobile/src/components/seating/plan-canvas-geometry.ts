@@ -2,7 +2,16 @@
 // центри місць і пошук місця / стола під пальцем, перенос і обрізання імен
 // (у Skia немає CSS ellipsis / line-clamp).
 import { tableBodyDims } from "@/lib/seat-layout";
-import { isRoundTable, seatOffset, type PlanTable } from "@/lib/seating-plan";
+import {
+  CANVAS_PAD,
+  GRID,
+  SEAT_BLEED,
+  isRoundTable,
+  seatOffset,
+  snap,
+  tableBodySize,
+  type PlanTable,
+} from "@/lib/seating-plan";
 
 export type Size = { width: number; height: number };
 export type Fit = { scale: number; x: number; y: number };
@@ -188,4 +197,39 @@ export function wrapText(text: string, maxWidth: number, maxLines: number, measu
     lines[lines.length - 1] = `${lines[lines.length - 1]} ${words.slice(i).join(" ")}`;
   }
   return lines.map((line) => truncateText(line, maxWidth, measure));
+}
+
+/** Скільки плану лівіше / вище нуля малюємо, поки стіл тягнуть за край. */
+export const DRAG_ROOM = 2000;
+
+/**
+ * Стіл стоїть біля лівого / верхнього краю або його відтягли за край — крісла й імена
+ * вилазять за межі плану й обрізаються. Зсуваємо всі столи разом, щоб від найлівішого
+ * (найвищого) крісла до краю було CANVAS_PAD. Той самий масив, якщо зсув не потрібен.
+ */
+export function keepPlanInBounds(tables: PlanTable[]): PlanTable[] {
+  let minX = Infinity;
+  let minY = Infinity;
+  for (const table of tables) {
+    const { w, h } = tableBodySize(table);
+    const rot = Math.abs(table.rotation ?? 0) % 180;
+    const rad = (rot * Math.PI) / 180;
+    const bw = Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad));
+    const bh = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
+    minX = Math.min(minX, table.x + w / 2 - bw / 2 - SEAT_BLEED);
+    minY = Math.min(minY, table.y + h / 2 - bh / 2 - SEAT_BLEED);
+  }
+  const dx = minX < CANVAS_PAD / 2 ? snap(CANVAS_PAD - minX) : 0;
+  const dy = minY < CANVAS_PAD / 2 ? snap(CANVAS_PAD - minY) : 0;
+  if (dx === 0 && dy === 0) return tables;
+  return tables.map((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
+}
+
+/** Стіл під пальцем: як moveTable, але й лівіше / вище нуля — межі вирівнює keepPlanInBounds. */
+export function moveTableFree(tables: PlanTable[], id: string, x: number, y: number): PlanTable[] {
+  const nx = Math.round(x / GRID) * GRID;
+  const ny = Math.round(y / GRID) * GRID;
+  return tables.some((t) => t.id === id && (t.x !== nx || t.y !== ny))
+    ? tables.map((t) => (t.id === id ? { ...t, x: nx, y: ny } : t))
+    : tables;
 }

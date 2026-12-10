@@ -23,7 +23,7 @@ import {
   type SkPaint,
   type SkPicture,
 } from "@shopify/react-native-skia";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import {
   GestureDetector,
@@ -57,6 +57,7 @@ import {
   buildHitTargets,
   clampPan,
   clampZoom,
+  DRAG_ROOM,
   fitView,
   hitTest,
   screenToPlan,
@@ -89,6 +90,8 @@ const DOUBLE_TAP_ZOOM = 2;
 /** «Показати на карті»: наближення й скільки триває підсвітка місця. */
 const FOCUS_ZOOM = 2.5;
 const FOCUS_HIGHLIGHT_MS = 2500;
+/** Скільки після відпускання стола чекаємо на вирівняний план, щоб утримати стіл на місці. */
+const DROP_ANCHOR_MS = 1000;
 /** Щипок закінчився майже на «вписаному» масштабі — доводимо рівно до нього. */
 const SNAP_TO_FIT = 0.06;
 /** Палець біля краю під час перетягування — карта їде сама (px за оновлення). */
@@ -178,7 +181,13 @@ export function SeatingPlanCanvas({
                 { tables, guestMap, colorOf, chairKidsOf, showNames, draggingKey: guestDrag?.key ?? null },
                 fonts,
               ),
-            { width: Math.max(content.width, liveContent.width), height: Math.max(content.height, liveContent.height) },
+            // Запас лівіше / вище нуля: стіл, відтягнутий за край, не обрізається, поки його тримають.
+            Skia.XYWHRect(
+              -DRAG_ROOM,
+              -DRAG_ROOM,
+              Math.max(content.width, liveContent.width) + DRAG_ROOM,
+              Math.max(content.height, liveContent.height) + DRAG_ROOM,
+            ),
           )
         : null,
     [fonts, tables, guestMap, colorOf, chairKidsOf, showNames, guestDrag, content, liveContent],
@@ -249,6 +258,20 @@ export function SeatingPlanCanvas({
     return hitTest(targets, p.x, p.y, radius);
   };
 
+  // Де на екрані відпустили стіл; діє лише одразу після відпускання.
+  const dropAnchor = useRef<{ tableId: string; sx: number; sy: number; at: number } | null>(null);
+  useEffect(() => {
+    const anchor = dropAnchor.current;
+    dropAnchor.current = null;
+    if (!anchor || Date.now() - anchor.at > DROP_ANCHOR_MS) return;
+    const t = targets.find((target) => target.kind === "table" && target.tableId === anchor.tableId);
+    if (!t) return;
+    const s = fit.scale * k.get();
+    clampTo(k.get(), anchor.sx - fit.x - t.x * s, anchor.sy - fit.y - t.y * s);
+    // Лише коли прийшов план після відпускання стола.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targets, fit]);
+
   // «Показати на карті»: наближаємо так, щоб місце було в центрі, і підсвічуємо його на кілька секунд.
   const [focusIndex, setFocusIndex] = useState(-1);
   const [shownFocus, setShownFocus] = useState(0);
@@ -294,6 +317,12 @@ export function SeatingPlanCanvas({
   }
 
   function endTableDrag(tableId: string) {
+    // План після відпускання може зсунутися (вирівнювання меж) — тримаємо стіл там, де його відпустили.
+    const t = targets.find((target) => target.kind === "table" && target.tableId === tableId);
+    if (t) {
+      const s = fit.scale * k.get();
+      dropAnchor.current = { tableId, sx: fit.x + panX.get() + t.x * s, sy: fit.y + panY.get() + t.y * s, at: Date.now() };
+    }
     setFrozenContent(null);
     onTableDragEnd?.(tableId);
   }
@@ -366,8 +395,8 @@ export function SeatingPlanCanvas({
         // Карта могла поїхати біля краю — віднімаємо цей зсув, щоб стіл лишався під пальцем.
         const x = d.ox + (e.translationX - (panX.get() - d.px)) / s;
         const y = d.oy + (e.translationY - (panY.get() - d.py)) / s;
-        const snapX = Math.max(0, Math.round(x / GRID) * GRID);
-        const snapY = Math.max(0, Math.round(y / GRID) * GRID);
+        const snapX = Math.round(x / GRID) * GRID;
+        const snapY = Math.round(y / GRID) * GRID;
         if (snapX !== d.lastX || snapY !== d.lastY) {
           drag.set({ ...d, lastX: snapX, lastY: snapY });
           scheduleOnRN(onTableMove, d.tableId, x, y);
