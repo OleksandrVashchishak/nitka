@@ -1,6 +1,7 @@
 // Шапка, кроки й нижня панель редактора на мобілці (.we-header, .we-nav, .we-footer ≤960px).
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EDITOR_TABS, type EditorTab } from "@/components/website/editor";
 import { BrandLogo } from "@/icons/brand-logo";
@@ -73,8 +74,10 @@ type FooterProps = {
 };
 
 export function EditorFooter(props: FooterProps) {
+  const insets = useSafeAreaInsets();
+  // Як у нижнього меню: кнопки ближче до home indicator, без подвійного відступу.
   return (
-    <View style={styles.footer}>
+    <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom - spacing.md) }]}>
       <Pressable accessibilityRole="button" testID="website-preview" hitSlop={spacing.lg} onPress={props.onPreview}>
         <Text variant="buttonM">Перегляд сайту ›</Text>
       </Pressable>
@@ -110,10 +113,9 @@ export function EditorFooter(props: FooterProps) {
 }
 
 const styles = StyleSheet.create({
-  header: { height: HEADER_HEIGHT, alignItems: "center", justifyContent: "center" },
+  // Figma mobile-editor-*: логотип одразу біля стрілки, gap 16.
+  header: { height: HEADER_HEIGHT, flexDirection: "row", alignItems: "center", gap: spacing.xl, paddingHorizontal: spacing.xl },
   back: {
-    position: "absolute",
-    left: spacing.xl,
     width: BACK_SIZE,
     height: BACK_SIZE,
     alignItems: "center",

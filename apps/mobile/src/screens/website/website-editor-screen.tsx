@@ -61,7 +61,7 @@ export function WebsiteEditorScreen() {
   }
 
   return (
-    <SafeAreaView edges={["top", "bottom"]} style={styles.safe} testID="screen-website-editor">
+    <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-website-editor">
       <EditorHeader error={editor.autosave === "error"} />
       <EditorSteps active={tab} onChange={setTab} />
       {/* key: кожен крок починається згори */}

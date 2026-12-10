@@ -87,6 +87,10 @@ export const cabinet = {
   liftShadow: "0px 4px 12.5px 0px rgba(0, 0, 0, 0.08)", // банер запрошення, стартові задачі, темна кнопка після весілля
   guestsCardShadow: "0px 2px 8px 0px rgba(0, 0, 0, 0.06)", // картка «Гості»
   progressTrack: "rgba(255, 255, 255, 0.18)", // .cabinet-side-progress-bar
+  customDesignTile: "#fafafa", // Figma mobile-editor-design-custom-order: плашки переваг
+  customDesignEyebrow: "#fff0ea", // бейдж «Індивідуальний дизайн»
+  customDesignShadow: "0px 8px 24px 0px rgba(0, 0, 0, 0.05)", // картка заявки
+  collageShadow: "0px 4.8px 11.2px 0px rgba(0, 0, 0, 0.12)", // мініатюри в колажі заявки
   photoBackground: "#ececec", // .cabinet-photo, поки фото вантажиться
   avatarOther: "#c4b5a0", // .responsible-avatar.is-other
   avatarNone: "#d0d0d0", // .responsible-avatar.is-none

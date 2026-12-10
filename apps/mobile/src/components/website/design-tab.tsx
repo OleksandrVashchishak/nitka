@@ -6,12 +6,12 @@ import { StyleSheet, View } from "react-native";
 
 import { CUSTOM_DESIGN, DESIGNS } from "@/components/website/editor";
 import { SiteWeb } from "@/components/website/site-web";
+import { ChatIcon, HeartIcon, SparkleIcon, SparklesIcon } from "@/icons/website-icons";
 import { useAuthStore } from "@/lib/auth-store";
 import { submitContactMessage } from "@/lib/contact-api";
 import { haptics } from "@/lib/haptics";
 import { isCompleteUaPhone } from "@/lib/phone-mask";
 import type { WebsiteContent } from "@/lib/website-api";
-import { siteUrl } from "@/lib/site-url";
 import { toast } from "@/lib/toast";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -22,7 +22,18 @@ import { Pressable } from "@/ui/pressable";
 
 const THUMB_RATIO = 361 / 177;
 const SITE_THUMB_RATIO = 361 / 333; // як обкладинка на дашборді сайту
-const FEATURES = ["Дизайн з нуля, без шаблонів", "Про вашу історію та стиль", "Особистий дизайнер на зв’язку"];
+const CUSTOM_PHOTO_RATIO = 334 / 251; // Figma mobile-editor-design-custom-order
+const customPhoto = require("../../../assets/images/custom-design.jpg");
+const COLLAGE = [
+  { source: require("../../../assets/images/custom-design-thumb-1.jpg"), left: 12.6, top: 5.6, rotate: "-10deg" },
+  { source: require("../../../assets/images/custom-design-thumb-2.jpg"), left: 106.5, top: 15.6, rotate: "10deg" },
+  { source: require("../../../assets/images/custom-design-thumb-3.jpg"), left: 59.2, top: 0, rotate: "0deg" },
+] as const;
+const BENEFITS = [
+  { text: "Дизайн з нуля, без шаблонів", Icon: SparklesIcon },
+  { text: "Про вашу історію та стиль", Icon: HeartIcon },
+  { text: "Особистий дизайнер на зв’язку", Icon: ChatIcon },
+] as const;
 
 type Props = {
   templateId: string;
@@ -58,7 +69,13 @@ export function DesignTab({ templateId, custom, slug, content, weddingDate, onSe
             }}
           >
             {isCustom ? (
-              <Image source={siteUrl(CUSTOM_DESIGN.thumb)} style={styles.thumb} contentFit="cover" accessible={false} />
+              <Image
+                source={customPhoto}
+                style={[styles.thumb, styles.customThumb]}
+                contentFit="cover"
+                contentPosition="top"
+                accessible={false}
+              />
             ) : (
               <View
                 style={[styles.thumb, styles.siteThumb]}
@@ -125,28 +142,64 @@ function CustomDesignForm({ slug }: { slug: string }) {
   }
 
   return (
-    <View style={styles.form}>
-      <Text variant="subheading">Хочете щось дуже оригінальне, стильне й особливе — саме про вас?</Text>
-      <Text>
-        Ми створимо для вас ваше запрошення. Наш дизайнер розробить сайт з нуля: під вашу історію кохання, стиль весілля
-        та улюблені кольори. Жодних шаблонів — тільки ви двоє.
-      </Text>
-      {FEATURES.map((feature) => (
-        <Text key={feature} variant="bodyStrong">{`• ${feature}`}</Text>
-      ))}
-      <Text variant="subheading">Залиште заявку — ми вам передзвонимо</Text>
-      <Text color={cabinet.textSubtle}>Обговоримо ваші ідеї та деталі. Це ні до чого вас не зобов’язує.</Text>
-      <TextInput
-        label="Ім’я*"
-        size="m"
-        value={name}
-        placeholder="Як до вас звертатися"
-        autoComplete="name"
-        maxLength={120}
-        testID="website-custom-name"
-        onChangeText={setName}
-      />
-      <PhoneInput label="Номер телефону*" size="m" value={phone} testID="website-custom-phone" onChange={setPhone} />
+    <>
+      <View style={styles.form}>
+        <View style={styles.hero}>
+          <View style={styles.collage} accessible={false}>
+            {COLLAGE.map((thumb, index) => (
+              <Image
+                key={index}
+                source={thumb.source}
+                style={[styles.collageThumb, { left: thumb.left, top: thumb.top, transform: [{ rotate: thumb.rotate }] }]}
+                contentFit="cover"
+              />
+            ))}
+            <View style={styles.sparkle}>
+              <SparkleIcon />
+            </View>
+          </View>
+          <View style={styles.eyebrow}>
+            <Text variant="notifGroup" color={brand.blaze}>
+              ІНДИВІДУАЛЬНИЙ ДИЗАЙН
+            </Text>
+          </View>
+          <Text variant="heading">Хочете щось дуже оригінальне, стильне й особливе — саме про вас?</Text>
+          <Text variant="bodyRelaxed" color={cabinet.textSubtle}>
+            Ми створимо для вас ваше запрошення. Наш дизайнер розробить сайт з нуля: під вашу історію кохання, стиль
+            весілля та улюблені кольори. Жодних шаблонів — тільки ви двоє.
+          </Text>
+        </View>
+        <View style={styles.benefits}>
+          {BENEFITS.map(({ text, Icon }) => (
+            <View key={text} style={styles.benefit}>
+              <Icon />
+              <Text variant="bodyMedium" style={styles.flex}>
+                {text}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.order}>
+          <View style={styles.orderHead}>
+            <Text variant="notifEmptyTitle">Залиште заявку — ми вам передзвонимо</Text>
+            <Text variant="notifText" color={cabinet.textSubtle}>
+              Обговоримо ваші ідеї та деталі. Це ні до чого вас не зобов’язує.
+            </Text>
+          </View>
+          <TextInput
+            label="Ім’я*"
+            size="m"
+            value={name}
+            placeholder="Як до вас звертатися"
+            autoComplete="name"
+            maxLength={120}
+            testID="website-custom-name"
+            onChangeText={setName}
+          />
+          <PhoneInput label="Номер телефону*" size="m" value={phone} testID="website-custom-phone" onChange={setPhone} />
+        </View>
+      </View>
       <Button
         tone="accent"
         size="m"
@@ -159,7 +212,7 @@ function CustomDesignForm({ slug }: { slug: string }) {
       >
         Замовити дзвінок
       </Button>
-    </View>
+    </>
   );
 }
 
@@ -172,6 +225,52 @@ const styles = StyleSheet.create({
   badge: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: brand.blaze },
   thumb: { aspectRatio: THUMB_RATIO, borderRadius: radii.lg / 2, backgroundColor: cabinet.photoBackground },
   siteThumb: { aspectRatio: SITE_THUMB_RATIO, overflow: "hidden" },
+  customThumb: { aspectRatio: CUSTOM_PHOTO_RATIO },
   cardText: { gap: spacing.xs, paddingTop: spacing.lg },
-  form: { gap: spacing.lg, padding: spacing.xl, borderRadius: radii.lg, backgroundColor: cabinet.surface },
+  // Заявка — Figma mobile-editor-design-custom-order («Custom Design Order»).
+  form: {
+    gap: spacing.xxl,
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.x3,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: cabinet.lineNeutral,
+    backgroundColor: cabinet.surface,
+    boxShadow: cabinet.customDesignShadow,
+  },
+  hero: { gap: spacing.lg },
+  collage: { width: 176, height: 89.6 },
+  collageThumb: {
+    position: "absolute",
+    width: 57.6,
+    height: 76.8,
+    borderRadius: 6.4,
+    borderWidth: 2.4,
+    borderColor: cabinet.surface,
+    boxShadow: cabinet.collageShadow,
+  },
+  sparkle: { position: "absolute", left: 158.4, top: -3.2 },
+  eyebrow: {
+    alignSelf: "flex-start",
+    paddingHorizontal: spacing.ml,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.pill,
+    backgroundColor: cabinet.customDesignEyebrow,
+  },
+  benefits: { gap: spacing.md },
+  benefit: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.lg,
+    paddingHorizontal: spacing.lx,
+    paddingVertical: spacing.lg,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: cabinet.lineNeutral,
+    backgroundColor: cabinet.customDesignTile,
+  },
+  flex: { flex: 1 },
+  divider: { height: 1, backgroundColor: cabinet.lineNeutral },
+  order: { gap: spacing.xl },
+  orderHead: { gap: spacing.xs },
 });
