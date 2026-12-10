@@ -193,7 +193,7 @@ export function WebsiteScreen() {
             <>
               <Button
                 tone="dark"
-                size="s"
+                size="m"
                 fullWidth
                 testID="website-share"
                 onPress={() => void Share.share({ message: url })}
