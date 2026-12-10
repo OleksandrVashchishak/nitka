@@ -1,17 +1,22 @@
 // Екран «Ще» (Figma: mobile-more). Окремий таб із нижнім меню, як інші розділи;
 // пункт відкриває розділ у native stack поверх табів (свайп назад).
+// Зверху інструменти планування, під лінією — службові пункти, дрібніші й тихіші.
 import { router } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { MORE_LINKS } from "@/components/cabinet/cabinet-nav";
+import { MORE_LINKS, type MoreLink } from "@/components/cabinet/cabinet-nav";
 import { CabinetNavIcon } from "@/icons/cabinet-nav-icon";
-import { cabinet, radii, spacing } from "@/theme";
+import { brand, cabinet, radii, spacing } from "@/theme";
 import { Pressable } from "@/ui/pressable";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
 const ICON_SIZE = 20;
+const SERVICE_ICON_SIZE = 18;
+
+const TOOLS = MORE_LINKS.filter((item) => !item.service);
+const SERVICE = MORE_LINKS.filter((item) => item.service);
 
 export function MoreScreen() {
   return (
@@ -22,21 +27,41 @@ export function MoreScreen() {
           Ще
         </Text>
       </View>
-      <ScrollView contentContainerStyle={styles.list}>
-        {MORE_LINKS.map((item) => (
-          <Pressable
-            key={item.label}
-            accessibilityRole="link"
-            testID={`more-${String(item.href).slice(1)}`}
-            style={styles.item}
-            onPress={() => router.push(item.href)}
-          >
-            <CabinetNavIcon name={item.icon} size={ICON_SIZE} />
-            <Text variant="moreItem">{item.label}</Text>
-          </Pressable>
-        ))}
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.list}>
+          {TOOLS.map((item) => (
+            <MoreItem key={item.label} item={item} />
+          ))}
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.serviceList}>
+          {SERVICE.map((item) => (
+            <MoreItem key={item.label} item={item} />
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function MoreItem({ item }: { item: MoreLink }) {
+  const service = item.service === true;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      testID={`more-${String(item.href).slice(1)}`}
+      style={[styles.item, service && styles.serviceItem]}
+      onPress={() => router.push(item.href)}
+    >
+      <CabinetNavIcon
+        name={item.icon}
+        size={service ? SERVICE_ICON_SIZE : ICON_SIZE}
+        color={service ? brand.inkSoft : cabinet.text}
+      />
+      <Text variant={service ? "moreServiceItem" : "moreItem"} color={service ? brand.inkSoft : undefined}>
+        {item.label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -49,9 +74,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxl,
     paddingVertical: spacing.lg,
   },
-  list: {
+  content: {
     padding: spacing.xl,
+  },
+  list: {
     gap: spacing.x3,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: spacing.xxl,
+    marginHorizontal: spacing.lg,
+    backgroundColor: cabinet.divider,
+  },
+  serviceList: {
+    gap: spacing.md,
   },
   item: {
     flexDirection: "row",
@@ -61,5 +97,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.ml,
     borderRadius: radii.md,
+  },
+  serviceItem: {
+    gap: spacing.ml,
+    paddingVertical: spacing.md,
   },
 });

@@ -22,6 +22,8 @@ export type MoreLink = {
   href: Href;
   label: string;
   icon: CabinetNavIconName;
+  /** Службовий пункт: у «Ще» стоїть окремо під лінією, тихішим стилем */
+  service?: true;
 };
 
 export const MORE_LINKS: readonly MoreLink[] = [
@@ -30,7 +32,7 @@ export const MORE_LINKS: readonly MoreLink[] = [
   { href: "/seating", label: "Розсадка", icon: "seating" },
   { href: "/day-plan", label: "План дня", icon: "dayplan" },
   { href: "/inspiration", label: "Дошка натхнення", icon: "board" },
-  { href: "/settings", label: "Налаштування", icon: "settings" },
-  { href: "/support", label: "Підтримка", icon: "support" },
-  { href: "/feedback", label: "Відгуки та пропозиції", icon: "feedback" },
+  { href: "/settings", label: "Налаштування", icon: "settings", service: true },
+  { href: "/support", label: "Підтримка", icon: "support", service: true },
+  { href: "/feedback", label: "Відгуки та пропозиції", icon: "feedback", service: true },
 ];
