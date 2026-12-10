@@ -2,8 +2,8 @@
 // «Не збережено» при помилці авто-збереження, три таби — карта, список гостей, столи.
 // На карті гостей і столи перетягують, тап по порожньому місцю — «Посадити», по гостеві —
 // шторка гостя, по столу — картка столу. «Додати стіл», «Редагувати групи», повний стіл.
-// На табах гостей і столів у шапці — «PDF» (план з іменами в PDF) і «Дизайн ▾» (шторка:
-// «Дизайн іменних карток» — екран seating-name-cards, «Дизайн посадкової карти» — скоро).
+// У шапці на всіх табах — «Друк ▾» (шторка): «План у PDF» (план з іменами), «Іменні картки»
+// (екран seating-name-cards), «Посадкова карта» — скоро.
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -47,7 +47,7 @@ import { FullTableSheet, type FullTableView } from "./full-table-sheet";
 import { GuestActionsSheet, type GuestSheetKind } from "./guest-actions-sheet";
 import { PlanGuestsTab } from "./plan-guests-tab";
 import { NO_GROUP_CHIP, PlanMapTab, type GroupChip } from "./plan-map-tab";
-import { PlanPrintButtons } from "./plan-print-buttons";
+import { PlanPrintButton } from "./plan-print-buttons";
 import { PlanTablesTab } from "./plan-tables-tab";
 import { SeatConflictSheet } from "./seat-conflict-sheet";
 import { SeatPickSheet } from "./seat-pick-sheet";
@@ -96,7 +96,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
   const [tableSheetId, setTableSheetId] = useState<string | null>(null);
   /** «Додати стіл»: меню видів і форма для обраного виду. */
   const [addMenuOpen, setAddMenuOpen] = useState(false);
-  const [designMenuOpen, setDesignMenuOpen] = useState(false);
+  const [printMenuOpen, setPrintMenuOpen] = useState(false);
   const [savingPdf, setSavingPdf] = useState(false);
   const planFonts = usePlanFonts();
   const [addKind, setAddKind] = useState<SeatTableKind | null>(null);
@@ -368,7 +368,7 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
           end={
             <View style={styles.headerEnd}>
               {saveFailed ? <SaveFailed /> : null}
-              <PlanPrintButtons saving={savingPdf} onPdf={savePdf} onDesign={() => setDesignMenuOpen(true)} />
+              <PlanPrintButton saving={savingPdf} onPress={() => setPrintMenuOpen(true)} />
             </View>
           }
         />
@@ -493,13 +493,14 @@ export function SeatingPlanView({ guests, draft, initialPlan, ownerName, partner
         items={TABLE_KIND_OPTIONS.map(([kind, label]) => ({ key: kind, label, onPress: () => setAddKind(kind) }))}
       />
       <ActionSheet
-        open={designMenuOpen}
-        onClose={() => setDesignMenuOpen(false)}
-        title="Дизайн для друку"
-        testID="seat-design"
+        open={printMenuOpen}
+        onClose={() => setPrintMenuOpen(false)}
+        title="Друк"
+        testID="seat-print"
         items={[
-          { key: "name-cards", label: "Дизайн іменних карток", onPress: () => router.push("/seating-name-cards") },
-          { key: "chart", label: "Дизайн посадкової карти", badge: "Скоро буде!", disabled: true, onPress: () => undefined },
+          { key: "pdf", label: "План у PDF", onPress: () => void savePdf() },
+          { key: "name-cards", label: "Іменні картки", onPress: () => router.push("/seating-name-cards") },
+          { key: "chart", label: "Посадкова карта", badge: "Скоро буде!", disabled: true, onPress: () => undefined },
         ]}
       />
       <AddTableSheet

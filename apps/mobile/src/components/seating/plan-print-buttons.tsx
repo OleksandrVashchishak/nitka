@@ -1,6 +1,7 @@
-// «PDF» і «Дизайн ▾» у шапці плану на всіх табах (короткі підписи). PDF — скляна
-// (як поля фільтрів на градієнті), «Дизайн» — бордова; меню «Дизайн» — шторка.
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+// «Друк ▾» у шапці плану на всіх табах — одна бордова кнопка замість «PDF» і «Дизайн»;
+// меню (шторка): «План у PDF», «Іменні картки», «Посадкова карта» (скоро). Поки PDF
+// готується, на кнопці крутилка.
+import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
 
 import { ChevronDownIcon } from "@/icons/list-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
@@ -11,52 +12,33 @@ const BORDER = 1;
 
 type Props = {
   saving: boolean;
-  onPdf: () => void;
-  onDesign: () => void;
+  onPress: () => void;
 };
 
-export function PlanPrintButtons({ saving, onPdf, onDesign }: Props) {
+export function PlanPrintButton({ saving, onPress }: Props) {
   return (
-    <View style={styles.row}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Зберегти PDF"
-        accessibilityState={{ busy: saving }}
-        disabled={saving}
-        testID="seat-plan-pdf"
-        style={({ pressed }) => [styles.button, styles.ghost, pressed && styles.ghostPressed]}
-        onPress={onPdf}
-      >
-        {saving ? (
-          <ActivityIndicator size="small" color={brand.ink} />
-        ) : (
-          <Text variant="seatPlanButton" color={brand.ink}>
-            PDF
-          </Text>
-        )}
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Дизайн для друку"
-        testID="seat-plan-design"
-        style={({ pressed }) => [styles.button, styles.wine, pressed && styles.winePressed]}
-        onPress={onDesign}
-      >
-        <Text variant="seatPlanButton" color={cabinet.surface}>
-          Дизайн
-        </Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Друк"
+      accessibilityState={{ busy: saving }}
+      disabled={saving}
+      testID="seat-plan-print"
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      onPress={onPress}
+    >
+      <Text variant="seatPlanButton" color={cabinet.surface}>
+        Друк
+      </Text>
+      {saving ? (
+        <ActivityIndicator size="small" color={cabinet.surface} />
+      ) : (
         <ChevronDownIcon size={16} color={cabinet.surface} />
-      </Pressable>
-    </View>
+      )}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-  },
   button: {
     flexDirection: "row",
     alignItems: "center",
@@ -67,19 +49,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lx,
     borderRadius: radii.pill,
     borderWidth: BORDER,
-  },
-  ghost: {
-    borderColor: cabinet.glassFieldBorder,
-    backgroundColor: cabinet.glassField,
-  },
-  ghostPressed: {
-    backgroundColor: cabinet.surface,
-  },
-  wine: {
     borderColor: brand.wine,
     backgroundColor: brand.wine,
   },
-  winePressed: {
+  pressed: {
     backgroundColor: cabinet.winePressed,
   },
 });
