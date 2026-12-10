@@ -4203,7 +4203,16 @@ font-size: 12px;
   }
 
   .cabinet-vendors-row h3 {
-    font-size: 20px;
+    font-size: 16px;
+  }
+
+  /* Цифри в одну лінію: підпис буває в один і два рядки */
+  .cabinet-vendors-stat {
+    justify-content: flex-start;
+  }
+
+  .cabinet-vendors-list {
+    gap: 12px;
   }
 
   .cabinet-vendors-primary-btn {
@@ -4214,8 +4223,11 @@ font-size: 12px;
 
   .cabinet-vendors-add-mini {
     min-width: 0;
-    min-height: 40px;
-    padding: 0 18px;
+    min-height: 0;
+  }
+
+  .cabinet-vendors-edit-plan {
+    color: var(--cab-link);
   }
 }
 

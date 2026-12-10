@@ -81,7 +81,9 @@ const emptyForm = (): FormState => ({
   balanceCurrency: "UAH",
 });
 
+/** Підпис над контактом у рядку: у формі спосіб «Телефоном», а тут — просто «Телефон». */
 function contactLabel(method: VendorContactMethod) {
+  if (method === "phone") return "Телефон";
   return VENDOR_CONTACT_METHODS.find((m) => m.id === method)?.label ?? "Контакти";
 }
 
@@ -122,6 +124,8 @@ function MyVendorsInner() {
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ExternalVendor | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [typeTarget, setTypeTarget] = useState<{ slug: string; name: string } | null>(null);
+  const [removingType, setRemovingType] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -185,6 +189,16 @@ function MyVendorsInner() {
       return { cat, vendors };
     });
   }, [visibleCategories, manual]);
+
+  /** Спершу заброньовані, далі додані без броні, далі типи без підрядника; всередині — порядок плану. */
+  const listItems = useMemo(() => {
+    const vendors = rows.flatMap((r) => r.vendors);
+    return [
+      ...vendors.filter((v) => v.stage === "CHOSEN").map((vendor) => ({ kind: "vendor" as const, vendor })),
+      ...vendors.filter((v) => v.stage !== "CHOSEN").map((vendor) => ({ kind: "vendor" as const, vendor })),
+      ...rows.filter((r) => !r.vendors.length).map((r) => ({ kind: "empty" as const, cat: r.cat })),
+    ];
+  }, [rows]);
 
   /** Planned categories without a vendor yet count as not booked too. */
   const notBookedCount =
@@ -325,13 +339,18 @@ function MyVendorsInner() {
     }
   }
 
-  async function removeCategory(slug: string) {
+  async function confirmRemoveType() {
+    if (!typeTarget) return;
+    setRemovingType(true);
     try {
-      const saved = await saveVendorPlan(plan.filter((s) => s !== slug));
+      const saved = await saveVendorPlan(plan.filter((s) => s !== typeTarget.slug));
       setPlan(saved.plan);
       clearLegacyVendorPlan();
+      setTypeTarget(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Не вдалось видалити");
+    } finally {
+      setRemovingType(false);
     }
   }
 
@@ -433,25 +452,26 @@ function MyVendorsInner() {
           </div>
 
           <div ref={staggerRef} className="cabinet-vendors-list">
-            {rows.map(({ cat, vendors }) => {
-              if (!vendors.length) {
+            {listItems.map((item) => {
+              if (item.kind === "empty") {
+                const { cat } = item;
                 return (
                   <div key={cat.slug} className="cabinet-vendors-row is-empty">
                     <h3>{cat.name}</h3>
                     <Button
                       type="button"
-                      tone="ink"
-                      size="m"
+                      tone="outline"
+                      size="s"
                       className="cabinet-vendors-add-mini"
                       onClick={() => openAdd(cat.slug)}
                     >
-                      + Додати
+                      Додати
                     </Button>
                     <button
                       type="button"
                       className="cabinet-vendors-menu-btn"
                       aria-label="Видалити тип підрядника"
-                      onClick={() => void removeCategory(cat.slug)}
+                      onClick={() => setTypeTarget({ slug: cat.slug, name: cat.name })}
                     >
                       <IconTrash />
                     </button>
@@ -459,7 +479,8 @@ function MyVendorsInner() {
                 );
               }
 
-              return vendors.map((vendor) => {
+              {
+                const { vendor } = item;
                 const meta = parseVendorMeta(vendor.notes);
                 const method = meta.contactMethod ?? "phone";
                 const bookedVendor = vendor.stage === "CHOSEN";
@@ -538,7 +559,7 @@ function MyVendorsInner() {
                     </div>
                   </div>
                 );
-              });
+              }
             })}
           </div>
 
@@ -818,6 +839,18 @@ function MyVendorsInner() {
         loading={deleting}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void confirmDelete()}
+      />
+      <DeleteConfirmModal
+        open={Boolean(typeTarget)}
+        title="Видалити тип підрядника"
+        description={
+          typeTarget
+            ? `Ви впевнені, що хочете прибрати «${typeTarget.name}» зі списку?`
+            : "Ви впевнені, що хочете прибрати цей тип зі списку?"
+        }
+        loading={removingType}
+        onClose={() => setTypeTarget(null)}
+        onConfirm={() => void confirmRemoveType()}
       />
     </div>
   );
