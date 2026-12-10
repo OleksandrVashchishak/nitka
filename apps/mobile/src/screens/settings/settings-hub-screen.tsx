@@ -2,21 +2,25 @@
 // фото пари з кнопкою «Змінити фото» і рожевим сяйвом, імена, серце й дата,
 // пункти «Профіль» / «Безпека і дані» / «Сповіщення», «Вийти з акаунту» з підтвердженням.
 // У вебі підрозділ відкривається на тій самій сторінці, в апці — екраном стека (свайп назад).
+// Понад веб: стрілочки › на пунктах, унизу «Політика конфіденційності» й версія апки.
+import Constants from "expo-constants";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { router, type Href } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import { BackTitle } from "@/components/cabinet/page-header";
 import { coupleLabel, SECTION_TITLES, shortWeddingDate, type SettingsSection } from "@/components/settings/settings";
+import { SettingsLinkRow } from "@/components/settings/settings-ui";
 import { useWedding, useWeddingPatch } from "@/components/settings/use-settings";
 import { HeartIcon, LogoutIcon, PhotoEditIcon, ProfileIcon, SettingsBellIcon, ShieldIcon } from "@/icons/settings-icons";
 import { useAuthStore } from "@/lib/auth-store";
 import { haptics } from "@/lib/haptics";
 import { imageUrl } from "@/lib/image-url";
+import { siteUrl } from "@/lib/site-url";
 import { getErrorMessage, toast } from "@/lib/toast";
 import { uploadImage } from "@/lib/upload-image";
 import { brand, cabinet, radii, spacing } from "@/theme";
@@ -33,10 +37,9 @@ const PHOTO_EDIT = 40;
 const GLOW = { width: 280, height: 220, top: 40, opacity: 0.35 };
 /** .cabinet-settings-nav: max-width 342 */
 const NAV_MAX = 342;
-/** .cabinet-settings-nav-item на мобілці: min-height 52 */
-const NAV_ITEM_MIN = 52;
 /** Запасне фото, як у вебі */
 const FALLBACK_PHOTO = "/landing/couple.jpg";
+const APP_VERSION = Constants.expoConfig?.version ?? "";
 
 const SECTIONS: { id: SettingsSection; icon: ReactNode; href: Href }[] = [
   { id: "profile", icon: <ProfileIcon />, href: "/settings/profile" },
@@ -128,16 +131,13 @@ export function SettingsHubScreen() {
 
           <View style={styles.nav} accessibilityLabel="Розділи налаштувань">
             {SECTIONS.map((section) => (
-              <Pressable
+              <SettingsLinkRow
                 key={section.id}
-                accessibilityRole="button"
+                icon={section.icon}
+                label={SECTION_TITLES[section.id]}
                 testID={`settings-nav-${section.id}`}
                 onPress={() => router.push(section.href)}
-                style={({ pressed }) => [styles.navItem, pressed && styles.navItemPressed]}
-              >
-                {section.icon}
-                <Text variant="settingsItem">{SECTION_TITLES[section.id]}</Text>
-              </Pressable>
+              />
             ))}
           </View>
 
@@ -150,6 +150,26 @@ export function SettingsHubScreen() {
             <LogoutIcon color={brand.blaze} />
             <Text variant="settingsItem">Вийти з акаунту</Text>
           </Pressable>
+
+          <View style={styles.about}>
+            <Pressable
+              accessibilityRole="link"
+              testID="settings-privacy"
+              hitSlop={spacing.md}
+              onPress={() => void Linking.openURL(siteUrl("/privacy"))}
+            >
+              {({ pressed }) => (
+                <Text variant="small" color={cabinet.textSubtle} style={[styles.underline, pressed && styles.busy]}>
+                  Політика конфіденційності
+                </Text>
+              )}
+            </Pressable>
+            {APP_VERSION ? (
+              <Text variant="small" color={cabinet.textMuted} testID="settings-version">
+                {`Версія ${APP_VERSION}`}
+              </Text>
+            ) : null}
+          </View>
         </ScrollView>
       )}
 
@@ -233,18 +253,6 @@ const styles = StyleSheet.create({
     marginHorizontal: "auto",
     gap: spacing.md,
   },
-  navItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    minHeight: NAV_ITEM_MIN,
-    padding: spacing.xl,
-    borderRadius: radii.md,
-    backgroundColor: cabinet.surface,
-  },
-  navItemPressed: {
-    backgroundColor: cabinet.surfaceMuted,
-  },
   logout: {
     marginTop: spacing.x3, // .cabinet-settings-logout: margin-top 24 поверх gap
     flexDirection: "row",
@@ -256,5 +264,12 @@ const styles = StyleSheet.create({
   },
   logoutPressed: {
     backgroundColor: cabinet.pressOverlay,
+  },
+  about: {
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  underline: {
+    textDecorationLine: "underline",
   },
 });

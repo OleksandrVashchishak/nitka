@@ -1,7 +1,8 @@
-// «Безпека і дані» (settings-security-panel.tsx на мобілці): активні сесії, експорт даних,
-// видалення акаунта. Експорт у вебі завантажує файл, в апці — системне «Поділитися».
+// «Безпека і дані» (settings-security-panel.tsx на мобілці): експорт даних і видалення акаунта.
+// Експорт у вебі завантажує файл, в апці — системне «Поділитися». «Активні сесії» не
+// переносимо: API не віддає список пристроїв, а рядок «цей пристрій» лише дублював «Вийти».
 import { useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { DeleteAccountSheet } from "@/components/settings/delete-account-sheet";
 import { runExport } from "@/components/settings/export-data";
@@ -10,58 +11,39 @@ import { SettingsCard, SettingsRow, SettingsShell } from "@/components/settings/
 import { useWedding } from "@/components/settings/use-settings";
 import { CabinetNavIcon } from "@/icons/cabinet-nav-icon";
 import { TrashIcon } from "@/icons/row-icons";
-import { DownloadIcon } from "@/icons/settings-icons";
+import { ShareNodesIcon } from "@/icons/inspiration-icons";
 import { deleteAccountRequest } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { haptics } from "@/lib/haptics";
 import { getErrorMessage, toast } from "@/lib/toast";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { Text } from "@/ui/text";
 
-/** .cabinet-settings-session-avatar */
-const AVATAR = 32;
-/** Кнопки 36×36 у рядках (.cabinet-settings-session-revoke, -export-download) */
+/** Кнопки 36×36 у рядках (.cabinet-settings-export-download) */
 const ROW_BUTTON = 36;
-/** .cabinet-settings-session-row */
-const SESSION_MIN = 58;
 /** .cabinet-settings-danger-btn: 195×45 */
 const DANGER_BUTTON = { minWidth: 195, height: 45 };
 
-/** У вебі — браузер і ОС з user agent («Chrome (macOS)»), тут — сама апка. */
-const DEVICE_LABEL = `Застосунок (${Platform.OS === "ios" ? "iOS" : "Android"})`;
-
 export function SettingsSecurityScreen() {
-  const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
-  const logout = useAuthStore((state) => state.logout);
   const setSession = useAuthStore((state) => state.setSession);
   const { data: wedding, isPending } = useWedding();
   const [exportBusy, setExportBusy] = useState<ExportId | null>(null);
-  const [revokeOpen, setRevokeOpen] = useState(false);
-  const [revokeBusy, setRevokeBusy] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
-
-  const initial = ((user?.name ?? "").trim().charAt(0) || "Я").toUpperCase();
 
   async function onExport(id: ExportId, label: string) {
     if (exportBusy) return;
     setExportBusy(id);
     try {
       const count = await runExport(id);
-      if (count === 0) toast.info(`${label} (порожньо)`);
+      if (count === 0) toast.info(`${label}: поки порожньо`);
     } catch (err) {
       haptics.error();
       toast.error("Експорт не вдався", getErrorMessage(err));
     } finally {
       setExportBusy(null);
     }
-  }
-
-  async function confirmRevoke() {
-    setRevokeBusy(true);
-    await logout();
   }
 
   async function confirmDelete(password: string) {
@@ -82,29 +64,6 @@ export function SettingsSecurityScreen() {
 
   return (
     <SettingsShell title="Безпека і дані" testID="screen-settings-security" loading={isPending}>
-      <SettingsCard title="Активні сесії" list>
-        <View style={[styles.sessionRow]}>
-          <View style={styles.avatar}>
-            <Text variant="label">{initial}</Text>
-          </View>
-          <View style={styles.flex}>
-            <Text variant="labelM">{DEVICE_LABEL}</Text>
-            <Text variant="small" color={cabinet.textSubtle}>
-              Зараз
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Завершити сесію ${DEVICE_LABEL}`}
-            testID="settings-session-revoke"
-            onPress={() => setRevokeOpen(true)}
-            style={({ pressed }) => [styles.rowButton, pressed && styles.rowButtonPressed]}
-          >
-            <TrashIcon color={brand.blaze} />
-          </Pressable>
-        </View>
-      </SettingsCard>
-
       <SettingsCard title="Експорт даних" list>
         <View style={styles.list}>
           {EXPORT_ITEMS.map((item) => {
@@ -129,7 +88,7 @@ export function SettingsSecurityScreen() {
                       exportBusy && !busy && styles.disabled,
                     ]}
                   >
-                    {busy ? <ActivityIndicator color={cabinet.text} /> : <DownloadIcon />}
+                    {busy ? <ActivityIndicator color={cabinet.text} /> : <ShareNodesIcon />}
                   </Pressable>
                 }
               />
@@ -160,15 +119,6 @@ export function SettingsSecurityScreen() {
         </Pressable>
       </View>
 
-      <ConfirmSheet
-        open={revokeOpen}
-        title="Вийти з акаунту?"
-        description="Ви впевнені, що хочете вийти з акаунту?"
-        confirmLabel="Так, вийти"
-        loading={revokeBusy}
-        onClose={() => setRevokeOpen(false)}
-        onConfirm={() => void confirmRevoke()}
-      />
       <DeleteAccountSheet
         open={deleteOpen}
         isOwner={isWeddingOwner(wedding)}
@@ -181,28 +131,6 @@ export function SettingsSecurityScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  sessionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xl,
-    minHeight: SESSION_MIN,
-    paddingVertical: 13, // .cabinet-settings-session-row: padding 13px 16px
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.md,
-    backgroundColor: cabinet.settingsRow,
-  },
-  avatar: {
-    width: AVATAR,
-    height: AVATAR,
-    borderRadius: AVATAR / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: brand.lime,
-  },
   rowButton: {
     width: ROW_BUTTON,
     height: ROW_BUTTON,

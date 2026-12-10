@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StyleSheet, View } from "react-native";
 
 import { SettingsCard, SettingsRow, SettingsShell, SettingsToggle } from "@/components/settings/settings-ui";
-import { MailIcon, PushIcon } from "@/icons/settings-icons";
+import { MailIcon } from "@/icons/settings-icons";
 import { apiFetch } from "@/lib/client-api";
 import { haptics } from "@/lib/haptics";
 import { spacing } from "@/theme";
@@ -16,8 +16,9 @@ type ChannelPrefs = { channels: Record<Channel, boolean> };
 
 const prefsKey = ["notifications", "prefs"] as const;
 
-const CHANNELS: { key: Channel; label: string; icon: typeof PushIcon }[] = [
-  { key: "push", label: "Push-повідомлення", icon: PushIcon },
+// Push-перемикач повернеться разом із пушами (PLAN.md, крок 2.8): поки апка не
+// реєструє push-токен, він нічого не вмикав би.
+const CHANNELS: { key: Channel; label: string; icon: typeof MailIcon }[] = [
   { key: "email", label: "Email-повідомлення", icon: MailIcon },
 ];
 

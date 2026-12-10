@@ -1,10 +1,10 @@
-// Картки «Профілю»: settings-personal-card.tsx, settings-password-card.tsx, settings-partner-card.tsx.
+// Картки «Профілю»: settings-personal-card.tsx, settings-partner-card.tsx. Зміна пароля — шторка
+// password-sheet.tsx. Email змінити не можна, тож він текстом, а не вимкненим полем.
 import { useState } from "react";
 import { Pressable, Share, StyleSheet, View } from "react-native";
 
 import { BadgeCheckIcon } from "@/icons/settings-icons";
 import { TrashIcon } from "@/icons/row-icons";
-import { changePasswordRequest } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { createPartnerInvite, removePartner, type Wedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
@@ -17,7 +17,7 @@ import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 
 import { WeddingDateField } from "./wedding-date-field";
-import { partnerState, passwordError, profileName } from "./settings";
+import { partnerState, profileName } from "./settings";
 import { SettingsCard, SettingsFields } from "./settings-ui";
 import { useRefreshWedding, useWeddingPatch } from "./use-settings";
 
@@ -57,105 +57,15 @@ export function PersonalCard({ wedding }: { wedding: Wedding | null | undefined 
           editable={!patch.isPending}
           testID="settings-name"
         />
-        <TextInput
-          label="Email"
-          size="m"
-          value={user?.email ?? ""}
-          editable={false}
-          placeholder="anna@example.com"
-          testID="settings-email"
-        />
-        <WeddingDateField />
-      </SettingsFields>
-    </SettingsCard>
-  );
-}
-
-export function PasswordCard() {
-  const accessToken = useAuthStore((state) => state.accessToken);
-  const setSession = useAuthStore((state) => state.setSession);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function submit() {
-    const invalid = passwordError({ currentPassword, newPassword, confirmPassword });
-    setError(invalid);
-    if (invalid) {
-      haptics.error();
-      return;
-    }
-    if (!accessToken) {
-      toast.error("Сесію завершено", "Увійди знову");
-      return;
-    }
-    setBusy(true);
-    try {
-      const data = await changePasswordRequest(accessToken, { currentPassword, newPassword });
-      setSession({ user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken });
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      haptics.success();
-      toast.success("Пароль змінено");
-    } catch (err) {
-      haptics.error();
-      toast.error(getErrorMessage(err, "Не змінено пароль"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <SettingsCard title="Зміна пароля" testID="settings-password">
-      <SettingsFields>
-        <TextInput
-          label="Поточний пароль"
-          size="m"
-          value={currentPassword}
-          onChangeText={setCurrentPassword}
-          secureTextEntry
-          autoComplete="current-password"
-          textContentType="password"
-          editable={!busy}
-          testID="settings-password-current"
-        />
-        <TextInput
-          label="Новий пароль"
-          size="m"
-          value={newPassword}
-          onChangeText={setNewPassword}
-          placeholder="Введіть новий пароль"
-          secureTextEntry
-          autoComplete="new-password"
-          textContentType="newPassword"
-          editable={!busy}
-          testID="settings-password-new"
-        />
-        <TextInput
-          label="Підтвердження пароля"
-          size="m"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          placeholder="Повторіть пароль"
-          secureTextEntry
-          autoComplete="new-password"
-          textContentType="newPassword"
-          returnKeyType="done"
-          onSubmitEditing={() => void submit()}
-          editable={!busy}
-          testID="settings-password-confirm"
-        />
-        {error ? (
-          <Text color={cabinet.textSubtle} accessibilityRole="alert" testID="settings-password-error">
-            {error}
+        <View style={styles.email}>
+          <Text variant="small" color={cabinet.textSubtle}>
+            Email
           </Text>
-        ) : null}
-        <Button tone="ghost" size="m" fullWidth loading={busy} testID="settings-password-submit" onPress={() => void submit()}>
-          Змінити пароль
-        </Button>
+          <Text variant="labelM" selectable testID="settings-email">
+            {user?.email ?? ""}
+          </Text>
+        </View>
+        <WeddingDateField />
       </SettingsFields>
     </SettingsCard>
   );
@@ -283,6 +193,9 @@ export function PartnerCard({ wedding }: { wedding: Wedding | null | undefined }
 }
 
 const styles = StyleSheet.create({
+  email: {
+    gap: spacing.xs,
+  },
   partnerRow: {
     flexDirection: "row",
     alignItems: "flex-start",

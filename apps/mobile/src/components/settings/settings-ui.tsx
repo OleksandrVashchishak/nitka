@@ -7,9 +7,11 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackTitle } from "@/components/cabinet/page-header";
+import { SlideChevronIcon } from "@/icons/inspiration-icons";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { PageLoader } from "@/ui/page-loader";
+import { Pressable } from "@/ui/pressable";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
@@ -91,6 +93,26 @@ export function SettingsRow({ icon, label, end, style }: RowProps) {
   );
 }
 
+type LinkRowProps = {
+  label: string;
+  icon?: ReactNode;
+  testID?: string;
+  onPress: () => void;
+};
+
+/** Білий рядок-перехід зі стрілочкою › (.cabinet-settings-nav-item на мобілці: min-height 52). */
+export function SettingsLinkRow({ label, icon, testID, onPress }: LinkRowProps) {
+  return (
+    <Pressable feedback="overlay" accessibilityRole="button" testID={testID} onPress={onPress} style={styles.link}>
+      {icon}
+      <Text variant="settingsItem" style={styles.flex}>
+        {label}
+      </Text>
+      <SlideChevronIcon size={18} color={cabinet.textMuted} />
+    </Pressable>
+  );
+}
+
 type ToggleProps = {
   value: boolean;
   label: string;
@@ -159,6 +181,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lx,
     borderRadius: radii.md,
     backgroundColor: cabinet.settingsRow,
+  },
+  link: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    minHeight: 52,
+    padding: spacing.xl,
+    borderRadius: radii.md,
+    backgroundColor: cabinet.surface,
   },
   rowIcon: {
     width: 24,

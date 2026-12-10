@@ -1,7 +1,8 @@
 # Step 2.6: settings hub and its three screens (any couple account, scripts/LOCAL.md).
 # Read-only on purpose: no password change, no account deletion, no partner removal.
 # Hub -> Profile (fields, partner card) -> Security (delete-account sheet: empty password error)
-# -> Notifications (push toggle twice, back to the saved value) -> logout confirm cancelled.
+# -> Notifications (email toggle twice, back to the saved value) -> logout confirm cancelled.
+# Profile also opens the change-password sheet and closes it without saving.
 # No Cyrillic in flows.
 appId: ${APP_ID}
 ---
@@ -33,6 +34,20 @@ appId: ${APP_ID}
     id: "settings-email"
     text: ".*@.*"
 - takeScreenshot: 2.6-2-profile
+- tapOn:
+    id: "settings-password-open"
+- extendedWaitUntil:
+    visible:
+      id: "settings-password-current"
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 2.6-2b-password
+- tapOn:
+    id: "settings-password-cancel"
+- extendedWaitUntil:
+    notVisible:
+      id: "settings-password-current"
+    timeout: 5000
 - scrollUntilVisible:
     element:
       id: "settings-partner"
@@ -80,14 +95,14 @@ appId: ${APP_ID}
     id: "settings-nav-notifications"
 - extendedWaitUntil:
     visible:
-      id: "settings-channel-push"
+      id: "settings-channel-email"
     timeout: 15000
 - takeScreenshot: 2.6-6-notifications
 - tapOn:
-    id: "settings-channel-push"
+    id: "settings-channel-email"
 - waitForAnimationToEnd
 - tapOn:
-    id: "settings-channel-push"
+    id: "settings-channel-email"
 - waitForAnimationToEnd
 - runFlow: ../_shared/back.yaml
 # --- logout confirm, cancelled

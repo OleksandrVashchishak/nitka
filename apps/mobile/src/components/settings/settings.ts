@@ -96,11 +96,14 @@ export function passwordError({ currentPassword, newPassword, confirmPassword }:
 
 export type ExportId = "guests" | "budget" | "dayplan";
 
-/** EXPORT_ITEMS вебу. Бюджет у вебі — CSV з підписом «XLS»: так само. */
+/**
+ * EXPORT_ITEMS вебу без форматів у назві: у вебі «Бюджет (XLS)» насправді CSV,
+ * а на телефоні формат не важливий — файл іде в «Поділитися».
+ */
 export const EXPORT_ITEMS: { id: ExportId; label: string; icon: "guests" | "budget" | "dayplan" }[] = [
-  { id: "guests", label: "Гості (CSV)", icon: "guests" },
-  { id: "budget", label: "Бюджет (XLS)", icon: "budget" },
-  { id: "dayplan", label: "План дня (PDF)", icon: "dayplan" },
+  { id: "guests", label: "Список гостей", icon: "guests" },
+  { id: "budget", label: "Бюджет", icon: "budget" },
+  { id: "dayplan", label: "План дня", icon: "dayplan" },
 ];
 
 /** fata-guests-2026-12-03.csv — stamp() у вебі. */
