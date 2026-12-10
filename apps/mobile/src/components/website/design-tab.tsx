@@ -6,7 +6,13 @@ import { StyleSheet, View } from "react-native";
 
 import { CUSTOM_DESIGN, DESIGNS } from "@/components/website/editor";
 import { SiteWeb } from "@/components/website/site-web";
-import { ChatIcon, HeartIcon, SparkleIcon, SparklesIcon } from "@/icons/website-icons";
+import { formatEditDate } from "@/components/website/website";
+import {
+  ChatIcon,
+  HeartIcon,
+  SparkleIcon,
+  SparklesIcon,
+} from "@/icons/website-icons";
 import { useAuthStore } from "@/lib/auth-store";
 import { submitContactMessage } from "@/lib/contact-api";
 import { haptics } from "@/lib/haptics";
@@ -25,9 +31,24 @@ const SITE_THUMB_RATIO = 361 / 333; // як обкладинка на дашбо
 const CUSTOM_PHOTO_RATIO = 334 / 251; // Figma mobile-editor-design-custom-order
 const customPhoto = require("../../../assets/images/custom-design.jpg");
 const COLLAGE = [
-  { source: require("../../../assets/images/custom-design-thumb-1.jpg"), left: 12.6, top: 5.6, rotate: "-10deg" },
-  { source: require("../../../assets/images/custom-design-thumb-2.jpg"), left: 106.5, top: 15.6, rotate: "10deg" },
-  { source: require("../../../assets/images/custom-design-thumb-3.jpg"), left: 59.2, top: 0, rotate: "0deg" },
+  {
+    source: require("../../../assets/images/custom-design-thumb-1.jpg"),
+    left: 12.6,
+    top: 5.6,
+    rotate: "-10deg",
+  },
+  {
+    source: require("../../../assets/images/custom-design-thumb-2.jpg"),
+    left: 106.5,
+    top: 15.6,
+    rotate: "10deg",
+  },
+  {
+    source: require("../../../assets/images/custom-design-thumb-3.jpg"),
+    left: 59.2,
+    top: 0,
+    rotate: "0deg",
+  },
 ] as const;
 const BENEFITS = [
   { text: "Дизайн з нуля, без шаблонів", Icon: SparklesIcon },
@@ -43,20 +64,35 @@ type Props = {
   weddingDate: string | null;
   onSelect: (templateId: string) => void;
   onCustom: () => void;
+  /** Коли заявку на кастомний дизайн уже надсилали (ISO), щоб не просити вдруге. */
+  requestedAt: string | null;
+  onRequested: () => void;
 };
 
-export function DesignTab({ templateId, custom, slug, content, weddingDate, onSelect, onCustom }: Props) {
+export function DesignTab({
+  templateId,
+  custom,
+  slug,
+  content,
+  weddingDate,
+  onSelect,
+  onCustom,
+  requestedAt,
+  onRequested,
+}: Props) {
   return (
     <View style={styles.root}>
       <Text variant="editorTitle">Оберіть дизайн</Text>
       <Text color={cabinet.textSubtle}>
-        Оберіть вигляд для вашого весільного сайту. Зміни можна робити в будь-який момент.
+        Оберіть вигляд для вашого весільного сайту. Зміни можна робити в
+        будь-який момент.
       </Text>
       {[...DESIGNS, CUSTOM_DESIGN].map((option) => {
         const isCustom = option.id === CUSTOM_DESIGN.id;
         const active = isCustom ? custom : !custom && option.id === templateId;
         return (
-          <Pressable feedback="scale"
+          <Pressable
+            feedback="scale"
             key={option.id}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
@@ -84,7 +120,12 @@ export function DesignTab({ templateId, custom, slug, content, weddingDate, onSe
                 importantForAccessibility="no-hide-descendants"
                 testID={`website-design-thumb-${option.id}`}
               >
-                <SiteWeb templateId={option.id} content={content} weddingDate={weddingDate} cover />
+                <SiteWeb
+                  templateId={option.id}
+                  content={content}
+                  weddingDate={weddingDate}
+                  cover
+                />
               </View>
             )}
             <View style={styles.cardText}>
@@ -107,16 +148,30 @@ export function DesignTab({ templateId, custom, slug, content, weddingDate, onSe
           </Pressable>
         );
       })}
-      {custom ? <CustomDesignForm slug={slug} /> : null}
+      {custom ? (
+        <CustomDesignForm
+          slug={slug}
+          requestedAt={requestedAt}
+          onRequested={onRequested}
+        />
+      ) : null}
     </View>
   );
 }
 
-function CustomDesignForm({ slug }: { slug: string }) {
+type FormProps = {
+  slug: string;
+  requestedAt: string | null;
+  onRequested: () => void;
+};
+
+function CustomDesignForm({ slug, requestedAt, onRequested }: FormProps) {
   const user = useAuthStore((state) => state.user);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [sending, setSending] = useState(false);
+  const [again, setAgain] = useState(false);
+  const sent = Boolean(requestedAt) && !again;
   const canSubmit = name.trim().length > 0 && isCompleteUaPhone(phone);
 
   async function submit() {
@@ -126,16 +181,25 @@ function CustomDesignForm({ slug }: { slug: string }) {
       await submitContactMessage({
         name: name.trim(),
         email: user.email,
-        message: ["Заявка на індивідуальний дизайн сайту.", `Телефон: ${phone}`, slug ? `Сайт: ${slug}` : ""]
+        message: [
+          "Заявка на індивідуальний дизайн сайту.",
+          `Телефон: ${phone}`,
+          slug ? `Сайт: ${slug}` : "",
+        ]
           .filter(Boolean)
           .join("\n"),
       });
       haptics.success();
+      onRequested();
       toast.success("Заявку надіслано — передзвонимо");
       setPhone("");
+      setAgain(false);
     } catch (err) {
       haptics.error();
-      toast.error("Не вдалось надіслати заявку", err instanceof Error ? err.message : undefined);
+      toast.error(
+        "Не вдалось надіслати заявку",
+        err instanceof Error ? err.message : undefined,
+      );
     } finally {
       setSending(false);
     }
@@ -150,7 +214,14 @@ function CustomDesignForm({ slug }: { slug: string }) {
               <Image
                 key={index}
                 source={thumb.source}
-                style={[styles.collageThumb, { left: thumb.left, top: thumb.top, transform: [{ rotate: thumb.rotate }] }]}
+                style={[
+                  styles.collageThumb,
+                  {
+                    left: thumb.left,
+                    top: thumb.top,
+                    transform: [{ rotate: thumb.rotate }],
+                  },
+                ]}
                 contentFit="cover"
               />
             ))}
@@ -163,10 +234,13 @@ function CustomDesignForm({ slug }: { slug: string }) {
               ІНДИВІДУАЛЬНИЙ ДИЗАЙН
             </Text>
           </View>
-          <Text variant="heading">Хочете щось дуже оригінальне, стильне й особливе — саме про вас?</Text>
+          <Text variant="heading">
+            Хочете щось дуже оригінальне, стильне й особливе — саме про вас?
+          </Text>
           <Text variant="bodyRelaxed" color={cabinet.textSubtle}>
-            Ми створимо для вас ваше запрошення. Наш дизайнер розробить сайт з нуля: під вашу історію кохання, стиль
-            весілля та улюблені кольори. Жодних шаблонів — тільки ви двоє.
+            Ми створимо для вас ваше запрошення. Наш дизайнер розробить сайт з
+            нуля: під вашу історію кохання, стиль весілля та улюблені кольори.
+            Жодних шаблонів — тільки ви двоє.
           </Text>
         </View>
         <View style={styles.benefits}>
@@ -180,50 +254,94 @@ function CustomDesignForm({ slug }: { slug: string }) {
           ))}
         </View>
         <View style={styles.divider} />
-        <View style={styles.order}>
-          <View style={styles.orderHead}>
-            <Text variant="notifEmptyTitle">Залиште заявку — ми вам передзвонимо</Text>
+        {sent && requestedAt ? (
+          <View style={styles.orderHead} testID="website-custom-sent">
+            <Text variant="notifEmptyTitle">{`Заявку надіслано ${formatEditDate(requestedAt)}`}</Text>
             <Text variant="notifText" color={cabinet.textSubtle}>
-              Обговоримо ваші ідеї та деталі. Це ні до чого вас не зобов’язує.
+              Ми передзвонимо, щоб обговорити ваші ідеї та деталі.
             </Text>
           </View>
-          <TextInput
-            label="Ім’я*"
-            size="m"
-            value={name}
-            placeholder="Як до вас звертатися"
-            autoComplete="name"
-            maxLength={120}
-            testID="website-custom-name"
-            onChangeText={setName}
-          />
-          <PhoneInput label="Номер телефону*" size="m" value={phone} testID="website-custom-phone" onChange={setPhone} />
-        </View>
+        ) : (
+          <View style={styles.order}>
+            <View style={styles.orderHead}>
+              <Text variant="notifEmptyTitle">
+                Залиште заявку — ми вам передзвонимо
+              </Text>
+              <Text variant="notifText" color={cabinet.textSubtle}>
+                Обговоримо ваші ідеї та деталі. Це ні до чого вас не зобов’язує.
+              </Text>
+            </View>
+            <TextInput
+              label="Ім’я*"
+              size="m"
+              value={name}
+              placeholder="Як до вас звертатися"
+              autoComplete="name"
+              maxLength={120}
+              testID="website-custom-name"
+              onChangeText={setName}
+            />
+            <PhoneInput
+              label="Номер телефону*"
+              size="m"
+              value={phone}
+              testID="website-custom-phone"
+              onChange={setPhone}
+            />
+          </View>
+        )}
       </View>
-      <Button
-        tone="accent"
-        size="m"
-        fullWidth
-        disabled={!canSubmit}
-        loading={sending}
-        loadingText="Надсилаємо…"
-        testID="website-custom-send"
-        onPress={() => void submit()}
-      >
-        Замовити дзвінок
-      </Button>
+      {sent ? (
+        <Button
+          tone="ghost"
+          size="m"
+          fullWidth
+          testID="website-custom-again"
+          onPress={() => setAgain(true)}
+        >
+          Надіслати ще одну заявку
+        </Button>
+      ) : (
+        <Button
+          tone="accent"
+          size="m"
+          fullWidth
+          disabled={!canSubmit}
+          loading={sending}
+          loadingText="Надсилаємо…"
+          testID="website-custom-send"
+          onPress={() => void submit()}
+        >
+          Замовити дзвінок
+        </Button>
+      )}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   root: { gap: spacing.xl },
-  card: { borderRadius: radii.lg, borderWidth: 2, borderColor: cabinet.lineNeutral, backgroundColor: cabinet.surface, padding: spacing.lg },
+  card: {
+    borderRadius: radii.lg,
+    borderWidth: 2,
+    borderColor: cabinet.lineNeutral,
+    backgroundColor: cabinet.surface,
+    padding: spacing.lg,
+  },
   active: { borderColor: brand.blaze },
   nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   name: { flex: 1 },
-  badge: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radii.pill, backgroundColor: brand.blaze },
-  thumb: { aspectRatio: THUMB_RATIO, borderRadius: radii.lg / 2, backgroundColor: cabinet.photoBackground },
+  badge: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.pill,
+    backgroundColor: brand.blaze,
+  },
+  thumb: {
+    aspectRatio: THUMB_RATIO,
+    borderRadius: radii.lg / 2,
+    backgroundColor: cabinet.photoBackground,
+  },
   siteThumb: { aspectRatio: SITE_THUMB_RATIO, overflow: "hidden" },
   customThumb: { aspectRatio: CUSTOM_PHOTO_RATIO },
   cardText: { gap: spacing.xs, paddingTop: spacing.lg },

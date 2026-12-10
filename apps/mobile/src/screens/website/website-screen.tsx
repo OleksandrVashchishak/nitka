@@ -10,6 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { BackTitle } from "@/components/cabinet/page-header";
 import { SiteCover } from "@/components/website/site-cover";
+import { useCustomDesign } from "@/components/website/use-custom-design";
 import { clearTemplateTexts } from "@/components/website/editor";
 import { formatEditDate, summaryTexts, summaryVariant } from "@/components/website/website";
 import { LinkIcon } from "@/icons/website-icons";
@@ -24,6 +25,7 @@ import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
 const emptyArt = require("../../../assets/images/empty-website.png");
+const customArt = require("../../../assets/images/custom-design.jpg");
 
 const ART = { width: 280, height: 202 };
 const KEY = ["website"] as const;
@@ -37,6 +39,7 @@ export function WebsiteScreen() {
   const client = useQueryClient();
   const query = useQuery({ queryKey: KEY, queryFn: loadWebsite });
   const [refreshing, setRefreshing] = useState(false);
+  const customDesign = useCustomDesign(query.data?.mine.site?.id ?? "");
 
   function setSite(site: WeddingWebsite) {
     client.setQueryData<Awaited<ReturnType<typeof loadWebsite>>>(KEY, (prev) =>
@@ -139,7 +142,32 @@ export function WebsiteScreen() {
     const published = variant === "published";
     return (
       <View style={styles.summary}>
-        <SiteCover templateId={site.templateId} content={site.content} weddingDate={texts.weddingDate} />
+        {/* Востаннє обрали кастомний — показуємо його фото, а не тему, яку не обирали. */}
+        {customDesign.chosen ? (
+          <Image
+            source={customArt}
+            style={styles.customCover}
+            contentFit="cover"
+            contentPosition="top"
+            accessible={false}
+            testID="website-custom-cover"
+          />
+        ) : (
+          <SiteCover templateId={site.templateId} content={site.content} weddingDate={texts.weddingDate} />
+        )}
+        {customDesign.chosen && customDesign.requestedAt ? (
+          <View style={styles.card} testID="website-custom-request">
+            <View style={styles.eyebrow}>
+              <Text variant="notifGroup" color={brand.blaze}>
+                ІНДИВІДУАЛЬНИЙ ДИЗАЙН
+              </Text>
+            </View>
+            <Text variant="cardTitle">{`Заявку надіслано ${formatEditDate(customDesign.requestedAt)}`}</Text>
+            <Text variant="bodyMedium" color={cabinet.textSubtle}>
+              Ми передзвонимо, щоб обговорити ваші ідеї та деталі. А поки можете наповнювати сайт текстами й фото.
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.card}>
           <View style={styles.head}>
             <Text variant="cardTitle" style={styles.flex}>
@@ -271,6 +299,18 @@ const styles = StyleSheet.create({
   // Картка одразу під шапкою: без marginTop EmptyState, як і зведення сайту (24 pt від заголовка).
   emptyCard: {
     marginTop: 0,
+  },
+  customCover: {
+    aspectRatio: 361 / 333, // як SiteCover
+    borderRadius: radii.lg,
+    backgroundColor: cabinet.photoBackground,
+  },
+  eyebrow: {
+    alignSelf: "flex-start",
+    paddingHorizontal: spacing.ml,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.pill,
+    backgroundColor: cabinet.customDesignEyebrow,
   },
   summary: {
     gap: spacing.lg,

@@ -14,6 +14,7 @@ import { EDITOR_TABS, type EditorTab } from "@/components/website/editor";
 import { EditorFooter, EditorHeader, EditorSteps } from "@/components/website/editor-chrome";
 import { SettingsTab } from "@/components/website/settings-tab";
 import { SitePreviewModal } from "@/components/website/site-preview-modal";
+import { useCustomDesign } from "@/components/website/use-custom-design";
 import { useWebsiteEditor } from "@/components/website/use-website-editor";
 import { knownWeddingDate } from "@/lib/known-wedding-date";
 import { siteUrl } from "@/lib/site-url";
@@ -24,9 +25,9 @@ import { PageLoader } from "@/ui/page-loader";
 export function WebsiteEditorScreen() {
   const editor = useWebsiteEditor();
   const [tab, setTab] = useState<EditorTab>("design");
-  const [custom, setCustom] = useState(false);
   const [preview, setPreview] = useState(false);
   const { site, content } = editor;
+  const customDesign = useCustomDesign(site?.id ?? "");
 
   if (editor.loading) return <PageLoader label="Відкриваємо редактор…" />;
 
@@ -74,15 +75,17 @@ export function WebsiteEditorScreen() {
         {tab === "design" ? (
           <DesignTab
             templateId={editor.templateId}
-            custom={custom}
+            custom={customDesign.chosen}
+            requestedAt={customDesign.requestedAt}
             slug={editor.slug}
             content={content}
             weddingDate={knownWeddingDate(site.wedding)}
             onSelect={(id) => {
-              setCustom(false);
+              customDesign.choose(false);
               editor.changeTemplate(id);
             }}
-            onCustom={() => setCustom(true)}
+            onCustom={() => customDesign.choose(true)}
+            onRequested={customDesign.markRequested}
           />
         ) : null}
         {tab === "content" ? (
