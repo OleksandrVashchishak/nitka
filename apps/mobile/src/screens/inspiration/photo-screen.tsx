@@ -21,12 +21,23 @@ import { cabinet, radii, spacing } from "@/theme";
 import { enterFade, exitFade } from "@/theme/motion";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { PageLoader } from "@/ui/page-loader";
+import { SheetOverlayProvider } from "@/ui/sheet";
 import { Pressable } from "@/ui/pressable";
 import { Text } from "@/ui/text";
 
 const CONTROL = 44;
 
+// Екран — прозора модалка (окремий нативний шар), тож шторка підтвердження інакше
+// відкрилась би під ним і «Видалити» здавалось би мертвим.
 export function PhotoScreen() {
+  return (
+    <SheetOverlayProvider>
+      <PhotoViewer />
+    </SheetOverlayProvider>
+  );
+}
+
+function PhotoViewer() {
   const { id, photo } = useLocalSearchParams<{ id: string; photo: string }>();
   const query = useInspirationBoards();
   const change = useChangeBoards();
