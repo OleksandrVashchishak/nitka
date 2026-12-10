@@ -4,7 +4,7 @@
 // а коли є гості — картка гостей, план дня і фото в кінці.
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Share, StyleSheet, View } from "react-native";
 
 import { getBudget } from "@/lib/budget-api";
@@ -54,9 +54,11 @@ type Props = {
   partnerName: string;
   /** null — дату ще не обрали */
   daysLeft: number | null;
+  /** Картка «Як вам fata.studio?» — одразу під привітанням, коли її пора показати */
+  feedback?: ReactNode;
 };
 
-export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLeft }: Props) {
+export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLeft, feedback }: Props) {
   // Як Promise.all у вебі: підрядники, бюджет і план дня необов'язкові.
   const insights = useQuery({ queryKey: overviewKeys.insights, queryFn: getDashboardInsights });
   const pipeline = useQuery({ queryKey: overviewKeys.pipeline, queryFn: () => getVendorPipeline().catch(() => null) });
@@ -109,6 +111,8 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
       </View>
 
       <View style={styles.body}>
+        {feedback}
+
         {daysLeft === null ? <WeddingDateCard /> : null}
 
         {showInvite ? (

@@ -1,4 +1,5 @@
-// Тиха картка внизу Огляду: «Як вам fata.studio?» з оцінкою 1–10. Один дотик — оцінку
+// Салатова картка під привітанням на Огляді (лише до весілля — після є своя кнопка відгуку):
+// «Як вам fata.studio?» з оцінкою 1–10. Один дотик — оцінку
 // надіслано; далі можна дописати, що покращити, або просто закрити. Лист іде туди ж,
 // куди й повна форма «Відгуки та пропозиції». Коли показувати — use-feedback-prompt.ts.
 import { useState } from "react";
@@ -91,7 +92,7 @@ export function FeedbackPromptCard({ wedding, onDismiss, onRated, onDone }: Prop
           onPress={rated ? onDone : onDismiss}
           testID="feedback-prompt-close"
         >
-          <CloseIcon size={16} color={cabinet.textSubtle} />
+          <CloseIcon size={16} color={cabinet.text} />
         </Pressable>
       </View>
 
@@ -139,7 +140,9 @@ export function FeedbackPromptCard({ wedding, onDismiss, onRated, onDone }: Prop
                   ]}
                   testID={`feedback-prompt-rating-${value}`}
                 >
-                  <Text variant="bodyStrong">{String(value)}</Text>
+                  <Text variant="bodyStrong" color={active ? brand.lime : cabinet.text}>
+                    {String(value)}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -163,8 +166,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     padding: spacing.xl,
     borderRadius: radii.lg,
-    backgroundColor: cabinet.surface,
-    boxShadow: cabinet.cardShadow,
+    backgroundColor: brand.lime,
   },
   head: {
     flexDirection: "row",
@@ -185,13 +187,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radii.md,
-    backgroundColor: cabinet.background,
+    backgroundColor: cabinet.surface,
   },
   ratingActive: {
-    backgroundColor: brand.lime,
+    backgroundColor: cabinet.text,
   },
   ratingPressed: {
-    backgroundColor: cabinet.line,
+    backgroundColor: cabinet.limePressed,
   },
   scale: {
     flexDirection: "row",

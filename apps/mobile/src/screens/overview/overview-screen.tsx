@@ -125,18 +125,18 @@ export function OverviewScreen() {
             greetingName={names.partnerOneFirst || "там"}
             partnerName={names.partnerTwoFirst}
             daysLeft={daysLeft}
+            feedback={
+              feedback.visible ? (
+                <FeedbackPromptCard
+                  wedding={wedding.data}
+                  onDismiss={feedback.dismiss}
+                  onRated={feedback.complete}
+                  onDone={feedback.hide}
+                />
+              ) : null
+            }
           />
         )}
-        {feedback.visible ? (
-          <View style={styles.feedback}>
-            <FeedbackPromptCard
-              wedding={wedding.data}
-              onDismiss={feedback.dismiss}
-              onRated={feedback.complete}
-              onDone={feedback.hide}
-            />
-          </View>
-        ) : null}
       </KeyboardAwareScrollView>
     </Shell>
   );
@@ -172,9 +172,5 @@ const styles = StyleSheet.create({
   },
   state: {
     padding: spacing.xl,
-  },
-  // Тиха картка відгуку — остання на Огляді
-  feedback: {
-    marginTop: spacing.x3,
   },
 });
