@@ -199,7 +199,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
             actions={
               onAdd ? (
                 <Button tone="ink" size="m" fullWidth testID="guests-empty-add" onPress={onAdd}>
-                  + Додати гостей
+                  Додати гостей
                 </Button>
               ) : null
             }
