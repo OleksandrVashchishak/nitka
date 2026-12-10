@@ -1,7 +1,8 @@
 // Екран «Ще» (Figma: mobile-more). Окремий таб із нижнім меню, як інші розділи;
 // пункт відкриває розділ у native stack поверх табів (свайп назад).
-// Дві білі картки без рамок на сірому фоні: інструменти планування і службові пункти.
+// Дві білі картки на сірому фоні (інструменти планування і службові пункти), рядки розділені лініями.
 import { router } from "expo-router";
+import { Fragment } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -38,17 +39,22 @@ export function MoreScreen() {
 function MoreGroup({ items }: { items: readonly MoreLink[] }) {
   return (
     <View style={styles.card}>
-      {items.map((item) => (
-        <Pressable
-          key={item.label}
-          accessibilityRole="link"
-          testID={`more-${String(item.href).slice(1)}`}
-          style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
-          onPress={() => router.push(item.href)}
-        >
-          <CabinetNavIcon name={item.icon} size={ICON_SIZE} />
-          <Text variant="moreItem">{item.label}</Text>
-        </Pressable>
+      {items.map((item, index) => (
+        <Fragment key={item.label}>
+          {index > 0 ? <View style={styles.separator} /> : null}
+          <Pressable
+            accessibilityRole="link"
+            testID={`more-${String(item.href).slice(1)}`}
+            style={({ pressed }) => [
+              styles.item,
+              pressed && styles.itemPressed,
+            ]}
+            onPress={() => router.push(item.href)}
+          >
+            <CabinetNavIcon name={item.icon} size={ICON_SIZE} />
+            <Text variant="moreItem">{item.label}</Text>
+          </Pressable>
+        </Fragment>
       ))}
     </View>
   );
@@ -70,9 +76,15 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   card: {
-    paddingVertical: spacing.sm,
-    borderRadius: radii.lg,
+    overflow: "hidden",
+    borderRadius: radii.xxl,
     backgroundColor: cabinet.surface,
+  },
+  // Лінія між рядками з відступами по краях картки
+  separator: {
+    height: 1,
+    marginHorizontal: spacing.lg,
+    backgroundColor: cabinet.divider,
   },
   item: {
     flexDirection: "row",
