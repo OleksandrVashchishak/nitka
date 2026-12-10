@@ -3,7 +3,6 @@ import { useEffect, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { ChevronDownIcon } from "@/icons/list-icons";
 import { haptics } from "@/lib/haptics";
 import { cabinet, radii, spacing } from "@/theme";
 import { duration, easing } from "@/theme/motion";
@@ -58,46 +57,46 @@ type BlockProps = {
   children?: ReactNode;
 };
 
+// Блок — біла картка на сірому полі: назва ліворуч, перемикач праворуч (як у налаштуваннях iPhone).
+// Розгортається натисканням на назву; вимкнений блок блідий і не розгортається.
 export function Block({ id, label, open, onToggleOpen, enabled, onEnabledChange, children }: BlockProps) {
+  const off = onEnabledChange !== undefined && !enabled;
+  const expandable = Boolean(onToggleOpen && children) && !off;
   return (
     <View style={styles.block}>
-      <View style={[styles.head, styles.row]}>
-        {onEnabledChange ? (
-          <Toggle label={label} value={Boolean(enabled)} onChange={onEnabledChange} testID={`website-toggle-${id}`} />
-        ) : null}
+      <View style={styles.head}>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          disabled={!onToggleOpen}
+          accessibilityState={{ expanded: expandable ? open : undefined, disabled: !expandable }}
+          disabled={!expandable}
           testID={`website-block-${id}`}
           style={styles.title}
           onPress={onToggleOpen}
         >
-          <Text variant="bodyStrong" style={styles.flex}>
+          <Text variant="bodyStrong" color={off ? cabinet.textSubtle : cabinet.text}>
             {label}
           </Text>
-          {onToggleOpen ? (
-            <View style={open && styles.chevronOpen}>
-              <ChevronDownIcon />
-            </View>
-          ) : null}
         </Pressable>
+        {onEnabledChange ? (
+          <Toggle label={label} value={Boolean(enabled)} onChange={onEnabledChange} testID={`website-toggle-${id}`} />
+        ) : null}
       </View>
-      {open && children ? <View style={styles.body}>{children}</View> : null}
+      {open && expandable ? <View style={styles.body}>{children}</View> : null}
     </View>
   );
 }
 
 type NestedProps = ToggleProps & { children: ReactNode };
 
+/** Підпункт усередині блоку: без власної картки, відділений тонкою лінією. */
 export function NestedItem({ label, value, onChange, testID, children }: NestedProps) {
   return (
     <View style={styles.nested}>
-      <View style={styles.head}>
-        <Toggle label={label} value={value} onChange={onChange} testID={testID} />
-        <Text variant="label" style={styles.flex}>
+      <View style={styles.nestedHead}>
+        <Text variant="label" color={value ? cabinet.text : cabinet.textSubtle} style={styles.flex}>
           {label}
         </Text>
+        <Toggle label={label} value={value} onChange={onChange} testID={testID} />
       </View>
       {value ? children : null}
     </View>
@@ -105,7 +104,7 @@ export function NestedItem({ label, value, onChange, testID, children }: NestedP
 }
 
 const styles = StyleSheet.create({
-  block: { borderRadius: radii.lg, borderWidth: 1, borderColor: cabinet.editorLine, backgroundColor: cabinet.surface },
+  block: { borderRadius: radii.lg, backgroundColor: cabinet.surface },
   track: { width: TRACK_W, height: TRACK_H, borderRadius: TRACK_H / 2, backgroundColor: cabinet.planStepIdle },
   trackOn: { backgroundColor: cabinet.editorToggleOn },
   knob: {
@@ -117,11 +116,10 @@ const styles = StyleSheet.create({
     borderRadius: KNOB / 2,
     backgroundColor: cabinet.surface,
   },
-  chevronOpen: { transform: [{ rotate: "180deg" }] },
-  head: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
-  title: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.lg, minHeight: 32 },
+  head: { flexDirection: "row", alignItems: "center", gap: spacing.lg, paddingRight: spacing.xl },
+  title: { flex: 1, justifyContent: "center", minHeight: 56, paddingLeft: spacing.xl },
   flex: { flex: 1 },
-  row: { minHeight: 48, paddingHorizontal: spacing.xl },
-  body: { gap: spacing.xl, padding: spacing.xl, borderTopWidth: 1, borderColor: cabinet.editorLine, backgroundColor: cabinet.editorInset },
-  nested: { gap: spacing.lg, padding: spacing.xl, borderRadius: radii.lg, borderWidth: 1, borderColor: cabinet.editorLine, backgroundColor: cabinet.surface },
+  body: { gap: spacing.xl, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
+  nestedHead: { flexDirection: "row", alignItems: "center", gap: spacing.lg, minHeight: 24 },
+  nested: { gap: spacing.lg, paddingTop: spacing.xl, borderTopWidth: 1, borderColor: cabinet.editorLine },
 });

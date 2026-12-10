@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EDITOR_TABS, type EditorTab } from "@/components/website/editor";
 import { BrandLogo } from "@/icons/brand-logo";
+import { EyeIcon } from "@/icons/auth-icons";
 import { BackIcon } from "@/icons/cabinet-icons";
 import { haptics } from "@/lib/haptics";
 import { cabinet, radii, spacing } from "@/theme";
@@ -16,7 +17,7 @@ import { Pressable } from "@/ui/pressable";
 const HEADER_HEIGHT = 56;
 const BACK_SIZE = 32;
 
-export function EditorHeader({ error }: { error: boolean }) {
+export function EditorHeader({ error, onPreview }: { error: boolean; onPreview: () => void }) {
   return (
     <View>
       <View style={styles.header}>
@@ -31,6 +32,19 @@ export function EditorHeader({ error }: { error: boolean }) {
           <BackIcon size={16} />
         </Pressable>
         <BrandLogo width={115} height={24} />
+        <View style={styles.flex} />
+        {/* Перегляд у шапці, щоб унизу лишились тільки «Назад» / «Далі». */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Перегляд сайту"
+          testID="website-preview"
+          hitSlop={spacing.md}
+          style={styles.preview}
+          onPress={onPreview}
+        >
+          <EyeIcon size={16} color={cabinet.text} />
+          <Text variant="buttonS">Перегляд</Text>
+        </Pressable>
       </View>
       {/* У вебі автозбереження на мобілці приховане; помилку все ж показуємо */}
       {error ? (
@@ -67,7 +81,6 @@ type FooterProps = {
   publishing: boolean;
   publishDisabled: boolean;
   last: boolean;
-  onPreview: () => void;
   onBack: () => void;
   onNext: () => void;
   onPublish: () => void;
@@ -78,9 +91,6 @@ export function EditorFooter(props: FooterProps) {
   // Як у нижнього меню: кнопки ближче до home indicator, без подвійного відступу.
   return (
     <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom - spacing.md) }]}>
-      <Pressable accessibilityRole="button" testID="website-preview" hitSlop={spacing.lg} onPress={props.onPreview}>
-        <Text variant="buttonM">Перегляд сайту ›</Text>
-      </Pressable>
       {props.publish ? (
         <Button
           tone="blaze"
@@ -124,12 +134,25 @@ const styles = StyleSheet.create({
     backgroundColor: cabinet.background,
   },
   error: { textAlign: "center" },
+  preview: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    height: BACK_SIZE,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.lg,
+    backgroundColor: cabinet.background,
+  },
+  // Кроки закривають білу шапку: лінія відділяє її від сірої робочої зони.
   steps: {
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+    borderBottomWidth: 1,
+    borderBottomColor: cabinet.lineNeutral,
   },
   footer: {
+    backgroundColor: cabinet.surface,
     alignItems: "center",
     gap: spacing.xl,
     padding: spacing.xl,

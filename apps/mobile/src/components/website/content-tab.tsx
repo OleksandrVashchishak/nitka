@@ -29,7 +29,15 @@ type Props = {
 };
 
 export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
-  const [open, setOpen] = useState<Record<BlockId, boolean>>({ hero: true, schedule: false, about: false, details: false, rsvp: false });
+  // Відкритий лише один блок: відкриття іншого згортає попередній.
+  const [openId, setOpenId] = useState<BlockId | null>("hero");
+  const open: Record<BlockId, boolean> = {
+    hero: openId === "hero",
+    schedule: openId === "schedule",
+    about: openId === "about",
+    details: openId === "details",
+    rsvp: openId === "rsvp",
+  };
   const sections = content.sections;
   const [bride, groom] = names;
   // Вимкнений пункт у даних — порожній текст, тож написане тримаємо тут, щоб повернути при увімкненні.
@@ -40,7 +48,9 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
 
   const patch = (partial: Partial<WebsiteContent>) => onChange({ ...content, ...partial });
   const patchSections = (partial: Partial<WebsiteSections>) => patch({ sections: { ...sections, ...partial } });
-  const toggleOpen = (id: BlockId) => () => setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleOpen = (id: BlockId) => () => setOpenId((prev) => (prev === id ? null : id));
+  /** Увімкнули блок — одразу розгортаємо, щоб заповнити; вимкнули — згортаємо. */
+  const openOnToggle = (id: BlockId, on: boolean) => setOpenId((prev) => (on ? id : prev === id ? null : prev));
   const updateEvent = (index: number, partial: Partial<WebsiteScheduleItem>) =>
     patch({ scheduleItems: content.scheduleItems.map((item, i) => (i === index ? { ...item, ...partial } : item)) });
 
@@ -153,7 +163,10 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
         open={open.schedule}
         onToggleOpen={toggleOpen("schedule")}
         enabled={sections.schedule}
-        onEnabledChange={(schedule) => patchSections({ schedule })}
+        onEnabledChange={(schedule) => {
+          patchSections({ schedule });
+          openOnToggle("schedule", schedule);
+        }}
       >
         {content.scheduleItems.map((item, index) => (
           <View key={index} style={styles.event}>
@@ -211,7 +224,10 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
         open={open.about}
         onToggleOpen={toggleOpen("about")}
         enabled={sections.story}
-        onEnabledChange={(story) => patchSections({ story })}
+        onEnabledChange={(story) => {
+          patchSections({ story });
+          openOnToggle("about", story);
+        }}
       >
         {sectionItem(
           "story",
@@ -240,7 +256,10 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
         open={open.details}
         onToggleOpen={toggleOpen("details")}
         enabled={logic.detailsOn(sections)}
-        onEnabledChange={toggleDetails}
+        onEnabledChange={(on) => {
+          toggleDetails(on);
+          openOnToggle("details", on);
+        }}
       >
         {sectionItem(
           "registry",
@@ -270,7 +289,10 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
         open={open.rsvp}
         onToggleOpen={toggleOpen("rsvp")}
         enabled={sections.rsvp}
-        onEnabledChange={(rsvp) => patchSections({ rsvp })}
+        onEnabledChange={(rsvp) => {
+          patchSections({ rsvp });
+          openOnToggle("rsvp", rsvp);
+        }}
       >
         <Textarea
           value={content.rsvpBody}
@@ -304,7 +326,8 @@ export function ContentTab({ content, names, onChange, onNamesChange }: Props) {
 
 const styles = StyleSheet.create({
   root: { gap: spacing.xl },
-  event: { gap: spacing.lg, padding: spacing.xl, borderRadius: radii.lg, borderWidth: 1, borderColor: cabinet.editorLine, backgroundColor: cabinet.surface },
+  // Подія — без своєї картки, відділена лінією, як підпункти інших блоків.
+  event: { gap: spacing.lg, paddingTop: spacing.xl, borderTopWidth: 1, borderColor: cabinet.editorLine },
   eventHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   eventRow: { flexDirection: "row", gap: spacing.lg },
   time: { width: 110 },

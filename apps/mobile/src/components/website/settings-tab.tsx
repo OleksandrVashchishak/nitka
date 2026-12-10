@@ -5,7 +5,11 @@ import { Linking, Share, StyleSheet, View } from "react-native";
 
 import { DOMAIN_SUFFIX, slugFromAddress } from "@/components/website/editor";
 import { ShareNodesIcon } from "@/icons/inspiration-icons";
-import { ExternalLinkIcon, LinkIcon, PencilLineIcon } from "@/icons/website-icons";
+import {
+  ExternalLinkIcon,
+  LinkIcon,
+  PencilLineIcon,
+} from "@/icons/website-icons";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Pressable } from "@/ui/pressable";
@@ -34,39 +38,44 @@ export function SettingsTab(props: Props) {
         <Text variant="editorTitle" accessibilityRole="header">
           Внесіть налаштування
         </Text>
-        <Text color={cabinet.textSubtle}>Обери домен та внеси фінальні деталі</Text>
+        <Text color={cabinet.textSubtle}>
+          Обери домен та внеси фінальні деталі
+        </Text>
       </View>
-      <TextInput
-        size="m"
-        label="Адреса твого веб-сайту"
-        value={props.slug ? `${props.slug}${DOMAIN_SUFFIX}` : ""}
-        placeholder={`your-wedding${DOMAIN_SUFFIX}`}
-        autoCapitalize="none"
-        autoCorrect={false}
-        spellCheck={false}
-        keyboardType="url"
-        testID="website-slug"
-        onChangeText={(value) => props.onSlugChange(slugFromAddress(value))}
-        endAdornment={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Поділитися адресою"
-            hitSlop={spacing.md}
-            style={styles.adornment}
-            onPress={share}
-          >
-            <ShareNodesIcon size={16} color={cabinet.editorMuted} />
-          </Pressable>
-        }
-      />
-      <Textarea
-        label="Опис вебсайту"
-        value={props.shareDescription}
-        placeholder="Запрошуємо на наше весілля 25.07.27"
-        hint="Цей опис буде видно, коли ви будете надсилати лінк на ваш сайт"
-        testID="website-description"
-        onChangeText={props.onDescriptionChange}
-      />
+      {/* Сіра заливка полів зливається з сірою робочою зоною — кладемо їх на білу картку. */}
+      <View style={styles.card}>
+        <TextInput
+          size="m"
+          label="Адреса твого веб-сайту"
+          value={props.slug ? `${props.slug}${DOMAIN_SUFFIX}` : ""}
+          placeholder={`your-wedding${DOMAIN_SUFFIX}`}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          keyboardType="url"
+          testID="website-slug"
+          onChangeText={(value) => props.onSlugChange(slugFromAddress(value))}
+          endAdornment={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Поділитися адресою"
+              hitSlop={spacing.md}
+              style={styles.adornment}
+              onPress={share}
+            >
+              <ShareNodesIcon size={16} color={cabinet.editorMuted} />
+            </Pressable>
+          }
+        />
+        <Textarea
+          label="Опис вебсайту"
+          value={props.shareDescription}
+          placeholder="Запрошуємо на наше весілля 25.07.27"
+          hint="Цей опис буде видно, коли ви будете надсилати лінк на ваш сайт"
+          testID="website-description"
+          onChangeText={props.onDescriptionChange}
+        />
+      </View>
       {props.published ? (
         <>
           <View style={styles.live}>
@@ -107,7 +116,12 @@ export function SettingsTab(props: Props) {
             </View>
           </View>
           <View style={styles.footer}>
-            <Pressable accessibilityRole="button" hitSlop={spacing.md} style={styles.link} onPress={props.onEditSite}>
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={spacing.md}
+              style={styles.link}
+              onPress={props.onEditSite}
+            >
               <PencilLineIcon />
               <Text variant="buttonS">Редагувати сайт</Text>
             </Pressable>
@@ -140,6 +154,12 @@ export function SettingsTab(props: Props) {
 }
 
 const styles = StyleSheet.create({
+  card: {
+    gap: spacing.xl,
+    padding: spacing.xl,
+    borderRadius: radii.lg,
+    backgroundColor: cabinet.surface,
+  },
   root: { gap: spacing.x3 },
   head: { gap: spacing.xs },
   adornment: { padding: spacing.sm, borderRadius: radii.sm },

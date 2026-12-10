@@ -63,11 +63,12 @@ export function WebsiteEditorScreen() {
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe} testID="screen-website-editor">
-      <EditorHeader error={editor.autosave === "error"} />
+      <EditorHeader error={editor.autosave === "error"} onPreview={() => setPreview(true)} />
       <EditorSteps active={tab} onChange={setTab} />
       {/* key: кожен крок починається згори */}
       <KeyboardAwareScrollView
         key={tab}
+        style={styles.work}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         bottomOffset={spacing.x5}
@@ -110,7 +111,6 @@ export function WebsiteEditorScreen() {
         publishing={editor.busy}
         publishDisabled={editor.slug.trim().length < 2}
         last={index >= EDITOR_TABS.length - 1}
-        onPreview={() => setPreview(true)}
         onBack={() => step(-1)}
         onNext={() => step(1)}
         onPublish={() => void editor.setPublished(true)}
@@ -129,5 +129,7 @@ export function WebsiteEditorScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: cabinet.surface },
   header: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
+  // Робоча зона сіра, як фон кабінету; шапка й низ білі.
+  work: { backgroundColor: cabinet.background },
   content: { padding: spacing.xl },
 });
