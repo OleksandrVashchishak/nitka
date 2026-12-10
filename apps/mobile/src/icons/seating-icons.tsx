@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 
 import type { SeatingFormatId } from "@/lib/seating-draft";
-import { cabinet } from "@/theme";
+import { brand, cabinet } from "@/theme";
 
 const W = 140;
 const H = 70;
@@ -244,4 +244,55 @@ export function NameCardsViewChevronIcon() {
       <Path d="M5 3.5 9 7l-4 3.5" stroke={cabinet.seatPlanChevron} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
+}
+
+/** Значок столу в табі «Столи»: стіл згори (лайм) зі стільцями довкола. */
+export type TableListShape = "round" | "long" | "presidium";
+
+const LIST_ICON = 28;
+const LIST_CHAIR_R = 1.7;
+const ROUND_CHAIRS = 6;
+
+export function TableListIcon({ shape }: { shape: TableListShape }) {
+  return (
+    <Svg width={LIST_ICON} height={LIST_ICON} viewBox="0 0 28 28" fill="none">
+      {listChairs(shape).map(([cx, cy]) => (
+        <Circle
+          key={`${cx}-${cy}`}
+          cx={cx}
+          cy={cy}
+          r={LIST_CHAIR_R}
+          fill={cabinet.surface}
+          stroke={cabinet.seatPlanCount}
+          strokeWidth={1}
+        />
+      ))}
+      {shape === "round" ? (
+        <Circle cx={14} cy={14} r={7} fill={brand.lime} stroke={brand.ink} strokeWidth={1.2} />
+      ) : (
+        <Rect
+          x={5}
+          y={shape === "presidium" ? 12 : 10}
+          width={18}
+          height={8}
+          rx={2.5}
+          fill={brand.lime}
+          stroke={brand.ink}
+          strokeWidth={1.2}
+        />
+      )}
+    </Svg>
+  );
+}
+
+function listChairs(shape: TableListShape): [number, number][] {
+  if (shape === "round") {
+    return Array.from({ length: ROUND_CHAIRS }, (_, i) => {
+      const a = (i / ROUND_CHAIRS) * Math.PI * 2 - Math.PI / 2;
+      return [Math.round((14 + 11 * Math.cos(a)) * 10) / 10, Math.round((14 + 11 * Math.sin(a)) * 10) / 10];
+    });
+  }
+  const xs = [8.5, 14, 19.5];
+  if (shape === "presidium") return xs.map((x) => [x, 8]);
+  return [...xs.map((x): [number, number] => [x, 6]), ...xs.map((x): [number, number] => [x, 22])];
 }

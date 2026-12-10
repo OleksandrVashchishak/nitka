@@ -2,17 +2,14 @@
 // зайнято/місць, шеврон. Тап по рядку — картка столу.
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 
-import { PlanChevronRightIcon } from "@/icons/seating-icons";
-import { tableListShape, type PlanTable } from "@/lib/seating-plan";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { PlanChevronRightIcon, TableListIcon, type TableListShape } from "@/icons/seating-icons";
+import { isRoundTable, type PlanTable } from "@/lib/seating-plan";
+import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 
 import { AddTableButton } from "./add-table-button";
 
 const ROW_MIN = 60;
-const ROUND = 14;
-const LONG = { width: 24, height: 12 };
-const SHAPE_BOX = 20;
 
 type Props = {
   tables: PlanTable[];
@@ -45,13 +42,17 @@ export function PlanTablesTab({ tables, refreshing, onRefresh, onAddTable, onTab
   );
 }
 
+function listShape(table: PlanTable): TableListShape {
+  if (table.kind === "presidium") return "presidium";
+  return isRoundTable(table) ? "round" : "long";
+}
+
 function Gap() {
   return <View style={styles.gap} />;
 }
 
 function TableRow({ table, onPress }: { table: PlanTable; onPress: (id: string) => void }) {
   const filled = table.seats.filter((s) => s.guestKey).length;
-  const shape = tableListShape(table);
   return (
     <Pressable
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -60,9 +61,7 @@ function TableRow({ table, onPress }: { table: PlanTable; onPress: (id: string) 
       accessibilityLabel={`${table.label}: зайнято ${filled} з ${table.seats.length}`}
       onPress={() => onPress(table.id)}
     >
-      <View style={styles.shapeBox}>
-        {shape ? <View style={[styles.shape, shape === "round" ? styles.round : styles.long]} /> : null}
-      </View>
+      <TableListIcon shape={listShape(table)} />
       <Text variant="seatPlanTableName" numberOfLines={1} style={styles.name}>
         {table.label}
       </Text>
@@ -110,21 +109,6 @@ const styles = StyleSheet.create({
   count: {
     fontVariant: ["tabular-nums"],
   },
-  shapeBox: {
-    width: SHAPE_BOX,
-    alignItems: "center",
-  },
-  shape: {
-    borderWidth: 1,
-    borderColor: brand.ink,
-    backgroundColor: brand.lime,
-  },
-  round: {
-    width: ROUND,
-    height: ROUND,
-    borderRadius: ROUND / 2,
-  },
-  long: LONG,
   empty: {
     marginVertical: spacing.x3,
     textAlign: "center",
