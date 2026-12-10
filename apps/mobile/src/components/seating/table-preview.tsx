@@ -1,7 +1,8 @@
 // Прев’ю столу в картці (.seat-table-modal-preview на мобілці вебу): сцена з кріслами
 // навколо столу, поворот сцени, імена гостей біля крісел. Тап по кріслу — «Посадити».
 // Двома пальцями прев’ю наближається, наближене зсувається одним; утримати гостя —
-// перетягнути на інше крісло. Тісні імена над / під довгим столом — у два ряди.
+// перетягнути на інше крісло. Тісні імена над / під довгим столом — у два ряди;
+// стіл, повернутий стовпчиком, — імена збоку від крісел.
 // Геометрія — спільна з вебом (@/lib/seating-table-edit).
 import { useLayoutEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -304,7 +305,8 @@ export function TablePreview({ draft, guestOf, onSeatPress, onSeatMove }: Props)
                 const guest = seat.guestKey ? guestOf(seat.guestKey) : null;
                 const at = previewSeatPosition(draft.kind, index, total, draft.shape);
                 const side = previewNameSide(draft.kind, index, total, draft.shape);
-                const dir = side === "radial" ? previewRadialDir(index, total, draft.rotation) : null;
+                const dir =
+                  side === "radial" ? previewRadialDir(index, total, draft.rotation) : rowDir(side, draft.rotation);
                 const slot = slots[index] ?? { row: 0, width: NAME_W };
                 const lifted = index === dragFrom;
                 const chip = CHIP * c;
@@ -418,6 +420,19 @@ function ShapeSilhouette({ kind, u, stroke }: { kind: SeatTableDraft["kind"]; u:
 
 type Dir = ReturnType<typeof previewRadialDir> | null;
 
+/**
+ * Ряд довгого стола, повернутого на будь-який кут: ім’я — з того боку, куди місце дивиться
+ * на екрані. Стовпчик (близько 90°) — ім’я збоку, як біля круглого стола; рядок — над / під.
+ */
+function rowDir(side: ReturnType<typeof previewNameSide>, rotation: number): Dir {
+  const rad = (rotation * Math.PI) / 180;
+  const out = side === "top" ? -1 : 1; // назовні від стола в його власних осях: (0, out)
+  const x = -Math.sin(rad) * out;
+  const y = Math.cos(rad) * out;
+  if (Math.abs(x) > Math.abs(y)) return x > 0 ? "right" : "left";
+  return y < 0 ? "top" : "bottom";
+}
+
 /** Де ім’я відносно крісла: над / під ним, а біля круглого стола — з того боку, куди дивиться місце. */
 function nameStyle(side: ReturnType<typeof previewNameSide>, dir: Dir, slot: NameSlot, c: number) {
   const box = { position: "absolute" as const, top: (-NAME_BOX / 2) * c, height: NAME_BOX * c, width: NAME_W * c };
@@ -430,7 +445,7 @@ function nameStyle(side: ReturnType<typeof previewNameSide>, dir: Dir, slot: Nam
     width: slot.width * c,
     alignItems: "center" as const,
   };
-  if (side === "top" || dir === "top") return [h, { bottom: gap }];
+  if (dir ? dir === "top" : side === "top") return [h, { bottom: gap }];
   return [h, { top: gap }];
 }
 
