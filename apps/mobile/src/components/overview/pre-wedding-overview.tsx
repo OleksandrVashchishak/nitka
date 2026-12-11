@@ -103,7 +103,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
 
   return (
     <View testID="overview-pre">
-      <OverviewRise active={intro}>
+      <OverviewRise intro={intro}>
         <View style={styles.greeting}>
           <Text variant="greeting" accessibilityRole="header">{`Привіт, ${unbreakableName(greetingName)}!`}</Text>
           {daysLeft === null ? null : (
@@ -117,7 +117,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
 
       <View style={styles.body}>
         {/* Перше відкриття за запуск: блоки підтягуються один за одним (overview-intro.tsx) */}
-        <OverviewRise active={intro} from={1}>
+        <OverviewRise intro={intro} from={1}>
           {feedback}
 
           {daysLeft === null ? <WeddingDateCard /> : null}
