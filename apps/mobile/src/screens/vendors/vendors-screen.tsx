@@ -1,10 +1,10 @@
 // «Мої підрядники» — крок 2.12. Еталон: couple-my-vendors-page.tsx на мобілці (≤767px):
 // шапка «Підрядники» з «+», три лічильники, картки типів і підрядників, посилання на список
 // типів. Понад веб (PLAN.md): «Подзвонити» / «Написати SMS» у меню, pull-to-refresh.
-import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Linking,
   RefreshControl,
@@ -16,7 +16,6 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useEntryStagger } from "@/hooks/use-entry-stagger";
-import { useListLayoutAnimation } from "@/hooks/use-list-layout-animation";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { QuickAddButton } from "@/components/cabinet/list-controls";
 import { BackTitle } from "@/components/cabinet/page-header";
@@ -45,7 +44,7 @@ import { getVendorPipeline, type ExternalVendor } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
-import { duration, enterDown, stagger } from "@/theme/motion";
+import { listRise, riseIn } from "@/theme/motion";
 import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
@@ -78,19 +77,13 @@ export function VendorsScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   // Stagger лише на першу появу списку (до 8 рядків).
-  const animateRows = useEntryStagger(query);
+  const animateRows = useEntryStagger(query, "vendors");
   const reduceMotion = useReducedMotion();
 
   const manual = query.data?.manual ?? [];
   const plan = query.data?.plan ?? [];
   const locked = lockedSlugs(manual);
   const rows = useMemo(() => (query.data ? vendorRows(query.data) : []), [query.data]);
-  // Додали чи видалили підрядника — рядки плавно з'їжджають на місця.
-  const listRef = useRef<FlashListRef<(typeof rows)[number]>>(null);
-  useListLayoutAnimation(
-    useMemo(() => rows.map((row) => row.key), [rows]),
-    listRef,
-  );
   const stats = vendorStats(rows);
   const filled = rows.length > 0;
 
@@ -199,10 +192,10 @@ export function VendorsScreen() {
           <VendorCard row={item} onMenu={() => setMenuTarget(item.vendor)} />
         </SwipeableRow>
       );
-    if (!animateRows.current || index >= stagger.max) return card;
+    if (!animateRows.current || index >= listRise.max) return card;
     return (
       <Animated.View
-        entering={enterDown(reduceMotion, duration.base, index * stagger.step)}
+        entering={riseIn(reduceMotion, index, listRise)}
       >
         {card}
       </Animated.View>
@@ -317,7 +310,6 @@ export function VendorsScreen() {
         </ScrollView>
       ) : (
         <FlashList
-          ref={listRef}
           data={rows}
           keyExtractor={(row) => row.key}
           renderItem={renderRow}

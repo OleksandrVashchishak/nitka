@@ -28,7 +28,6 @@ import {
   type SortMode,
 } from "@/components/budget/budget";
 import { useEntryStagger } from "@/hooks/use-entry-stagger";
-import { useListLayoutAnimation } from "@/hooks/use-list-layout-animation";
 import { BudgetRow } from "@/components/budget/budget-row";
 import { PLAN_CATEGORY_OPTIONS } from "@/components/checklist/checklist";
 import { budgetKeys } from "@/components/budget/query-keys";
@@ -48,7 +47,7 @@ import { EditIcon, TrashIcon } from "@/icons/row-icons";
 import { getBudget } from "@/lib/budget-api";
 import { normalizeSearchText } from "@/lib/list-search";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
-import { duration, enterDown, stagger } from "@/theme/motion";
+import { listRise, riseIn } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Select } from "@/ui/select";
@@ -112,15 +111,10 @@ export function BudgetScreen({
   const money = (value: number) => formatMoney(value, currency);
 
   // Stagger лише на першу появу списку (до 8 рядків).
-  const animateRows = useEntryStagger(query);
+  const animateRows = useEntryStagger(query, "budget");
   // Повторний тап по активному табу — список нагору.
   const listRef = useRef<FlashListRef<BudgetRowData>>(null);
   useScrollToTop(listRef);
-  // Додали, видалили, виконали, пересортували — рядки плавно з'їжджають на місця.
-  useListLayoutAnimation(
-    useMemo(() => filtered.map((row) => row.id), [filtered]),
-    listRef,
-  );
   const reduceMotion = useReducedMotion();
 
   async function refresh() {
@@ -148,9 +142,9 @@ export function BudgetScreen({
         <BudgetRow row={row} currency={currency} ownerName={ownerName} partnerName={partnerName} onMenu={onMenu} />
       </SwipeableRow>
     );
-    if (!withStagger || index >= stagger.max) return card;
+    if (!withStagger || index >= listRise.max) return card;
     return (
-      <Animated.View entering={enterDown(reduceMotion, duration.base, index * stagger.step)}>
+      <Animated.View entering={riseIn(reduceMotion, index, listRise)}>
         {card}
       </Animated.View>
     );

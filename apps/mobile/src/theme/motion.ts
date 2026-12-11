@@ -82,6 +82,40 @@ export function markIn(reduce: boolean, delay = 0) {
   return withDelay(delay, animation);
 }
 
+export type RiseConfig = {
+  /** На скільки px нижче стартує блок */
+  rise: number;
+  /** Затримка між сусідніми блоками, мс */
+  step: number;
+  /** Скільки перших блоків іде хвилею; решта — разом з останнім */
+  max: number;
+  fadeMs: number;
+  /** Пружина «доїзду» без відскоку */
+  springMs: number;
+};
+
+/** Рядки списку при першому показі за запуск: під'їжджають по одному. */
+export const listRise: RiseConfig = { rise: 16, step: 45, max: 8, fadeMs: 360, springMs: 520 };
+
+/**
+ * Поява «підтягуванням» знизу: fade + пружина без відскоку, з затримкою за номером блока.
+ * З Reduce Motion — лише fade, без зсуву.
+ */
+export function riseIn(reduce: boolean, index: number, config: RiseConfig, baseDelay = 0) {
+  const delay = baseDelay + Math.min(index, config.max) * config.step;
+  const springConfig = { duration: config.springMs, dampingRatio: 1 };
+  return () => {
+    "worklet";
+    return {
+      initialValues: { opacity: 0, transform: [{ translateY: reduce ? 0 : config.rise }] },
+      animations: {
+        opacity: withDelay(delay, withTiming(1, { duration: config.fadeMs, easing: easing.enter, ...keepFade })),
+        transform: [{ translateY: withDelay(delay, withSpring(0, springConfig)) }],
+      },
+    };
+  };
+}
+
 /** Зникнення позначки: швидкий fade (закриття завжди швидше за появу). */
 export function markOut() {
   return withTiming(0, { duration: duration.fast, ...keepFade });

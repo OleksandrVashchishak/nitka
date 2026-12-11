@@ -12,7 +12,6 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useEntryStagger } from "@/hooks/use-entry-stagger";
-import { useListLayoutAnimation } from "@/hooks/use-list-layout-animation";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { SwipeableRow } from "@/components/cabinet/swipeable-row";
 import {
@@ -42,7 +41,7 @@ import { getGuestList, type Guest } from "@/lib/guests-api";
 import { normalizeSearchText } from "@/lib/list-search";
 import { uaGuestsOfLabel } from "@/lib/ua-name-case";
 import { brand, cabinet, spacing } from "@/theme";
-import { duration, enterDown, stagger } from "@/theme/motion";
+import { listRise, riseIn } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
@@ -83,15 +82,10 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
   const counts = useMemo(() => countGuests(guests), [guests]);
 
   // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
-  const animateRows = useEntryStagger(query);
+  const animateRows = useEntryStagger(query, "guests");
   // Повторний тап по активному табу — список нагору.
   const listRef = useRef<FlashListRef<Guest>>(null);
   useScrollToTop(listRef);
-  // Додали, видалили, виконали, пересортували — рядки плавно з'їжджають на місця.
-  useListLayoutAnimation(
-    useMemo(() => filtered.map((guest) => guest.id), [filtered]),
-    listRef,
-  );
   const reduceMotion = useReducedMotion();
 
   function openFilters() {
@@ -122,9 +116,9 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
       ) : (
         plain
       );
-    if (!withStagger || index >= stagger.max) return row;
+    if (!withStagger || index >= listRise.max) return row;
     return (
-      <Animated.View entering={enterDown(reduceMotion, duration.base, index * stagger.step)}>
+      <Animated.View entering={riseIn(reduceMotion, index, listRise)}>
         {row}
       </Animated.View>
     );
