@@ -219,7 +219,7 @@
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: #222;
+        background: #2e2e2e;
       }
     }
 
@@ -241,12 +241,12 @@
 
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: #000;
+        background: #333; /* світлішає: на темному «темніше» оком не видно */
       }
     }
 
     &:active:not(:disabled) {
-      background: #0a0a0a;
+      background: #000;
     }
 
     &:focus-visible {

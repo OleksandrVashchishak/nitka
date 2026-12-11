@@ -152,7 +152,7 @@
     &:hover {
       --_hover-t: var(--motion-duration-fast);
 
-      background: #000;
+      background: #333; /* темні кнопки на ховері світлішають */
     }
   }
 
