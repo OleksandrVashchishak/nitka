@@ -78,17 +78,16 @@ function daysWord(n: number) {
   return "днів";
 }
 
-/** Скільки «слотів» плану дня показуємо в бейджі на огляді (Figma). */
-const DAY_PLAN_OVERVIEW_TARGET = 12;
 const DAY_PLAN_OVERVIEW_PREVIEW = 4;
 
-function unplannedMomentsLabel(n: number) {
+/** «4 події» — бейдж картки плану дня (як в апці). */
+function dayPlanEventsLabel(n: number) {
   const abs = Math.abs(n) % 100;
   const d = abs % 10;
-  if (abs > 10 && abs < 20) return `${n} моментів ще не заплановано`;
-  if (d === 1) return `${n} момент ще не запланований`;
-  if (d >= 2 && d <= 4) return `${n} моменти ще не заплановані`;
-  return `${n} моментів ще не заплановано`;
+  if (abs > 10 && abs < 20) return `${n} подій`;
+  if (d === 1) return `${n} подія`;
+  if (d >= 2 && d <= 4) return `${n} події`;
+  return `${n} подій`;
 }
 
 const USD_RATE = 41;
@@ -396,8 +395,8 @@ export function CoupleOverview({
   const hasDayPlan = dayPlanEvents.length > 0;
   const dayPlanPreview = dayPlanEvents.slice(0, DAY_PLAN_OVERVIEW_PREVIEW);
   const dayPlanPlanned = dayPlanEvents.length;
-  const dayPlanTarget = Math.max(DAY_PLAN_OVERVIEW_TARGET, dayPlanPlanned);
-  const dayPlanUnplanned = Math.max(0, dayPlanTarget - dayPlanPlanned);
+  // Скільки подій не влізло в прев'ю — «Ще 3 події в плані».
+  const dayPlanHidden = dayPlanPlanned - dayPlanPreview.length;
   const isOwner = (wedding.myRole ?? "OWNER") === "OWNER";
   const hasPartner = (wedding.members ?? []).some(
     (member) => member.role === "PARTNER",
@@ -775,7 +774,7 @@ export function CoupleOverview({
                   План весільного дня
                 </h2>
                 <span className="cabinet-overview-day-plan-badge">
-                  {dayPlanPlanned}/{dayPlanTarget}
+                  {dayPlanEventsLabel(dayPlanPlanned)}
                 </span>
               </div>
               <ul className="cabinet-overview-day-plan-timeline">
@@ -794,9 +793,9 @@ export function CoupleOverview({
                   </li>
                 ))}
               </ul>
-              {dayPlanUnplanned > 0 ? (
+              {dayPlanHidden > 0 ? (
                 <p className="cabinet-overview-day-plan-note">
-                  {unplannedMomentsLabel(dayPlanUnplanned)}
+                  Ще {dayPlanEventsLabel(dayPlanHidden)} в плані
                 </p>
               ) : null}
               <Link href="/day-plan" className="cabinet-overview-day-plan-link">
