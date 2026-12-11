@@ -10,19 +10,31 @@
   cursor: pointer;
   line-height: 0;
   flex-shrink: 0;
-  transition:
-    background var(--motion-duration-fast) var(--motion-ease-standard),
-    color var(--motion-duration-fast) var(--motion-ease-standard),
-    opacity var(--motion-duration-fast) var(--motion-ease-standard),
-    transform var(--motion-duration-fast) var(--motion-ease-standard);
+  --_hover-t: var(--motion-duration-hover-out);
+  --_scale-t: var(--motion-duration-spring-press);
+  --_scale-ease: var(--motion-spring);
 
-  &:hover:not(:disabled) {
-    background: rgba(26, 26, 26, 0.06);
+  transition:
+    background var(--_hover-t) var(--motion-ease-standard),
+    color var(--_hover-t) var(--motion-ease-standard),
+    opacity var(--_hover-t) var(--motion-ease-standard),
+    scale var(--_scale-t) var(--_scale-ease);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      --_hover-t: var(--motion-duration-fast);
+
+      background: rgba(26, 26, 26, 0.06);
+    }
   }
 
   &:active:not(:disabled) {
+    --_hover-t: var(--motion-duration-press);
+    --_scale-t: var(--motion-duration-press);
+    --_scale-ease: var(--motion-ease-standard);
+
     background: rgba(26, 26, 26, 0.1);
-    transform: scale(0.92);
+    scale: 0.92;
   }
 
   &:disabled {
@@ -75,7 +87,7 @@
     transition: none;
 
     &:active:not(:disabled) {
-      transform: none;
+      scale: none;
     }
   }
 }

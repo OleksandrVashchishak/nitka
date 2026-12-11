@@ -53,8 +53,10 @@
   color: var(--sc-ink);
   cursor: pointer;
 
-  &:hover {
-    background: var(--sc-panel);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--sc-panel);
+    }
   }
 }
 
@@ -85,8 +87,10 @@
   cursor: pointer;
   white-space: nowrap;
 
-  &:hover {
-    opacity: 0.92;
+  @media (hover: hover) {
+    &:hover {
+      opacity: 0.92;
+    }
   }
 }
 
@@ -142,8 +146,10 @@
   overflow: hidden;
   transition: border-color var(--motion-duration-fast) var(--motion-ease-standard), background-color var(--motion-duration-fast) var(--motion-ease-standard);
 
-  &:hover {
-    border-color: #d4d4d8;
+  @media (hover: hover) {
+    &:hover {
+      border-color: #d4d4d8;
+    }
   }
 
   &.is-active {

@@ -100,9 +100,11 @@
   touch-action: none;
   transition: color var(--motion-duration-fast) var(--motion-ease-standard), background var(--motion-duration-fast) var(--motion-ease-standard);
 
-  &:hover:not(:disabled) {
-    color: #8c8582;
-    background: rgb(0 0 0 / 0.04);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      color: #8c8582;
+      background: rgb(0 0 0 / 0.04);
+    }
   }
 
   &:disabled {

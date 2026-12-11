@@ -226,8 +226,10 @@
   cursor: pointer;
 }
 
-.seat-plan-icon-btn:hover {
-  background: var(--seat-plan-filter-bg);
+@media (hover: hover) {
+  .seat-plan-icon-btn:hover {
+    background: var(--seat-plan-filter-bg);
+  }
 }
 
 .seat-plan-search {
@@ -542,8 +544,10 @@
     opacity var(--motion-duration-fast) var(--motion-ease-standard),
     background-color var(--motion-duration-fast) var(--motion-ease-standard);
 
-  &:hover {
-    background: var(--seat-plan-filter-bg);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--seat-plan-filter-bg);
+    }
   }
 
   &.is-off {
@@ -694,9 +698,11 @@
   cursor: pointer;
 }
 
-.seat-plan-table-more:hover {
-  background: rgb(0 0 0 / 0.06);
-  color: var(--seat-plan-ink);
+@media (hover: hover) {
+  .seat-plan-table-more:hover {
+    background: rgb(0 0 0 / 0.06);
+    color: var(--seat-plan-ink);
+  }
 }
 
 .seat-plan-table-menu {
@@ -727,9 +733,14 @@
   cursor: pointer;
 }
 
-.seat-plan-table-menu button:hover,
 .seat-plan-table-menu button.is-active {
   background: #f7f7f7;
+}
+
+@media (hover: hover) {
+  .seat-plan-table-menu button:hover {
+    background: #f7f7f7;
+  }
 }
 
 .seat-plan-table-menu button.is-danger {
@@ -871,9 +882,11 @@
   color: transparent;
 }
 
-.seat-plan-seat.is-empty:hover {
-  border-color: #0088ff;
-  background: #eef6ff;
+@media (hover: hover) {
+  .seat-plan-seat.is-empty:hover {
+    border-color: #0088ff;
+    background: #eef6ff;
+  }
 }
 
 .seat-plan-seat.is-dragging {
@@ -1073,8 +1086,10 @@
   cursor: pointer;
 }
 
-.seat-plan-add-dropdown button:hover {
-  background: #f7f7f7;
+@media (hover: hover) {
+  .seat-plan-add-dropdown button:hover {
+    background: #f7f7f7;
+  }
 }
 
 .seat-plan-print-menu {
@@ -1137,8 +1152,10 @@
   cursor: pointer;
 }
 
-.seat-plan-print-dropdown button:hover {
-  background: rgb(255 255 255 / 0.1);
+@media (hover: hover) {
+  .seat-plan-print-dropdown button:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
 }
 
 .seat-plan-print-dropdown .seat-plan-print-dropdown__item--soon {
@@ -1148,8 +1165,10 @@
   cursor: default;
 }
 
-.seat-plan-print-dropdown .seat-plan-print-dropdown__item--soon:hover {
-  background: transparent;
+@media (hover: hover) {
+  .seat-plan-print-dropdown .seat-plan-print-dropdown__item--soon:hover {
+    background: transparent;
+  }
 }
 
 .seat-plan-print-dropdown__label {
@@ -1231,8 +1250,10 @@
   cursor: pointer;
 }
 
-.seat-pop-actions button:hover {
-  background: #f7f7f7;
+@media (hover: hover) {
+  .seat-pop-actions button:hover {
+    background: #f7f7f7;
+  }
 }
 
 .seat-pop-footer {
@@ -1487,8 +1508,10 @@
   cursor: pointer;
 }
 
-.seat-table-modal-col button:hover:not(.is-danger) {
-  color: #000;
+@media (hover: hover) {
+  .seat-table-modal-col button:hover:not(.is-danger) {
+    color: #000;
+  }
 }
 
 .seat-table-modal-divider {

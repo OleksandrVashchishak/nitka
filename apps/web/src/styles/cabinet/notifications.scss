@@ -144,10 +144,16 @@ $notif-btn-line: #ebe5d4;
   cursor: pointer;
   transition: background var(--motion-duration-fast) var(--motion-ease-standard);
 
-  &:hover,
   &:focus-visible {
     background: $notif-hover-bg;
     outline: none;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: $notif-hover-bg;
+      outline: none;
+    }
   }
 
   &--unread {
@@ -158,8 +164,10 @@ $notif-btn-line: #ebe5d4;
   &--skeleton {
     cursor: default;
 
-    &:hover {
-      background: #fff;
+    @media (hover: hover) {
+      &:hover {
+        background: #fff;
+      }
     }
   }
 
@@ -247,9 +255,11 @@ $notif-btn-line: #ebe5d4;
     background: $notif-ink;
     color: var(--cab-lime, #f0febb);
 
-    &:hover {
-      background: #333;
-      color: var(--cab-lime, #f0febb);
+    @media (hover: hover) {
+      &:hover {
+        background: #333;
+        color: var(--cab-lime, #f0febb);
+      }
     }
   }
 
@@ -258,9 +268,11 @@ $notif-btn-line: #ebe5d4;
     background: #fff;
     color: $notif-ink;
 
-    &:hover {
-      border-color: #d8d0b8;
-      color: $notif-ink;
+    @media (hover: hover) {
+      &:hover {
+        border-color: #d8d0b8;
+        color: $notif-ink;
+      }
     }
   }
 }

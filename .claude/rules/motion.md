@@ -8,7 +8,7 @@ paths:
 # Motion (анімації кабінету)
 
 Анімації мають бути майже непомітні: прибирають «смикання», але не відволікають і не гальмують.
-Повний план і обґрунтування: `docs/motion-plan.md`. Токени й патерни: `apps/web/src/styles/ui/_motion.scss`.
+Повний план і обґрунтування: `docs/motion-plan.md`, premium-шар для десктопу: `docs/web-motion-premium-plan.md`. Токени й патерни: `apps/web/src/styles/ui/_motion.scss`.
 
 ## Завжди
 
@@ -16,6 +16,12 @@ paths:
   - тривалість: `--motion-duration-fast` (120 мс, hover/мікро), `-base` (180 мс, дропдауни), `-slow` (240 мс, модалки/контент), `-exit` (140 мс, закриття)
   - криві: `--motion-ease-standard`, `--motion-ease-enter` (поява), `--motion-ease-exit` (зникнення)
   - амплітуда: `--motion-shift` (6px), `--motion-shift-sm` (4px), `--motion-scale` (0.97)
+  - натискання й ховер: `--motion-duration-press` (90 мс), `--motion-duration-hover-out` (200 мс — вихід з ховера м'якший за вхід `-fast`)
+  - пружини для `scale` / `translate`: `--motion-spring` (без відскоку) з тривалістю `--motion-duration-spring-press` (260) чи `-settle` (380); `--motion-spring-pop` (відскок ~4%) з `--motion-duration-spring-pop` (420). Колір і прозорість — на кривих, не на пружинах.
+- **Ховер — тільки в `@media (hover: hover)`**, інакше залипає після тапу на мобільному вебі.
+- **Ховер асиметричний:** `--_hover-t: var(--motion-duration-hover-out)` у базі, `:hover` ставить `-fast`, `:active` — `-press`. Натискання `scale: 0.97` (картки 0.99, іконки 0.92), відпускання пружиною.
+- **Кожен клікабельний елемент має ховер.** Рецепти за типами (посилання, іконка, фото, чекбокс) — у `apps/web/src/styles/cabinet/interactions.scss`; новий елемент того ж типу додай у відповідний `:is(...)`, а не пиши власний ховер.
+- Елементи без власного `transition` отримують базовий (колір/прозорість) з `_motion.scss` через `:where()`. `translate`/`scale` туди не додавати — ними JS тягає розсадку.
 - **Анімуємо лише `opacity` і `translate` / `scale`** (окремі властивості). Не `height`/`width`/`top`/`margin`. Не `transform` у keyframes, якщо елемент позиціонується інлайн-`transform` (меню).
 - **Закриття швидше за відкриття** або без анімації.
 - **Reduced motion** обробляється глобально: токени зсуву/масштабу стають 0/1, лишається fade. Окремі `@media (prefers-reduced-motion)` не потрібні, якщо використовуєш токени.

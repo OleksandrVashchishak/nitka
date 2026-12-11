@@ -34,24 +34,26 @@
 
 Розмір: S — до пів дня, M — день-два.
 
-### 1. Токени v2 (S)
+### 1. Токени v2 (S) — ✅ зроблено 11.12
 
 У `styles/ui/_motion.scss`:
 
 ```scss
---motion-duration-press: 90ms;      /* під пальцем/курсором — найшвидше */
+--motion-duration-press: 90ms;      /* під курсором — найшвидше */
 --motion-duration-hover-out: 200ms; /* вихід з ховера м'якший за вхід */
 
-/* Пружини 1:1 з mobile spring.* (dampingRatio 1 = без відскоку) */
---motion-spring-press: linear(...);   /* ~260 мс */
---motion-spring-settle: linear(...);  /* ~380 мс: повзунки, дровер */
---motion-spring-pop: linear(...);     /* ~420 мс, відскок ~4%: галочка, бейдж */
+/* Пружини 1:1 з mobile spring.*: крива окремо, тривалість окремо */
+--motion-spring: linear(...);       /* без відскоку: press 260 мс, settle 380 мс */
+--motion-spring-pop: linear(...);   /* відскок ~4%: 420 мс — галочка, бейдж */
 ```
 
-- Значення `linear()` згенерувати з тих самих параметрів, що в мобілці. Фолбек `--motion-ease-enter` дати через `@supports not (transition-timing-function: linear(0, 1))`.
-- Оновити `.claude/rules/motion.md` і `.cursor/rules/motion.mdc` та коментар у mobile `motion.ts` («1:1»).
+- Значення `linear()` згенеровано з тих самих параметрів, що в мобілці. Фолбек `--motion-ease-enter` — через `@supports not (transition-timing-function: linear(0, 1))`.
+- Оновлено `.claude/rules/motion.md`.
 
-### 2. Система ховерів (M) — найбільший ефект
+### 2. Система ховерів (M) — найбільший ефект — ✅ зроблено 11.12
+
+Зроблено: усі `:hover` у `styles/cabinet`, `styles/seating`, `styles/ui` обгорнуто в `@media (hover: hover)`; базовий перехід кольору для елементів без власного `transition` (`_motion.scss`, `:where`); рецепти в `styles/cabinet/interactions.scss`. Аудит після: 0 елементів із `transition: 0s` на огляді, завданнях і бюджеті. Аудит-скрипт у репо ще не винесено. Ховер рядків списків — окремо, разом з кроком 8.
+
 
 Міксин `@mixin hover { @media (hover: hover) and (pointer: fine) { &:hover { @content } } }` і перехід усіх `:hover` у кабінеті на нього.
 
@@ -72,7 +74,7 @@ Transition скрізь однаковий: вхід `--motion-duration-fast`, �
 
 Захист від регресу: dev-скрипт `scripts/audit-hover.js` (той самий, яким робили аудит). Відкриваємо сторінку, і він виводить у консоль клікабельні елементи без ховера чи з `transition: 0s`. Прогнати по всіх сторінках кабінету.
 
-### 3. Натискання (S)
+### 3. Натискання (S) — ✅ зроблено 11.12
 
 - `fata-button`: press 90 мс, відпускання `--motion-spring-press`.
 - `fata-icon-button`: `transform` → `scale: 0.92`, пружина.

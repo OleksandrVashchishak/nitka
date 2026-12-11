@@ -92,8 +92,10 @@
     border-color: #ebe5d4;
   }
 
-  &:hover:not(:disabled):not(.is-selected) {
-    background: #fffdf7;
+  @media (hover: hover) {
+    &:hover:not(:disabled):not(.is-selected) {
+      background: #fffdf7;
+    }
   }
 
   &:active:not(:disabled) {

@@ -28,16 +28,31 @@
   white-space: nowrap;
   cursor: pointer;
   overflow: visible;
+  /* Ховер: вхід швидкий, вихід м'якший. Натискання — 90 мс, відпускання — пружиною. */
+  --_hover-t: var(--motion-duration-hover-out);
+  --_scale-t: var(--motion-duration-spring-press);
+  --_scale-ease: var(--motion-spring);
+
   transition:
-    background var(--motion-duration-fast) var(--motion-ease-standard),
-    border-color var(--motion-duration-fast) var(--motion-ease-standard),
-    color var(--motion-duration-fast) var(--motion-ease-standard),
-    opacity var(--motion-duration-fast) var(--motion-ease-standard),
-    scale var(--motion-duration-fast) var(--motion-ease-standard);
+    background var(--_hover-t) var(--motion-ease-standard),
+    border-color var(--_hover-t) var(--motion-ease-standard),
+    color var(--_hover-t) var(--motion-ease-standard),
+    opacity var(--_hover-t) var(--motion-ease-standard),
+    scale var(--_scale-t) var(--_scale-ease);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      --_hover-t: var(--motion-duration-fast);
+    }
+  }
 
   /* Легке «натискання» — окрема властивість scale, щоб не чіпати transform */
   &:active:not(:disabled) {
-    scale: 0.98;
+    --_hover-t: var(--motion-duration-press);
+    --_scale-t: var(--motion-duration-press);
+    --_scale-ease: var(--motion-ease-standard);
+
+    scale: 0.97;
   }
 
   &:disabled {
@@ -84,8 +99,10 @@
     background: #f0febb;
     color: #61040f;
 
-    &:hover:not(:disabled) {
-      background: #e5f5a3;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: #e5f5a3;
+      }
     }
 
     &:active:not(:disabled) {
@@ -103,8 +120,10 @@
     background: #61040f;
     color: #fff;
 
-    &:hover:not(:disabled) {
-      background: #4a030c;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: #4a030c;
+      }
     }
 
     &:active:not(:disabled) {
@@ -125,9 +144,11 @@
     background: #61040f;
     color: #f0febb;
 
-    &:hover:not(:disabled) {
-      background: #4a0310;
-      border-color: #4a0310;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: #4a0310;
+        border-color: #4a0310;
+      }
     }
 
     &:active:not(:disabled) {
@@ -151,8 +172,10 @@
     font-weight: 600;
     color: #1b1b19;
 
-    &:hover:not(:disabled) {
-      border-color: rgba(26, 26, 26, 0.25);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        border-color: rgba(26, 26, 26, 0.25);
+      }
     }
 
     &:active:not(:disabled) {
@@ -173,8 +196,10 @@
     background: transparent;
     color: #1a1a1a;
 
-    &:hover:not(:disabled) {
-      background: rgba(26, 26, 26, 0.04);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: rgba(26, 26, 26, 0.04);
+      }
     }
 
     &:active:not(:disabled) {
@@ -192,8 +217,10 @@
     background: #000;
     color: #fff;
 
-    &:hover:not(:disabled) {
-      background: #222;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: #222;
+      }
     }
 
     &:active:not(:disabled) {
@@ -212,8 +239,10 @@
     background: #1a1a1a;
     color: #f0febb;
 
-    &:hover:not(:disabled) {
-      background: #000;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: #000;
+      }
     }
 
     &:active:not(:disabled) {
@@ -231,8 +260,10 @@
     background: #ff4200;
     color: #1a1a1a;
 
-    &:hover:not(:disabled) {
-      background: #e63b00;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: #e63b00;
+      }
     }
 
     &:active:not(:disabled) {
@@ -255,7 +286,7 @@
   z-index: 1;
   box-shadow: 0 0 0 0 var(--fata-button-wave-color);
   opacity: 0.35;
-  animation: fata-button-wave-effect 0.4s cubic-bezier(0.08, 0.82, 0.17, 1);
+  animation: fata-button-wave-effect 400ms var(--motion-ease-enter);
 }
 
 @media (prefers-reduced-motion: reduce) {

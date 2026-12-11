@@ -133,9 +133,14 @@
     border-color var(--motion-duration-base) var(--motion-ease-standard),
     background var(--motion-duration-base) var(--motion-ease-standard);
 
-  &:hover:not(:disabled),
   &.is-dragging {
     background: #f3f4f6;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
   }
 
   &:disabled {
@@ -219,8 +224,10 @@
   color: #ff4200;
   cursor: pointer;
 
-  &:hover:not(:disabled) {
-    background: #fff8f6;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #fff8f6;
+    }
   }
 
   &:disabled {
@@ -299,8 +306,10 @@
   background: #252525;
   color: #f0febb;
 
-  &:hover:not(:disabled) {
-    background: #1a1a1a;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #1a1a1a;
+    }
   }
 }
 

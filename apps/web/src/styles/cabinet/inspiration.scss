@@ -51,8 +51,10 @@
   cursor: pointer;
   text-align: center;
 
-  &:hover {
-    color: #8a8a8a;
+  @media (hover: hover) {
+    &:hover {
+      color: #8a8a8a;
+    }
   }
 }
 
@@ -142,8 +144,10 @@
   text-decoration: none;
   cursor: pointer;
 
-  &:hover {
-    color: #1a1a1a;
+  @media (hover: hover) {
+    &:hover {
+      color: #1a1a1a;
+    }
   }
 
   svg {
@@ -278,8 +282,10 @@
   cursor: pointer;
   transform: translateY(-50%);
 
-  &:hover {
-    background: #fff;
+  @media (hover: hover) {
+    &:hover {
+      background: #fff;
+    }
   }
 
   &--prev {
@@ -359,8 +365,10 @@
   color: #1a1a1a;
   cursor: pointer;
 
-  &:hover:not(.is-danger) {
-    opacity: 0.75;
+  @media (hover: hover) {
+    &:hover:not(.is-danger) {
+      opacity: 0.75;
+    }
   }
 
   svg {
@@ -400,8 +408,10 @@
     outline-offset: 1px;
   }
 
-  &:hover:not(.is-active) {
-    opacity: 0.9;
+  @media (hover: hover) {
+    &:hover:not(.is-active) {
+      opacity: 0.9;
+    }
   }
 }
 
@@ -447,8 +457,10 @@
   color: #1a1a1a;
   cursor: pointer;
 
-  &:hover {
-    background: rgba(26, 26, 26, 0.04);
+  @media (hover: hover) {
+    &:hover {
+      background: rgba(26, 26, 26, 0.04);
+    }
   }
 }
 
@@ -527,8 +539,10 @@
   background: #000;
   color: #f0febb;
 
-  &:hover:not(:disabled) {
-    background: #222;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #222;
+    }
   }
 }
 
@@ -553,10 +567,16 @@
     border-color var(--motion-duration-base) var(--motion-ease-standard),
     background var(--motion-duration-base) var(--motion-ease-standard);
 
-  &:hover:not(:disabled),
   &.is-dragging {
     border-color: #1a1a1a;
     background: #f5f5f5;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: #1a1a1a;
+      background: #f5f5f5;
+    }
   }
 
   &:disabled {
@@ -607,8 +627,10 @@
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
   cursor: pointer;
 
-  &:hover:not(:disabled) {
-    color: #1a1a1a;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      color: #1a1a1a;
+    }
   }
 
   &:disabled {
@@ -751,8 +773,10 @@
     background: #fff;
     color: #1a1a1a;
 
-    &:hover:not(:disabled) {
-      background: rgba(26, 26, 26, 0.04);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: rgba(26, 26, 26, 0.04);
+      }
     }
   }
 

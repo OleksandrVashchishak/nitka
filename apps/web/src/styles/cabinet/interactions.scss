@@ -1,0 +1,206 @@
+/*
+ * Кабінет — ховери й натискання (docs/web-motion-premium-plan.md, кроки 2–3).
+ *
+ * Один рецепт на тип елемента, а не власний ховер у кожному місці:
+ *   посилання     — колір темнішає, підкреслення світлішає й відходить від тексту
+ *   іконка / аватар — кругла «примарна» підкладка з'являється пружиною
+ *   картка-фото   — повільний зум фото + глибша тінь
+ *   чекбокс       — рамка темнішає, ледь помітне тло
+ *
+ * Ховер асиметричний: вхід --motion-duration-fast, вихід --motion-duration-hover-out
+ * (через змінну --_hover-t, яку :hover перемикає).
+ * Префікс .cabinet-ui — щоб не залежати від порядку підключення CSS-чанків.
+ * Ховери тільки в @media (hover: hover), щоб не «залипали» після тапу.
+ */
+
+/* ── Посилання ─────────────────────────────────────────── */
+
+.cabinet-ui {
+  :is(
+      .cabinet-stat-link,
+      .cabinet-panel-link,
+      .cabinet-overview-guests-link,
+      .cabinet-overview-day-plan-link,
+      .cabinet-show-more
+    ) {
+    --_hover-t: var(--motion-duration-hover-out);
+
+    text-decoration-color: currentColor;
+    text-underline-offset: 2px;
+    transition:
+      color var(--_hover-t) var(--motion-ease-standard),
+      text-decoration-color var(--_hover-t) var(--motion-ease-standard),
+      text-underline-offset var(--_hover-t) var(--motion-ease-standard);
+  }
+
+  @media (hover: hover) {
+    :is(
+        .cabinet-stat-link,
+        .cabinet-panel-link,
+        .cabinet-overview-guests-link,
+        .cabinet-overview-day-plan-link,
+        .cabinet-show-more
+      ):hover {
+      --_hover-t: var(--motion-duration-fast);
+
+      color: #006dcc;
+      text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+      text-underline-offset: 4px;
+    }
+  }
+}
+
+/* ── Іконки й аватар: примарна підкладка ───────────────── */
+
+.cabinet-ui {
+  :is(.cabinet-bell, .cabinet-profile, .cabinet-smart-banner-close, .feedback-prompt__close) {
+    --_hover-t: var(--motion-duration-hover-out);
+
+    isolation: isolate;
+    transition: scale var(--motion-duration-spring-press) var(--motion-spring);
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border-radius: 999px;
+      background: rgb(26 26 26 / 0.06);
+      opacity: 0;
+      scale: 0.85;
+      pointer-events: none;
+      transition:
+        opacity var(--_hover-t) var(--motion-ease-standard),
+        scale var(--motion-duration-spring-press) var(--motion-spring);
+    }
+
+    &:active {
+      scale: 0.92;
+      transition-duration: var(--motion-duration-press);
+    }
+  }
+
+  .cabinet-bell::before {
+    inset: -8px;
+  }
+
+  :is(.cabinet-profile, .feedback-prompt__close) {
+    position: relative; /* bell і close банера уже позиціоновані */
+  }
+
+  .feedback-prompt__close::before {
+    inset: -4px;
+  }
+
+  .cabinet-profile::before {
+    inset: -6px -10px;
+  }
+
+  .cabinet-profile:active {
+    scale: 0.96;
+  }
+
+  .cabinet-smart-banner-close::before {
+    inset: 0;
+  }
+
+  @media (hover: hover) {
+    :is(.cabinet-bell, .cabinet-profile, .cabinet-smart-banner-close, .feedback-prompt__close):hover {
+      --_hover-t: var(--motion-duration-fast);
+
+      &::before {
+        opacity: 1;
+        scale: 1;
+      }
+    }
+
+    /* Шеврон профілю ледь «підказує» напрямок */
+    .cabinet-profile:hover .cabinet-profile-chevron:not(.is-open) {
+      translate: 0 1px;
+    }
+  }
+
+  .cabinet-profile-chevron {
+    transition:
+      transform var(--motion-duration-spring-press) var(--motion-spring),
+      translate var(--motion-duration-spring-press) var(--motion-spring);
+  }
+}
+
+/* ── Лого ──────────────────────────────────────────────── */
+
+.cabinet-ui .cabinet-sidebar-logo {
+  transition: opacity var(--motion-duration-hover-out) var(--motion-ease-standard);
+
+  @media (hover: hover) {
+    &:hover {
+      opacity: 0.75;
+      transition-duration: var(--motion-duration-fast);
+    }
+  }
+}
+
+/* ── CTA банера розумного планування ───────────────────── */
+
+.cabinet-ui .cabinet-smart-banner-cta {
+  --_hover-t: var(--motion-duration-hover-out);
+
+  transition:
+    background-color var(--_hover-t) var(--motion-ease-standard),
+    scale var(--motion-duration-spring-press) var(--motion-spring);
+
+  @media (hover: hover) {
+    &:hover {
+      --_hover-t: var(--motion-duration-fast);
+
+      background: #000;
+    }
+  }
+
+  &:active {
+    scale: 0.97;
+    transition-duration: var(--motion-duration-press);
+  }
+}
+
+/* ── Фото натхнення на огляді ──────────────────────────── */
+
+.cabinet-ui .cabinet-photo {
+  transition:
+    box-shadow var(--motion-duration-slow) var(--motion-ease-standard),
+    scale var(--motion-duration-spring-press) var(--motion-spring);
+
+  img {
+    /* Повільний зум — відчувається дорожче за швидкий */
+    transition: scale 600ms var(--motion-ease-standard);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
+
+      img {
+        scale: 1.03;
+      }
+    }
+  }
+
+  &:active {
+    scale: 0.99;
+    transition-duration: var(--motion-duration-press);
+  }
+}
+
+/* ── Чекбокс ───────────────────────────────────────────── */
+
+@media (hover: hover) {
+  .fata-checkbox:not(.is-checked, .is-indeterminate, :disabled):hover {
+    border-color: #8f8f8f;
+    background: rgb(26 26 26 / 0.03);
+    transition-duration: var(--motion-duration-fast);
+  }
+}
+
+.fata-checkbox:not(:disabled):active {
+  scale: 0.9;
+  transition-duration: var(--motion-duration-press);
+}

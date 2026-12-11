@@ -14,8 +14,10 @@
   color: #1a1a1a;
   cursor: pointer;
 
-  &:hover {
-    background: #fff;
+  @media (hover: hover) {
+    &:hover {
+      background: #fff;
+    }
   }
 
   /* мобільна лупа в хедері — лише ≤767px */
@@ -234,7 +236,9 @@
 .cabinet-smart-button {
   background: var(--cab-lime, #f0febb);
 
-  &:hover {
-    background: #e5f5a3;
+  @media (hover: hover) {
+    &:hover {
+      background: #e5f5a3;
+    }
   }
 }

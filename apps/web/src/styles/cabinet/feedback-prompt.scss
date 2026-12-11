@@ -85,8 +85,10 @@
     background-color var(--motion-duration-base, 180ms) ease,
     color var(--motion-duration-base, 180ms) ease;
 
-  &:hover:not(:disabled) {
-    background: #e5f5a3;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #e5f5a3;
+    }
   }
 
   &.is-active {

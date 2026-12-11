@@ -75,8 +75,10 @@
     color: #1a1a1a;
     cursor: pointer;
 
-    &:hover:not(:disabled) {
-      border-color: #1a1a1a;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        border-color: #1a1a1a;
+      }
     }
 
     &:disabled {

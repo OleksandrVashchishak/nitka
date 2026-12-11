@@ -14,6 +14,7 @@ import { createPartnerInvite, getMyWedding } from "@/lib/dashboard-api";
 import { toast } from "@/lib/toast";
 import { uaNameAccusative } from "@/lib/ua-name-case";
 import "@/styles/cabinet/cabinet.scss";
+import "@/styles/cabinet/interactions.scss";
 import "@/styles/cabinet/back-title.scss";
 
 

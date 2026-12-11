@@ -71,8 +71,10 @@
   color: #1a1a1a;
   cursor: pointer;
 
-  &:hover {
-    background: #e5f5a3;
+  @media (hover: hover) {
+    &:hover {
+      background: #e5f5a3;
+    }
   }
 
   &.is-busy {
@@ -168,8 +170,10 @@
   color: #1a1a1a;
   cursor: pointer;
 
-  &:hover {
-    background: rgb(26 26 26 / 0.04);
+  @media (hover: hover) {
+    &:hover {
+      background: rgb(26 26 26 / 0.04);
+    }
   }
 
   &.is-active {
@@ -346,8 +350,10 @@
   color: #c62828;
   cursor: pointer;
 
-  &:hover {
-    background: rgb(198 40 40 / 0.08);
+  @media (hover: hover) {
+    &:hover {
+      background: rgb(198 40 40 / 0.08);
+    }
   }
 }
 
@@ -444,8 +450,10 @@
   color: #ff4200;
   cursor: pointer;
 
-  &:hover {
-    background: rgb(255 66 0 / 0.08);
+  @media (hover: hover) {
+    &:hover {
+      background: rgb(255 66 0 / 0.08);
+    }
   }
 }
 
@@ -522,8 +530,10 @@
     cursor: wait;
   }
 
-  &:hover:not(:disabled) {
-    background: rgb(26 26 26 / 0.06);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: rgb(26 26 26 / 0.06);
+    }
   }
 }
 
@@ -589,10 +599,12 @@
   color: #ff4200;
   font-style: italic;
 
-  &:hover:not(:disabled) {
-    background: #ffecec;
-    border-color: #e63b00;
-    color: #e63b00;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: #ffecec;
+      border-color: #e63b00;
+      color: #e63b00;
+    }
   }
 }
 
@@ -813,8 +825,10 @@
     font-size: 16px;
     font-weight: 500;
 
-    &:hover {
-      background: #fff;
+    @media (hover: hover) {
+      &:hover {
+        background: #fff;
+      }
     }
 
     &.is-active {

@@ -12,11 +12,26 @@
   --motion-duration-base: 180ms; /* дропдауни, поява елементів */
   --motion-duration-slow: 240ms; /* модалки, контент сторінки */
   --motion-duration-exit: 140ms; /* закриття — завжди швидше за відкриття */
+  --motion-duration-press: 90ms; /* відгук під курсором — найшвидше */
+  --motion-duration-hover-out: 200ms; /* вихід з ховера м'якший за вхід (fast) */
 
-  /* Криві (Material 3) */
+  /* Криві (Material 3) — для кольору й прозорості */
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --motion-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  /*
+   * Пружини — для scale / translate (те, що рухається). 1:1 з mobile spring.*
+   * (apps/mobile/src/theme/motion.ts). Тривалість задається окремо:
+   *   press  260 мс, dampingRatio 1    — відпускання кнопок, карток
+   *   settle 380 мс, dampingRatio 1    — повзунки, дровер, доїзд на місце
+   *   pop    420 мс, dampingRatio 0.72 — ледь помітний відскок ~4%: галочка, бейдж
+   */
+  --motion-spring: linear(0, 0.039, 0.127, 0.237, 0.349, 0.456, 0.552, 0.635, 0.706, 0.765, 0.813, 0.852, 0.884, 0.909, 0.929, 0.945, 0.957, 0.967, 0.975, 0.98, 0.985, 0.988, 0.991, 0.993, 1);
+  --motion-spring-pop: linear(0, 0.027, 0.095, 0.19, 0.297, 0.408, 0.516, 0.616, 0.706, 0.784, 0.85, 0.904, 0.946, 0.979, 1.003, 1.019, 1.03, 1.036, 1.038, 1.038, 1.036, 1.032, 1.028, 1.024, 1.02, 1.016, 1.012, 1.009, 1.007, 1.004, 1);
+  --motion-duration-spring-press: 260ms;
+  --motion-duration-spring-settle: 380ms;
+  --motion-duration-spring-pop: 420ms;
 
   /* Амплітуда */
   --motion-shift: 6px;
@@ -25,6 +40,14 @@
 
   /* Stagger у списках */
   --motion-stagger: 24ms;
+}
+
+/* Старі браузери без linear(): пружина → крива появи */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --motion-spring: var(--motion-ease-enter);
+    --motion-spring-pop: var(--motion-ease-enter);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,6 +96,25 @@
   from {
     opacity: 0;
     translate: calc(var(--motion-shift) * 2) 0;
+  }
+}
+
+/*
+ * Базовий перехід для клікабельних елементів кабінету, які не мають власного
+ * transition (інакше ховер міняє колір ривком). :where() дає нульову
+ * специфічність: будь-яке власне правило компонента перемагає.
+ * Лише колір і прозорість — translate/scale сюди не можна: ними JS тягає
+ * елементи розсадки, і перехід зробив би перетягування «гумовим».
+ */
+:where(.cabinet-ui, .cabinet-overlay-root) :where(a, button, [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"], summary) {
+  transition-property: background-color, border-color, color, opacity, text-decoration-color;
+  transition-duration: var(--motion-duration-hover-out);
+  transition-timing-function: var(--motion-ease-standard);
+}
+
+@media (hover: hover) {
+  :where(.cabinet-ui, .cabinet-overlay-root) :where(a, button, [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"], summary):where(:hover) {
+    transition-duration: var(--motion-duration-fast);
   }
 }
 

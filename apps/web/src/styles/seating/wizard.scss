@@ -59,8 +59,10 @@
   line-height: 100%;
 }
 
-.seat-wiz-back:hover {
-  background: rgb(0 0 0 / 0.05);
+@media (hover: hover) {
+  .seat-wiz-back:hover {
+    background: rgb(0 0 0 / 0.05);
+  }
 }
 
 .seat-wiz-logo {
@@ -232,8 +234,10 @@
   color: var(--seat-wiz-ink);
 }
 
-.seat-wiz-btn--ghost:hover {
-  background: rgb(0 0 0 / 0.04);
+@media (hover: hover) {
+  .seat-wiz-btn--ghost:hover {
+    background: rgb(0 0 0 / 0.04);
+  }
 }
 
 .seat-wiz-btn--primary {
@@ -242,8 +246,10 @@
   color: #fff;
 }
 
-.seat-wiz-btn--primary:hover {
-  background: #000;
+@media (hover: hover) {
+  .seat-wiz-btn--primary:hover {
+    background: #000;
+  }
 }
 
 .seat-wiz-btn:disabled {
@@ -310,8 +316,10 @@
   cursor: pointer;
 }
 
-.seat-wiz-icon-btn:hover {
-  background: #f3f3f3;
+@media (hover: hover) {
+  .seat-wiz-icon-btn:hover {
+    background: #f3f3f3;
+  }
 }
 
 .seat-wiz-icon-btn--danger {
@@ -342,8 +350,10 @@
   cursor: pointer;
 }
 
-.seat-wiz-add-btn:hover {
-  filter: brightness(0.97);
+@media (hover: hover) {
+  .seat-wiz-add-btn:hover {
+    filter: brightness(0.97);
+  }
 }
 
 .seat-wiz-guest-list {
@@ -543,8 +553,10 @@
   cursor: pointer;
 }
 
-.seat-wiz-more-menu button:hover {
-  background: #f7f7f7;
+@media (hover: hover) {
+  .seat-wiz-more-menu button:hover {
+    background: #f7f7f7;
+  }
 }
 
 .seat-wiz-more-menu button + .seat-wiz-more-status {
