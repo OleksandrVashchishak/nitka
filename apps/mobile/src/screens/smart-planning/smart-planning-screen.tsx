@@ -14,7 +14,7 @@ import { weddingQueryKey } from "@/hooks/use-couple-names";
 import { getMyWedding } from "@/lib/dashboard-api";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
-import { PageLoader } from "@/ui/page-loader";
+import { ScreenSkeleton } from "@/ui/skeleton";
 
 function leave() {
   router.dismissTo("/checklist");
@@ -25,7 +25,7 @@ export function SmartPlanningScreen() {
 
   let content;
   if (wedding.isPending) {
-    content = <PageLoader label="Завантажуємо задачі…" />;
+    content = <ScreenSkeleton variant="rows" label="Завантажуємо задачі…" bare />;
   } else if (wedding.isError || !wedding.data) {
     content = (
       <View style={styles.state}>

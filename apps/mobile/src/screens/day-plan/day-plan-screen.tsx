@@ -30,7 +30,7 @@ import { toast } from "@/lib/toast";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
-import { PageLoader } from "@/ui/page-loader";
+import { ScreenSkeleton } from "@/ui/skeleton";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
@@ -118,7 +118,7 @@ export function DayPlanScreen() {
     setRefreshing(false);
   }
 
-  if (query.isPending) return <PageLoader label="Завантажуємо план дня…" />;
+  if (query.isPending) return <ScreenSkeleton label="Завантажуємо план дня…" />;
 
   const empty = !query.data ? (
     <EmptyState

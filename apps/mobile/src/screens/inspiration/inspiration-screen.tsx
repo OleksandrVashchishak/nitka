@@ -22,7 +22,7 @@ import { duration, enterDown, stagger } from "@/theme/motion";
 import { ActionSheet } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
-import { PageLoader } from "@/ui/page-loader";
+import { ScreenSkeleton } from "@/ui/skeleton";
 import { ScreenGlow } from "@/ui/screen-glow";
 
 export function InspirationScreen() {
@@ -36,7 +36,7 @@ export function InspirationScreen() {
   const [deleteTarget, setDeleteTarget] = useState<InspirationBoard | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  if (query.isPending) return <PageLoader label="Завантажуємо дошки…" />;
+  if (query.isPending) return <ScreenSkeleton variant="cards" label="Завантажуємо дошки…" />;
 
   const boards = query.data ?? [];
   // add=1 — дошка одразу відкриє вибір фото (галерея чи камера).

@@ -7,6 +7,7 @@ import { StyleSheet, View, type DimensionValue } from "react-native";
 import Animated, {
   Easing,
   FadeIn,
+  ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -26,10 +27,10 @@ const SHOW_DELAY = 150; // швидше за це дані встигають �
 const LIST_ROWS = 6;
 const CARDS = 3;
 
-type SkeletonVariant = "list" | "cards";
+type SkeletonVariant = "list" | "cards" | "rows";
 
 type ScreenSkeletonProps = {
-  /** list — заголовок, фільтри, картка підсумків і рядки; cards — Огляд з картками */
+  /** list — заголовок, фільтри, картка підсумків і рядки; cards — картки; rows — лише рядки (під наявною шапкою) */
   variant?: SkeletonVariant;
   /** Для скрінрідера, як підпис PageLoader */
   label?: string;
@@ -41,7 +42,7 @@ type ScreenSkeletonProps = {
 export function ScreenSkeleton({ variant = "list", label = "Завантаження…", bare = false, testID = "page-loader" }: ScreenSkeletonProps) {
   const content = (
     <Pulse label={label} testID={testID}>
-      {variant === "list" ? <ListShape /> : <CardsShape />}
+      {variant === "list" ? <ListShape /> : variant === "cards" ? <CardsShape /> : <RowsShape />}
     </Pulse>
   );
   if (bare) return content;
@@ -66,7 +67,7 @@ function Pulse({ label, testID, children }: { label: string; testID: string; chi
 
   return (
     <Animated.View
-      entering={FadeIn.duration(duration.slow).easing(easing.enter).delay(SHOW_DELAY)}
+      entering={FadeIn.duration(duration.slow).easing(easing.enter).delay(SHOW_DELAY).reduceMotion(ReduceMotion.Never)}
       style={[styles.root, pulseStyle]}
       accessibilityRole="progressbar"
       accessibilityLabel={label}
@@ -97,6 +98,16 @@ function ListShape() {
         ))}
       </View>
     </>
+  );
+}
+
+function RowsShape() {
+  return (
+    <View style={styles.rows}>
+      {Array.from({ length: LIST_ROWS }, (_, i) => (
+        <Block key={i} height={56} radius={radii.xxl} />
+      ))}
+    </View>
   );
 }
 

@@ -17,7 +17,7 @@ import { siteUrl } from "@/lib/site-url";
 import { getMyWebsite, upsertMyWebsite, type WebsiteMineResponse, type WeddingWebsite } from "@/lib/website-api";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { Button } from "@/ui/button";
-import { PageLoader } from "@/ui/page-loader";
+import { ScreenSkeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -74,7 +74,7 @@ export function WebsiteScreen() {
     setRefreshing(false);
   }
 
-  if (query.isPending) return <PageLoader label="Завантажуємо сайт…" />;
+  if (query.isPending) return <ScreenSkeleton variant="cards" label="Завантажуємо сайт…" />;
 
   const mine = query.data?.mine;
   const site = mine?.site ?? null;

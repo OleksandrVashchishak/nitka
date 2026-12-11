@@ -26,7 +26,7 @@ import { getErrorMessage, toast } from "@/lib/toast";
 import { uploadImage } from "@/lib/upload-image";
 import { brand, cabinet, radii, spacing } from "@/theme";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
-import { PageLoader } from "@/ui/page-loader";
+import { ScreenSkeleton } from "@/ui/skeleton";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 
@@ -88,7 +88,7 @@ export function SettingsHubScreen() {
         <BackTitle title="Налаштування" />
       </View>
       {isPending ? (
-        <PageLoader label="Завантажуємо налаштування…" />
+        <ScreenSkeleton variant="rows" label="Завантажуємо налаштування…" bare />
       ) : (
         <ScrollView
           contentContainerStyle={styles.body}

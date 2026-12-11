@@ -9,7 +9,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BackTitle } from "@/components/cabinet/page-header";
 import { SlideChevronIcon } from "@/icons/inspiration-icons";
 import { cabinet, radii, spacing } from "@/theme";
-import { PageLoader } from "@/ui/page-loader";
+import { ScreenSkeleton } from "@/ui/skeleton";
 import { Pressable } from "@/ui/pressable";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
@@ -32,7 +32,7 @@ export function SettingsShell({ title, testID, loading, children, refreshing = f
         <BackTitle title={title} />
       </View>
       {loading ? (
-        <PageLoader label="Завантажуємо налаштування…" />
+        <ScreenSkeleton variant="rows" label="Завантажуємо налаштування…" bare />
       ) : (
         <KeyboardAwareScrollView
           style={styles.flex}
