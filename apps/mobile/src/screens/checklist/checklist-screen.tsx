@@ -11,6 +11,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useEntryStagger } from "@/hooks/use-entry-stagger";
+import { useListLayoutAnimation } from "@/hooks/use-list-layout-animation";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import {
   FilterGroup,
@@ -119,6 +120,11 @@ export function ChecklistScreen({
   // Повторний тап по активному табу — список нагору.
   const listRef = useRef<FlashListRef<ChecklistRow>>(null);
   useScrollToTop(listRef);
+  // Додали, видалили, виконали, пересортували — рядки плавно з'їжджають на місця.
+  useListLayoutAnimation(
+    useMemo(() => filtered.map((row) => row.task.id), [filtered]),
+    listRef,
+  );
   const reduceMotion = useReducedMotion();
 
   async function refresh() {

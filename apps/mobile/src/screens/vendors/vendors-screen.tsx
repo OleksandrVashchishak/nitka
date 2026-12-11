@@ -1,10 +1,10 @@
 // «Мої підрядники» — крок 2.12. Еталон: couple-my-vendors-page.tsx на мобілці (≤767px):
 // шапка «Підрядники» з «+», три лічильники, картки типів і підрядників, посилання на список
 // типів. Понад веб (PLAN.md): «Подзвонити» / «Написати SMS» у меню, pull-to-refresh.
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Linking,
   RefreshControl,
@@ -16,6 +16,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useEntryStagger } from "@/hooks/use-entry-stagger";
+import { useListLayoutAnimation } from "@/hooks/use-list-layout-animation";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { QuickAddButton } from "@/components/cabinet/list-controls";
 import { BackTitle } from "@/components/cabinet/page-header";
@@ -82,7 +83,13 @@ export function VendorsScreen() {
   const manual = query.data?.manual ?? [];
   const plan = query.data?.plan ?? [];
   const locked = lockedSlugs(manual);
-  const rows = query.data ? vendorRows(query.data) : [];
+  const rows = useMemo(() => (query.data ? vendorRows(query.data) : []), [query.data]);
+  // Додали чи видалили підрядника — рядки плавно з'їжджають на місця.
+  const listRef = useRef<FlashListRef<(typeof rows)[number]>>(null);
+  useListLayoutAnimation(
+    useMemo(() => rows.map((row) => row.key), [rows]),
+    listRef,
+  );
   const stats = vendorStats(rows);
   const filled = rows.length > 0;
 
@@ -309,6 +316,7 @@ export function VendorsScreen() {
         </ScrollView>
       ) : (
         <FlashList
+          ref={listRef}
           data={rows}
           keyExtractor={(row) => row.key}
           renderItem={renderRow}

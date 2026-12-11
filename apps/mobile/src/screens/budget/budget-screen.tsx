@@ -28,6 +28,7 @@ import {
   type SortMode,
 } from "@/components/budget/budget";
 import { useEntryStagger } from "@/hooks/use-entry-stagger";
+import { useListLayoutAnimation } from "@/hooks/use-list-layout-animation";
 import { BudgetRow } from "@/components/budget/budget-row";
 import { PLAN_CATEGORY_OPTIONS } from "@/components/checklist/checklist";
 import { budgetKeys } from "@/components/budget/query-keys";
@@ -114,6 +115,11 @@ export function BudgetScreen({
   // Повторний тап по активному табу — список нагору.
   const listRef = useRef<FlashListRef<BudgetRowData>>(null);
   useScrollToTop(listRef);
+  // Додали, видалили, виконали, пересортували — рядки плавно з'їжджають на місця.
+  useListLayoutAnimation(
+    useMemo(() => filtered.map((row) => row.id), [filtered]),
+    listRef,
+  );
   const reduceMotion = useReducedMotion();
 
   async function refresh() {

@@ -12,6 +12,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useEntryStagger } from "@/hooks/use-entry-stagger";
+import { useListLayoutAnimation } from "@/hooks/use-list-layout-animation";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { SwipeableRow } from "@/components/cabinet/swipeable-row";
 import {
@@ -86,6 +87,11 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
   // Повторний тап по активному табу — список нагору.
   const listRef = useRef<FlashListRef<Guest>>(null);
   useScrollToTop(listRef);
+  // Додали, видалили, виконали, пересортували — рядки плавно з'їжджають на місця.
+  useListLayoutAnimation(
+    useMemo(() => filtered.map((guest) => guest.id), [filtered]),
+    listRef,
+  );
   const reduceMotion = useReducedMotion();
 
   function openFilters() {
