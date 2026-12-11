@@ -13,7 +13,6 @@ import { SettingsNotificationsPanel } from "@/components/settings/settings-notif
 import type { NotifPrefs } from "@/components/settings/settings-notifications-panel";
 import { SettingsProfilePanel } from "@/components/settings/settings-profile-panel";
 import { SettingsSecurityPanel } from "@/components/settings/settings-security-panel";
-import type { SettingsSession } from "@/components/settings/settings-security-panel";
 import type {
   PartnerInviteInfo,
   PartnerInviteStatus,
@@ -58,33 +57,6 @@ const DEFAULT_NOTIF_PREFS: NotifPrefs = {
   email: true,
 };
 
-function deviceLabelFromUa(ua: string) {
-  let browser = "Браузер";
-  if (/Edg\//i.test(ua)) browser = "Edge";
-  else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) browser = "Chrome";
-  else if (/Firefox\//i.test(ua)) browser = "Firefox";
-  else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) browser = "Safari";
-
-  let os = "Unknown";
-  if (/Windows/i.test(ua)) os = "Windows";
-  else if (/Android/i.test(ua)) os = "Android";
-  else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
-  else if (/Mac OS X/i.test(ua)) os = "macOS";
-  else if (/Linux/i.test(ua)) os = "Linux";
-
-  return `${browser} (${os})`;
-}
-
-function buildCurrentSession(userName: string): SettingsSession {
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  const initial = (userName.trim().charAt(0) || "Я").toUpperCase();
-  return {
-    id: "current",
-    initial,
-    device: deviceLabelFromUa(ua),
-    when: "Зараз",
-  };
-}
 function firstName(value: string) {
   return value.trim().split(/\s+/)[0] || "";
 }
@@ -156,7 +128,6 @@ function CoupleSettingsInner() {
   const [inviteBusy, setInviteBusy] = useState(false);
   const [passwordBusy, setPasswordBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
-  const [sessions, setSessions] = useState<SettingsSession[]>([]);
   const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>(DEFAULT_NOTIF_PREFS);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
@@ -171,10 +142,6 @@ function CoupleSettingsInner() {
       setMobileDetail(true);
     }
   }, [searchParams]);
-
-  useEffect(() => {
-    setSessions([buildCurrentSession(user?.name || name || "")]);
-  }, [user?.name, name]);
 
   useEffect(() => {
     let cancelled = false;
@@ -384,11 +351,6 @@ function CoupleSettingsInner() {
     router.replace("/login");
   }
 
-  async function onRevokeSession() {
-    await logout();
-    router.replace("/login");
-  }
-
   async function onNotifPrefsChange(next: NotifPrefs) {
     const prev = notifPrefs;
     setNotifPrefs(next);
@@ -538,9 +500,7 @@ function CoupleSettingsInner() {
 
         {tab === "security" ? (
           <SettingsSecurityPanel
-            sessions={sessions}
             exportBusyId={exportBusy}
-            onRevokeSession={() => void onRevokeSession()}
             onExport={(id) => void onExport(id)}
             onDeleteAccount={onDeleteAccount}
           />

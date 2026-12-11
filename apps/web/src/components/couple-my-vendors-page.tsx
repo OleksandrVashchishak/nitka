@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { CabinetPageHeader } from "@/components/cabinet-page-header";
 import { CabinetFormActions } from "@/components/cabinet-form-actions";
 import { useMenuOutsideClose } from "@/hooks/use-menu-outside-close";
@@ -530,14 +529,17 @@ function MyVendorsInner() {
                       <span className="cabinet-vendors-cell-label">Виконавець</span>
                       <span className="cabinet-vendors-cell-value">{vendor.name}</span>
                     </div>
-                    <div className="cabinet-vendors-cell">
-                      <span className="cabinet-vendors-cell-label">
-                        {contactLabel(method)}
-                      </span>
-                      <span className="cabinet-vendors-cell-value">
-                        {contactValue(vendor, meta)}
-                      </span>
-                    </div>
+                    {/* Контакту немає — не показуємо порожній «Телефон: —», як в апці. */}
+                    {contactValue(vendor, meta) !== "—" ? (
+                      <div className="cabinet-vendors-cell">
+                        <span className="cabinet-vendors-cell-label">
+                          {contactLabel(method)}
+                        </span>
+                        <span className="cabinet-vendors-cell-value">
+                          {contactValue(vendor, meta)}
+                        </span>
+                      </div>
+                    ) : null}
                     <div className="cabinet-vendors-cell is-balance">
                       <span className="cabinet-vendors-cell-label">До сплати</span>
                       <span className="cabinet-vendors-cell-value">

@@ -3,7 +3,6 @@
 import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
 import {
   IconSettingsMail,
-  IconSettingsPush,
 } from "@/components/settings/settings-notif-icons";
 import { SettingsToggle } from "@/components/settings/settings-toggle";
 
@@ -88,19 +87,7 @@ export function SettingsNotificationsPanel({ prefs, onChange }: Props) {
           Канали сповіщень
         </h3>
         <ul className="cabinet-settings-notif-list">
-          <li className="cabinet-settings-notif-row">
-            <span className="cabinet-settings-notif-icon" aria-hidden>
-              <IconSettingsPush size={20} />
-            </span>
-            <span className="cabinet-settings-notif-label">
-              Push-повідомлення
-            </span>
-            <SettingsToggle
-              checked={prefs.push}
-              label="Push-повідомлення"
-              onChange={(next) => setPref("push", next)}
-            />
-          </li>
+          {/* Push сховано, поки пуші не підключені — як в апці. */}
           <li className="cabinet-settings-notif-row">
             <span className="cabinet-settings-notif-icon" aria-hidden>
               <IconSettingsMail size={20} />

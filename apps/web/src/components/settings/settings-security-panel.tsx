@@ -5,13 +5,6 @@ import { IconDownload } from "@/components/icon-download";
 import { IconTrash } from "@/components/icon-trash";
 import { Button } from "@/components/ui/button";
 
-export type SettingsSession = {
-  id: string;
-  initial: string;
-  device: string;
-  when: string;
-};
-
 export type SettingsExportItem = {
   id: string;
   label: string;
@@ -19,9 +12,7 @@ export type SettingsExportItem = {
 };
 
 type Props = {
-  sessions: SettingsSession[];
   exportBusyId?: string | null;
-  onRevokeSession: (id: string) => void;
   onExport: (id: string) => void;
   onDeleteAccount: () => void;
 };
@@ -33,9 +24,7 @@ const EXPORT_ITEMS: SettingsExportItem[] = [
 ];
 
 export function SettingsSecurityPanel({
-  sessions,
   exportBusyId = null,
-  onRevokeSession,
   onExport,
   onDeleteAccount,
 }: Props) {
@@ -44,39 +33,9 @@ export function SettingsSecurityPanel({
       <header className="cabinet-settings-head">
         <h2 className="cabinet-settings-head-title">Безпека і дані</h2>
         <p className="cabinet-settings-head-text">
-          Керуйте сесіями, експортуйте дані та налаштуйте безпеку акаунта.
+          Експортуйте дані та налаштуйте безпеку акаунта.
         </p>
       </header>
-
-      <section
-        className="cabinet-settings-card cabinet-settings-sessions"
-        aria-labelledby="settings-sessions-title"
-      >
-        <h3 id="settings-sessions-title" className="cabinet-settings-card-title">
-          Активні сесії
-        </h3>
-        <ul className="cabinet-settings-session-list">
-          {sessions.map((session) => (
-            <li key={session.id} className="cabinet-settings-session-row">
-              <span className="cabinet-settings-session-avatar" aria-hidden>
-                {session.initial}
-              </span>
-              <div className="cabinet-settings-session-meta">
-                <p className="cabinet-settings-session-device">{session.device}</p>
-                <p className="cabinet-settings-session-when">{session.when}</p>
-              </div>
-              <button
-                type="button"
-                className="cabinet-settings-session-revoke"
-                aria-label={`Завершити сесію ${session.device}`}
-                onClick={() => onRevokeSession(session.id)}
-              >
-                <IconTrash size={18} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section
         className="cabinet-settings-card cabinet-settings-export"
