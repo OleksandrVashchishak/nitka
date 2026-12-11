@@ -324,3 +324,84 @@
 .cabinet-ui .cabinet-nav-link:focus-visible {
   outline-offset: -2px;
 }
+
+/* ── Підрядники: меню рядка й «Змінити список» ─────────── */
+
+.cabinet-ui .cabinet-vendors-menu-btn {
+  --_hover-t: var(--motion-duration-hover-out);
+
+  transition:
+    background-color var(--_hover-t) var(--motion-ease-standard),
+    color var(--_hover-t) var(--motion-ease-standard),
+    scale var(--motion-duration-spring-press) var(--motion-spring);
+
+  @media (hover: hover) {
+    &:hover {
+      --_hover-t: var(--motion-duration-fast);
+
+      background: rgb(26 26 26 / 0.06);
+      color: #1a1a1a;
+    }
+  }
+
+  &:active {
+    scale: 0.92;
+    transition-duration: var(--motion-duration-press);
+  }
+}
+
+.cabinet-ui .cabinet-vendors-edit-plan {
+  transition:
+    color var(--motion-duration-hover-out) var(--motion-ease-standard),
+    text-underline-offset var(--motion-duration-hover-out) var(--motion-ease-standard);
+
+  @media (hover: hover) {
+    &:hover {
+      color: #1a1a1a;
+      text-underline-offset: 3px;
+      transition-duration: var(--motion-duration-fast);
+    }
+  }
+}
+
+/* ── Дошки натхнення: колаж ледь наближається, назва підкреслюється ── */
+
+.cabinet-ui {
+  .cabinet-inspiration-collage {
+    transition: scale var(--motion-duration-spring-settle) var(--motion-spring);
+  }
+
+  .cabinet-inspiration-card-title {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--motion-duration-hover-out) var(--motion-ease-standard);
+  }
+
+  @media (hover: hover) {
+    .cabinet-inspiration-card:has(:is(.cabinet-inspiration-card-link, .cabinet-inspiration-meta-text):hover) {
+      .cabinet-inspiration-collage {
+        scale: 1.02;
+      }
+
+      .cabinet-inspiration-card-title {
+        text-decoration-color: rgb(26 26 26 / 0.35);
+        transition-duration: var(--motion-duration-fast);
+      }
+    }
+  }
+
+  .cabinet-inspiration-card-link:active .cabinet-inspiration-collage {
+    scale: 0.99;
+    transition-duration: var(--motion-duration-press);
+  }
+}
+
+/* Виконаний чекбокс: лайм ледь темнішає — видно, що його можна зняти */
+@media (hover: hover) {
+  .fata-checkbox:is(.is-checked, .is-indeterminate):not(:disabled):hover {
+    border-color: #e1f09c;
+    background: #e1f09c;
+    transition-duration: var(--motion-duration-fast);
+  }
+}

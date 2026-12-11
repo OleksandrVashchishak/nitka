@@ -1,5 +1,6 @@
 "use client";
 
+import { CountUp } from "@/components/ui/count-up";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { getBudget } from "@/lib/budget-api";
@@ -628,7 +629,7 @@ export function CoupleOverview({
           ) : (
             <article className="cabinet-stat is-light">
               <p className="cabinet-stat-value">
-                {statsReady && spend != null ? formatMoneyUsd(spend) : "—"}
+                {statsReady && spend != null ? <CountUp value={spend} format={formatMoneyUsd} /> : "—"}
               </p>
               <p className="cabinet-stat-label cabinet-stat-label--full">
                 Витрат (фактичні і плановані)
@@ -652,7 +653,13 @@ export function CoupleOverview({
           ) : (
             <article className="cabinet-stat is-light">
               <p className="cabinet-stat-value">
-                {statsReady ? `${vendorFilled}/${vendorPlanTotal}` : "—"}
+                {statsReady ? (
+                  <>
+                    <CountUp value={vendorFilled} />/{vendorPlanTotal}
+                  </>
+                ) : (
+                  "—"
+                )}
               </p>
               <p className="cabinet-stat-label">Підрядників</p>
               <Link href="/my-vendors" className="cabinet-stat-link">
@@ -673,7 +680,7 @@ export function CoupleOverview({
           ) : (
             <article className="cabinet-stat is-light">
               <p className="cabinet-stat-value">
-                {statsReady ? guestCount : "—"}
+                {statsReady ? <CountUp value={guestCount} /> : "—"}
               </p>
               <p className="cabinet-stat-label">Гостей внесено</p>
               <Link href="/guests" className="cabinet-stat-link">

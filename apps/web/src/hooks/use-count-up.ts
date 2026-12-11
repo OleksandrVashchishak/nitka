@@ -16,23 +16,29 @@ function easeOutExpo(t: number) {
  * Reduced motion — одразу кінцеве значення.
  */
 export function useCountUp(value: number, durationMs = COUNT_UP_MS) {
-  const [display, setDisplay] = useState(value);
-  const fromRef = useRef(0);
+  const [display, setDisplay] = useState(0);
+  // Те, що зараз реально на екрані: звідси стартує наступна анімація.
+  // (Не «попереднє value»: StrictMode у dev перезапускає ефект, і тоді
+  // анімація стартувала б одразу з кінцевого значення.)
+  const shownRef = useRef(0);
 
   useEffect(() => {
-    const from = fromRef.current;
-    fromRef.current = value;
+    const from = shownRef.current;
+    const show = (n: number) => {
+      shownRef.current = n;
+      setDisplay(n);
+    };
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduce || from === value || !Number.isFinite(value)) {
-      setDisplay(value);
+      show(value);
       return;
     }
 
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / durationMs);
-      setDisplay(from + (value - from) * easeOutExpo(t));
+      const t = Math.min(1, Math.max(0, (now - start) / durationMs));
+      show(from + (value - from) * easeOutExpo(t));
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

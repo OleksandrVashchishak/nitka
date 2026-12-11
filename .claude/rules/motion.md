@@ -39,6 +39,9 @@ paths:
 | Активний пункт меню / фільтра / сегмента | `useSlidingIndicator(activeKey)` + `<span ref={indicatorRef} className="motion-indicator ..." />` у контейнері; колір пігулки — у `interactions.scss` |
 | Закриття дропдауна, що монтується умовно | `const { mounted, closing } = usePresence(open)` → рендер за `mounted`, клас `motion-closing` за `closing` |
 | Число, що змінюється (суми, %, лічильники) | `<CountUp value={n} format={...} />` |
+| Додавання / видалення рядка списку | нічого: `useStaggerOnce` на `<ul>`/`<ol>` уже анімує поодинокі зміни (lib/list-motion.ts) |
+| Контекстне меню рядка | нічого: `CabinetContextMenu` сам гасне при закритті |
+| Перевірити ховери сторінки | `apps/web/scripts/audit-hover.js` у консоль DevTools |
 | Помилка поля | нічого: `aria-invalid="true"` на `.fata-text-input` / `-textarea` / `-select` сам дає shake |
 
 ## Не можна

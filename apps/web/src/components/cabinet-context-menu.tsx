@@ -16,10 +16,50 @@ type MenuProps = {
 
 const VIEWPORT_GAP = 8;
 const ANCHOR_GAP = 6;
+/** = --motion-duration-exit у ui/_motion.scss */
+const EXIT_MS = 140;
+/** Коротше — це не закриття, а подвійний mount StrictMode у dev */
+const MIN_LIFETIME_MS = 80;
+
+/**
+ * Меню монтують умовно (~15 місць), тож саме воно не може «дожити» до кінця
+ * анімації. Замість цього при розмонтуванні лишаємо на його місці копію, яка
+ * гасне за 140 мс (.motion-closing) і зникає. Копія — без обробників і кліків.
+ */
+function leaveExitGhost(el: HTMLElement) {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const host = el.closest<HTMLElement>(".cabinet-ui, .cabinet-overlay-root") ?? document.body;
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const ghost = el.cloneNode(true) as HTMLElement;
+  ghost.removeAttribute("role");
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.classList.add("motion-closing");
+  Object.assign(ghost.style, {
+    position: "fixed",
+    top: `${rect.top}px`,
+    left: `${rect.left}px`,
+    right: "auto",
+    bottom: "auto",
+    width: `${rect.width}px`,
+    transform: "none",
+    margin: "0",
+  });
+  host.appendChild(ghost);
+  window.setTimeout(() => ghost.remove(), EXIT_MS + 40);
+}
 
 /** Shared cabinet row context menu (guests / budget / checklist / …). */
 export function CabinetContextMenu({ children, className }: MenuProps) {
   const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const mountedAt = performance.now();
+    return () => {
+      if (el && performance.now() - mountedAt > MIN_LIFETIME_MS) leaveExitGhost(el);
+    };
+  }, []);
 
   // Keep the menu inside the visible viewport: flip up, slide up, shift sideways, or scroll.
   useLayoutEffect(() => {
