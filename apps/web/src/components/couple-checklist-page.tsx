@@ -691,10 +691,6 @@ function ChecklistInner() {
 
   function requestDelete(task: ChecklistRow) {
     setMenuOpenId(null);
-    if (!task.isCustom) {
-      toast.error("Шаблонну задачу видалити не можна");
-      return;
-    }
     setDeleteTarget(task);
   }
 
@@ -1107,7 +1103,8 @@ function ChecklistInner() {
               onClear={search.clear}
               filtersActive={filtersActive}
             />
-          ) : visible.length === 0 ? (
+          ) : rows.length === 0 && showSmartBanner ? null : visible.length === 0 ? (
+            // Задач немає зовсім, але світиться розумне планування — банер нижче і є порожній стан.
             <CabinetEmptyState
               variant="soft"
               description={

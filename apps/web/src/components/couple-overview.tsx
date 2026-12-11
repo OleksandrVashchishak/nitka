@@ -528,10 +528,6 @@ export function CoupleOverview({
 
   function requestDelete(task: WeddingTask) {
     setMenuOpenId(null);
-    if (!task.isCustom) {
-      toast.error("Шаблонну задачу видалити не можна");
-      return;
-    }
     setDeleteTarget(task);
   }
 
