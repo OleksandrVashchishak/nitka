@@ -5,7 +5,7 @@
 import { useMemo, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
-import Animated, { useReducedMotion, withTiming } from "react-native-reanimated";
+import Animated, { useReducedMotion, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 
@@ -15,7 +15,7 @@ import type { SeatingDraftPayload } from "@/lib/seating-api";
 import { formatNeedsLong, formatNeedsRound, type SeatingGuestAssign, type SeatingGuestGroup } from "@/lib/seating-draft";
 import { flattenSeatingGuests } from "@/lib/seating-guests";
 import { cabinet, spacing } from "@/theme";
-import { duration, easing, keepFade, shift } from "@/theme/motion";
+import { duration, easing, keepFade, shift, spring } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { RadioGroup, RadioOption } from "@/ui/radio";
 import { Text } from "@/ui/text";
@@ -37,7 +37,7 @@ function stepEntering(reduceMotion: boolean) {
     const config = { duration: duration.slow, easing: easing.enter, ...keepFade };
     return {
       initialValues: { opacity: 0, transform: [{ translateX: reduceMotion ? 0 : shift.base * 2 }] },
-      animations: { opacity: withTiming(1, config), transform: [{ translateX: withTiming(0, config) }] },
+      animations: { opacity: withTiming(1, config), transform: [{ translateX: withSpring(0, spring.settle) }] },
     };
   };
 }

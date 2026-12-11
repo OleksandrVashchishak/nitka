@@ -5,11 +5,11 @@
 // тому позначка поки живе тут (PLAN.md, «Відкриті питання»).
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
 import { brand, cabinet } from "@/theme";
-import { duration, easing, keepFade } from "@/theme/motion";
+import { markIn, markOut } from "@/theme/motion";
 
 const BOX = 24;
 const BOX_RADIUS = BOX / 2; // коло
@@ -29,12 +29,8 @@ export function PlanCheckMark({ checked, indeterminate = false }: PlanCheckMarkP
   const progress = useSharedValue(on ? 1 : 0);
 
   useEffect(() => {
-    progress.set(
-      on
-        ? withDelay(MARK_DELAY, withTiming(1, { duration: duration.base, easing: easing.enter, ...keepFade }))
-        : withTiming(0, { duration: duration.fast, ...keepFade }),
-    );
-  }, [on, progress]);
+    progress.set(on ? markIn(reduceMotion, MARK_DELAY) : markOut());
+  }, [on, progress, reduceMotion]);
 
   const style = useAnimatedStyle(() => ({
     opacity: progress.get(),

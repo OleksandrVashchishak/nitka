@@ -1,5 +1,16 @@
 // apps/web/src/styles/ui/_motion.scss 1:1 + пружини для жестів (у вебі немає).
-import { Easing, FadeIn, FadeInDown, FadeInUp, FadeOut, FadeOutUp, ReduceMotion } from "react-native-reanimated";
+import {
+  Easing,
+  FadeIn,
+  FadeInDown,
+  FadeInUp,
+  FadeOut,
+  FadeOutUp,
+  ReduceMotion,
+  withDelay,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 
 export const duration = {
   fast: 120, // --motion-duration-fast: перемикач, чекбокс
@@ -25,10 +36,18 @@ export const scale = { press: 0.97 } as const; // --motion-scale
 export const opacity = { press: 0.7, card: 0.85 } as const; // card — разом зі scale.press
 export const stagger = { step: 24, max: 8 } as const; // --motion-stagger, до 8 елементів
 
-/** Пружини для шторок і жестів. Підібрані під тривалості вище, перевірити на айфоні. */
+/**
+ * Пружини для всього, що рухається чи масштабується (прозорість і колір лишаються на
+ * withTiming). Пружину можна перервати на півдорозі: вона підхоплює швидкість, тож рух
+ * не смикається. Задаємо тривалістю й загасанням (dampingRatio 1 — без відскоку).
+ */
 export const spring = {
-  gentle: { damping: 26, stiffness: 220, mass: 1 },
-  snappy: { damping: 30, stiffness: 380, mass: 1 },
+  /** Натискання й відпускання: scale кнопок, карток, опцій; поворот шеврона */
+  press: { duration: 260, dampingRatio: 1 },
+  /** Доїхати на місце: свайп назад, зум, перетягування, кроки візарда */
+  settle: { duration: 380, dampingRatio: 1 },
+  /** Ледь помітний відскок (~4%): поява галочки й точки, повзунок перемикача */
+  pop: { duration: 420, dampingRatio: 0.72 },
 } as const;
 
 export const motion = { duration, easing, shift, scale, opacity, stagger, spring } as const;
@@ -39,6 +58,22 @@ export const motion = { duration, easing, shift, scale, opacity, stagger, spring
 
 /** Для withTiming прозорості: fade грає й з Reduce Motion. */
 export const keepFade = { reduceMotion: ReduceMotion.Never } as const;
+
+/**
+ * Поява позначки (галочка, точка радіо): прогрес 0→1 веде і прозорість, і scale.
+ * Пружина pop дає легкий відскок; з Reduce Motion — звичайний fade без відскоку.
+ */
+export function markIn(reduce: boolean, delay = 0) {
+  const animation = reduce
+    ? withTiming(1, { duration: duration.base, easing: easing.enter, ...keepFade })
+    : withSpring(1, spring.pop);
+  return withDelay(delay, animation);
+}
+
+/** Зникнення позначки: швидкий fade (закриття завжди швидше за появу). */
+export function markOut() {
+  return withTiming(0, { duration: duration.fast, ...keepFade });
+}
 
 /** Поява знизу (стагер списків): з Reduce Motion — тільки fade, без зсуву й затримки. */
 export function enterDown(reduce: boolean, ms: number = duration.base, delay = 0) {

@@ -5,7 +5,7 @@
 import { router } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
-import Animated, { useReducedMotion, withTiming } from "react-native-reanimated";
+import Animated, { useReducedMotion, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BackIcon } from "@/icons/cabinet-icons";
@@ -26,7 +26,7 @@ import {
 import { toast } from "@/lib/toast";
 import { knownWeddingDate } from "@/lib/wedding-date";
 import { cabinet, radii, spacing } from "@/theme";
-import { duration, easing, keepFade, shift } from "@/theme/motion";
+import { duration, easing, keepFade, shift, spring } from "@/theme/motion";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -48,7 +48,7 @@ function stepEntering(reduceMotion: boolean) {
     const config = { duration: duration.slow, easing: easing.enter, ...keepFade };
     return {
       initialValues: { opacity: 0, transform: [{ translateX: reduceMotion ? 0 : shift.base * 2 }] },
-      animations: { opacity: withTiming(1, config), transform: [{ translateX: withTiming(0, config) }] },
+      animations: { opacity: withTiming(1, config), transform: [{ translateX: withSpring(0, spring.settle) }] },
     };
   };
 }

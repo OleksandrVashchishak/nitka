@@ -2,13 +2,13 @@
 // степер, пункт вибору, блок кроку 2 з шевроном, картка категорії кроку 3.
 import { useEffect, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { PlanChevronIcon, PlanTrashIcon } from "@/icons/smart-plan-icons";
 import { haptics } from "@/lib/haptics";
 import type { PlanTask } from "@/lib/smart-planning";
 import { cabinet, radii, spacing } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { spring } from "@/theme/motion";
 import { Stepper } from "@/ui/stepper";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -85,7 +85,7 @@ export function PlanBlock({ id, title, allOn, someOn, open, onToggleAll, onToggl
   const rotation = useSharedValue(open ? 1 : 0);
 
   useEffect(() => {
-    rotation.set(withTiming(open ? 1 : 0, { duration: reduceMotion ? 0 : duration.base, easing: easing.standard }));
+    rotation.set(reduceMotion ? (open ? 1 : 0) : withSpring(open ? 1 : 0, spring.press));
   }, [open, reduceMotion, rotation]);
 
   const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.get() * 180}deg` }] }));

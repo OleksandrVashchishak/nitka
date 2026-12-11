@@ -9,7 +9,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withTiming,
+  withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
@@ -17,7 +17,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { useToastStore, type ToastItem, type ToastTone } from "@/lib/toast";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { duration, easing, enterFromTop, exitToTop } from "@/theme/motion";
+import { enterFromTop, exitToTop, spring } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -91,7 +91,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
       if (event.translationY < -DISMISS_DISTANCE) {
         scheduleOnRN(onDismiss);
       } else {
-        dragY.set(withTiming(0, { duration: duration.base, easing: easing.standard }));
+        dragY.set(withSpring(0, spring.settle));
       }
     },
   });

@@ -11,7 +11,7 @@ import Animated, {
   useReducedMotion,
   useFrameCallback,
   useSharedValue,
-  withTiming,
+  withSpring,
   type AnimatedRef,
   type SharedValue,
 } from "react-native-reanimated";
@@ -29,7 +29,7 @@ import {
 } from "@/lib/day-plan";
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { duration, easing, enterDown, exitFade, stagger } from "@/theme/motion";
+import { duration, enterDown, exitFade, spring, stagger } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -199,7 +199,7 @@ function TimelineRow({
       // Палець відпущено: прокрутка біля краю зупиняється, картка доїжджає на місце.
       drag.finger.set(-1);
       drag.offset.set(
-        withTiming((target - index) * STEP, { duration: duration.base, easing: easing.standard }, () => {
+        withSpring((target - index) * STEP, spring.settle, () => {
           scheduleOnRN(commit, target);
         }),
       );
@@ -216,7 +216,7 @@ function TimelineRow({
     return {
       transform: [
         // Після відпускання (from = -1) без анімації: рядки вже стоять на нових місцях.
-        { translateY: from < 0 ? 0 : withTiming(shift, { duration: duration.base, easing: easing.standard }) },
+        { translateY: from < 0 ? 0 : withSpring(shift, spring.settle) },
         { scale: 1 },
       ],
     };

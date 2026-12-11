@@ -3,11 +3,11 @@
 // Один на всю апку: сайт-запрошення, налаштування сповіщень.
 import { useEffect } from "react";
 import { StyleSheet } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { haptics } from "@/lib/haptics";
 import { cabinet } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { spring } from "@/theme/motion";
 import { Pressable } from "@/ui/pressable";
 
 const TRACK_W = 36;
@@ -29,7 +29,7 @@ export function Toggle({ label, value, onChange, disabled, testID }: ToggleProps
   const progress = useSharedValue(value ? 1 : 0);
 
   useEffect(() => {
-    progress.set(withTiming(value ? 1 : 0, { duration: duration.fast, easing: easing.standard }));
+    progress.set(withSpring(value ? 1 : 0, spring.pop));
   }, [value, progress]);
 
   const knobStyle = useAnimatedStyle(() => ({ transform: [{ translateX: KNOB_TRAVEL * progress.get() }] }));

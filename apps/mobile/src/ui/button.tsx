@@ -3,10 +3,10 @@
 // press-стан: scale.press + темніший фон (DESIGN-SYSTEM.md, розділ 4).
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { brand, cabinet, radii, spacing, type TypographyVariant } from "@/theme";
-import { duration, easing, scale } from "@/theme/motion";
+import { scale, spring } from "@/theme/motion";
 import { Text } from "@/ui/text";
 
 /**
@@ -85,11 +85,11 @@ export function Button({
         accessibilityState={{ disabled: inactive, busy: loading }}
         disabled={inactive}
         onPressIn={(event) => {
-          if (!reduceMotion) pressScale.set(withTiming(scale.press, { duration: duration.fast, easing: easing.standard }));
+          if (!reduceMotion) pressScale.set(withSpring(scale.press, spring.press));
           onPressIn?.(event);
         }}
         onPressOut={(event) => {
-          pressScale.set(withTiming(1, { duration: duration.exit, easing: easing.exit }));
+          pressScale.set(withSpring(1, spring.press));
           onPressOut?.(event);
         }}
         style={({ pressed }) => [

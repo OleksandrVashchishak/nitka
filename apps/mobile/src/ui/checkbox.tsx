@@ -3,12 +3,12 @@
 // (у вебі <label> навколо чекбокса).
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, spacing } from "@/theme";
-import { duration, easing, keepFade } from "@/theme/motion";
+import { markIn, markOut } from "@/theme/motion";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -35,10 +35,8 @@ function Mark({ checked }: { checked: boolean }) {
   const progress = useSharedValue(checked ? 1 : 0);
 
   useEffect(() => {
-    progress.set(
-      checked ? withDelay(MARK_DELAY, withTiming(1, { duration: duration.base, easing: easing.enter, ...keepFade })) : withTiming(0, { duration: duration.fast, ...keepFade }),
-    );
-  }, [checked, progress]);
+    progress.set(checked ? markIn(reduceMotion, MARK_DELAY) : markOut());
+  }, [checked, progress, reduceMotion]);
 
   const style = useAnimatedStyle(() => ({
     opacity: progress.get(),

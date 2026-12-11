@@ -49,7 +49,15 @@
 | `use-animated-progress.ts`, `.cabinet-side-progress-bar span` | 900 мс, `cubic-bezier(0.22, 1, 0.36, 1)` | `duration.progress`, `easing.progress` (поза `_motion.scss`, 2.2b) |
 | `.cabinet-photo__slide` | 800 мс `ease` | `duration.crossfade`, `easing.ease` (поза `_motion.scss`, 2.2b) |
 
-Додатково для мобілки (у вебі немає): **пружини** для жестів і шторок (`spring.gentle`, `spring.snappy`). Стартові значення в `src/theme/motion.ts`: `gentle` (damping 26, stiffness 220), `snappy` (damping 30, stiffness 380) — уточнити після перевірки шторок на айфоні (крок 1.4).
+Додатково для мобілки (у вебі немає): **пружини**. Правило: усе, що **рухається чи масштабується** (translate, scale, rotate), — `withSpring`; **прозорість і колір** — `withTiming` з кривими вище. Пружину можна перервати на півдорозі без ривка, бо вона підхоплює швидкість. Задаються тривалістю й `dampingRatio` (Reanimated 4):
+
+| Токен | Значення | Де |
+|---|---|---|
+| `spring.press` | 260 мс, `dampingRatio` 1 (без відскоку) | натискання й відпускання (scale кнопок, опцій), поворот шеврона |
+| `spring.settle` | 380 мс, `dampingRatio` 1 | доїхати на місце: свайп тоста/фото назад, зум фото й плану, перетягування подій, зсув кроку візарда |
+| `spring.pop` | 420 мс, `dampingRatio` 0.72 (~4% відскоку) | поява галочки й точки радіо (`markIn` / `markOut`), повзунок `Toggle` |
+
+Відскок (`pop`) — лише на дрібних позначках; великі площини (шторки, екрани, картки) не пружинять. З Reduce Motion `markIn` грає звичайний fade, а пружини руху Reanimated вимикає сам (`ReduceMotion.System`).
 
 `@/theme` не реекспортує `motion` (він тягне Reanimated, а в Jest його нативної частини немає): імпорт — `@/theme/motion`.
 

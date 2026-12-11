@@ -15,7 +15,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, typ
 import { scheduleOnRN } from "react-native-worklets";
 
 import { imageUrl } from "@/lib/image-url";
-import { duration, easing, spring } from "@/theme/motion";
+import { duration, spring } from "@/theme/motion";
 
 const MAX_SCALE = 4;
 const DOUBLE_TAP_SCALE = 2.5;
@@ -78,10 +78,9 @@ export function ZoomablePhoto({ src, page, dismissProgress, onZoomChange, onTap,
     "worklet";
     const bounded = Math.min(Math.max(nextScale, 1), MAX_SCALE);
     const limit = limits(bounded);
-    const config = { duration: duration.slow, easing: easing.standard };
-    scale.set(withTiming(bounded, config));
-    x.set(withTiming(clamp(nextX, limit.x), config));
-    y.set(withTiming(clamp(nextY, limit.y), config));
+    scale.set(withSpring(bounded, spring.settle));
+    x.set(withSpring(clamp(nextX, limit.x), spring.settle));
+    y.set(withSpring(clamp(nextY, limit.y), spring.settle));
     scheduleOnRN(reportZoom, bounded > ZOOMED);
   }
 
@@ -139,7 +138,7 @@ export function ZoomablePhoto({ src, page, dismissProgress, onZoomChange, onTap,
         scheduleOnRN(onDismiss);
         return;
       }
-      dragY.set(withSpring(0, spring.snappy));
+      dragY.set(withSpring(0, spring.settle));
       dismissProgress.set(withTiming(0, { duration: duration.base }));
     },
   });

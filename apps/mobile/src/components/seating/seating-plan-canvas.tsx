@@ -33,7 +33,7 @@ import {
   useSimultaneousGestures,
   useTapGesture,
 } from "react-native-gesture-handler";
-import { useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
+import { useDerivedValue, useSharedValue, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { haptics } from "@/lib/haptics";
@@ -52,7 +52,7 @@ import {
   type PlanTable,
 } from "@/lib/seating-plan";
 import { brand, cabinet } from "@/theme";
-import { duration, easing } from "@/theme/motion";
+import { spring } from "@/theme/motion";
 
 import {
   buildHitTargets,
@@ -232,10 +232,9 @@ export function SeatingPlanCanvas({
   const animateTo = (nextK: number, x: number, y: number) => {
     "worklet";
     const s = fit.scale * nextK;
-    const config = { duration: duration.base, easing: easing.standard };
-    k.set(withTiming(nextK, config));
-    panX.set(withTiming(clampPan(x, fit.x, content.width * s, area.width), config));
-    panY.set(withTiming(clampPan(y, fit.y, content.height * s, area.height), config));
+    k.set(withSpring(nextK, spring.settle));
+    panX.set(withSpring(clampPan(x, fit.x, content.width * s, area.width), spring.settle));
+    panY.set(withSpring(clampPan(y, fit.y, content.height * s, area.height), spring.settle));
   };
 
   /** Новий зсув, за якого точка екрана (fx, fy) лишається над тим самим місцем плану. */

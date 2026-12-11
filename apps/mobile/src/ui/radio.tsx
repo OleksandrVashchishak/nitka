@@ -2,11 +2,11 @@
 // RadioOption — капсула з позначкою; обрана — лаймова, позначка — винний диск з лаймовою точкою.
 import { useEffect, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { haptics } from "@/lib/haptics";
 import { brand, cabinet, radii, spacing } from "@/theme";
-import { duration, easing, keepFade } from "@/theme/motion";
+import { markIn, markOut, spring } from "@/theme/motion";
 import { Text } from "@/ui/text";
 
 const MARK = 20;
@@ -23,8 +23,8 @@ export function Radio({ checked }: { checked: boolean }) {
   const progress = useSharedValue(checked ? 1 : 0);
 
   useEffect(() => {
-    progress.set(checked ? withDelay(DOT_DELAY, withTiming(1, { duration: duration.slow, easing: easing.enter, ...keepFade })) : withTiming(0, { duration: duration.fast, ...keepFade }));
-  }, [checked, progress]);
+    progress.set(checked ? markIn(reduceMotion, DOT_DELAY) : markOut());
+  }, [checked, progress, reduceMotion]);
 
   const dotStyle = useAnimatedStyle(() => ({
     opacity: progress.get(),
@@ -68,9 +68,9 @@ export function RadioOption({ selected, onSelect, disabled, children, descriptio
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPressIn={() => {
-        if (!reduceMotion) pressed.set(withTiming(OPTION_PRESS_SCALE, { duration: duration.fast, easing: easing.standard }));
+        if (!reduceMotion) pressed.set(withSpring(OPTION_PRESS_SCALE, spring.press));
       }}
-      onPressOut={() => pressed.set(withTiming(1, { duration: duration.fast, easing: easing.standard }))}
+      onPressOut={() => pressed.set(withSpring(1, spring.press))}
       onPress={() => {
         if (!selected) haptics.selection();
         onSelect();
