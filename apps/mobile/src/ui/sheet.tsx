@@ -27,6 +27,7 @@ import { FullWindowOverlay } from "react-native-screens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { cabinet, radii, spacing } from "@/theme";
+import { sheet } from "@/theme/motion";
 
 export type SheetProps = {
   open: boolean;
@@ -111,7 +112,8 @@ export function Sheet({
     openRef.current = open;
     // iOS не ховає клавіатуру сама: вона лишалась поверх шторки (вибір, календар дати).
     if (open && Platform.OS === "ios") Keyboard.dismiss();
-    if (!open) ref.current?.dismiss();
+    // Закрив батько («Скасувати», ✕, після збереження) — швидко, кривою виходу.
+    if (!open) ref.current?.dismiss(sheet.exit);
   }, [open]);
 
   useEffect(() => {
@@ -143,6 +145,7 @@ export function Sheet({
         {...props}
         appearsOnIndex={0}
         disappearsOnIndex={-1}
+        // Тап по фону закриває пружиною sheet.spring (gorhom не дає свій конфіг для цього тапу).
         pressBehavior="close"
         style={[props.style, styles.backdrop]}
         opacity={1}
@@ -178,6 +181,8 @@ export function Sheet({
       snapPoints={fullHeight ? FULL_HEIGHT : undefined}
       enableContentPanningGesture={!fullHeight}
       enablePanDownToClose
+      // Відкриття й свайп — пружина без відскоку, що підхоплює швидкість пальця (motion.ts).
+      animationConfigs={sheet.spring}
       // Шторка поверх шторки (Select у формі) кладеться зверху, а нижня лишається.
       // За замовчуванням ("switch") gorhom згортає нижню — і разом з нею вкладену,
       // бо вкладена відрендерена всередині її вмісту.

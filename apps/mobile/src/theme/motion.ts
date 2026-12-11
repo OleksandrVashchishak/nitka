@@ -51,7 +51,18 @@ export const spring = {
   pop: { duration: 420, dampingRatio: 0.72 },
 } as const;
 
-export const motion = { duration, easing, shift, scale, opacity, stagger, spring } as const;
+/**
+ * Шторки (@gorhom/bottom-sheet). Бібліотека вважає будь-який конфіг з `duration` кривою
+ * (withTiming), тож пружину задаємо фізикою: відгук 0.4 с без відскоку —
+ * stiffness = (2π / 0.4)², damping = 4π / 0.4 (mass 1). Пружина підхоплює швидкість свайпу.
+ * Закриття кнопкою чи тапом по фону — швидше, кривою виходу (закриття завжди швидше).
+ */
+export const sheet = {
+  spring: { mass: 1, stiffness: 247, damping: 31.4, overshootClamping: true },
+  exit: { duration: duration.slow, easing: easing.exit },
+} as const;
+
+export const motion = { duration, easing, shift, scale, opacity, stagger, spring, sheet } as const;
 
 // Reduce Motion (DESIGN-SYSTEM.md): зсув і scale зникають, fade лишається. Reanimated із
 // ReduceMotion.System (типово) вимикає анімацію цілком — тож fade позначаємо Never, а зсув
