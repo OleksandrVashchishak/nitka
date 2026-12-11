@@ -55,21 +55,35 @@ function ResetPassword({ token }: { token: string }) {
         backTestID="reset-password-back"
         title="Посилання недійсне"
         subtitle="Запросіть нове посилання для відновлення пароля."
-      >
+        actions={
         <Button testID="reset-password-forgot" tone="ink" fullWidth onPress={toForgotPassword}>
           Відновити пароль
         </Button>
-      </AuthShell>
-    );
-  }
+      }
+    />
+  );
+}
 
-  return (
-    <AuthShell
-      testID="reset-password-screen"
-      onBack={toLogin}
-      backTestID="reset-password-back"
-      title="Створіть новий пароль"
-      subtitle="Придумайте новий пароль для входу в fata.studio."
+return (
+  <AuthShell
+    testID="reset-password-screen"
+    onBack={toLogin}
+    backTestID="reset-password-back"
+    title="Створіть новий пароль"
+    subtitle="Придумайте новий пароль для входу в fata.studio."
+    actions={
+        <Button
+          testID="reset-password-submit"
+          tone="ink"
+          fullWidth
+          loading={loading}
+          loadingText="Зберігаємо…"
+          disabled={!canSubmit}
+          onPress={() => void onSubmit()}
+        >
+          Змінити пароль
+        </Button>
+      }
     >
       <AuthCard>
         <TextInput
@@ -88,17 +102,6 @@ function ResetPassword({ token }: { token: string }) {
           returnKeyType="go"
           onSubmitEditing={() => void onSubmit()}
         />
-        <Button
-          testID="reset-password-submit"
-          tone="ink"
-          fullWidth
-          loading={loading}
-          loadingText="Зберігаємо…"
-          disabled={!canSubmit}
-          onPress={() => void onSubmit()}
-        >
-          Змінити пароль
-        </Button>
       </AuthCard>
     </AuthShell>
   );

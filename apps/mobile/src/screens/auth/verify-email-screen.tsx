@@ -56,19 +56,25 @@ function VerifyEmail({ token, email }: { token: string; email: string }) {
         testID="email-confirmed-screen"
         title="Електронну пошту підтверджено!"
         subtitle="Чудово! Тепер можна увійти в акаунт."
-      >
-        <Button testID="email-confirmed-continue" tone="ink" fullWidth onPress={continueNext}>
-          Продовжити
-        </Button>
-      </AuthShell>
+        actions={
+          <Button testID="email-confirmed-continue" tone="ink" fullWidth onPress={continueNext}>
+            Продовжити
+          </Button>
+        }
+      />
     );
   }
 
   return (
-    <AuthShell testID="verify-email-failed" title="Не вдалось підтвердити пошту" subtitle={status.message}>
-      <Button testID="verify-email-resend" tone="ink" fullWidth onPress={requestNewLetter}>
-        Надіслати новий лист
-      </Button>
-    </AuthShell>
+    <AuthShell
+      testID="verify-email-failed"
+      title="Не вдалось підтвердити пошту"
+      subtitle={status.message}
+      actions={
+        <Button testID="verify-email-resend" tone="ink" fullWidth onPress={requestNewLetter}>
+          Надіслати новий лист
+        </Button>
+      }
+    />
   );
 }

@@ -34,6 +34,19 @@ export function ForgotPasswordScreen() {
       backTestID="forgot-back"
       title="Відновіть свій пароль"
       subtitle="Введіть електронну пошту, яку ви використовуєте для входу. Ми надішлемо вам інструкції для створення нового пароля."
+      actions={
+        <Button
+          testID="forgot-submit"
+          tone="ink"
+          fullWidth
+          loading={loading}
+          loadingText="Надсилаємо…"
+          disabled={!canSubmit}
+          onPress={() => void onSubmit()}
+        >
+          Надіслати інструкції
+        </Button>
+      }
     >
       <AuthCard>
         <TextInput
@@ -50,17 +63,6 @@ export function ForgotPasswordScreen() {
           returnKeyType="send"
           onSubmitEditing={() => void onSubmit()}
         />
-        <Button
-          testID="forgot-submit"
-          tone="ink"
-          fullWidth
-          loading={loading}
-          loadingText="Надсилаємо…"
-          disabled={!canSubmit}
-          onPress={() => void onSubmit()}
-        >
-          Надіслати інструкції
-        </Button>
       </AuthCard>
     </AuthShell>
   );

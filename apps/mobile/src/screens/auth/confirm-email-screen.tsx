@@ -54,22 +54,25 @@ export function ConfirmEmailScreen() {
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/login"))}
       title="Підтвердіть свою електронну пошту"
       subtitle="Ми надіслали лист із посиланням для підтвердження на вашу електронну пошту. Перейдіть за посиланням у листі, щоб продовжити. Не бачите листа? Перевірте папку «Спам»."
-    >
-      <Button
-        testID="confirm-resend"
-        tone="ink"
-        fullWidth
-        loading={loading}
-        loadingText="Надсилаємо…"
-        icon={<ResendIcon color={brand.lime} />}
-        onPress={() => void resend()}
-      >
-        Надіслати лист повторно
-      </Button>
+      actions={
+        <>
+          <Button
+            testID="confirm-resend"
+            tone="ink"
+            fullWidth
+            loading={loading}
+            loadingText="Надсилаємо…"
+            icon={<ResendIcon color={brand.lime} />}
+            onPress={() => void resend()}
+          >
+            Надіслати лист повторно
+          </Button>
 
-      <AuthBackLink testID="confirm-change-email" onPress={changeEmail}>
-        Змінити електронну пошту
-      </AuthBackLink>
-    </AuthShell>
+          <AuthBackLink testID="confirm-change-email" onPress={changeEmail}>
+            Змінити електронну пошту
+          </AuthBackLink>
+        </>
+      }
+    />
   );
 }

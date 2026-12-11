@@ -53,15 +53,28 @@ export function LoginScreen() {
     <AuthShell
       title="Вітаємо з поверненням"
       subtitle="Увійдіть, щоб продовжити планування вашого ідеального дня"
-      footer={
-        <View style={styles.foot}>
-          <Text color={cabinet.textMuted}>Ще не маєте акаунта?</Text>
-          <Pressable accessibilityRole="link" hitSlop={HIT_SLOP} testID="login-register" onPress={() => router.push("/register")}>
-            <Text variant="link" color={cabinet.link}>
-              Зареєструватися
-            </Text>
-          </Pressable>
-        </View>
+      actions={
+        <>
+          <Button
+            testID="login-submit"
+            tone="ink"
+            fullWidth
+            loading={loading}
+            loadingText="Входимо…"
+            disabled={!canSubmit}
+            onPress={() => void onSubmit()}
+          >
+            Увійти
+          </Button>
+          <View style={styles.foot}>
+            <Text color={cabinet.textMuted}>Ще не маєте акаунта?</Text>
+            <Pressable accessibilityRole="link" hitSlop={HIT_SLOP} testID="login-register" onPress={() => router.push("/register")}>
+              <Text variant="link" color={cabinet.link}>
+                Зареєструватися
+              </Text>
+            </Pressable>
+          </View>
+        </>
       }
     >
       <AuthCard>
@@ -120,18 +133,6 @@ export function LoginScreen() {
             </Text>
           </Pressable>
         </View>
-
-        <Button
-          testID="login-submit"
-          tone="ink"
-          fullWidth
-          loading={loading}
-          loadingText="Входимо…"
-          disabled={!canSubmit}
-          onPress={() => void onSubmit()}
-        >
-          Увійти
-        </Button>
 
         <AuthDivider />
 

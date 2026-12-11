@@ -30,6 +30,7 @@ import {
   weddingPayload,
   type PlanningStage,
 } from "@/components/auth/onboarding";
+import { AUTH_BAR_HEIGHT, AuthBar, AuthPair } from "@/components/auth/auth-shell";
 import { CityField, OnboardingChip, OnboardingStepper } from "@/components/auth/onboarding-ui";
 import { GoogleIcon } from "@/icons/auth-icons";
 import { BrandLogo } from "@/icons/brand-logo";
@@ -47,11 +48,8 @@ import { DateInput } from "@/ui/date-input";
 import { RadioGroup, RadioOption } from "@/ui/radio";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
-import { Pressable } from "@/ui/pressable";
 import { ScreenGlow } from "@/ui/screen-glow";
 
-const HIT_SLOP = 12;
-const SKIP_NEXT_WIDTH = 119; // w-[119px] кнопки «Далі» на першому екрані
 const DONE_IMAGE_RATIO = 499 / 466; // aspect-[499/466]
 const LOGO = { width: 130, height: 27 }; // шапка Огляду
 const doneImage = require("../../../assets/images/onboarding-done.jpg");
@@ -230,8 +228,99 @@ export function RegisterScreen() {
     return () => sub.remove();
   });
 
+  const backButton = (target: OnboardingScreen, keepAccount?: boolean) => (
+    <Button
+      testID="register-back"
+      tone="ghost"
+      fullWidth
+      onPress={() => {
+        persistDraft(target, keepAccount);
+        go(target);
+      }}
+    >
+      Назад
+    </Button>
+  );
+
+  // Кнопки кроку — завжди в закріпленому низу (AuthBar), як на вході: головна праворуч / на всю ширину.
+  let actions: ReactNode = null;
+  if (screen === 1) {
+    actions = (
+      <AuthPair
+        start={
+          <Button
+            testID="register-skip"
+            tone="ghost"
+            fullWidth
+            onPress={() => {
+              persistDraft(2);
+              go(2);
+            }}
+          >
+            Пропустити
+          </Button>
+        }
+        end={
+          <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
+            Далі
+          </Button>
+        }
+      />
+    );
+  } else if (screen === 2) {
+    actions = (
+      <AuthPair
+        start={backButton(1)}
+        end={
+          <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
+            Далі
+          </Button>
+        }
+      />
+    );
+  } else if (screen === "2.1") {
+    const submit = (
+      <Button
+        testID="register-submit"
+        tone="ink"
+        fullWidth
+        loading={loading || checkingEmail}
+        loadingText="Зберігаємо…"
+        onPress={() => void createAccountAndContinue()}
+      >
+        Продовжити
+      </Button>
+    );
+    // Після створення акаунта назад на «Основне» не повертаємо (як Android «Назад» у stepBack).
+    actions = signedIn ? submit : <AuthPair start={backButton(2)} end={submit} />;
+  } else if (screen === "2.2") {
+    actions = (
+      <AuthPair
+        start={backButton("2.1", true)}
+        end={
+          <Button
+            testID="register-next"
+            tone="ink"
+            fullWidth
+            loading={loading}
+            loadingText="Зберігаємо…"
+            onPress={() => void continueFromDetails()}
+          >
+            Далі
+          </Button>
+        }
+      />
+    );
+  } else {
+    actions = (
+      <Button testID="register-finish" tone="ink" fullWidth onPress={finishOnboarding}>
+        Розпочати
+      </Button>
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScreenGlow />
       <View style={styles.header}>
         <BrandLogo width={LOGO.width} height={LOGO.height} />
@@ -240,9 +329,10 @@ export function RegisterScreen() {
 
       <KeyboardAwareScrollView
         ref={scrollRef}
+        style={styles.flex}
         contentContainerStyle={[styles.content, screen === 3 && styles.contentCentered]}
         keyboardShouldPersistTaps="handled"
-        bottomOffset={spacing.x3}
+        bottomOffset={spacing.x3 + AUTH_BAR_HEIGHT}
       >
         {screen === 1 ? (
           <>
@@ -267,26 +357,6 @@ export function RegisterScreen() {
                   </RadioOption>
                 ))}
               </RadioGroup>
-            </View>
-            <View style={styles.firstFooter}>
-              <Pressable
-                accessibilityRole="button"
-                hitSlop={HIT_SLOP}
-                testID="register-skip"
-                onPress={() => {
-                  persistDraft(2);
-                  go(2);
-                }}
-              >
-                <Text variant="bodyStrong" color={cabinet.textSubtle} style={styles.underline}>
-                  Пропустити
-                </Text>
-              </Pressable>
-              <View style={styles.skipNext}>
-                <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
-                  Далі
-                </Button>
-              </View>
             </View>
           </>
         ) : null}
@@ -340,26 +410,6 @@ export function RegisterScreen() {
                     onCheckedChange={setDateUndecided}
                   />
                 </View>
-              </View>
-            </View>
-            <View style={styles.pair}>
-              <View style={styles.pairItem}>
-                <Button
-                  testID="register-back"
-                  tone="ghost"
-                  fullWidth
-                  onPress={() => {
-                    persistDraft(1);
-                    go(1);
-                  }}
-                >
-                  Назад
-                </Button>
-              </View>
-              <View style={styles.pairItem}>
-                <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
-                  Далі
-                </Button>
               </View>
             </View>
           </>
@@ -429,18 +479,6 @@ export function RegisterScreen() {
                   onSubmitEditing={() => void createAccountAndContinue()}
                 />
               </View>
-              <View style={styles.submit}>
-                <Button
-                  testID="register-submit"
-                  tone="ink"
-                  fullWidth
-                  loading={loading || checkingEmail}
-                  loadingText="Зберігаємо…"
-                  onPress={() => void createAccountAndContinue()}
-                >
-                  Продовжити
-                </Button>
-              </View>
             </View>
           </>
         ) : null}
@@ -503,34 +541,6 @@ export function RegisterScreen() {
                 ))}
               </View>
             </View>
-
-            <View style={styles.pair}>
-              <View style={styles.pairItem}>
-                <Button
-                  testID="register-back"
-                  tone="ghost"
-                  fullWidth
-                  onPress={() => {
-                    persistDraft("2.1", true);
-                    go("2.1");
-                  }}
-                >
-                  Назад
-                </Button>
-              </View>
-              <View style={styles.pairItem}>
-                <Button
-                  testID="register-next"
-                  tone="ink"
-                  fullWidth
-                  loading={loading}
-                  loadingText="Зберігаємо…"
-                  onPress={() => void continueFromDetails()}
-                >
-                  Далі
-                </Button>
-              </View>
-            </View>
           </>
         ) : null}
 
@@ -543,11 +553,6 @@ export function RegisterScreen() {
             <Text variant="bodyRelaxed" color={cabinet.textMuted} style={styles.doneText}>
               Ваш профіль створено. Тепер можна починати планувати весілля своєї мрії без стресу й турбот.
             </Text>
-            <View style={styles.doneButton}>
-              <Button testID="register-finish" tone="ink" size="xl" onPress={finishOnboarding}>
-                Розпочати
-              </Button>
-            </View>
           </View>
         ) : null}
 
@@ -559,6 +564,7 @@ export function RegisterScreen() {
           </View>
         ) : null}
       </KeyboardAwareScrollView>
+      <AuthBar>{actions}</AuthBar>
     </SafeAreaView>
   );
 }
@@ -583,6 +589,9 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: cabinet.background,
+  },
+  flex: {
+    flex: 1,
   },
   header: {
     alignItems: "center",
@@ -616,34 +625,12 @@ const styles = StyleSheet.create({
   radios: {
     marginTop: spacing.lg,
   },
-  firstFooter: {
-    marginTop: "auto",
-    paddingTop: spacing.x5,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.lg,
-  },
-  skipNext: {
-    width: SKIP_NEXT_WIDTH,
-  },
-  underline: {
-    textDecorationLine: "underline",
-  },
   fields: {
     marginTop: spacing.x3,
     gap: spacing.xxl,
   },
   checkbox: {
     marginTop: spacing.lg,
-  },
-  pair: {
-    marginTop: spacing.x6,
-    flexDirection: "row",
-    gap: spacing.ml,
-  },
-  pairItem: {
-    flex: 1,
   },
   accountCard: {
     marginTop: spacing.x3,
@@ -661,9 +648,6 @@ const styles = StyleSheet.create({
   },
   accountFields: {
     gap: spacing.xl,
-  },
-  submit: {
-    marginTop: spacing.x3,
   },
   question: {
     marginTop: spacing.x5,
@@ -690,9 +674,6 @@ const styles = StyleSheet.create({
   doneText: {
     marginTop: spacing.xl,
     textAlign: "center",
-  },
-  doneButton: {
-    marginTop: spacing.x5,
   },
   error: {
     marginTop: spacing.x3,
