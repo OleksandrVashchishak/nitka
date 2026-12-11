@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedFlash } from "@/hooks/use-saved-flash";
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { CabinetPageHeader } from "@/components/cabinet-page-header";
@@ -89,6 +90,7 @@ function CoverField({
 function InvitationsEditorInner() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [saved, flashSaved] = useSavedFlash();
   const [data, setData] = useState<InvitationMineResponse | null>(null);
   const [templateId, setTemplateId] = useState("sage-linen");
   const [content, setContent] = useState<InvitationContent>(
@@ -147,7 +149,8 @@ function InvitationsEditorInner() {
       const res = await upsertMyInvitation({ templateId, content });
       setContent(normalizeInvitationContent(res.invitation.content));
       setTemplateId(res.invitation.templateId);
-      toast.success("Збережено", "Запрошення оновлено");
+      // Успіх показує сама кнопка (галочка) — тост у правому куті її б перекрив.
+      flashSaved();
     } catch (err) {
       toast.error("Помилка", getErrorMessage(err));
     } finally {
@@ -182,6 +185,7 @@ function InvitationsEditorInner() {
                 tone="black"
                 size="s"
                 loading={saving}
+                saved={saved}
                 onClick={() => void onSave()}
               >
                 Зберегти

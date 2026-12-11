@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
+import { useSavedFlash } from "@/hooks/use-saved-flash";
 
 type Props = {
   busy?: boolean;
@@ -17,6 +18,7 @@ export function SettingsPasswordCard({ busy = false, onSubmit }: Props) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [saved, flashSaved] = useSavedFlash();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -30,6 +32,7 @@ export function SettingsPasswordCard({ busy = false, onSubmit }: Props) {
       return;
     }
     await onSubmit({ currentPassword, newPassword });
+    flashSaved();
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
@@ -82,7 +85,14 @@ export function SettingsPasswordCard({ busy = false, onSubmit }: Props) {
           </p>
         ) : null}
         <div className="cabinet-settings-card-actions">
-          <Button type="submit" tone="ghost" size="m" loading={busy}>
+          <Button
+            type="submit"
+            tone="ghost"
+            size="m"
+            loading={busy}
+            saved={saved}
+            savedLabel="Пароль змінено"
+          >
             Змінити пароль
           </Button>
         </div>

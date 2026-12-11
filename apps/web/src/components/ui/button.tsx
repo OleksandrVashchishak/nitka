@@ -28,6 +28,13 @@ type SharedProps = {
   fullWidth?: boolean;
   loading?: boolean;
   loadingText?: string;
+  /**
+   * Короткий стан «Збережено»: текст гасне, на його місці малюється галочка.
+   * Ширина кнопки не змінюється. Керувати через useSavedFlash().
+   */
+  saved?: boolean;
+  /** Що прочитає скрінрідер у стані saved */
+  savedLabel?: string;
   className?: string;
   children: ReactNode;
 };
@@ -64,6 +71,28 @@ function buttonClassName({
     .join(" ");
 }
 
+function SavedCheck() {
+  return (
+    <svg
+      className="fata-button__saved"
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        className="fata-button__saved-path"
+        d="M3.5 9.5 7.25 13 14.5 5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** Ant Design–style outward wave on click. */
 function playButtonWave(target: HTMLElement) {
   if (typeof window === "undefined") return;
@@ -98,7 +127,7 @@ export const Button = forwardRef<
   ButtonProps
 >(function Button(props, ref) {
   const classes = buttonClassName(props);
-  const content = (
+  const label = (
     <LoadingButtonLabel
       loading={Boolean(props.loading)}
       loadingText={props.loadingText}
@@ -106,6 +135,21 @@ export const Button = forwardRef<
       {props.children}
     </LoadingButtonLabel>
   );
+  // Обгортка лише для кнопок зі станом «Збережено» — решта без зайвої розмітки.
+  const content =
+    props.saved === undefined ? (
+      label
+    ) : (
+      <>
+        <span className="fata-button__swap" data-saved={props.saved || undefined}>
+          <span className="fata-button__label">{label}</span>
+          <SavedCheck />
+        </span>
+        <span className="sr-only" aria-live="polite">
+          {props.saved ? (props.savedLabel ?? "Збережено") : ""}
+        </span>
+      </>
+    );
 
   if (props.href != null) {
     const {
@@ -114,6 +158,8 @@ export const Button = forwardRef<
       fullWidth: _fullWidth,
       loading,
       loadingText: _loadingText,
+      saved: _saved,
+      savedLabel: _savedLabel,
       className: _className,
       children: _children,
       href,
@@ -142,6 +188,8 @@ export const Button = forwardRef<
     fullWidth: _fullWidth,
     loading,
     loadingText: _loadingText,
+    saved: _saved,
+    savedLabel: _savedLabel,
     className: _className,
     children: _children,
     type = "button",

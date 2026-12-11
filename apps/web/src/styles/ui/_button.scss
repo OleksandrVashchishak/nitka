@@ -277,6 +277,61 @@
   }
 }
 
+/* ——— Стан «Збережено» (проп saved) ———
+   Текст і галочка в одній клітинці грід: ширина кнопки = ширина тексту, не стрибає.
+   Текст іде вгору й гасне, галочка з'являється з pop-пружиною й «малюється». */
+
+.fata-button__swap {
+  display: inline-grid;
+  place-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.fata-button__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    translate var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+.fata-button__saved {
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    scale var(--motion-duration-spring-pop) var(--motion-spring-pop);
+}
+
+.fata-button__saved-path {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  transition: stroke-dashoffset var(--motion-duration-slow) var(--motion-ease-enter);
+}
+
+.fata-button__swap[data-saved] {
+  .fata-button__label {
+    opacity: 0;
+    translate: 0 calc(var(--motion-shift-sm) * -1);
+  }
+
+  .fata-button__saved {
+    opacity: 1;
+    scale: 1;
+    transition-delay: 60ms;
+  }
+
+  .fata-button__saved-path {
+    stroke-dashoffset: 0;
+    transition-delay: 100ms;
+  }
+}
+
 /* Ant Design–style click wave (created in JS on pointerdown). */
 .fata-button-wave {
   position: absolute;
@@ -297,5 +352,14 @@
   .fata-button-wave {
     display: none;
     animation: none;
+  }
+
+  /* «Збережено» — лише зміна прозорості */
+  .fata-button__saved {
+    scale: 1;
+  }
+
+  .fata-button__saved-path {
+    stroke-dashoffset: 0;
   }
 }
