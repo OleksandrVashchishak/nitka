@@ -1,7 +1,6 @@
 // Видаляє локальні акаунти, створені флоу реєстрації (e2e-reg-*@test.local).
-// Через API не вийде: локально увімкнене підтвердження email, тож такий акаунт не може
-// увійти, щоб викликати DELETE /api/auth/account. Робимо те саме, що й API (prisma.user.delete),
-// тільки на локальній базі з apps/api/.env. Запуск: node apps/mobile/e2e/_tools/cleanup-accounts.cjs
+// Робимо те саме, що й API (prisma.user.delete), тільки на локальній базі з apps/api/.env,
+// щоб не входити в кожен акаунт окремо. Запуск: node apps/mobile/e2e/_tools/cleanup-accounts.cjs
 const path = require("path");
 
 const api = path.resolve(__dirname, "../../../api");

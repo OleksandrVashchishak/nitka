@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -49,19 +48,17 @@ export class AuthService {
         name: dto.name.trim(),
         password,
         role,
-        // Без SMTP підтвердження неможливе — не блокуємо користувача.
-        emailVerifiedAt: this.verificationRequired ? null : new Date(),
+        // Підтвердження пошти немає (рішення 2026-12-11): акаунт одразу активний.
+        emailVerifiedAt: new Date(),
       },
     });
     await this.touchActivityDay(user.id);
-    if (this.verificationRequired) {
-      void this.sendVerificationEmail(user).catch(() => undefined);
-    }
     void this.sendWelcomeEmail(user.email, user.name);
 
     return {
       ...(await this.issueTokens(user)),
-      verificationRequired: this.verificationRequired,
+      // Клієнти (веб, апка) ще читають це поле — завжди false.
+      verificationRequired: false,
     };
   }
 
@@ -81,13 +78,6 @@ export class AuthService {
       throw new UnauthorizedException('Акаунт заблоковано');
     }
 
-    if (this.verificationRequired && !user.emailVerifiedAt) {
-      throw new ForbiddenException({
-        message: 'Підтвердь email — лист із посиланням уже в пошті',
-        code: 'EMAIL_NOT_VERIFIED',
-      });
-    }
-
     await this.prisma.user.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date() },
@@ -95,10 +85,6 @@ export class AuthService {
     await this.touchActivityDay(user.id);
 
     return this.issueTokens(user);
-  }
-
-  get verificationRequired() {
-    return this.email.canSend && process.env.EMAIL_VERIFICATION !== '0';
   }
 
   async verifyEmail(token: string) {
