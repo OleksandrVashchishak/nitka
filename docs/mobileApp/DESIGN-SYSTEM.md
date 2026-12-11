@@ -53,6 +53,7 @@
 
 | Токен | Значення | Де |
 |---|---|---|
+| `duration.pressIn` | 90 мс, `easing.standard` | відгук під пальцем у `Pressable` (швидше за все інше — дотик відчувається одразу) |
 | `spring.press` | 260 мс, `dampingRatio` 1 (без відскоку) | натискання й відпускання (scale кнопок, опцій), поворот шеврона |
 | `spring.settle` | 380 мс, `dampingRatio` 1 | доїхати на місце: свайп тоста/фото назад, зум фото й плану, перетягування подій, зсув кроку візарда |
 | `spring.pop` | 420 мс, `dampingRatio` 0.72 (~4% відскоку) | поява галочки й точки радіо (`markIn` / `markOut`), повзунок `Toggle` |
@@ -208,5 +209,5 @@
 | `src/ui/textarea.tsx` `Textarea` | `components/ui/textarea.tsx` (розмір l) | 2.9 | поле на кілька рядків, росте з текстом від `minHeight`; `label`, `hint`, решта props RN TextInput |
 | `src/screens/contact/support-screen.tsx`, `feedback-screen.tsx` | `support-page.tsx`, `feedback-page.tsx` (≤767px) | 2.9 | форми «Підтримка» й «Відгуки і пропозиції»; у Відгуках закріплений низ «Скасувати» / «Надіслати» |
 | `src/components/contact/` | логіка й частини `support-page.tsx`, `feedback-page.tsx` | 2.9 | `ContactShell` (картка форми, низ над клавіатурою, помилка з прокруткою до неї), `ContactFields`, `RatingPicker` (1–10, повторний тап знімає); `useContactForm` — ім'я й email з весілля, надсилання через `@/lib/contact-api`; текст відгуку — `contact-form.ts` (тести) |
-| `src/ui/pressable.tsx` `Pressable` | `:hover` / `:active` у SCSS | 2.11b | **замість `Pressable` з react-native**: той самий API + `feedback` — `opacity` (типово: іконки, посилання, таби, поля), `overlay` (рядки шторок на всю ширину), `scale` (картки й плитки), `none` (відгук малює сам виклик); токени `opacity.press` / `opacity.card` у `motion.ts` |
+| `src/ui/pressable.tsx` `Pressable` | `:hover` / `:active` у SCSS | 2.11b | **замість `Pressable` з react-native**: той самий API + `feedback` — `opacity` (типово: іконки, посилання, таби, поля), `overlay` (рядки шторок на всю ширину), `scale` (картки й плитки), `none` (відгук малює сам виклик); токени `opacity.press` / `opacity.card` у `motion.ts`; відгук анімований: під пальцем `duration.pressIn` (90 мс), відпускання — `spring.press`; `overlay` — шар поверх фону з радіусом самого Pressable |
 | `src/icons/website-icons.tsx` | `website/website-icons.tsx` | 2.16 | `ExternalLinkIcon`, `LinkIcon`, `PencilLineIcon` (кнопки й посилання сайту-запрошення) |

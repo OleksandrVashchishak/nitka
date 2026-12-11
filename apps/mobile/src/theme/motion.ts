@@ -14,6 +14,7 @@ import {
 
 export const duration = {
   fast: 120, // --motion-duration-fast: перемикач, чекбокс
+  pressIn: 90, // відгук під пальцем: швидше за все інше, щоб дотик відчувався одразу
   base: 180, // --motion-duration-base: поява елементів
   slow: 240, // --motion-duration-slow: шторки, контент
   exit: 140, // --motion-duration-exit: закриття завжди швидше

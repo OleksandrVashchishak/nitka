@@ -63,5 +63,13 @@ export function withSpring<T>(value: T) {
   return value;
 }
 
-const Animated = { View };
+export function withDelay<T>(_delay: number, value: T) {
+  return value;
+}
+
+function createAnimatedComponent<T>(component: T) {
+  return component;
+}
+
+const Animated = { View, createAnimatedComponent };
 export default Animated;
