@@ -51,9 +51,12 @@ export function GuestListPopover({
   onLeaveUnseated,
   onDetach,
   onClose,
+  onShowOnMap,
   variant = "float",
 }: {
   info: GuestPopoverInfo;
+  /** «Показати на карті» — лише в шторці на телефоні, де карта на іншій вкладці. */
+  onShowOnMap?: () => void;
   onSetRsvp: (status: RsvpStatus) => void;
   onLeaveUnseated: () => void;
   onDetach: (() => void) | null;
@@ -70,6 +73,11 @@ export function GuestListPopover({
     >
       <GuestPopHeader info={info} onClose={isSheet ? onClose : undefined} />
       <div className="seat-pop-actions">
+        {onShowOnMap && info.tableLabel ? (
+          <button type="button" onClick={onShowOnMap}>
+            Показати на карті
+          </button>
+        ) : null}
         {info.rsvpStatus !== "MAYBE" ? (
           <button type="button" onClick={() => onSetRsvp("MAYBE")}>
             Змінити статус на «Можливо прийде»

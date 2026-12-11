@@ -171,11 +171,11 @@ export function ChecklistScreen({
         />
       </SwipeableRow>
     );
-    if (!withStagger || index >= listRise.max) return row;
+    // Обгортка — завжди: FlashList малює рядки в кілька проходів, і зміна структури між ними
+    // перемонтувала б рядок без анімації. entering діє лише при монтуванні.
+    const rise = withStagger && index < listRise.max;
     return (
-      <Animated.View
-        entering={riseIn(reduceMotion, index, listRise)}
-      >
+      <Animated.View entering={rise ? riseIn(reduceMotion, index, listRise) : undefined}>
         {row}
       </Animated.View>
     );

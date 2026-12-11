@@ -905,6 +905,28 @@
   box-shadow: 0 0 0 3px rgba(0, 136, 255, 0.35);
 }
 
+/* Гостя знайшли зі списку — місце коротко пульсує, щоб око його впіймало. */
+.seat-plan-seat.is-found {
+  z-index: 3;
+  animation: seat-plan-found 0.8s ease-out 3;
+}
+
+@keyframes seat-plan-found {
+  0% {
+    box-shadow: 0 0 0 0 rgba(26, 26, 26, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(26, 26, 26, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat-plan-seat.is-found {
+    animation: none;
+    box-shadow: 0 0 0 3px #1a1a1a;
+  }
+}
+
 .seat-plan.is-guest-dragging .seat-plan-seat.is-empty {
   border-color: #90caf9;
 }

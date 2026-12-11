@@ -192,11 +192,11 @@ export function VendorsScreen() {
           <VendorCard row={item} onMenu={() => setMenuTarget(item.vendor)} />
         </SwipeableRow>
       );
-    if (!animateRows.current || index >= listRise.max) return card;
+    // Обгортка — завжди: FlashList малює рядки в кілька проходів, і зміна структури між ними
+    // перемонтувала б рядок без анімації. entering діє лише при монтуванні.
+    const rise = animateRows.current && index < listRise.max;
     return (
-      <Animated.View
-        entering={riseIn(reduceMotion, index, listRise)}
-      >
+      <Animated.View entering={rise ? riseIn(reduceMotion, index, listRise) : undefined}>
         {card}
       </Animated.View>
     );

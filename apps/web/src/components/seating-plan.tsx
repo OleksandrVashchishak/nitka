@@ -46,7 +46,8 @@ import {
   flattenPlanGuests,
   guestSeats,
   hydratePlan,
-  moveTable,
+  keepPlanInBounds,
+  moveTableFree,
   planFilterCounts,
   planPayload,
   seatInitials,
@@ -117,6 +118,10 @@ function firstName(value: string) {
 }
 
 const GUEST_DRAG_MIME = "application/x-fata-guest-key";
+/** Наближення карти на телефоні, коли показуємо знайденого гостя. */
+const FOUND_ZOOM = 2.2;
+/** Скільки світиться знайдене місце. */
+const FOUND_HIGHLIGHT_MS = 2400;
 
 type FlatGuest = PlanFlatGuest;
 type SeatFilter = PlanSeatFilter;
@@ -381,6 +386,7 @@ export function SeatingPlan({
       last = read(e);
       pinchingRef.current = true;
       // другий палець — це жест, а не перетягування столу
+      if (dragRef.current?.moved) setTables((prev) => keepPlanInBounds(prev));
       dragRef.current = null;
       setDraggingId(null);
     };
@@ -666,6 +672,58 @@ export function SeatingPlan({
   );
 
   const nameRoom = useMemo(() => sideNameRoom(tables), [tables]);
+
+  // Пошук гостя на карті (як в апці): карта підводиться до місця й коротко його підсвічує.
+  const [foundSeatId, setFoundSeatId] = useState<string | null>(null);
+  const [pendingFocusId, setPendingFocusId] = useState<string | null>(null);
+
+  function showGuestOnMap(guestKey: string) {
+    const at = seatOfGuest.get(guestKey);
+    if (!at) return;
+    if (isMobile) setMobileTab("map");
+    setPendingFocusId(`${at.tableId}:${at.seatId}`);
+  }
+
+  useEffect(() => {
+    if (!pendingFocusId) return;
+    if (isMobile && (mobileTab !== "map" || !mobileFit)) return;
+    const wrap = canvasScrollRef.current;
+    const seat = wrap?.querySelector<HTMLElement>(
+      `[data-drop-seat="${CSS.escape(pendingFocusId)}"]`,
+    );
+    setPendingFocusId(null);
+    if (!wrap || !seat) return;
+    const box = wrap.getBoundingClientRect();
+    const r = seat.getBoundingClientRect();
+    const cx = r.left + r.width / 2 - box.left;
+    const cy = r.top + r.height / 2 - box.top;
+    if (isMobile && mobileFit) {
+      const v = mapViewRef.current;
+      const s = mobileFit.scale * v.k;
+      const px = (cx - mobileFit.x - v.x) / s;
+      const py = (cy - mobileFit.y - v.y) / s;
+      const k = Math.max(v.k, FOUND_ZOOM);
+      const s2 = mobileFit.scale * k;
+      setMapView({
+        k,
+        x: box.width / 2 - mobileFit.x - px * s2,
+        y: box.height / 2 - mobileFit.y - py * s2,
+      });
+    } else {
+      wrap.scrollBy({
+        left: cx - box.width / 2,
+        top: cy - box.height / 2,
+        behavior: "smooth",
+      });
+    }
+    setFoundSeatId(pendingFocusId);
+  }, [pendingFocusId, isMobile, mobileTab, mobileFit]);
+
+  useEffect(() => {
+    if (!foundSeatId) return;
+    const id = window.setTimeout(() => setFoundSeatId(null), FOUND_HIGHLIGHT_MS);
+    return () => window.clearTimeout(id);
+  }, [foundSeatId]);
 
   const seatedCount = seatOfGuest.size;
   const totalGuests = visibleFlat.length;
@@ -1247,7 +1305,7 @@ export function SeatingPlan({
     scheduleMoveFrame(() => {
       if (dragRef.current !== drag) return;
       setTables((prev) =>
-        moveTable(prev, drag.id, drag.origX + dx, drag.origY + dy),
+        moveTableFree(prev, drag.id, drag.origX + dx, drag.origY + dy),
       );
     });
   }
@@ -1258,6 +1316,8 @@ export function SeatingPlan({
     const wasClick = Boolean(drag && drag.id === tableId && !drag.moved);
     dragRef.current = null;
     setDraggingId(null);
+    // Стіл відпустили за краєм — зсуваємо весь план, щоб крісла не обрізались.
+    if (drag?.moved) setTables((prev) => keepPlanInBounds(prev));
     if (wasClick) setEditingTableId(tableId);
   }
 
@@ -1670,6 +1730,7 @@ export function SeatingPlan({
                         return;
                       }
                       closePopover();
+                      if (seated) showGuestOnMap(g.key);
                     }}
                   >
                     <span
@@ -1931,7 +1992,7 @@ export function SeatingPlan({
                             dropTargetId === seatDropId
                               ? " is-drop-target"
                               : ""
-                          }${
+                          }${foundSeatId === seatDropId ? " is-found" : ""}${
                             dragGuestKey && seat.guestKey === dragGuestKey
                               ? " is-dragging"
                               : ""
@@ -1998,6 +2059,7 @@ export function SeatingPlan({
                               className={`seat-plan-seat-name${seatNameClass(
                                 table,
                                 index,
+                                true,
                               )}`}
                               style={
                                 nameRoom.has(seatDropId)
@@ -2228,6 +2290,10 @@ export function SeatingPlan({
             <GuestListPopover
               variant="sheet"
               info={activePopover}
+              onShowOnMap={() => {
+                showGuestOnMap(activePopover.key);
+                closePopover();
+              }}
               onSetRsvp={(status) => {
                 void setRsvp(activePopover.guestId, status);
                 closePopover();

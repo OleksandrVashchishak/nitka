@@ -799,9 +799,30 @@ export function seatNamePlacement(table: PlanTable, index: number): SeatNamePlac
   return { side: seatNameIsTop(table, index) ? "top" : "bottom", alt: index % 2 === 1, wrap: false };
 }
 
+/** Ряд від 45° до 135° вважаємо вертикальним: імена — збоку, як в апці. */
+const VERTICAL_ROW_FROM = 45;
+
+/**
+ * Де ім’я на карті. Довгий стіл, повернутий вертикально, — імена збоку назовні:
+ * над / під місцем у стовпчику вони налазили б на сусідів.
+ */
+export function seatNamePlacementOnMap(table: PlanTable, index: number): SeatNamePlacement {
+  if (!isRoundTable(table)) {
+    const rot = (((table.rotation ?? 0) % 180) + 180) % 180;
+    if (rot > VERTICAL_ROW_FROM && rot < 180 - VERTICAL_ROW_FROM) {
+      const { w, h } = tableBodySize(table);
+      const at = seatOffset(table, index);
+      const rad = ((table.rotation ?? 0) * Math.PI) / 180;
+      const dx = (at.x - w / 2) * Math.cos(rad) - (at.y - h / 2) * Math.sin(rad);
+      return { side: dx > 0 ? "right" : "left", alt: false, wrap: true };
+    }
+  }
+  return seatNamePlacement(table, index);
+}
+
 /** Seat name class: outer side of the table; linear rows stagger every other name. */
-export function seatNameClass(table: PlanTable, index: number): string {
-  const p = seatNamePlacement(table, index);
+export function seatNameClass(table: PlanTable, index: number, onMap = false): string {
+  const p = onMap ? seatNamePlacementOnMap(table, index) : seatNamePlacement(table, index);
   if (p.side === "left" || p.side === "right") return ` is-${p.side} is-wrap`;
   return `${p.side === "top" ? " is-top" : ""}${p.alt ? " is-alt" : ""}`;
 }
@@ -1012,6 +1033,37 @@ export function moveTable(tables: PlanTable[], id: string, x: number, y: number)
   return tables.some((t) => t.id === id && (t.x !== nx || t.y !== ny))
     ? tables.map((t) => (t.id === id ? { ...t, x: nx, y: ny } : t))
     : tables;
+}
+
+/** Стіл під курсором: як moveTable, але й лівіше / вище нуля — межі вирівнює keepPlanInBounds. */
+export function moveTableFree(tables: PlanTable[], id: string, x: number, y: number): PlanTable[] {
+  const nx = Math.round(x / GRID) * GRID;
+  const ny = Math.round(y / GRID) * GRID;
+  return tables.some((t) => t.id === id && (t.x !== nx || t.y !== ny))
+    ? tables.map((t) => (t.id === id ? { ...t, x: nx, y: ny } : t))
+    : tables;
+}
+
+/**
+ * Стіл відтягли за лівий / верхній край або поставили впритул — крісла й імена
+ * обрізаються. Зсуваємо всі столи разом, щоб від найлівішого (найвищого) крісла
+ * до краю було CANVAS_PAD. Той самий масив, якщо зсув не потрібен. Як в апці.
+ */
+export function keepPlanInBounds(tables: PlanTable[]): PlanTable[] {
+  let minX = Infinity;
+  let minY = Infinity;
+  for (const table of tables) {
+    const { w, h } = tableBodySize(table);
+    const rad = ((Math.abs(table.rotation ?? 0) % 180) * Math.PI) / 180;
+    const bw = Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad));
+    const bh = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
+    minX = Math.min(minX, table.x + w / 2 - bw / 2 - SEAT_BLEED);
+    minY = Math.min(minY, table.y + h / 2 - bh / 2 - SEAT_BLEED);
+  }
+  const dx = minX < CANVAS_PAD / 2 ? snap(CANVAS_PAD - minX) : 0;
+  const dy = minY < CANVAS_PAD / 2 ? snap(CANVAS_PAD - minY) : 0;
+  if (dx === 0 && dy === 0) return tables;
+  return tables.map((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
 }
 
 // ───────── Дії зі столами й гостями (модалки й поповери)

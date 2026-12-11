@@ -33,6 +33,9 @@ import {
   planPayload,
   seatNameClass,
   seatNamePlacement,
+  seatNamePlacementOnMap,
+  keepPlanInBounds,
+  moveTableFree,
   seatOffset,
   tableBodySize,
   tableListShape,
@@ -264,6 +267,31 @@ describe("geometry", () => {
     const long = table({ kind: "long" });
     expect(seatNameClass(long, 1)).toBe(" is-top is-alt");
     expect(seatNameClass(long, 4)).toBe("");
+  });
+
+  it("on the map a long table turned upright puts names on the outer sides", () => {
+    const upright = table({ kind: "long", rotation: 90 });
+    // Верхній ряд після повороту на 90° — праворуч, нижній — ліворуч.
+    expect(seatNamePlacementOnMap(upright, 0)).toEqual({ side: "right", alt: false, wrap: true });
+    expect(seatNamePlacementOnMap(upright, 7)).toEqual({ side: "left", alt: false, wrap: true });
+    expect(seatNameClass(upright, 1, true)).toBe(" is-right is-wrap");
+    // До 45° ряд ще горизонтальний — імена над / під місцем.
+    const tilted = table({ kind: "long", rotation: 30 });
+    expect(seatNamePlacementOnMap(tilted, 1)).toEqual(seatNamePlacement(tilted, 1));
+  });
+
+  it("a table dragged past the left / top edge shifts the whole plan back in", () => {
+    const a = table({ id: "a", x: 240, y: 240 });
+    const b = table({ id: "b", x: 480, y: 240 });
+    const moved = moveTableFree([a, b], "a", -120, 240);
+    expect(moved[0].x).toBe(-120);
+    const fixed = keepPlanInBounds(moved);
+    const dx = fixed[0].x - moved[0].x;
+    expect(dx).toBeGreaterThan(0);
+    expect(fixed[1].x - b.x).toBe(dx);
+    expect(fixed[0].y).toBe(240);
+    // План уже в межах — масив той самий.
+    expect(keepPlanInBounds([a, b])).toEqual([a, b]);
   });
 
   it("list shape icon", () => {
