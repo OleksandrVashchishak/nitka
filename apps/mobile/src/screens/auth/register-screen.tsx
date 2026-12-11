@@ -6,8 +6,8 @@
 // Логіка й тексти помилок — components/auth/onboarding.ts (тести поруч).
 // Вигляд — у стилі кабінету апки (як вхід): сірий фон з сяйвом, форми в білих картках, поля з заливкою.
 import { Image } from "expo-image";
-import { useFocusEffect } from "expo-router";
-import { useRef, useState, type ReactNode } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BackHandler, StyleSheet, View, type TextInputInstance } from "react-native";
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,7 +16,6 @@ import {
   DEFAULT_PLANNING_STAGE,
   GUEST_BANDS,
   isPlanningStage,
-  looksLikeEmail,
   MIN_PASSWORD,
   NAME_MAX,
   normalizeWeddingDate,
@@ -24,16 +23,24 @@ import {
   PLANNING_OPTIONS,
   REFERRAL_OPTIONS,
   resumeScreen,
-  validateBasics,
-  validateDetails,
   visualStep,
   weddingPayload,
   type PlanningStage,
 } from "@/components/auth/onboarding";
-import { AUTH_BAR_HEIGHT, AuthBar, AuthPair } from "@/components/auth/auth-shell";
-import { CityField, OnboardingChip, OnboardingStepper } from "@/components/auth/onboarding-ui";
+import {
+  basicsErrors,
+  detailsErrors,
+  emailError,
+  hasErrors,
+  passwordError,
+  withoutError,
+  type AuthField,
+  type FieldErrors,
+} from "@/components/auth/auth-form";
+import { AUTH_BAR_HEIGHT, AuthBar } from "@/components/auth/auth-shell";
+import { CityField, FieldError, OnboardingChip, OnboardingStepper } from "@/components/auth/onboarding-ui";
 import { GoogleIcon } from "@/icons/auth-icons";
-import { BrandLogo } from "@/icons/brand-logo";
+import { BackIcon } from "@/icons/cabinet-icons";
 import { checkEmailAvailable } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { upsertWedding } from "@/lib/dashboard-api";
@@ -48,10 +55,13 @@ import { DateInput } from "@/ui/date-input";
 import { RadioGroup, RadioOption } from "@/ui/radio";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { Pressable } from "@/ui/pressable";
 import { ScreenGlow } from "@/ui/screen-glow";
 
 const DONE_IMAGE_RATIO = 499 / 466; // aspect-[499/466]
-const LOGO = { width: 130, height: 27 }; // шапка Огляду
+const HIT_SLOP = 12;
+const HEADER_HEIGHT = 56; // як шапка AuthShell
+const BACK_SIZE = 40; // .cabinet-back-button, як у BackTitle
 const doneImage = require("../../../assets/images/onboarding-done.jpg");
 
 export function RegisterScreen() {
@@ -78,11 +88,15 @@ export function RegisterScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Помилки полів — під самими полями; кнопки кроку завжди активні.
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
   const [checkingEmail, setCheckingEmail] = useState(false);
 
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
+  const firstNameRef = useRef<TextInputInstance>(null);
   const partnerRef = useRef<TextInputInstance>(null);
+  const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
 
   const answers = { planningStage, firstName, partnerFirstName, date, dateUndecided, city, cityUndecided, guestBand };
@@ -93,6 +107,7 @@ export function RegisterScreen() {
 
   function go(next: OnboardingScreen) {
     setError(null);
+    setFieldErrors({});
     setScreen(next);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }
@@ -102,11 +117,29 @@ export function RegisterScreen() {
     toast.error(message);
   }
 
+  /** Показати помилки під полями; true — є що виправити. */
+  function showFieldErrors(problems: FieldErrors) {
+    setFieldErrors(problems);
+    if (!hasErrors(problems)) return false;
+    haptics.error();
+    return true;
+  }
+
+  function clearFieldError(field: AuthField) {
+    setFieldErrors((prev) => withoutError(prev, field));
+  }
+
+  // Помилка сервера внизу форми — прокручуємо до неї, інакше її не видно під закріпленим низом.
+  useEffect(() => {
+    if (error) scrollRef.current?.scrollToEnd({ animated: true });
+  }, [error]);
+
   function goNext() {
     if (screen === 2) {
-      const problem = validateBasics(answers);
-      if (problem) {
-        fail(problem);
+      const problems = basicsErrors(answers);
+      if (showFieldErrors(problems)) {
+        if (problems.firstName) firstNameRef.current?.focus();
+        else if (problems.partnerFirstName) partnerRef.current?.focus();
         return;
       }
       persistDraft("2.1");
@@ -122,20 +155,22 @@ export function RegisterScreen() {
   async function createAccountAndContinue() {
     const alreadySignedIn = Boolean(useAuthStore.getState().user);
     if (!alreadySignedIn) {
-      if (!email.trim() || password.length < MIN_PASSWORD) {
-        fail("Вкажи email і пароль щонайменше з 8 символів");
-        return;
-      }
-      if (!looksLikeEmail(email)) {
-        fail("Вкажи коректний email");
+      const emailProblem = emailError(email);
+      const passwordProblem = passwordError(password, MIN_PASSWORD);
+      const problems: FieldErrors = {
+        ...(emailProblem ? { email: emailProblem } : {}),
+        ...(passwordProblem ? { password: passwordProblem } : {}),
+      };
+      if (showFieldErrors(problems)) {
+        (problems.email ? emailRef : passwordRef).current?.focus();
         return;
       }
       setCheckingEmail(true);
       try {
         const result = await checkEmailAvailable(email);
         if (!result.available) {
-          setError("Цей email уже зайнятий. Увійди або обери інший.");
-          fail("Цей email уже зайнятий");
+          showFieldErrors({ email: "Ця пошта вже зареєстрована. Увійдіть або вкажіть іншу" });
+          emailRef.current?.focus();
           return;
         }
       } catch (err) {
@@ -177,11 +212,7 @@ export function RegisterScreen() {
   }
 
   async function continueFromDetails() {
-    const problem = validateDetails(answers);
-    if (problem) {
-      fail(problem);
-      return;
-    }
+    if (showFieldErrors(detailsErrors(answers))) return;
     setError(null);
     setLoading(true);
     try {
@@ -228,58 +259,24 @@ export function RegisterScreen() {
     return () => sub.remove();
   });
 
-  const backButton = (target: OnboardingScreen, keepAccount?: boolean) => (
-    <Button
-      testID="register-back"
-      tone="ghost"
-      fullWidth
-      onPress={() => {
-        persistDraft(target, keepAccount);
-        go(target);
-      }}
-    >
-      Назад
-    </Button>
-  );
+  // Навігація завжди на тих самих місцях: «Назад» — стрілка вгорі зліва, «Пропустити» — текст угорі
+  // праворуч, головна дія кроку — одна кнопка в закріпленому низу (AuthBar), над клавіатурою.
+  const canGoBack = screen !== 3 && !(signedIn && (screen === 1 || screen === 2 || screen === "2.1"));
+  function headerBack() {
+    if (stepBack()) return;
+    if (router.canGoBack()) router.back();
+    else router.replace("/login");
+  }
 
-  // Кнопки кроку — завжди в закріпленому низу (AuthBar), як на вході: головна праворуч / на всю ширину.
-  let actions: ReactNode = null;
-  if (screen === 1) {
+  let actions: ReactNode;
+  if (screen === 1 || screen === 2) {
     actions = (
-      <AuthPair
-        start={
-          <Button
-            testID="register-skip"
-            tone="ghost"
-            fullWidth
-            onPress={() => {
-              persistDraft(2);
-              go(2);
-            }}
-          >
-            Пропустити
-          </Button>
-        }
-        end={
-          <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
-            Далі
-          </Button>
-        }
-      />
-    );
-  } else if (screen === 2) {
-    actions = (
-      <AuthPair
-        start={backButton(1)}
-        end={
-          <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
-            Далі
-          </Button>
-        }
-      />
+      <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
+        Далі
+      </Button>
     );
   } else if (screen === "2.1") {
-    const submit = (
+    actions = (
       <Button
         testID="register-submit"
         tone="ink"
@@ -291,25 +288,18 @@ export function RegisterScreen() {
         Продовжити
       </Button>
     );
-    // Після створення акаунта назад на «Основне» не повертаємо (як Android «Назад» у stepBack).
-    actions = signedIn ? submit : <AuthPair start={backButton(2)} end={submit} />;
   } else if (screen === "2.2") {
     actions = (
-      <AuthPair
-        start={backButton("2.1", true)}
-        end={
-          <Button
-            testID="register-next"
-            tone="ink"
-            fullWidth
-            loading={loading}
-            loadingText="Зберігаємо…"
-            onPress={() => void continueFromDetails()}
-          >
-            Далі
-          </Button>
-        }
-      />
+      <Button
+        testID="register-next"
+        tone="ink"
+        fullWidth
+        loading={loading}
+        loadingText="Зберігаємо…"
+        onPress={() => void continueFromDetails()}
+      >
+        Далі
+      </Button>
     );
   } else {
     actions = (
@@ -323,7 +313,36 @@ export function RegisterScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScreenGlow />
       <View style={styles.header}>
-        <BrandLogo width={LOGO.width} height={LOGO.height} />
+        <View style={styles.headerRow}>
+          {canGoBack ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Назад"
+              hitSlop={HIT_SLOP}
+              testID="register-back"
+              style={styles.back}
+              onPress={headerBack}
+            >
+              <BackIcon />
+            </Pressable>
+          ) : null}
+          {screen === 1 ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={HIT_SLOP}
+              testID="register-skip"
+              style={styles.skip}
+              onPress={() => {
+                persistDraft(2);
+                go(2);
+              }}
+            >
+              <Text variant="link" color={cabinet.textMuted}>
+                Пропустити
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
         <OnboardingStepper step={visualStep(screen)} />
       </View>
 
@@ -341,9 +360,6 @@ export function RegisterScreen() {
               Неважливо, чи ви тільки починаєте шукати ідеї, чи вже рахуєте останні деталі — ми допоможемо організувати все
               необхідне.
             </Subtitle>
-            <Text variant="sectionLabel" style={styles.sectionLabel}>
-              В ЯКОМУ ВИ СТАТУСІ?
-            </Text>
             <View style={styles.radios}>
               <RadioGroup label="В якому ви статусі?">
                 {PLANNING_OPTIONS.map((option) => (
@@ -367,12 +383,18 @@ export function RegisterScreen() {
             <Subtitle>Як і будь-які хороші стосунки, планування весілля починається з основного.</Subtitle>
             <View style={[styles.card, styles.fields]}>
               <TextInput
+                ref={firstNameRef}
                 testID="register-first-name"
                 size="l"
                 label="Імʼя"
                 placeholder="Ваше імʼя"
                 value={firstName}
-                onChangeText={setFirstName}
+                onChangeText={(value) => {
+                  setFirstName(value);
+                  clearFieldError("firstName");
+                }}
+                invalid={Boolean(fieldErrors.firstName)}
+                hint={fieldErrors.firstName}
                 maxLength={NAME_MAX}
                 autoComplete="given-name"
                 textContentType="givenName"
@@ -388,7 +410,12 @@ export function RegisterScreen() {
                 label="Імʼя партнера / партнерки"
                 placeholder="Імʼя партнера / партнерки"
                 value={partnerFirstName}
-                onChangeText={setPartnerFirstName}
+                onChangeText={(value) => {
+                  setPartnerFirstName(value);
+                  clearFieldError("partnerFirstName");
+                }}
+                invalid={Boolean(fieldErrors.partnerFirstName)}
+                hint={fieldErrors.partnerFirstName}
                 maxLength={NAME_MAX}
                 autoComplete="off"
                 autoCapitalize="words"
@@ -399,15 +426,22 @@ export function RegisterScreen() {
                   testID="register-date"
                   label="Дата весілля"
                   value={date}
-                  onChange={setDate}
+                  onChange={(value) => {
+                    setDate(value);
+                    clearFieldError("date");
+                  }}
                   disabled={dateUndecided}
                 />
+                <FieldError message={fieldErrors.date} />
                 <View style={styles.checkbox}>
                   <Checkbox
                     testID="register-date-undecided"
                     label="Ми ще вирішуємо"
                     checked={dateUndecided}
-                    onCheckedChange={setDateUndecided}
+                    onCheckedChange={(value) => {
+                      setDateUndecided(value);
+                      clearFieldError("date");
+                    }}
                   />
                 </View>
               </View>
@@ -442,6 +476,7 @@ export function RegisterScreen() {
               </View>
               <View style={styles.accountFields}>
                 <TextInput
+                  ref={emailRef}
                   testID="register-email"
                   size="l"
                   label="Електронна пошта"
@@ -450,7 +485,10 @@ export function RegisterScreen() {
                   onChangeText={(value) => {
                     setEmail(value);
                     setError(null);
+                    clearFieldError("email");
                   }}
+                  invalid={Boolean(fieldErrors.email)}
+                  hint={fieldErrors.email}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -466,9 +504,13 @@ export function RegisterScreen() {
                   size="l"
                   label="Пароль"
                   placeholder="········"
-                  hint="8 або більше символів"
+                  hint={fieldErrors.password ?? "8 або більше символів"}
+                  invalid={Boolean(fieldErrors.password)}
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={(value) => {
+                    setPassword(value);
+                    clearFieldError("password");
+                  }}
                   secureTextEntry
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -496,14 +538,17 @@ export function RegisterScreen() {
                 undecided={cityUndecided}
                 onCityChange={(value) => {
                   setCity(value);
+                  clearFieldError("city");
                   if (value.trim()) setCityUndecided(false);
                 }}
                 onToggleUndecided={() => {
                   const next = !cityUndecided;
                   if (next) setCity("");
                   setCityUndecided(next);
+                  clearFieldError("city");
                 }}
               />
+              <FieldError message={fieldErrors.city} />
             </View>
 
             <View style={styles.question}>
@@ -516,12 +561,16 @@ export function RegisterScreen() {
                     key={band.id}
                     testID={`register-guests-${band.id}`}
                     selected={guestBand === band.id}
-                    onPress={() => setGuestBand(band.id)}
+                    onPress={() => {
+                      setGuestBand(band.id);
+                      clearFieldError("guests");
+                    }}
                   >
                     {band.label}
                   </OnboardingChip>
                 ))}
               </View>
+              <FieldError message={fieldErrors.guests} />
             </View>
 
             <View style={styles.question}>
@@ -594,11 +643,26 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    alignItems: "center",
-    gap: spacing.xl,
+    gap: spacing.md,
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
     paddingBottom: spacing.md,
+  },
+  headerRow: {
+    height: HEADER_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  back: {
+    width: BACK_SIZE,
+    height: BACK_SIZE,
+    marginLeft: -spacing.md, // іконка на одній лінії з текстом нижче
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.lg,
+  },
+  skip: {
+    marginLeft: "auto",
+    paddingVertical: spacing.sm,
   },
   content: {
     flexGrow: 1,
@@ -619,11 +683,8 @@ const styles = StyleSheet.create({
     backgroundColor: cabinet.surface,
     boxShadow: cabinet.planCardShadow,
   },
-  sectionLabel: {
-    marginTop: spacing.x5,
-  },
   radios: {
-    marginTop: spacing.lg,
+    marginTop: spacing.x3,
   },
   fields: {
     marginTop: spacing.x3,

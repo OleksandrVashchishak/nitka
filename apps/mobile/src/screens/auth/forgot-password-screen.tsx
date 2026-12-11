@@ -2,9 +2,10 @@
 // Посилання з листа (новий пароль) відкриває екран `reset-password` (крок 4.5a).
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { emailError } from "@/components/auth/auth-form";
 import { AuthCard, AuthShell } from "@/components/auth/auth-shell";
 import { forgotPasswordRequest } from "@/lib/auth-api";
-import { toast } from "@/lib/toast";
+import { haptics } from "@/lib/haptics";
 import { Button } from "@/ui/button";
 import { TextInput } from "@/ui/text-input";
 
@@ -12,17 +13,24 @@ export function ForgotPasswordScreen() {
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? "");
   const [loading, setLoading] = useState(false);
-  // У вебі — required браузера; тут кнопка неактивна, доки поле порожнє (як на вході).
-  const canSubmit = email.trim().length > 0;
+  // Кнопка завжди активна: що не так, показуємо під полем.
+  const [error, setError] = useState<string | null>(null);
 
   async function onSubmit() {
-    if (!canSubmit || loading) return;
+    if (loading) return;
+    const problem = emailError(email);
+    setError(problem);
+    if (problem) {
+      haptics.error();
+      return;
+    }
     setLoading(true);
     try {
       await forgotPasswordRequest(email);
       router.push({ pathname: "/confirm-email", params: { email: email.trim(), flow: "forgot" } });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Не вдалось надіслати інструкції");
+      haptics.error();
+      setError(err instanceof Error ? err.message : "Не вдалось надіслати інструкції");
     } finally {
       setLoading(false);
     }
@@ -41,7 +49,6 @@ export function ForgotPasswordScreen() {
           fullWidth
           loading={loading}
           loadingText="Надсилаємо…"
-          disabled={!canSubmit}
           onPress={() => void onSubmit()}
         >
           Надіслати інструкції
@@ -54,7 +61,13 @@ export function ForgotPasswordScreen() {
           label="Електронна пошта"
           placeholder="name@example.com"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(value) => {
+            setEmail(value);
+            setError(null);
+          }}
+          invalid={Boolean(error)}
+          hint={error ?? undefined}
+          autoFocus={!email}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}

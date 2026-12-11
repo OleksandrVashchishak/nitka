@@ -2,10 +2,12 @@
 // (після кроку 0.7 — і https://fata.studio/reset-password). Еталон — apps/web/src/components/reset-password-form.tsx.
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { passwordError } from "@/components/auth/auth-form";
 import { AuthCard, AuthShell } from "@/components/auth/auth-shell";
 import { MIN_PASSWORD } from "@/components/auth/onboarding";
 import { resetPasswordRequest } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
+import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { Button } from "@/ui/button";
 import { TextInput } from "@/ui/text-input";
@@ -21,8 +23,8 @@ function ResetPassword({ token }: { token: string }) {
   const signedIn = useAuthStore((state) => state.user !== null);
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  // У вебі — required + minLength браузера; тут кнопка неактивна, доки пароль закороткий.
-  const canSubmit = password.length >= MIN_PASSWORD;
+  // Кнопка завжди активна: що не так, показуємо під полем.
+  const [error, setError] = useState<string | null>(null);
 
   // Хто вже в кабінеті (посилання відкрили на телефоні з активною сесією), той іде на головну.
   function toLogin() {
@@ -34,14 +36,21 @@ function ResetPassword({ token }: { token: string }) {
   }
 
   async function onSubmit() {
-    if (!canSubmit || loading) return;
+    if (loading) return;
+    const problem = passwordError(password, MIN_PASSWORD);
+    setError(problem);
+    if (problem) {
+      haptics.error();
+      return;
+    }
     setLoading(true);
     try {
       await resetPasswordRequest({ token, password });
       toast.success("Пароль змінено — можна увійти");
       toLogin();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Не змінено пароль");
+      haptics.error();
+      setError(err instanceof Error ? err.message : "Не змінено пароль");
     } finally {
       setLoading(false);
     }
@@ -78,7 +87,6 @@ return (
           fullWidth
           loading={loading}
           loadingText="Зберігаємо…"
-          disabled={!canSubmit}
           onPress={() => void onSubmit()}
         >
           Змінити пароль
@@ -90,9 +98,14 @@ return (
           testID="reset-password-input"
           label="Новий пароль"
           placeholder="········"
-          hint="8 або більше символів"
+          hint={error ?? "8 або більше символів"}
+          invalid={Boolean(error)}
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(value) => {
+            setPassword(value);
+            setError(null);
+          }}
+          autoFocus
           secureTextEntry
           autoCapitalize="none"
           autoCorrect={false}

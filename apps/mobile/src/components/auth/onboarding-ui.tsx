@@ -28,6 +28,16 @@ export function OnboardingStepper({ step }: { step: number }) {
   );
 }
 
+/** Помилка під полем без власного hint (дата, місто, кількість гостей). */
+export function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <Text variant="small" color={cabinet.error} style={styles.fieldError} accessibilityLiveRegion="polite">
+      {message}
+    </Text>
+  );
+}
+
 type ChipProps = { selected: boolean; onPress: () => void; children: string; testID?: string };
 
 /** Чіп варіанта (Chip у register-form.tsx): обраний — лаймовий з винною рамкою. */
@@ -122,6 +132,7 @@ export function CityField({ city, undecided, onCityChange, onToggleUndecided }: 
 
 const styles = StyleSheet.create({
   stepperWrap: { alignSelf: "stretch" },
+  fieldError: { marginTop: spacing.sm },
   chip: {
     height: CHIP_HEIGHT,
     justifyContent: "center",

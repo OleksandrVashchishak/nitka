@@ -58,6 +58,7 @@ export function AuthShell({ title, subtitle, children, onBack, backTestID, actio
         style={styles.flex}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
         bottomOffset={spacing.x3 + AUTH_BAR_HEIGHT}
       >
         <Text variant="postHeadline" color={cabinet.textStrong} accessibilityRole="header">
@@ -112,6 +113,16 @@ export function AuthBackLink({ children, onPress, testID }: { children: string; 
         {children}
       </Text>
     </Pressable>
+  );
+}
+
+/** Помилка сервера у формі (невірний пароль тощо): червоний текст поруч із полями, а не тост угорі. */
+export function AuthFormError({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <Text variant="small" color={cabinet.error} accessibilityLiveRegion="polite" accessibilityRole="alert">
+      {message}
+    </Text>
   );
 }
 

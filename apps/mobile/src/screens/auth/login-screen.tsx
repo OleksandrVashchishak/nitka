@@ -4,10 +4,12 @@ import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { StyleSheet, View, type TextInputInstance } from "react-native";
 
-import { AuthCard, AuthDivider, AuthShell } from "@/components/auth/auth-shell";
+import { hasErrors, loginErrors, withoutError, type FieldErrors } from "@/components/auth/auth-form";
+import { AuthCard, AuthDivider, AuthFormError, AuthShell } from "@/components/auth/auth-shell";
 import { EyeIcon, EyeOffIcon, GoogleIcon } from "@/icons/auth-icons";
 import { EmailNotVerifiedError, resendVerificationRequest } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
+import { haptics } from "@/lib/haptics";
 import { getErrorMessage, toast } from "@/lib/toast";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
@@ -20,17 +22,27 @@ const MIN_PASSWORD = 6; // як minLength у вебі
 
 export function LoginScreen() {
   const login = useAuthStore((state) => state.login);
+  const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  // У вебі — required + minLength браузера; тут кнопка неактивна, доки поля не заповнені.
-  const canSubmit = email.trim().length > 0 && password.length >= MIN_PASSWORD;
+  // Кнопка завжди активна: що не так, показуємо під полем, а відповідь сервера — у картці.
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
 
   async function onSubmit() {
+    if (loading) return;
     const trimmed = email.trim();
-    if (!canSubmit) return;
+    const problems = loginErrors({ email, password }, MIN_PASSWORD);
+    setErrors(problems);
+    setFormError(null);
+    if (hasErrors(problems)) {
+      haptics.error();
+      (problems.email ? emailRef : passwordRef).current?.focus();
+      return;
+    }
     setLoading(true);
     try {
       await login(trimmed, password);
@@ -43,7 +55,8 @@ export function LoginScreen() {
         router.push({ pathname: "/confirm-email", params: { flow: "register", email: trimmed } });
         return;
       }
-      toast.error(getErrorMessage(err, "Не вдалось увійти"));
+      haptics.error();
+      setFormError(getErrorMessage(err, "Не вдалось увійти"));
     } finally {
       setLoading(false);
     }
@@ -61,7 +74,6 @@ export function LoginScreen() {
             fullWidth
             loading={loading}
             loadingText="Входимо…"
-            disabled={!canSubmit}
             onPress={() => void onSubmit()}
           >
             Увійти
@@ -79,11 +91,17 @@ export function LoginScreen() {
     >
       <AuthCard>
         <TextInput
+          ref={emailRef}
           testID="login-email"
           label="Електронна пошта"
           placeholder="name@example.com"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(value) => {
+            setEmail(value);
+            setErrors((prev) => withoutError(prev, "email"));
+          }}
+          invalid={Boolean(errors.email)}
+          hint={errors.email}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -101,7 +119,12 @@ export function LoginScreen() {
             label="Пароль"
             placeholder="••••••••"
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(value) => {
+              setPassword(value);
+              setErrors((prev) => withoutError(prev, "password"));
+            }}
+            invalid={Boolean(errors.password)}
+            hint={errors.password}
             secureTextEntry={!showPassword}
             autoCapitalize="none"
             autoCorrect={false}
@@ -133,6 +156,8 @@ export function LoginScreen() {
             </Text>
           </Pressable>
         </View>
+
+        <AuthFormError message={formError} />
 
         <AuthDivider />
 
