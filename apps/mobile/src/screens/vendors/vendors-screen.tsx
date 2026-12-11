@@ -52,6 +52,7 @@ import { ConfirmSheet } from "@/ui/confirm-sheet";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
+import { AnimatedNumber } from "@/ui/animated-number";
 import { ScreenSkeleton } from "@/ui/skeleton";
 
 const emptyArt = require("../../../assets/images/empty-vendors.png");
@@ -436,9 +437,7 @@ function Stat({
 }) {
   return (
     <View style={styles.stat}>
-      <Text variant="vendorStat" testID={testID}>
-        {String(value)}
-      </Text>
+      <AnimatedNumber variant="vendorStat" value={value} testID={testID} />
       {/* Три картки в ряд: довше слово з великим шрифтом рвалося б посередині. У вебі слово
           виходить за край картки, а RN ламає його по літерах — тож не більше рядка на слово,
           і шрифт трохи меншає, якщо слово не влазить. */}

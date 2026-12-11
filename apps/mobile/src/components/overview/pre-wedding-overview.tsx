@@ -15,6 +15,7 @@ import { siteUrl } from "@/lib/site-url";
 import { uaNameInstrumental } from "@/lib/ua-name-case";
 import type { CabinetNavIconName } from "@/icons/cabinet-nav-icon";
 import { brand, cabinet, radii, spacing } from "@/theme";
+import { AnimatedNumber } from "@/ui/animated-number";
 import { Button } from "@/ui/button";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
@@ -144,7 +145,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
           {numbersCount > 0 ? (
             <View style={styles.numbersRow}>
               {showSpendCta ? null : (
-                <Stat value={statsReady ? formatMoneyUsdUk(spend) : "—"} label="Витрат" href="/budget" testID="overview-stat-spend" />
+                <Stat value={statsReady ? spend : "—"} format={formatMoneyUsdUk} label="Витрат" href="/budget" testID="overview-stat-spend" />
               )}
               {showVendorsCta ? null : (
                 <Stat
@@ -155,7 +156,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
                 />
               )}
               {showGuestsCta ? null : (
-                <Stat value={statsReady ? String(guests.count) : "—"} label="Гостей внесено" href="/guests" testID="overview-stat-guests" />
+                <Stat value={statsReady ? guests.count : "—"} label="Гостей внесено" href="/guests" testID="overview-stat-guests" />
               )}
             </View>
           ) : null}
@@ -251,21 +252,27 @@ function unbreakableName(name: string) {
   return name.replace(/-/g, "-\u2060");
 }
 
-type StatProps = { value: string; label: string; href: Href; testID: string };
+type StatProps = { value: string | number; format?: (value: number) => string; label: string; href: Href; testID: string };
 
 /** Заповнений розділ: біла плашка з числом. Поки є заклики — на всю ширину, коли заповнені всі три — три в ряд. */
-function Stat({ value, label, href, testID }: StatProps) {
+function Stat({ value, format = String, label, href, testID }: StatProps) {
+  const text = typeof value === "number" ? format(value) : value;
   return (
     <Pressable feedback="scale"
       accessibilityRole="link"
-      accessibilityLabel={`${label}: ${value}`}
+      accessibilityLabel={`${label}: ${text}`}
       testID={testID}
       onPress={() => router.navigate(href)}
       style={styles.stat}
     >
-      <Text variant="statValue" color={cabinet.text} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-        {value}
-      </Text>
+      {/* Числа докручуються до нового значення (додали гостя чи витрату) */}
+      {typeof value === "number" ? (
+        <AnimatedNumber variant="statValue" color={cabinet.text} value={value} format={format} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} />
+      ) : (
+        <Text variant="statValue" color={cabinet.text} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          {value}
+        </Text>
+      )}
       <Text variant="labelM" color={cabinet.black} style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {label}
       </Text>

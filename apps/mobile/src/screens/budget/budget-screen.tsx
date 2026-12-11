@@ -53,6 +53,7 @@ import { Button } from "@/ui/button";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Select } from "@/ui/select";
 import { Text } from "@/ui/text";
+import { AnimatedNumber } from "@/ui/animated-number";
 import { ScreenSkeleton } from "@/ui/skeleton";
 
 const emptyArt = require("../../../assets/images/empty-budget.png");
@@ -238,9 +239,9 @@ export function BudgetScreen({
   // Підсумки гортаються разом зі списком; закріплені лише назва, кнопки й фільтри.
   const stats = hasRows ? (
     <View style={styles.stats}>
-      <Stat value={money(totals.current)} label="Поточна вартість весілля" testID="budget-total" />
-      <Stat value={money(totals.spent)} label="Витрачено" testID="budget-spent" />
-      <Stat value={money(totals.plannedLeft)} label="Ще до сплати заплановано" testID="budget-left" />
+      <Stat value={totals.current} format={money} label="Поточна вартість весілля" testID="budget-total" />
+      <Stat value={totals.spent} format={money} label="Витрачено" testID="budget-spent" />
+      <Stat value={totals.plannedLeft} format={money} label="Ще до сплати заплановано" testID="budget-left" />
     </View>
   ) : null;
 
@@ -378,12 +379,13 @@ export function BudgetScreen({
 }
 
 /** .cabinet-budget-stat: сума в один рядок (зменшується, а не переноситься, як у вебі). */
-function Stat({ value, label, testID }: { value: string; label: string; testID: string }) {
+type StatProps = { value: number; format: (value: number) => string; label: string; testID: string };
+
+/** Сума докручується до нового значення, коли додали чи змінили витрату. */
+function Stat({ value, format, label, testID }: StatProps) {
   return (
     <View style={styles.stat}>
-      <Text variant="budgetStat" numberOfLines={1} adjustsFontSizeToFit testID={testID}>
-        {value}
-      </Text>
+      <AnimatedNumber variant="budgetStat" value={value} format={format} numberOfLines={1} adjustsFontSizeToFit testID={testID} />
       {/* Три картки в ряд: довше слово з великим шрифтом рвалося б посередині */}
       <Text variant="segmentS" color={cabinet.black} maxFontSizeMultiplier={fontScale.fixed}>
         {label}

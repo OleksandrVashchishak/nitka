@@ -53,6 +53,10 @@ export function useAnimatedStyle<T>(factory: () => T) {
   return factory();
 }
 
+export function useAnimatedReaction() {
+  return undefined;
+}
+
 export function useReducedMotion() {
   return false;
 }
