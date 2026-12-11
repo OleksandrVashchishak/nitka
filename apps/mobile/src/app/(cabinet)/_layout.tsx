@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 
 import { MORE_LINKS } from "@/components/cabinet/cabinet-nav";
+import { markTransitionDone } from "@/hooks/use-transition-done";
 import { cabinet } from "@/theme";
 
 // Таби — корінь; розділи з «Ще» відкриваються поверх них у native stack
@@ -8,7 +9,15 @@ import { cabinet } from "@/theme";
 // Expo Router 58 показує лише оголошені екрани.
 export default function CabinetLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cabinet.background } }}>
+    <Stack
+      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cabinet.background } }}
+      // Екран доїхав — важкий вміст на ньому можна монтувати (useTransitionDone).
+      screenListeners={{
+        transitionEnd: (event) => {
+          if (!event.data.closing && event.target) markTransitionDone(event.target);
+        },
+      }}
+    >
       <Stack.Screen name="(tabs)" />
       {MORE_LINKS.map((item) => (
         <Stack.Screen key={item.label} name={String(item.href).slice(1)} />

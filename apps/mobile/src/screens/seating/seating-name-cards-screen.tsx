@@ -42,6 +42,7 @@ import {
   nameCardPrintPage,
   nameCardsGlyphs,
 } from "@/lib/name-cards-page";
+import { useTransitionDone } from "@/hooks/use-transition-done";
 import { coupleGuests, flattenPlanGuests } from "@/lib/seating-plan";
 import { siteUrl } from "@/lib/site-url";
 import { toast } from "@/lib/toast";
@@ -273,16 +274,20 @@ function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate:
 
 /** Лицьова частина картки: мініатюра вписана в ширину, видно лише її нижню половину. */
 function CardFront({ html, width, testID }: { html: string; width: number; testID?: string }) {
+  // Мініатюри — WebView: стартують після переходу, щоб екран доїжджав плавно.
+  const ready = useTransitionDone();
   const zoom = width / NAME_CARD_THUMB.width;
   const fullH = NAME_CARD_THUMB.height * zoom;
   return (
     <View style={[styles.front, { width, height: fullH / 2 }]} pointerEvents="none" testID={testID}>
-      <WebView
-        originWhitelist={["*"]}
-        source={{ html, baseUrl: siteUrl() }}
-        scrollEnabled={false}
-        style={[styles.frontWeb, { width, height: fullH, top: -fullH / 2 }]}
-      />
+      {ready ? (
+        <WebView
+          originWhitelist={["*"]}
+          source={{ html, baseUrl: siteUrl() }}
+          scrollEnabled={false}
+          style={[styles.frontWeb, { width, height: fullH, top: -fullH / 2 }]}
+        />
+      ) : null}
     </View>
   );
 }

@@ -33,9 +33,10 @@ import {
   useSimultaneousGestures,
   useTapGesture,
 } from "react-native-gesture-handler";
-import { useDerivedValue, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { useDerivedValue, useSharedValue, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
+import { useTransitionDone } from "@/hooks/use-transition-done";
 import { haptics } from "@/lib/haptics";
 import { tableBodyDims } from "@/lib/seat-layout";
 import {
@@ -52,7 +53,7 @@ import {
   type PlanTable,
 } from "@/lib/seating-plan";
 import { brand, cabinet } from "@/theme";
-import { spring } from "@/theme/motion";
+import { duration, enterFade, spring } from "@/theme/motion";
 
 import {
   buildHitTargets,
@@ -438,6 +439,7 @@ export function SeatingPlanCanvas({
 
   const taps = useExclusiveGestures(doubleTap, singleTap);
   const gesture = useSimultaneousGestures(pinch, pan, taps);
+  const ready = useTransitionDone();
 
   function onLayout(event: LayoutChangeEvent) {
     const { width, height } = event.nativeEvent.layout;
@@ -457,20 +459,25 @@ export function SeatingPlanCanvas({
         accessibilityRole="image"
         accessibilityLabel={`План розсадки: столів ${tables.length}, зайнято місць ${seated} з ${seats}`}
       >
-        <Canvas style={StyleSheet.absoluteFill}>
-          {picture ? (
-            <Group transform={transform}>
-              <Picture picture={picture} />
-              {dropPicture ? <Picture picture={dropPicture} /> : null}
-              {focusPicture ? <Picture picture={focusPicture} /> : null}
-            </Group>
-          ) : null}
-          {guestDrag ? (
-            <Group transform={ghostTransform}>
-              <Picture picture={guestDrag.ghost} />
-            </Group>
-          ) : null}
-        </Canvas>
+        {/* Полотно Skia — після переходу екрана й з м'яким fade, щоб перехід не гальмував. */}
+        {ready ? (
+          <Animated.View style={StyleSheet.absoluteFill} entering={enterFade(duration.slow)}>
+            <Canvas style={StyleSheet.absoluteFill}>
+              {picture ? (
+                <Group transform={transform}>
+                  <Picture picture={picture} />
+                  {dropPicture ? <Picture picture={dropPicture} /> : null}
+                  {focusPicture ? <Picture picture={focusPicture} /> : null}
+                </Group>
+              ) : null}
+              {guestDrag ? (
+                <Group transform={ghostTransform}>
+                  <Picture picture={guestDrag.ghost} />
+                </Group>
+              ) : null}
+            </Canvas>
+          </Animated.View>
+        ) : null}
       </View>
     </GestureDetector>
   );
