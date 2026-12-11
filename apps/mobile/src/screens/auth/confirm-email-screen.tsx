@@ -1,11 +1,12 @@
-// «Підтвердіть свою електронну пошту» (крок 2.1). Еталон — apps/web/src/components/confirm-email-form.tsx.
-// Два сценарії: flow=forgot (після «Забули пароль?») і flow=register (вхід з непідтвердженою
-// поштою). Посилання з листа відкриває екран `verify-email` (крок 4.5a).
+// «Перевірте пошту» після «Забули пароль?» (крок 2.1, еталон — apps/web/src/components/confirm-email-form.tsx).
+// Підтвердження пошти при реєстрації в апці немає (рішення 2026-12-11), тож екран лише для листа
+// з посиланням на новий пароль; саме посилання відкриває екран `reset-password` (крок 4.5a).
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+
 import { AuthBackLink, AuthShell } from "@/components/auth/auth-shell";
 import { ResendIcon } from "@/icons/auth-icons";
-import { forgotPasswordRequest, resendVerificationRequest } from "@/lib/auth-api";
+import { forgotPasswordRequest } from "@/lib/auth-api";
 import { toast } from "@/lib/toast";
 import { brand } from "@/theme";
 import { Button } from "@/ui/button";
@@ -13,22 +14,20 @@ import { Button } from "@/ui/button";
 const RESEND_COOLDOWN_MS = 30_000;
 
 export function ConfirmEmailScreen() {
-  const params = useLocalSearchParams<{ email?: string; flow?: string }>();
+  const params = useLocalSearchParams<{ email?: string }>();
   const email = (params.email ?? "").trim();
-  const flow = params.flow || "forgot";
   const [loading, setLoading] = useState(false);
   const [lastSentAt, setLastSentAt] = useState(() => Date.now());
 
   async function resend() {
     const wait = RESEND_COOLDOWN_MS - (Date.now() - lastSentAt);
     if (wait > 0) {
-      toast.info(`Зачекай ще ${Math.ceil(wait / 1000)} сек перед повторним надсиланням`);
+      toast.info(`Зачекайте ще ${Math.ceil(wait / 1000)} с перед повторним надсиланням`);
       return;
     }
     setLoading(true);
     try {
-      if (flow === "forgot") await forgotPasswordRequest(email);
-      else await resendVerificationRequest(email);
+      await forgotPasswordRequest(email);
       setLastSentAt(Date.now());
       toast.success("Лист надіслано повторно");
     } catch (err) {
@@ -38,22 +37,20 @@ export function ConfirmEmailScreen() {
     }
   }
 
+  // Під цим екраном лежить «Забули пароль?» з уже введеною поштою.
   function changeEmail() {
-    if (flow === "register") {
-      router.replace("/register");
-      return;
-    }
-    // Під цим екраном лежить «Забули пароль?» з уже введеною поштою.
     if (router.canGoBack()) router.back();
     else router.replace({ pathname: "/forgot-password", params: { email } });
   }
 
+  const recipient = email ? `на ${email}` : "на вашу пошту";
+
   return (
     <AuthShell
       testID="confirm-email-screen"
-      onBack={() => (router.canGoBack() ? router.back() : router.replace("/login"))}
-      title="Підтвердіть свою електронну пошту"
-      subtitle="Ми надіслали лист із посиланням для підтвердження на вашу електронну пошту. Перейдіть за посиланням у листі, щоб продовжити. Не бачите листа? Перевірте папку «Спам»."
+      onBack={changeEmail}
+      title="Перевірте пошту"
+      subtitle={`Ми надіслали лист ${recipient}. Перейдіть за посиланням у листі, щоб створити новий пароль. Не бачите листа? Перевірте папку «Спам».`}
       actions={
         <>
           <Button
@@ -67,7 +64,6 @@ export function ConfirmEmailScreen() {
           >
             Надіслати лист повторно
           </Button>
-
           <AuthBackLink testID="confirm-change-email" onPress={changeEmail}>
             Змінити електронну пошту
           </AuthBackLink>

@@ -7,7 +7,6 @@ import { StyleSheet, View, type TextInputInstance } from "react-native";
 import { hasErrors, loginErrors, withoutError, type FieldErrors } from "@/components/auth/auth-form";
 import { AuthCard, AuthDivider, AuthFormError, AuthShell } from "@/components/auth/auth-shell";
 import { EyeIcon, EyeOffIcon, GoogleIcon } from "@/icons/auth-icons";
-import { EmailNotVerifiedError, resendVerificationRequest } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { haptics } from "@/lib/haptics";
 import { getErrorMessage, toast } from "@/lib/toast";
@@ -48,13 +47,6 @@ export function LoginScreen() {
       await login(trimmed, password);
       // Перехід у кабінет робить guard у src/app/_layout.tsx, щойно з'являється user.
     } catch (err) {
-      if (err instanceof EmailNotVerifiedError) {
-        // У вебі перехід чекає на лист; тут лист іде фоном (помилки й так ігноруються),
-        // а екран відкривається одразу — відправка SMTP може тривати десятки секунд.
-        void resendVerificationRequest(trimmed).catch(() => undefined);
-        router.push({ pathname: "/confirm-email", params: { flow: "register", email: trimmed } });
-        return;
-      }
       haptics.error();
       setFormError(getErrorMessage(err, "Не вдалось увійти"));
     } finally {

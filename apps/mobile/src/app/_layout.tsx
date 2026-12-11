@@ -110,9 +110,8 @@ export default function RootLayout() {
         <Stack.Protected guard={!inCabinet}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
-        {/* Посилання з листів (4.5a) відкриваються за будь-якого стану сесії, як у вебі */}
-        <Stack.Screen name="verify-email" options={{ contentStyle: { backgroundColor: cabinet.surface } }} />
-        <Stack.Screen name="reset-password" options={{ contentStyle: { backgroundColor: cabinet.surface } }} />
+        {/* Посилання з листа «Новий пароль» (4.5a) відкривається за будь-якого стану сесії, як у вебі */}
+        <Stack.Screen name="reset-password" options={{ contentStyle: { backgroundColor: cabinet.background } }} />
         {/* Запрошення партнера (4.5b): реєстрація / вхід і прийняття на одному екрані */}
         <Stack.Screen name="partner-invite/[token]" options={{ contentStyle: { backgroundColor: cabinet.cream } }} />
         {/* План дня (4.5c): запрошення з листа і спільне посилання; переглядати план можна й без акаунта */}

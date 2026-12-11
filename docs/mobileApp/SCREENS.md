@@ -26,7 +26,7 @@
 | `/register` | `register-form.tsx` + `lib/onboarding-draft.ts` | 3 кроки: «Початок», «Основне», «Завершення» (дата, кількість гостей бендами тощо); підтвердження email зараз пропущено | — | M | v1 |
 | `/forgot-password` | `forgot-password-form.tsx` | форма → «лист надіслано» | — | S | v1 |
 | `/reset-password` | `reset-password-form.tsx` | відкривається з листа | — | S | v1 через сайт (до 4.5) |
-| `/confirm-email`, `/verify-email`, `/email-confirmed` | `confirm-email-form.tsx`, `email-confirmed-form.tsx` | очікування, помилка «Посилання недійсне», успіх | — | S | v1 (екран «перевірте пошту»); посилання з листа — сайт до 4.5 |
+| `/confirm-email` | `confirm-email-form.tsx` | «Перевірте пошту» після «Забули пароль?» | — | S | v1; підтвердження пошти немає (`DECISIONS.md` №21) |
 
 ## Таби
 

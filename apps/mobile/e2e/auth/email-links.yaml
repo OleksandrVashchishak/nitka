@@ -1,4 +1,5 @@
-# Step 4.5a: links from emails open the app (verify-email, reset-password).
+# Step 4.5a: the "new password" link from the email opens the app (reset-password).
+# No email verification in the app (decision 2026-12-11).
 # Only the "invalid link" states: real tokens come from emails. Signed out. No Cyrillic.
 appId: ${APP_ID}
 ---
@@ -25,17 +26,3 @@ appId: ${APP_ID}
       id: "forgot-email"
     timeout: 5000
 
-# Verify link with a broken token -> API refuses -> "send a new letter" opens confirm-email.
-- openLink: fatastudio://verify-email?flow=register&email=nobody%40example.com&token=broken
-- runFlow: ../_shared/confirm-open-link.yaml
-- extendedWaitUntil:
-    visible:
-      id: "verify-email-failed"
-    timeout: 20000
-- takeScreenshot: 4.5a-verify-failed
-- tapOn:
-    id: "verify-email-resend"
-- extendedWaitUntil:
-    visible:
-      id: "confirm-email-screen"
-    timeout: 5000

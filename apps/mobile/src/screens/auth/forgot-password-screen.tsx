@@ -27,7 +27,7 @@ export function ForgotPasswordScreen() {
     setLoading(true);
     try {
       await forgotPasswordRequest(email);
-      router.push({ pathname: "/confirm-email", params: { email: email.trim(), flow: "forgot" } });
+      router.push({ pathname: "/confirm-email", params: { email: email.trim() } });
     } catch (err) {
       haptics.error();
       setError(err instanceof Error ? err.message : "Не вдалось надіслати інструкції");
