@@ -277,6 +277,38 @@
   }
 }
 
+/* ——— Завантаження (проп loading) ———
+   Текст і спінер в одній клітинці грід: текст гасне, але тримає ширину, спінер
+   по центру. Кнопка не змінює розміру. gap: inherit — щоб іконка й текст
+   усередині мали той самий відступ, що й у самій кнопці. */
+
+.fata-loading-swap {
+  display: inline-grid;
+  place-items: center;
+  gap: inherit;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.fata-loading-swap__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.fata-loading-swap[data-loading] .fata-loading-swap__label {
+  opacity: 0;
+}
+
+.fata-loading-swap__busy {
+  display: inline-flex;
+  animation: motion-fade-in var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
 /* ——— Стан «Збережено» (проп saved) ———
    Текст і галочка в одній клітинці грід: ширина кнопки = ширина тексту, не стрибає.
    Текст іде вгору й гасне, галочка з'являється з pop-пружиною й «малюється». */
@@ -284,6 +316,7 @@
 .fata-button__swap {
   display: inline-grid;
   place-items: center;
+  gap: inherit;
 
   > * {
     grid-area: 1 / 1;

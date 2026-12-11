@@ -66,6 +66,12 @@ export function ButtonSpinner({ className = "size-4" }: { className?: string }) 
   );
 }
 
+/**
+ * Вміст кнопки зі станом завантаження. Текст і спінер лежать в одній клітинці
+ * грід: під час завантаження текст стає прозорим (але тримає ширину), а по
+ * центру з'являється спінер — кнопка не «стрибає» шириною.
+ * loadingText чує лише скрінрідер (візуально — тільки спінер).
+ */
 export function LoadingButtonLabel({
   loading,
   loadingText,
@@ -75,11 +81,17 @@ export function LoadingButtonLabel({
   loadingText?: string;
   children: React.ReactNode;
 }) {
-  if (!loading) return children;
   return (
-    <span className="inline-flex items-center justify-center gap-2">
-      <ButtonSpinner />
-      {loadingText ?? children}
+    <span className="fata-loading-swap" data-loading={loading || undefined}>
+      <span className="fata-loading-swap__label" aria-hidden={loading || undefined}>
+        {children}
+      </span>
+      {loading ? (
+        <span className="fata-loading-swap__busy">
+          <ButtonSpinner />
+          <span className="sr-only">{loadingText ?? children}</span>
+        </span>
+      ) : null}
     </span>
   );
 }
