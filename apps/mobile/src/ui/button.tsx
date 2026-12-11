@@ -18,7 +18,7 @@ import { Text } from "@/ui/text";
  * Не підбирайте висоту «на око» під конкретне місце — оберіть за роллю.
  */
 export type ButtonSize = "s" | "m" | "l" | "xl";
-export type ButtonTone = "light" | "dark" | "brand" | "outline" | "ghost" | "black" | "ink" | "accent" | "blaze";
+export type ButtonTone = "light" | "dark" | "brand" | "outline" | "ghost" | "black" | "ink" | "accent" | "blaze" | "soft";
 
 export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   size?: ButtonSize;
@@ -53,6 +53,8 @@ const TONES: Record<ButtonTone, ToneStyle> = {
   ink: { background: brand.ink, pressed: cabinet.inkPressed, color: brand.lime },
   accent: { background: brand.blaze, pressed: cabinet.accentPressed, color: brand.ink },
   blaze: { background: brand.blaze, pressed: cabinet.accentPressed, color: cabinet.surface },
+  // Другорядна дія в білій картці: заливка як у полів форм, без рамки (Google на вході)
+  soft: { background: cabinet.fieldFill, pressed: cabinet.lineNeutral, color: cabinet.textStrong },
 };
 
 export function Button({

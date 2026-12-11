@@ -4,6 +4,7 @@
 // тож онбординг переживає перезапуск апки. Після створення акаунта сесія вже є, але
 // `active` тримає користувача тут, доки він не натисне «Розпочати» (root-guard).
 // Логіка й тексти помилок — components/auth/onboarding.ts (тести поруч).
+// Вигляд — у стилі кабінету апки (як вхід): сірий фон з сяйвом, форми в білих картках, поля з заливкою.
 import { Image } from "expo-image";
 import { useFocusEffect } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
@@ -47,11 +48,12 @@ import { RadioGroup, RadioOption } from "@/ui/radio";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
+import { ScreenGlow } from "@/ui/screen-glow";
 
 const HIT_SLOP = 12;
 const SKIP_NEXT_WIDTH = 119; // w-[119px] кнопки «Далі» на першому екрані
 const DONE_IMAGE_RATIO = 499 / 466; // aspect-[499/466]
-const DIVIDER_HEIGHT = 1;
+const LOGO = { width: 130, height: 27 }; // шапка Огляду
 const doneImage = require("../../../assets/images/onboarding-done.jpg");
 
 export function RegisterScreen() {
@@ -230,8 +232,9 @@ export function RegisterScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+      <ScreenGlow />
       <View style={styles.header}>
-        <BrandLogo />
+        <BrandLogo width={LOGO.width} height={LOGO.height} />
         <OnboardingStepper step={visualStep(screen)} />
       </View>
 
@@ -280,7 +283,7 @@ export function RegisterScreen() {
                 </Text>
               </Pressable>
               <View style={styles.skipNext}>
-                <Button testID="register-next" tone="dark" fullWidth onPress={goNext}>
+                <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
                   Далі
                 </Button>
               </View>
@@ -292,11 +295,10 @@ export function RegisterScreen() {
           <>
             <Title>Розкажіть трохи про себе</Title>
             <Subtitle>Як і будь-які хороші стосунки, планування весілля починається з основного.</Subtitle>
-            <View style={styles.fields}>
+            <View style={[styles.card, styles.fields]}>
               <TextInput
                 testID="register-first-name"
                 size="l"
-                shape="pill"
                 label="Імʼя"
                 placeholder="Ваше імʼя"
                 value={firstName}
@@ -313,7 +315,6 @@ export function RegisterScreen() {
                 ref={partnerRef}
                 testID="register-partner-name"
                 size="l"
-                shape="pill"
                 label="Імʼя партнера / партнерки"
                 placeholder="Імʼя партнера / партнерки"
                 value={partnerFirstName}
@@ -356,7 +357,7 @@ export function RegisterScreen() {
                 </Button>
               </View>
               <View style={styles.pairItem}>
-                <Button testID="register-next" tone="dark" fullWidth onPress={goNext}>
+                <Button testID="register-next" tone="ink" fullWidth onPress={goNext}>
                   Далі
                 </Button>
               </View>
@@ -370,10 +371,9 @@ export function RegisterScreen() {
             <Subtitle>
               Неважливо, чи ви лише шукаєте ідеї, чи вже рахуєте останні деталі — допоможемо зібрати все потрібне.
             </Subtitle>
-            <View style={styles.google}>
+            <View style={[styles.card, styles.accountCard]}>
               <Button
-                size="m"
-                tone="outline"
+                tone="soft"
                 fullWidth
                 icon={<GoogleIcon />}
                 onPress={() => {
@@ -383,66 +383,64 @@ export function RegisterScreen() {
               >
                 Продовжити з Google
               </Button>
-            </View>
-            <View style={styles.or}>
-              <View style={styles.orLine} />
-              <Text variant="small" color={cabinet.hint}>
-                або
-              </Text>
-              <View style={styles.orLine} />
-            </View>
-            <View style={styles.accountFields}>
-              <TextInput
-                testID="register-email"
-                size="l"
-                shape="pill"
-                label="Електронна пошта"
-                placeholder="name@example.com"
-                value={email}
-                onChangeText={(value) => {
-                  setEmail(value);
-                  setError(null);
-                }}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="email"
-                textContentType="username"
-                returnKeyType="next"
-                submitBehavior="submit"
-                onSubmitEditing={() => passwordRef.current?.focus()}
-              />
-              <TextInput
-                ref={passwordRef}
-                testID="register-password"
-                size="l"
-                shape="pill"
-                label="Пароль"
-                placeholder="········"
-                hint="8 або більше символів"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="new-password"
-                textContentType="newPassword"
-                passwordRules={`minlength: ${MIN_PASSWORD};`}
-                returnKeyType="go"
-                onSubmitEditing={() => void createAccountAndContinue()}
-              />
-            </View>
-            <View style={styles.submit}>
-              <Button
-                testID="register-submit"
-                tone="dark"
-                fullWidth
-                loading={loading || checkingEmail}
-                loadingText="Зберігаємо…"
-                onPress={() => void createAccountAndContinue()}
-              >
-                Продовжити
-              </Button>
+              <View style={styles.or}>
+                <View style={styles.orLine} />
+                <Text variant="small" color={cabinet.hint}>
+                  або
+                </Text>
+                <View style={styles.orLine} />
+              </View>
+              <View style={styles.accountFields}>
+                <TextInput
+                  testID="register-email"
+                  size="l"
+                  label="Електронна пошта"
+                  placeholder="name@example.com"
+                  value={email}
+                  onChangeText={(value) => {
+                    setEmail(value);
+                    setError(null);
+                  }}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="email"
+                  textContentType="username"
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                />
+                <TextInput
+                  ref={passwordRef}
+                  testID="register-password"
+                  size="l"
+                  label="Пароль"
+                  placeholder="········"
+                  hint="8 або більше символів"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
+                  passwordRules={`minlength: ${MIN_PASSWORD};`}
+                  returnKeyType="go"
+                  onSubmitEditing={() => void createAccountAndContinue()}
+                />
+              </View>
+              <View style={styles.submit}>
+                <Button
+                  testID="register-submit"
+                  tone="ink"
+                  fullWidth
+                  loading={loading || checkingEmail}
+                  loadingText="Зберігаємо…"
+                  onPress={() => void createAccountAndContinue()}
+                >
+                  Продовжити
+                </Button>
+              </View>
             </View>
           </>
         ) : null}
@@ -523,7 +521,7 @@ export function RegisterScreen() {
               <View style={styles.pairItem}>
                 <Button
                   testID="register-next"
-                  tone="dark"
+                  tone="ink"
                   fullWidth
                   loading={loading}
                   loadingText="Зберігаємо…"
@@ -539,14 +537,14 @@ export function RegisterScreen() {
         {screen === 3 ? (
           <View style={styles.done} testID="register-done">
             <Image source={doneImage} style={styles.doneImage} contentFit="cover" accessibilityIgnoresInvertColors />
-            <Text variant="display" color={cabinet.textStrong} style={styles.doneTitle} accessibilityRole="header">
+            <Text variant="postHeadline" color={cabinet.textStrong} style={styles.doneTitle} accessibilityRole="header">
               Усе готово!
             </Text>
-            <Text style={styles.doneText}>
+            <Text variant="bodyRelaxed" color={cabinet.textMuted} style={styles.doneText}>
               Ваш профіль створено. Тепер можна починати планувати весілля своєї мрії без стресу й турбот.
             </Text>
             <View style={styles.doneButton}>
-              <Button testID="register-finish" tone="dark" size="xl" onPress={finishOnboarding}>
+              <Button testID="register-finish" tone="ink" size="xl" onPress={finishOnboarding}>
                 Розпочати
               </Button>
             </View>
@@ -567,7 +565,7 @@ export function RegisterScreen() {
 
 function Title({ children }: { children: ReactNode }) {
   return (
-    <Text variant="display" color={cabinet.textStrong} accessibilityRole="header">
+    <Text variant="postHeadline" color={cabinet.textStrong} accessibilityRole="header">
       {children}
     </Text>
   );
@@ -575,7 +573,7 @@ function Title({ children }: { children: ReactNode }) {
 
 function Subtitle({ children }: { children: ReactNode }) {
   return (
-    <Text color={cabinet.textSubtle} style={styles.subtitle}>
+    <Text variant="bodyRelaxed" color={cabinet.textMuted} style={styles.subtitle}>
       {children}
     </Text>
   );
@@ -584,18 +582,18 @@ function Subtitle({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: cabinet.cream,
+    backgroundColor: cabinet.background,
   },
   header: {
     alignItems: "center",
     gap: spacing.xl,
-    paddingHorizontal: spacing.xxl,
-    paddingTop: spacing.xxl,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xl,
     paddingBottom: spacing.md,
   },
   content: {
     flexGrow: 1,
-    paddingHorizontal: spacing.xxl,
+    paddingHorizontal: spacing.xl,
     paddingTop: spacing.x3,
     paddingBottom: spacing.x5,
   },
@@ -603,7 +601,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   subtitle: {
-    marginTop: spacing.xl,
+    marginTop: spacing.md,
+  },
+  // Біла картка форми без рамки (як AuthCard на вході)
+  card: {
+    padding: spacing.xxl,
+    borderRadius: radii.x3,
+    backgroundColor: cabinet.surface,
+    boxShadow: cabinet.planCardShadow,
   },
   sectionLabel: {
     marginTop: spacing.x5,
@@ -626,7 +631,7 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   fields: {
-    marginTop: spacing.x5,
+    marginTop: spacing.x3,
     gap: spacing.xxl,
   },
   checkbox: {
@@ -640,25 +645,25 @@ const styles = StyleSheet.create({
   pairItem: {
     flex: 1,
   },
-  google: {
-    marginTop: spacing.x5,
+  accountCard: {
+    marginTop: spacing.x3,
   },
   or: {
-    marginVertical: spacing.x3,
+    marginVertical: spacing.xxl,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.lg,
   },
   orLine: {
     flex: 1,
-    height: DIVIDER_HEIGHT,
-    backgroundColor: cabinet.lineNeutral,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: cabinet.divider,
   },
   accountFields: {
     gap: spacing.xl,
   },
   submit: {
-    marginTop: spacing.x5,
+    marginTop: spacing.x3,
   },
   question: {
     marginTop: spacing.x5,

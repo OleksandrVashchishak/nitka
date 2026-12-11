@@ -2,14 +2,11 @@
 // (після кроку 0.7 — і https://fata.studio/reset-password). Еталон — apps/web/src/components/reset-password-form.tsx.
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-
-import { AuthBackLink, AuthShell } from "@/components/auth/auth-shell";
+import { AuthCard, AuthShell } from "@/components/auth/auth-shell";
 import { MIN_PASSWORD } from "@/components/auth/onboarding";
 import { resetPasswordRequest } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "@/lib/toast";
-import { spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { TextInput } from "@/ui/text-input";
 
@@ -54,14 +51,14 @@ function ResetPassword({ token }: { token: string }) {
     return (
       <AuthShell
         testID="reset-password-invalid"
+        onBack={toLogin}
+        backTestID="reset-password-back"
         title="Посилання недійсне"
         subtitle="Запросіть нове посилання для відновлення пароля."
       >
-        <View style={styles.links}>
-          <AuthBackLink testID="reset-password-forgot" onPress={toForgotPassword}>
-            Відновити пароль
-          </AuthBackLink>
-        </View>
+        <Button testID="reset-password-forgot" tone="ink" fullWidth onPress={toForgotPassword}>
+          Відновити пароль
+        </Button>
       </AuthShell>
     );
   }
@@ -69,15 +66,15 @@ function ResetPassword({ token }: { token: string }) {
   return (
     <AuthShell
       testID="reset-password-screen"
+      onBack={toLogin}
+      backTestID="reset-password-back"
       title="Створіть новий пароль"
       subtitle="Придумайте новий пароль для входу в fata.studio."
     >
-      <View style={styles.form}>
+      <AuthCard>
         <TextInput
           testID="reset-password-input"
           label="Новий пароль"
-          size="l"
-          shape="pill"
           placeholder="········"
           hint="8 або більше символів"
           value={password}
@@ -91,38 +88,18 @@ function ResetPassword({ token }: { token: string }) {
           returnKeyType="go"
           onSubmitEditing={() => void onSubmit()}
         />
-
-        <View style={styles.submit}>
-          <Button
-            testID="reset-password-submit"
-            tone="dark"
-            fullWidth
-            loading={loading}
-            loadingText="Зберігаємо…"
-            disabled={!canSubmit}
-            onPress={() => void onSubmit()}
-          >
-            Змінити пароль
-          </Button>
-        </View>
-
-        <AuthBackLink testID="reset-password-back" onPress={toLogin}>
-          Повернутися до входу
-        </AuthBackLink>
-      </View>
+        <Button
+          testID="reset-password-submit"
+          tone="ink"
+          fullWidth
+          loading={loading}
+          loadingText="Зберігаємо…"
+          disabled={!canSubmit}
+          onPress={() => void onSubmit()}
+        >
+          Змінити пароль
+        </Button>
+      </AuthCard>
     </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  form: {
-    marginTop: spacing.x5,
-  },
-  submit: {
-    // mt-8 кнопки
-    marginTop: spacing.x5,
-  },
-  links: {
-    marginTop: spacing.x5,
-  },
-});

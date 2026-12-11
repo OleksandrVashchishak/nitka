@@ -2,12 +2,9 @@
 // Посилання з листа (новий пароль) відкриває екран `reset-password` (крок 4.5a).
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-
-import { AuthBackLink, AuthShell } from "@/components/auth/auth-shell";
+import { AuthCard, AuthShell } from "@/components/auth/auth-shell";
 import { forgotPasswordRequest } from "@/lib/auth-api";
 import { toast } from "@/lib/toast";
-import { spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { TextInput } from "@/ui/text-input";
 
@@ -33,15 +30,15 @@ export function ForgotPasswordScreen() {
 
   return (
     <AuthShell
+      onBack={() => router.back()}
+      backTestID="forgot-back"
       title="Відновіть свій пароль"
       subtitle="Введіть електронну пошту, яку ви використовуєте для входу. Ми надішлемо вам інструкції для створення нового пароля."
     >
-      <View style={styles.form}>
+      <AuthCard>
         <TextInput
           testID="forgot-email"
           label="Електронна пошта"
-          size="l"
-          shape="pill"
           placeholder="name@example.com"
           value={email}
           onChangeText={setEmail}
@@ -53,34 +50,18 @@ export function ForgotPasswordScreen() {
           returnKeyType="send"
           onSubmitEditing={() => void onSubmit()}
         />
-
-        <View style={styles.submit}>
-          <Button
-            testID="forgot-submit"
-            tone="dark"
-            fullWidth
-            loading={loading}
-            loadingText="Надсилаємо…"
-            disabled={!canSubmit}
-            onPress={() => void onSubmit()}
-          >
-            Надіслати інструкції
-          </Button>
-        </View>
-
-        <AuthBackLink testID="forgot-back" onPress={() => router.back()}>
-          Повернутися до входу
-        </AuthBackLink>
-      </View>
+        <Button
+          testID="forgot-submit"
+          tone="ink"
+          fullWidth
+          loading={loading}
+          loadingText="Надсилаємо…"
+          disabled={!canSubmit}
+          onPress={() => void onSubmit()}
+        >
+          Надіслати інструкції
+        </Button>
+      </AuthCard>
     </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  form: {
-    marginTop: spacing.x5,
-  },
-  submit: {
-    marginTop: spacing.x5,
-  },
-});

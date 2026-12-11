@@ -71,7 +71,6 @@ export function CityField({ city, undecided, onCityChange, onToggleUndecided }: 
         <TextInput
           testID="register-city"
           size="l"
-          shape="pill"
           placeholder="Введіть місто"
           value={undecided ? "" : city}
           editable={!undecided}
@@ -127,13 +126,11 @@ const styles = StyleSheet.create({
     height: CHIP_HEIGHT,
     justifyContent: "center",
     paddingHorizontal: spacing.xl,
-    borderWidth: 1,
-    borderColor: cabinet.line,
     borderRadius: radii.x4,
-    backgroundColor: cabinet.cream,
+    backgroundColor: cabinet.surface,
   },
+  // Обраний — лаймовий, як у ChoiceChips кабінету
   selected: {
-    borderColor: brand.wine,
     backgroundColor: brand.lime,
   },
   city: {
@@ -141,9 +138,8 @@ const styles = StyleSheet.create({
   },
   suggestions: {
     paddingVertical: spacing.xs,
-    borderWidth: 1,
-    borderColor: cabinet.suggestBorder,
     borderRadius: radii.xl,
+    boxShadow: cabinet.planCardShadow,
     backgroundColor: cabinet.surface,
     overflow: "hidden",
   },
@@ -159,9 +155,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: spacing.xxl,
-    borderWidth: 1,
-    borderColor: cabinet.line,
     borderRadius: radii.x4,
-    backgroundColor: cabinet.cream,
+    backgroundColor: cabinet.surface,
   },
 });

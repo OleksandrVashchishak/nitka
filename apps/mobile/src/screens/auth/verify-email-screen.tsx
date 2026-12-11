@@ -3,12 +3,9 @@
 // і email-confirmed-form.tsx: у вебі це дві сторінки, тут — один екран із трьома станами.
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
-
-import { AuthBackLink, AuthShell } from "@/components/auth/auth-shell";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { verifyEmailRequest } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
-import { spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { PageLoader } from "@/ui/page-loader";
 
@@ -60,32 +57,18 @@ function VerifyEmail({ token, email }: { token: string; email: string }) {
         title="Електронну пошту підтверджено!"
         subtitle="Чудово! Тепер можна увійти в акаунт."
       >
-        <View style={styles.form}>
-          <Button testID="email-confirmed-continue" tone="dark" fullWidth onPress={continueNext}>
-            Продовжити
-          </Button>
-        </View>
+        <Button testID="email-confirmed-continue" tone="ink" fullWidth onPress={continueNext}>
+          Продовжити
+        </Button>
       </AuthShell>
     );
   }
 
   return (
     <AuthShell testID="verify-email-failed" title="Не вдалось підтвердити пошту" subtitle={status.message}>
-      <View style={styles.links}>
-        <AuthBackLink testID="verify-email-resend" onPress={requestNewLetter}>
-          Надіслати новий лист
-        </AuthBackLink>
-      </View>
+      <Button testID="verify-email-resend" tone="ink" fullWidth onPress={requestNewLetter}>
+        Надіслати новий лист
+      </Button>
     </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  form: {
-    // .login-form (32) + mt-8 кнопки (32)
-    marginTop: spacing.x5 * 2,
-  },
-  links: {
-    marginTop: spacing.x5,
-  },
-});

@@ -3,13 +3,11 @@
 // поштою). Посилання з листа відкриває екран `verify-email` (крок 4.5a).
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-
 import { AuthBackLink, AuthShell } from "@/components/auth/auth-shell";
 import { ResendIcon } from "@/icons/auth-icons";
 import { forgotPasswordRequest, resendVerificationRequest } from "@/lib/auth-api";
 import { toast } from "@/lib/toast";
-import { spacing } from "@/theme";
+import { brand } from "@/theme";
 import { Button } from "@/ui/button";
 
 const RESEND_COOLDOWN_MS = 30_000;
@@ -53,33 +51,25 @@ export function ConfirmEmailScreen() {
   return (
     <AuthShell
       testID="confirm-email-screen"
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/login"))}
       title="Підтвердіть свою електронну пошту"
       subtitle="Ми надіслали лист із посиланням для підтвердження на вашу електронну пошту. Перейдіть за посиланням у листі, щоб продовжити. Не бачите листа? Перевірте папку «Спам»."
     >
-      <View style={styles.form}>
-        <Button
-          testID="confirm-resend"
-          tone="dark"
-          fullWidth
-          loading={loading}
-          loadingText="Надсилаємо…"
-          icon={<ResendIcon />}
-          onPress={() => void resend()}
-        >
-          Надіслати лист повторно
-        </Button>
+      <Button
+        testID="confirm-resend"
+        tone="ink"
+        fullWidth
+        loading={loading}
+        loadingText="Надсилаємо…"
+        icon={<ResendIcon color={brand.lime} />}
+        onPress={() => void resend()}
+      >
+        Надіслати лист повторно
+      </Button>
 
-        <AuthBackLink testID="confirm-change-email" onPress={changeEmail}>
-          Змінити електронну пошту
-        </AuthBackLink>
-      </View>
+      <AuthBackLink testID="confirm-change-email" onPress={changeEmail}>
+        Змінити електронну пошту
+      </AuthBackLink>
     </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  form: {
-    // .login-form (32) + mt-8 кнопки (32)
-    marginTop: spacing.x5 * 2,
-  },
-});

@@ -144,7 +144,8 @@
 | `src/ui/checkbox.tsx` `Checkbox` | `components/ui/checkbox.tsx` | 2.1 | квадрат 24, обраний — лаймовий з галочкою; з `label` уся строка — зона дотику (як `<label>` у вебі); `accessibilityLabel` — підпис без видимого тексту (2.2c) |
 | `src/ui/date-input.tsx` `DateInput` | `<input type="date">` + `TextInput l pill` | 2.1 | поле як TextInput, значення `YYYY-MM-DD`, показ ДД.ММ.РРРР; Android — системний діалог, iOS — календар у `Sheet` + «Готово» (`DECISIONS.md` №9) |
 | `src/ui/text-input.tsx` `startAdornment` | `pl-11` + іконка в `register-form.tsx` | 2.1 | іконка зліва в полі (пошук міста) |
-| `src/components/auth/auth-shell.tsx` `AuthShell`, `AuthBackLink` | `auth-split-shell.tsx`, `.login-back` | 2.1 | мобільна колонка входу: лого, заголовок, підзаголовок; вхід, «Забули пароль?», «Підтвердіть пошту» |
+| `src/components/auth/auth-shell.tsx` `AuthShell`, `AuthCard`, `AuthDivider`, `AuthBackLink` | `auth-split-shell.tsx`, `.login-back` | 2.1 | екрани входу в стилі кабінету, а не сайту: сірий фон із сяйвом, лого або стрілка «назад», заголовок `postHeadline`, форма в білій картці, поля з заливкою, головна кнопка `ink`; вхід, «Забули пароль?», новий пароль, «Підтвердіть пошту» |
+| `Button` `tone="soft"` | — | 2.1 | другорядна дія в білій картці: заливка як у полів, без рамки (Google на вході й у реєстрації) |
 | `src/components/auth/onboarding-ui.tsx` | степер, `Chip`, `CityAutocomplete` у `register-form.tsx` | 2.1 | `OnboardingStepper`, `OnboardingChip`, `CityField` (підказки `filterUaCities` списком під полем + «Ще не знаємо») |
 | `src/components/auth/onboarding.ts` | логіка всередині `register-form.tsx` | 2.1 | варіанти, валідація кроків, тіло `upsertWedding`, з якого екрана продовжити (тести) |
 | `src/lib/onboarding-store.ts` | `lib/onboarding-draft.ts` (localStorage) | 2.1 | чернетка онбордингу в SecureStore; `active` тримає в онбордингу після створення акаунта (root-guard) |

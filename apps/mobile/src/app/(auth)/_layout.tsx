@@ -9,7 +9,7 @@ import { cabinet } from "@/theme";
 export default function AuthLayout() {
   const signedIn = useAuthStore((state) => state.user !== null);
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cabinet.surface } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cabinet.background } }}>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" />
         <Stack.Screen name="forgot-password" />
