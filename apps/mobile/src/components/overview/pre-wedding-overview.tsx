@@ -23,6 +23,7 @@ import { Pressable } from "@/ui/pressable";
 import { CardLink } from "./card-link";
 import { CtaCard } from "./cta-card";
 import { InspirationCarousel } from "./inspiration-carousel";
+import { OverviewRise, useOverviewIntro } from "./overview-intro";
 import {
   dayPlanEventsLabel,
   dayPlanSummary,
@@ -60,6 +61,7 @@ type Props = {
 };
 
 export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLeft, feedback }: Props) {
+  const intro = useOverviewIntro();
   // Як Promise.all у вебі: підрядники, бюджет і план дня необов'язкові.
   const insights = useQuery({ queryKey: overviewKeys.insights, queryFn: getDashboardInsights });
   const pipeline = useQuery({ queryKey: overviewKeys.pipeline, queryFn: () => getVendorPipeline().catch(() => null) });
@@ -101,147 +103,152 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
 
   return (
     <View testID="overview-pre">
-      <View style={styles.greeting}>
-        <Text variant="greeting" accessibilityRole="header">{`Привіт, ${unbreakableName(greetingName)}!`}</Text>
-        {daysLeft === null ? null : (
-          <Text style={styles.greetingText}>
-            {`Ви ${partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}одружуєтесь через `}
-            <Text variant="bodyBold">{daysLabel(daysLeft)}</Text>.
-          </Text>
-        )}
-      </View>
+      <OverviewRise active={intro}>
+        <View style={styles.greeting}>
+          <Text variant="greeting" accessibilityRole="header">{`Привіт, ${unbreakableName(greetingName)}!`}</Text>
+          {daysLeft === null ? null : (
+            <Text style={styles.greetingText}>
+              {`Ви ${partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}одружуєтесь через `}
+              <Text variant="bodyBold">{daysLabel(daysLeft)}</Text>.
+            </Text>
+          )}
+        </View>
+      </OverviewRise>
 
       <View style={styles.body}>
-        {feedback}
+        {/* Перше відкриття за запуск: блоки підтягуються один за одним (overview-intro.tsx) */}
+        <OverviewRise active={intro} from={1}>
+          {feedback}
 
-        {daysLeft === null ? <WeddingDateCard /> : null}
+          {daysLeft === null ? <WeddingDateCard /> : null}
 
-        {showInvite ? (
-          <PartnerInviteBanner
+          {showInvite ? (
+            <PartnerInviteBanner
+              ownerName={greetingName}
+              partnerName={partnerName}
+              busy={inviteBusy}
+              onInvite={() => void onInvitePartner()}
+              onDismiss={dismissInvite}
+            />
+          ) : null}
+
+          {/* «0% готовність» нікого не мотивує: картка з'являється, щойно виконано хоч одну задачу. */}
+          {ready.done > 0 && smartPlanningStarted !== undefined && showReadiness(wedding.tasks, smartPlanningStarted) ? (
+            <ReadinessCard {...ready} />
+          ) : null}
+
+          {/* Заклики — картки на всю ширину (підрядники, витрати, гості), заповнені числа — завжди в один ряд. */}
+          <View style={styles.stats}>
+            {showVendorsCta ? (
+              <StatCta icon="vendors" title="Підрядники" hint="Хто вже заброньований?" href="/my-vendors" testID="overview-stat-vendors" />
+            ) : null}
+            {showSpendCta ? (
+              <StatCta icon="budget" title="Бюджет" hint="Внесіть витрати" href="/budget" testID="overview-stat-spend" />
+            ) : null}
+            {showGuestsCta ? (
+              <StatCta icon="guests" title="Гості" hint="Список і відповіді" href="/guests" testID="overview-stat-guests" />
+            ) : null}
+            {numbersCount > 0 ? (
+              <View style={styles.numbersRow}>
+                {showSpendCta ? null : (
+                  <Stat value={statsReady ? spend : "—"} format={formatMoneyUsdUk} label="Витрат" href="/budget" testID="overview-stat-spend" />
+                )}
+                {showVendorsCta ? null : (
+                  <Stat
+                    value={statsReady ? `${vendors.filled}/${vendors.total}` : "—"}
+                    label="Підрядників"
+                    href="/my-vendors"
+                    testID="overview-stat-vendors"
+                  />
+                )}
+                {showGuestsCta ? null : (
+                  <Stat value={statsReady ? guests.count : "—"} label="Гостей внесено" href="/guests" testID="overview-stat-guests" />
+                )}
+              </View>
+            ) : null}
+          </View>
+
+          <TasksPanel
+            wedding={wedding}
             ownerName={greetingName}
             partnerName={partnerName}
-            busy={inviteBusy}
-            onInvite={() => void onInvitePartner()}
-            onDismiss={dismissInvite}
+            firstState={isTasksFirstState({
+              smartPlanningStarted: smartPlanningStarted ?? false,
+              done: ready.done,
+              hasGuests: guests.inList > 0,
+              hasSpend: spend > 0,
+            })}
+            onStartSmartPlanning={startSmartPlanning}
           />
-        ) : null}
 
-        {/* «0% готовність» нікого не мотивує: картка з'являється, щойно виконано хоч одну задачу. */}
-        {ready.done > 0 && smartPlanningStarted !== undefined && showReadiness(wedding.tasks, smartPlanningStarted) ? (
-          <ReadinessCard {...ready} />
-        ) : null}
+          {hasGuestsCard ? null : <InspirationCarousel />}
 
-        {/* Заклики — картки на всю ширину (підрядники, витрати, гості), заповнені числа — завжди в один ряд. */}
-        <View style={styles.stats}>
-          {showVendorsCta ? (
-            <StatCta icon="vendors" title="Підрядники" hint="Хто вже заброньований?" href="/my-vendors" testID="overview-stat-vendors" />
-          ) : null}
-          {showSpendCta ? (
-            <StatCta icon="budget" title="Бюджет" hint="Внесіть витрати" href="/budget" testID="overview-stat-spend" />
-          ) : null}
-          {showGuestsCta ? (
-            <StatCta icon="guests" title="Гості" hint="Список і відповіді" href="/guests" testID="overview-stat-guests" />
-          ) : null}
-          {numbersCount > 0 ? (
-            <View style={styles.numbersRow}>
-              {showSpendCta ? null : (
-                <Stat value={statsReady ? spend : "—"} format={formatMoneyUsdUk} label="Витрат" href="/budget" testID="overview-stat-spend" />
-              )}
-              {showVendorsCta ? null : (
-                <Stat
-                  value={statsReady ? `${vendors.filled}/${vendors.total}` : "—"}
-                  label="Підрядників"
-                  href="/my-vendors"
-                  testID="overview-stat-vendors"
-                />
-              )}
-              {showGuestsCta ? null : (
-                <Stat value={statsReady ? guests.count : "—"} label="Гостей внесено" href="/guests" testID="overview-stat-guests" />
-              )}
-            </View>
-          ) : null}
-        </View>
-
-        <TasksPanel
-          wedding={wedding}
-          ownerName={greetingName}
-          partnerName={partnerName}
-          firstState={isTasksFirstState({
-            smartPlanningStarted: smartPlanningStarted ?? false,
-            done: ready.done,
-            hasGuests: guests.inList > 0,
-            hasSpend: spend > 0,
-          })}
-          onStartSmartPlanning={startSmartPlanning}
-        />
-
-        {hasGuestsCard ? null : <InspirationCarousel />}
-
-        {hasGuestsCard ? (
-          <View style={styles.guestsCard} testID="overview-guests">
-            <View style={styles.cardHead}>
-              <Text variant="cardTitle" accessibilityRole="header">
-                Гості
-              </Text>
-              <Text variant="label">{`${guests.answered}/${guests.count} відповіли`}</Text>
-            </View>
-            <View style={styles.guestRows}>
-              <GuestRow label="Прийдуть" value={guests.yes} />
-              <GuestRow label="Очікуємо відповіді" value={guests.waiting} />
-              <GuestRow label="Не прийдуть" value={guests.no} />
-            </View>
-            <CardLink href="/guests" style={styles.link} testID="overview-guests-link">
-              Перейти до гостей
-            </CardLink>
-          </View>
-        ) : null}
-
-        {plan.planned > 0 ? (
-          <View style={[styles.dayPlan, styles.dayPlanFilled]} testID="overview-day-plan">
-            <View style={styles.cardHead}>
-              <Text variant="cardTitle" accessibilityRole="header" style={styles.shrink}>
-                План весільного дня
-              </Text>
-              <View style={styles.badge}>
-                <Text variant="valueS">{dayPlanEventsLabel(plan.planned)}</Text>
-              </View>
-            </View>
-            <View style={styles.timeline}>
-              {plan.preview.map((event) => (
-                <View key={event.id} style={styles.timelineItem}>
-                  <Text variant="valueS" style={styles.time}>
-                    {event.time}
-                  </Text>
-                  <View style={styles.sep} />
-                  <Text variant="bodyTight" numberOfLines={1} style={styles.shrink}>
-                    {event.title}
-                  </Text>
-                </View>
-              ))}
-            </View>
-            {plan.hidden > 0 ? (
-              <>
-                <View style={styles.divider} />
-                <Text variant="bodyTight" color={cabinet.textSubtle}>
-                  {moreDayPlanEventsLabel(plan.hidden)}
+          {hasGuestsCard ? (
+            <View style={styles.guestsCard} testID="overview-guests">
+              <View style={styles.cardHead}>
+                <Text variant="cardTitle" accessibilityRole="header">
+                  Гості
                 </Text>
-              </>
-            ) : null}
-            <CardLink href="/day-plan" style={styles.link} testID="overview-day-plan-link">
-              Відкрити план дня
-            </CardLink>
-          </View>
-        ) : (
-          <StatCta
-            icon="dayplan"
-            title="План дня"
-            hint="Розпишіть і поділіться з підрядниками"
-            href="/day-plan"
-            testID="overview-day-plan"
-          />
-        )}
+                <Text variant="label">{`${guests.answered}/${guests.count} відповіли`}</Text>
+              </View>
+              <View style={styles.guestRows}>
+                <GuestRow label="Прийдуть" value={guests.yes} />
+                <GuestRow label="Очікуємо відповіді" value={guests.waiting} />
+                <GuestRow label="Не прийдуть" value={guests.no} />
+              </View>
+              <CardLink href="/guests" style={styles.link} testID="overview-guests-link">
+                Перейти до гостей
+              </CardLink>
+            </View>
+          ) : null}
 
-        {hasGuestsCard ? <InspirationCarousel /> : null}
+          {plan.planned > 0 ? (
+            <View style={[styles.dayPlan, styles.dayPlanFilled]} testID="overview-day-plan">
+              <View style={styles.cardHead}>
+                <Text variant="cardTitle" accessibilityRole="header" style={styles.shrink}>
+                  План весільного дня
+                </Text>
+                <View style={styles.badge}>
+                  <Text variant="valueS">{dayPlanEventsLabel(plan.planned)}</Text>
+                </View>
+              </View>
+              <View style={styles.timeline}>
+                {plan.preview.map((event) => (
+                  <View key={event.id} style={styles.timelineItem}>
+                    <Text variant="valueS" style={styles.time}>
+                      {event.time}
+                    </Text>
+                    <View style={styles.sep} />
+                    <Text variant="bodyTight" numberOfLines={1} style={styles.shrink}>
+                      {event.title}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              {plan.hidden > 0 ? (
+                <>
+                  <View style={styles.divider} />
+                  <Text variant="bodyTight" color={cabinet.textSubtle}>
+                    {moreDayPlanEventsLabel(plan.hidden)}
+                  </Text>
+                </>
+              ) : null}
+              <CardLink href="/day-plan" style={styles.link} testID="overview-day-plan-link">
+                Відкрити план дня
+              </CardLink>
+            </View>
+          ) : (
+            <StatCta
+              icon="dayplan"
+              title="План дня"
+              hint="Розпишіть і поділіться з підрядниками"
+              href="/day-plan"
+              testID="overview-day-plan"
+            />
+          )}
+
+          {hasGuestsCard ? <InspirationCarousel /> : null}
+        </OverviewRise>
       </View>
     </View>
   );
