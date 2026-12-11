@@ -1,7 +1,8 @@
 // Бюджет — список (крок 2.5). Еталон: budget-page.tsx на мобілці (≤767px): шапка з валютою,
 // пошуком і «+», три картки підсумків, «Фільтри / сортування», картки витрат.
 // Відмінності від вебу: увесь список у FlashList (без «Показати більше»), pull-to-refresh.
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useScrollToTop } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -109,6 +110,9 @@ export function BudgetScreen({
 
   // Stagger лише на першу появу списку (до 8 рядків).
   const animateRows = useRef(true);
+  // Повторний тап по активному табу — список нагору.
+  const listRef = useRef<FlashListRef<BudgetRowData>>(null);
+  useScrollToTop(listRef);
   const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (query.data) animateRows.current = false;
@@ -273,6 +277,7 @@ export function BudgetScreen({
       <ScreenGlow />
       <View style={styles.fixedHeader}>{header}</View>
       <FlashList
+        ref={listRef}
         // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
         maintainVisibleContentPosition={{ disabled: true }}
         data={filtered}

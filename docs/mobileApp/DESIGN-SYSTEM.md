@@ -58,6 +58,8 @@
 | `spring.settle` | 380 мс, `dampingRatio` 1 | доїхати на місце: свайп тоста/фото назад, зум фото й плану, перетягування подій, зсув кроку візарда |
 | `spring.pop` | 420 мс, `dampingRatio` 0.72 (~4% відскоку) | поява галочки й точки радіо (`markIn` / `markOut`), повзунок `Toggle` |
 
+**Таби:** зміна табу — crossfade `duration.base` з `easing.standard` (`TAB_FADE` у `(tabs)/_layout.tsx`); колір іконки перетікає за `duration.fast`, нова активна іконка робить «вдих» 1.08 → `spring.settle`; повторний тап по активному табу прокручує екран нагору (`tabPress` + `useScrollToTop`). Haptic на табах немає, як у системних табах iOS.
+
 Відскок (`pop`) — лише на дрібних позначках; великі площини (шторки, екрани, картки) не пружинять. З Reduce Motion `markIn` грає звичайний fade, а пружини руху Reanimated вимикає сам (`ReduceMotion.System`).
 
 `@/theme` не реекспортує `motion` (він тягне Reanimated, а в Jest його нативної частини немає): імпорт — `@/theme/motion`.

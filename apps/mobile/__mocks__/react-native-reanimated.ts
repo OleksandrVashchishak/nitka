@@ -63,6 +63,10 @@ export function withSpring<T>(value: T) {
   return value;
 }
 
+export function withSequence<T>(...values: T[]) {
+  return values[values.length - 1];
+}
+
 export function withDelay<T>(_delay: number, value: T) {
   return value;
 }

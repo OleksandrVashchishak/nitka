@@ -2,9 +2,10 @@
 // помилки й порожнього кабінету, далі — вигляд до або після весілля за датою.
 // Крок 2.2 розбито (PLAN.md): 2.2a — контейнер і після весілля, 2.2b — до весілля, 2.2c — задачі.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useScrollToTop } from "expo-router";
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/cabinet/empty-state";
@@ -33,6 +34,9 @@ const BELL_WIDTH = 20;
 const KEYBOARD_GAP = 80;
 
 export function OverviewScreen() {
+  // Повторний тап по активному табу — Огляд нагору.
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
+  useScrollToTop(scrollRef);
   const userName = useAuthStore((state) => state.user?.name ?? "");
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
@@ -107,6 +111,7 @@ export function OverviewScreen() {
     <Shell post={isPost}>
       {/* Поле коментаря в картці відгуку: Огляд підтягується, щоб над клавіатурою було видно і поле, і «Надіслати». */}
       <KeyboardAwareScrollView
+        ref={scrollRef}
         bottomOffset={KEYBOARD_GAP}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}

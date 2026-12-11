@@ -2,9 +2,9 @@
 // шапка «Завдання» + пошук + додати, панель «Фільтри / сортування», банер «Запросіть …»,
 // рядки задач, банер «Розумне планування весілля». Прогрес і заголовок списку в адаптиві приховані.
 // Відмінності від вебу: увесь список одразу у FlashList (без «Показати більше»), pull-to-refresh.
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { router, useScrollToTop } from "expo-router";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
@@ -115,6 +115,9 @@ export function ChecklistScreen({
 
   // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
   const animateRows = useRef(true);
+  // Повторний тап по активному табу — список нагору.
+  const listRef = useRef<FlashListRef<ChecklistRow>>(null);
+  useScrollToTop(listRef);
   const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (query.data) animateRows.current = false;
@@ -316,6 +319,7 @@ export function ChecklistScreen({
       <ScreenGlow />
       {header}
       <FlashList
+        ref={listRef}
         // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
         maintainVisibleContentPosition={{ disabled: true }}
         data={filtered}

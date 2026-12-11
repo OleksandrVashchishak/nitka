@@ -2,7 +2,8 @@
 // (≤768px): шапка «Гості (N)» + пошук + додати, панель «Фільтри / сортування», рядки.
 // Відмінності від вебу: увесь список одразу у FlashList (без «Показати більше»),
 // pull-to-refresh, фільтри й сортування — у шторках.
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useScrollToTop } from "expo-router";
 import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -81,6 +82,9 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
 
   // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
   const animateRows = useRef(true);
+  // Повторний тап по активному табу — список нагору.
+  const listRef = useRef<FlashListRef<Guest>>(null);
+  useScrollToTop(listRef);
   const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (query.data) animateRows.current = false;
@@ -210,6 +214,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
           {/* Шапка (назва, кнопки, фільтри) закріплена над списком — гортаються лише гості. */}
           <View style={styles.fixedHeader}>{header}</View>
           <FlashList
+        ref={listRef}
           // Сортування/фільтри перемішують рядки: без цього FlashList «тримає позицію» і екран стрибає.
           maintainVisibleContentPosition={{ disabled: true }}
           data={filtered}
