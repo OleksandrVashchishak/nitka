@@ -789,9 +789,6 @@ export class WeddingsService {
 
   async deleteTask(userId: string, taskId: string) {
     const task = await this.requireMemberTask(userId, taskId);
-    if (!task.isCustom) {
-      throw new BadRequestException('Шаблонну задачу видалити не можна');
-    }
     await this.prisma.task.delete({ where: { id: taskId } });
     void this.notifications.resolveTask(task.weddingId, taskId);
     return { ok: true };
@@ -825,33 +822,19 @@ export class WeddingsService {
       where: { weddingId },
     });
 
-    // Не підмішуємо стартери в уже наповнені плани (старі акаунти з шаблоном).
-    if (existing.length > 0) {
-      for (const [index, def] of DEFAULT_TASKS.entries()) {
-        const found = existing.find(
-          (task) => !task.isCustom && task.categorySlug === def.categorySlug,
-        );
-        if (!found) continue;
-        const needsMeta =
-          found.title !== def.title || found.sortOrder !== index;
-        if (!needsMeta) continue;
-        await this.prisma.task.update({
-          where: { id: found.id },
-          data: { title: def.title, sortOrder: index },
-        });
-      }
-      return;
+    // Стартери створюються разом із весіллям і не повертаються, якщо пара їх видалила;
+    // тут лише підтягуємо назви й порядок наявних.
+    for (const [index, def] of DEFAULT_TASKS.entries()) {
+      const found = existing.find(
+        (task) => !task.isCustom && task.categorySlug === def.categorySlug,
+      );
+      if (!found) continue;
+      const needsMeta = found.title !== def.title || found.sortOrder !== index;
+      if (!needsMeta) continue;
+      await this.prisma.task.update({
+        where: { id: found.id },
+        data: { title: def.title, sortOrder: index },
+      });
     }
-
-    await this.prisma.task.createMany({
-      data: DEFAULT_TASKS.map((task, index) => ({
-        weddingId,
-        title: task.title,
-        categorySlug: task.categorySlug,
-        sortOrder: index,
-        isCustom: false,
-        status: TaskStatus.TODO,
-      })),
-    });
   }
 }

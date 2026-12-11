@@ -631,9 +631,6 @@ let WeddingsService = class WeddingsService {
     }
     async deleteTask(userId, taskId) {
         const task = await this.requireMemberTask(userId, taskId);
-        if (!task.isCustom) {
-            throw new common_1.BadRequestException('Шаблонну задачу видалити не можна');
-        }
         await this.prisma.task.delete({ where: { id: taskId } });
         void this.notifications.resolveTask(task.weddingId, taskId);
         return { ok: true };
@@ -660,31 +657,18 @@ let WeddingsService = class WeddingsService {
         const existing = await this.prisma.task.findMany({
             where: { weddingId },
         });
-        if (existing.length > 0) {
-            for (const [index, def] of DEFAULT_TASKS.entries()) {
-                const found = existing.find((task) => !task.isCustom && task.categorySlug === def.categorySlug);
-                if (!found)
-                    continue;
-                const needsMeta = found.title !== def.title || found.sortOrder !== index;
-                if (!needsMeta)
-                    continue;
-                await this.prisma.task.update({
-                    where: { id: found.id },
-                    data: { title: def.title, sortOrder: index },
-                });
-            }
-            return;
+        for (const [index, def] of DEFAULT_TASKS.entries()) {
+            const found = existing.find((task) => !task.isCustom && task.categorySlug === def.categorySlug);
+            if (!found)
+                continue;
+            const needsMeta = found.title !== def.title || found.sortOrder !== index;
+            if (!needsMeta)
+                continue;
+            await this.prisma.task.update({
+                where: { id: found.id },
+                data: { title: def.title, sortOrder: index },
+            });
         }
-        await this.prisma.task.createMany({
-            data: DEFAULT_TASKS.map((task, index) => ({
-                weddingId,
-                title: task.title,
-                categorySlug: task.categorySlug,
-                sortOrder: index,
-                isCustom: false,
-                status: client_1.TaskStatus.TODO,
-            })),
-        });
     }
 };
 exports.WeddingsService = WeddingsService;

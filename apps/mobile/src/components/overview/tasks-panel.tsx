@@ -5,7 +5,6 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import type { Wedding, WeddingTask } from "@/lib/dashboard-api";
-import { toast } from "@/lib/toast";
 import { spacing } from "@/theme";
 import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
@@ -50,20 +49,13 @@ export function TasksPanel({ wedding, ownerName, partnerName, firstState, onStar
     setEditTask(task);
   }
 
-  function requestDelete(task: WeddingTask) {
-    if (!task.isCustom) {
-      toast.error("Шаблонну задачу видалити не можна");
-      return;
-    }
-    setDeleteTarget(task);
-  }
 
   function menuItems(task: WeddingTask): ActionSheetItem[] {
     return taskMenuItems(task, {
       ownerName,
       partnerName,
       onEdit: () => openEdit(task),
-      onDelete: () => requestDelete(task),
+      onDelete: () => setDeleteTarget(task),
       onAssign: (assignee) => mutations.assign(task, assignee),
       onOther: () => openEdit(task, { who: "other" }),
     });

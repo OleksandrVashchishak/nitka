@@ -19,7 +19,6 @@ import { useCoupleNames, weddingQueryKey } from "@/hooks/use-couple-names";
 import { createPartnerInvite, getMyWedding, type Wedding, type WeddingTask } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { siteUrl } from "@/lib/site-url";
-import { toast } from "@/lib/toast";
 import { spacing } from "@/theme";
 import { ActionSheet } from "@/ui/action-sheet";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
@@ -33,7 +32,10 @@ export function ChecklistTabScreen() {
   const { ownerName, partnerName } = useCoupleNames();
   const mutations = useTaskMutations();
   const wedding = useQuery({ queryKey: weddingQueryKey, queryFn: getMyWedding });
-  const [smartBannerDismissed] = useOverviewFlag("smart-banner-dismissed", wedding.data?.id ?? "");
+  const [smartBannerDismissed, dismissSmartBanner] = useOverviewFlag("smart-banner-dismissed", wedding.data?.id ?? "");
+  const [smartPlanDone] = useOverviewFlag("smart-plan-done", wedding.data?.id ?? "");
+  // Поки прапорці не прочитані зі сховища, банер не показуємо — щоб не блимав.
+  const showSmartBanner = smartBannerDismissed === false && smartPlanDone === false;
 
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
   const [form, setForm] = useState<TaskEditForm>(EMPTY_TASK_FORM);
@@ -54,10 +56,6 @@ export function ChecklistTabScreen() {
   }
 
   function requestDelete(task: WeddingTask) {
-    if (!task.isCustom) {
-      toast.error("Шаблонну задачу видалити не можна");
-      return;
-    }
     setDeleteTarget(task);
   }
 
@@ -131,7 +129,11 @@ export function ChecklistTabScreen() {
       onEdit={openEdit}
       onDelete={requestDelete}
       inviteBanner={wedding.data ? <InviteBanner wedding={wedding.data} ownerName={ownerName} partnerName={partnerName} /> : null}
-      smartBanner={wedding.data ? <ChecklistSmartBanner weddingId={wedding.data.id} /> : null}
+      smartBanner={
+        showSmartBanner ? (
+          <SmartBanner onStart={() => router.push("/smart-planning")} onDismiss={dismissSmartBanner} />
+        ) : null
+      }
       sheets={sheets}
     />
   );
@@ -168,14 +170,6 @@ function InviteBanner({ wedding, ownerName, partnerName }: { wedding: Wedding; o
       />
     </View>
   );
-}
-
-/** Банер розумного планування: поки не закрили хрестиком і план не складено. */
-function ChecklistSmartBanner({ weddingId }: { weddingId: string }) {
-  const [dismissed, dismiss] = useOverviewFlag("smart-banner-dismissed", weddingId);
-  const [planDone] = useOverviewFlag("smart-plan-done", weddingId);
-  if (dismissed !== false || planDone !== false) return null;
-  return <SmartBanner onStart={() => router.push("/smart-planning")} onDismiss={dismiss} />;
 }
 
 const styles = StyleSheet.create({

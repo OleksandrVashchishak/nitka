@@ -279,8 +279,9 @@ export function ChecklistScreen({
   // Відступ під банером задає сам банер: закритий не лишає порожнього місця.
   const listHeader = inviteBanner ? <>{inviteBanner}</> : null;
 
+  // Задач немає зовсім: якщо світиться банер розумного планування, він і є порожній стан.
   const empty =
-    rows.length === 0 ? (
+    rows.length === 0 && smartBanner ? null : rows.length === 0 ? (
       <EmptyState
         variant="soft"
         testID="checklist-empty"
