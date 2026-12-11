@@ -206,3 +206,98 @@
 .smart-plan-body > :not(.smart-plan-stepper) {
   animation: motion-step-in var(--motion-duration-slow) var(--motion-ease-enter) backwards;
 }
+
+/* ── Закриття меню (usePresence → .motion-closing) ─────────
+ * Стоїть після списку входу вище, тож при однаковій специфічності перемагає.
+ */
+@keyframes motion-drop-out {
+  to {
+    opacity: 0;
+    scale: var(--motion-scale);
+  }
+}
+
+.motion-closing {
+  pointer-events: none;
+  animation: motion-drop-out var(--motion-duration-exit) var(--motion-ease-exit) forwards;
+}
+
+/* ── Повзунок-індикатор (useSlidingIndicator) ───────────── */
+
+[data-indicator] {
+  position: relative;
+}
+
+[data-indicator] > :not(.motion-indicator) {
+  position: relative;
+  z-index: 1;
+}
+
+.motion-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+
+  &[data-visible] {
+    opacity: 1;
+  }
+
+  &[data-ready] {
+    transition:
+      translate var(--motion-duration-spring-settle) var(--motion-spring),
+      width var(--motion-duration-spring-settle) var(--motion-spring),
+      height var(--motion-duration-spring-settle) var(--motion-spring),
+      opacity var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-indicator[data-ready] {
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+}
+
+/* ── Помилка в полі: короткий shake один раз ───────────────
+ * Анімація стартує, коли з'являється aria-invalid. Амплітуда на токенах,
+ * тож у reduced motion зсуву немає.
+ */
+@keyframes motion-shake {
+  20% {
+    translate: calc(var(--motion-shift-sm) * -1) 0;
+  }
+  40% {
+    translate: var(--motion-shift-sm) 0;
+  }
+  60% {
+    translate: calc(var(--motion-shift-sm) * -0.6) 0;
+  }
+  80% {
+    translate: calc(var(--motion-shift-sm) * 0.4) 0;
+  }
+}
+
+:is(.fata-text-input, .fata-textarea, .fata-select)[aria-invalid="true"] {
+  animation: motion-shake 280ms var(--motion-ease-standard);
+}
+
+/* ── Фокус з клавіатури ────────────────────────────────────
+ * Однакове кільце кольору тексту (на темному сайдбарі — світле), з'являється
+ * «стягуванням» 5 → 2 px. :where() — власний focus-стиль компонента перемагає.
+ * Поля вводу не чіпаємо: у них фокус — рамка.
+ */
+@keyframes motion-focus-in {
+  from {
+    outline-offset: 5px;
+    outline-color: transparent;
+  }
+}
+
+:where(.cabinet-ui, .cabinet-overlay-root)
+  :where(a, button, [role="button"], [role="checkbox"], [role="tab"], [role="menuitem"], summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  animation: motion-focus-in var(--motion-duration-fast) var(--motion-ease-standard);
+}

@@ -204,3 +204,123 @@
   scale: 0.9;
   transition-duration: var(--motion-duration-press);
 }
+
+/* ── Повзунки: сайдбар і фільтри (useSlidingIndicator) ─────
+ * Коли індикатор працює ([data-indicator]), активний пункт прозорий —
+ * підкладку малює «пігулка», що їде між пунктами.
+ */
+
+.cabinet-ui .cabinet-nav-indicator {
+  border-radius: 12px;
+  background: var(--cab-sidebar-active);
+}
+
+.cabinet-ui .cabinet-nav[data-indicator] > .cabinet-nav-link.is-active {
+  background: transparent;
+}
+
+.cabinet-filter-indicator {
+  border-radius: 12px;
+  background: var(--cab-lime, #f0febb);
+}
+
+.cabinet-filter-list[data-indicator] > .cabinet-filter-item.is-active {
+  background: transparent;
+}
+
+.cabinet-tasks-filters-sheet__body .cabinet-filter-indicator {
+  border-radius: 0;
+  background: #f0febb;
+}
+
+/* Іконка пункту сайдбару ледь «тягнеться» до курсора */
+.cabinet-ui .cabinet-nav-link svg {
+  transition: translate var(--motion-duration-spring-press) var(--motion-spring);
+}
+
+@media (hover: hover) {
+  .cabinet-ui .cabinet-nav-link:not(.is-active):hover svg {
+    translate: 2px 0;
+  }
+}
+
+/* ── Дзвіночок: один swing, коли прийшло нове сповіщення ── */
+
+@keyframes motion-bell-swing {
+  15% {
+    rotate: 14deg;
+  }
+  35% {
+    rotate: -10deg;
+  }
+  55% {
+    rotate: 6deg;
+  }
+  75% {
+    rotate: -3deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes motion-badge-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+.cabinet-bell.is-ringing {
+  .cabinet-bell-icon {
+    transform-origin: 50% 8%;
+    animation: motion-bell-swing 640ms var(--motion-ease-standard);
+  }
+
+  .cabinet-bell-badge {
+    animation: motion-badge-pop var(--motion-duration-spring-pop) var(--motion-spring-pop);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabinet-bell.is-ringing .cabinet-bell-icon {
+    animation: none;
+  }
+}
+
+/* ── Рядки списків: тихе підсвічування під курсором ────────
+ * Тонування поверх будь-якого тла (білий рядок, лаймовий «прийде»),
+ * тож не треба окремого кольору для кожного стану.
+ */
+
+.cabinet-ui :is(.cabinet-task-row, .cabinet-guest-row, .cabinet-budget-row) {
+  transition:
+    box-shadow var(--motion-duration-hover-out) var(--motion-ease-standard),
+    background-color var(--motion-duration-slow) var(--motion-ease-standard),
+    opacity var(--motion-duration-slow) var(--motion-ease-standard);
+}
+
+@media (hover: hover) {
+  .cabinet-ui :is(.cabinet-task-row, .cabinet-guest-row, .cabinet-budget-row):hover {
+    box-shadow: inset 0 0 0 100vmax rgb(26 26 26 / 0.025);
+    transition-duration: var(--motion-duration-fast);
+  }
+}
+
+/* ── Перехід сторінки: коротший fade (240 → 180 мс) ────────
+ * Сторінки кабінету відкриваються часто, 240 мс відчувалось повільно.
+ */
+.cabinet-ui .cabinet-main > * {
+  animation-duration: var(--motion-duration-base);
+}
+
+/* ── Числа, що докручуються (useCountUp) ─────────────────── */
+.motion-number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Сайдбар скролиться (overflow-y: auto) — зовнішнє кільце обрізалось би,
+   тож у пунктах меню воно всередині. */
+.cabinet-ui .cabinet-nav-link:focus-visible {
+  outline-offset: -2px;
+}

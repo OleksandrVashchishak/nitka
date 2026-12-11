@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
+import { usePresence } from "@/hooks/use-presence";
 import { useAuthStore } from "@/lib/auth-store";
 
 export function CabinetProfileMenu({ initials }: { initials: string }) {
@@ -11,6 +12,7 @@ export function CabinetProfileMenu({ initials }: { initials: string }) {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const { mounted: menuMounted, closing: menuClosing } = usePresence(open);
   const logout = useAuthStore((s) => s.logout);
   const router = useRouter();
 
@@ -66,8 +68,12 @@ export function CabinetProfileMenu({ initials }: { initials: string }) {
         </svg>
       </button>
 
-      {open ? (
-        <div className="cabinet-profile-menu" role="menu" aria-label="Профіль">
+      {menuMounted ? (
+        <div
+          className={menuClosing ? "cabinet-profile-menu motion-closing" : "cabinet-profile-menu"}
+          role="menu"
+          aria-label="Профіль"
+        >
           <Link
             href="/settings"
             role="menuitem"

@@ -36,6 +36,10 @@ paths:
 | Блок, що з'являється | `.motion-rise` / `.motion-fade` / `.motion-pop` |
 | Кроки візарда | умовний рендер кроку + `motion-step-in` |
 | Перехід сторінки | нічого: `.cabinet-main > *` робить fade сам |
+| Активний пункт меню / фільтра / сегмента | `useSlidingIndicator(activeKey)` + `<span ref={indicatorRef} className="motion-indicator ..." />` у контейнері; колір пігулки — у `interactions.scss` |
+| Закриття дропдауна, що монтується умовно | `const { mounted, closing } = usePresence(open)` → рендер за `mounted`, клас `motion-closing` за `closing` |
+| Число, що змінюється (суми, %, лічильники) | `<CountUp value={n} format={...} />` |
+| Помилка поля | нічого: `aria-invalid="true"` на `.fata-text-input` / `-textarea` / `-select` сам дає shake |
 
 ## Не можна
 

@@ -36,6 +36,7 @@ import {
 } from "@/components/responsible-avatar";
 import { RequireAuth } from "@/components/require-auth";
 import { CabinetEmptyState } from "@/components/cabinet-empty-state";
+import { CountUp } from "@/components/ui/count-up";
 import { CabinetFilterGroup } from "@/components/cabinet-filter-group";
 import { CabinetFormActions } from "@/components/cabinet-form-actions";
 import { Button } from "@/components/ui/button";
@@ -1019,7 +1020,7 @@ function BudgetInner() {
               <div className="cabinet-budget-stats">
                 <article className="cabinet-budget-stat">
                   <p className="cabinet-budget-stat-value">
-                    {formatMoney(totals.current, currency)}
+                    <CountUp value={totals.current} format={(n) => formatMoney(n, currency)} />
                   </p>
                   <p className="cabinet-budget-stat-label">
                     Поточна вартість весілля
@@ -1027,13 +1028,13 @@ function BudgetInner() {
                 </article>
                 <article className="cabinet-budget-stat">
                   <p className="cabinet-budget-stat-value">
-                    {formatMoney(totals.spent, currency)}
+                    <CountUp value={totals.spent} format={(n) => formatMoney(n, currency)} />
                   </p>
                   <p className="cabinet-budget-stat-label">Витрачено</p>
                 </article>
                 <article className="cabinet-budget-stat">
                   <p className="cabinet-budget-stat-value">
-                    {formatMoney(totals.plannedLeft, currency)}
+                    <CountUp value={totals.plannedLeft} format={(n) => formatMoney(n, currency)} />
                   </p>
                   <p className="cabinet-budget-stat-label">
                     Ще до сплати заплановано

@@ -1,3 +1,7 @@
+"use client";
+
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
+
 export type CabinetFilterItem = {
   id: string;
   label: string;
@@ -17,10 +21,13 @@ export function CabinetFilterGroup({
   active,
   onChange,
 }: CabinetFilterGroupProps) {
+  const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>(active);
+
   return (
     <div className="cabinet-filter-group">
       <p className="cabinet-filter-title">{title}</p>
-      <div className="cabinet-filter-list">
+      <div ref={containerRef} className="cabinet-filter-list">
+        <span ref={indicatorRef} className="motion-indicator cabinet-filter-indicator" aria-hidden />
         {items.map((item) => (
           <button
             key={item.id}

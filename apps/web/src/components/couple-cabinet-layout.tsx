@@ -13,6 +13,7 @@ import { isCabinetFullScreenRoute, isCabinetMoreRoute } from "@/lib/cabinet-more
 import { createPartnerInvite, getMyWedding } from "@/lib/dashboard-api";
 import { toast } from "@/lib/toast";
 import { uaNameAccusative } from "@/lib/ua-name-case";
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 import "@/styles/cabinet/cabinet.scss";
 import "@/styles/cabinet/interactions.scss";
 import "@/styles/cabinet/back-title.scss";
@@ -63,6 +64,12 @@ export function CoupleCabinetLayout({ children }: { children: ReactNode }) {
 function CoupleSidebar() {
   const pathname = usePathname();
   const showInvite = pathname.startsWith("/checklist");
+  const activeHref = NAV.find((link) => activePath(pathname, link.href))?.href ?? null;
+  const { containerRef, indicatorRef } = useSlidingIndicator<HTMLElement>(
+    activeHref,
+    undefined,
+    "cabinet-sidebar",
+  );
 
   return (
     <aside className="cabinet-sidebar fixed inset-y-0 left-0 z-50 hidden flex-col lg:flex">
@@ -72,7 +79,8 @@ function CoupleSidebar() {
         className="cabinet-sidebar-logo"
       />
 
-      <nav className="cabinet-nav flex-1 overflow-y-auto">
+      <nav ref={containerRef} className="cabinet-nav flex-1 overflow-y-auto">
+        <span ref={indicatorRef} className="motion-indicator cabinet-nav-indicator" aria-hidden />
         {NAV.map((link) => (
           <Link
             key={link.href}

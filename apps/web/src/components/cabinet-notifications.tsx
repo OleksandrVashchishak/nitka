@@ -14,6 +14,7 @@ import {
   NOTIFICATIONS_UNREAD_EVENT,
   useNotificationsFeed,
 } from "@/hooks/use-notifications-feed";
+import { usePresence } from "@/hooks/use-presence";
 import { useStaggerOnce } from "@/hooks/use-stagger-once";
 import {
   bellBadgeText,
@@ -29,7 +30,13 @@ const MOBILE_QUERY = "(max-width: 767px)";
 
 /** Лічильник непрочитаних для дзвіночка: при монтуванні, поверненні у вкладку і з подій фіду. */
 export function useUnreadNotifications() {
+  return useUnreadNotificationsState().count;
+}
+
+/** Те саме + чи вже прийшла перша відповідь (щоб не «дзвонити» на завантаженні). */
+function useUnreadNotificationsState() {
   const [count, setCount] = useState(0);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,7 +44,9 @@ export function useUnreadNotifications() {
       if (document.visibilityState !== "visible") return;
       void getUnreadNotificationsCount()
         .then((res) => {
-          if (!cancelled) setCount(res.unreadCount);
+          if (cancelled) return;
+          setCount(res.unreadCount);
+          setLoaded(true);
         })
         .catch(() => undefined);
     };
@@ -52,7 +61,27 @@ export function useUnreadNotifications() {
     };
   }, []);
 
-  return count;
+  return { count, loaded };
+}
+
+const BELL_RING_MS = 700;
+
+/** Дзвіночок гойдається один раз, коли непрочитаних стало більше (не на завантаженні). */
+function useBellRing(count: number, loaded: boolean) {
+  const [ringing, setRinging] = useState(false);
+  const prevRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const prev = prevRef.current;
+    prevRef.current = count;
+    if (prev === null || count <= prev) return;
+    setRinging(true);
+    const timer = window.setTimeout(() => setRinging(false), BELL_RING_MS);
+    return () => window.clearTimeout(timer);
+  }, [count, loaded]);
+
+  return ringing;
 }
 
 /** Імʼя партнера в родовому для порожнього стану (лише коли список порожній). */
@@ -79,7 +108,9 @@ export function CabinetNotificationsBell() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const unread = useUnreadNotifications();
+  const { count: unread, loaded: unreadLoaded } = useUnreadNotificationsState();
+  const ringing = useBellRing(unread, unreadLoaded);
+  const { mounted: dropdownMounted, closing: dropdownClosing } = usePresence(open);
   const feed = useNotificationsFeed();
   const { load } = feed;
   const isEmpty = feed.status === "ready" && feed.items.length === 0;
@@ -126,7 +157,7 @@ export function CabinetNotificationsBell() {
     <div className="cabinet-notify-wrap" ref={wrapRef}>
       <button
         type="button"
-        className="cabinet-bell"
+        className={ringing ? "cabinet-bell is-ringing" : "cabinet-bell"}
         aria-label={unread > 0 ? `Сповіщення: ${newNotificationsLabel(unread)}` : "Сповіщення"}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -144,9 +175,15 @@ export function CabinetNotificationsBell() {
         {badge ? <span className="cabinet-bell-badge">{badge}</span> : null}
       </button>
 
-      {open ? (
+      {dropdownMounted ? (
         <div
-          className={expanded ? "notif-dropdown notif-dropdown--expanded" : "notif-dropdown"}
+          className={[
+            "notif-dropdown",
+            expanded ? "notif-dropdown--expanded" : "",
+            dropdownClosing ? "motion-closing" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           role="dialog"
           aria-label="Сповіщення"
         >
