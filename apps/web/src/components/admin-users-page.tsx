@@ -27,6 +27,18 @@ const ACTIVITY_OPTIONS = [
   { value: "empty", label: "Порожні акаунти" },
 ] as const;
 
+// Ті самі варіанти, що в онбордингу реєстрації (REFERRAL_SOURCES в API).
+const REFERRAL_SOURCES = [
+  "Google",
+  "Instagram",
+  "TikTok",
+  "Facebook",
+  "YouTube",
+  "Порадили друзі або знайомі",
+  "Інше",
+  "Не пам'ятаю",
+];
+
 function fmtDate(value: string | null | undefined) {
   if (!value) return "—";
   return new Date(value).toLocaleString("uk-UA");
@@ -40,6 +52,7 @@ export function AdminUsersPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [activity, setActivity] = useState("");
+  const [referralSource, setReferralSource] = useState("");
 
   const [applied, setApplied] = useState({
     q: "",
@@ -48,6 +61,7 @@ export function AdminUsersPage() {
     dateFrom: "",
     dateTo: "",
     activity: "",
+    referralSource: "",
   });
   const [page, setPage] = useState(1);
   const [data, setData] = useState<AdminUsersResponse | null>(null);
@@ -66,6 +80,7 @@ export function AdminUsersPage() {
         dateFrom: applied.dateFrom || undefined,
         dateTo: applied.dateTo || undefined,
         activity: applied.activity || undefined,
+        referralSource: applied.referralSource || undefined,
         page,
         limit: 25,
       });
@@ -91,6 +106,7 @@ export function AdminUsersPage() {
       dateFrom,
       dateTo,
       activity,
+      referralSource,
     });
   }
 
@@ -101,6 +117,7 @@ export function AdminUsersPage() {
     setDateFrom("");
     setDateTo("");
     setActivity("");
+    setReferralSource("");
     setPage(1);
     setApplied({
       q: "",
@@ -109,6 +126,7 @@ export function AdminUsersPage() {
       dateFrom: "",
       dateTo: "",
       activity: "",
+      referralSource: "",
     });
   }
 
@@ -141,6 +159,18 @@ export function AdminUsersPage() {
           {PLANNING_STAGES.map((s) => (
             <option key={s.value || "all"} value={s.value}>
               {s.label}
+            </option>
+          ))}
+        </select>
+        <select
+          value={referralSource}
+          onChange={(e) => setReferralSource(e.target.value)}
+          title="Як дізналися про нас"
+        >
+          <option value="">Звідки дізналися: усі</option>
+          {REFERRAL_SOURCES.map((source) => (
+            <option key={source} value={source}>
+              {source}
             </option>
           ))}
         </select>
@@ -221,6 +251,9 @@ export function AdminUsersPage() {
                         </div>
                         <div className="admin-muted">
                           {u.wedding.planningStage}
+                          {u.wedding.referralSource
+                            ? ` · ${u.wedding.referralSource}`
+                            : ""}
                         </div>
                       </>
                     ) : (

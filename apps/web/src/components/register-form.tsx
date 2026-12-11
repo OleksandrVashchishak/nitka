@@ -253,6 +253,7 @@ export function RegisterForm() {
       planningStage,
       cityUndecided: cityUndecided || !city.trim(),
       guestsUndecided: guests.guestsUndecided,
+      referralSource: referral || undefined,
     });
   }
 

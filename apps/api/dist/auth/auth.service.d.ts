@@ -33,7 +33,6 @@ export declare class AuthService {
             role: import(".prisma/client").$Enums.Role;
         };
     }>;
-    get verificationRequired(): boolean;
     verifyEmail(token: string): Promise<{
         ok: boolean;
     }>;

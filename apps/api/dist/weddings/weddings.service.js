@@ -12,6 +12,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.WeddingsService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
+const referral_1 = require("../common/referral");
+const wedding_date_1 = require("../common/wedding-date");
 const email_service_1 = require("../email/email.service");
 const notifications_service_1 = require("../notifications/notifications.service");
 const prisma_service_1 = require("../prisma/prisma.service");
@@ -114,14 +116,8 @@ let WeddingsService = class WeddingsService {
       UPDATE tasks SET assignee = ${assignee} WHERE id = ${taskId}
     `;
     }
-    async readDateUndecided(weddingId) {
-        try {
-            const rows = await this.prisma.$queryRaw `SELECT date_undecided FROM weddings WHERE id = ${weddingId}`;
-            return Boolean(rows[0]?.date_undecided);
-        }
-        catch {
-            return false;
-        }
+    readDateUndecided(weddingId) {
+        return (0, wedding_date_1.readDateUndecided)(this.prisma, weddingId);
     }
     async writeDateUndecided(weddingId, value) {
         try {
@@ -283,6 +279,9 @@ let WeddingsService = class WeddingsService {
                 },
             });
             await this.syncDefaultTasks(access.wedding.id);
+            if (dto.referralSource) {
+                await (0, referral_1.writeReferralSource)(this.prisma, access.wedding.id, dto.referralSource);
+            }
             if (dto.dateUndecided !== undefined) {
                 const wasUndecided = await this.readDateUndecided(access.wedding.id);
                 await this.writeDateUndecided(access.wedding.id, dto.dateUndecided);
@@ -325,6 +324,9 @@ let WeddingsService = class WeddingsService {
         });
         if (dto.dateUndecided)
             await this.writeDateUndecided(wedding.id, true);
+        if (dto.referralSource) {
+            await (0, referral_1.writeReferralSource)(this.prisma, wedding.id, dto.referralSource);
+        }
         return this.loadWeddingWithMeta(wedding.id, userId);
     }
     async createPartnerInvite(userId, partnerEmail) {

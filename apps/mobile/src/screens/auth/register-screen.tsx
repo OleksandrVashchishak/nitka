@@ -216,7 +216,8 @@ export function RegisterScreen() {
     setError(null);
     setLoading(true);
     try {
-      await upsertWedding(weddingPayload(answers));
+      // «Як ви дізналися» — тільки тут: це питання на кроці 2.2.
+      await upsertWedding({ ...weddingPayload(answers), referralSource: referral || undefined });
       persistDraft(3, true);
       go(3);
     } catch (err) {

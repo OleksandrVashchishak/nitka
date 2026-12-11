@@ -179,6 +179,8 @@ model Wedding {
   guestsUndecided Boolean  @default(false) @map("guests_undecided")
   /// Дату ще не обрали (у `date` — тимчасова дата на рік уперед).
   dateUndecided   Boolean  @default(false) @map("date_undecided")
+  /// «Як ви дізналися про нас» з онбордингу (REFERRAL_SOURCES); читається сирим SQL.
+  referralSource  String?  @map("referral_source")
   dayPlan         Json?    @map("day_plan")
   vendorPlan      Json?    @map("vendor_plan")
   seatingDraft    Json?    @map("seating_draft")

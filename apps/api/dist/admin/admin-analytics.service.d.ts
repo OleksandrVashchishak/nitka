@@ -68,6 +68,10 @@ export declare class AdminAnalyticsService {
             tasksNoBudget: number;
             guestsNoDayPlan: number;
         };
+        referralSources: {
+            source: string | null;
+            count: number;
+        }[];
     }>;
     private getDropoffCounts;
     private countWeddingsWithDayPlan;
@@ -81,6 +85,7 @@ export declare class AdminAnalyticsService {
         dateFrom?: string;
         dateTo?: string;
         activity?: string;
+        referralSource?: string;
     }): Promise<{
         page: number;
         limit: number;
@@ -103,6 +108,7 @@ export declare class AdminAnalyticsService {
                 guestsPlan: number;
                 budgetPlan: number;
                 planningStage: string;
+                referralSource: string | null;
                 guestsCount: number;
                 budgetItemsCount: number;
                 tasksCount: number;
@@ -141,8 +147,8 @@ export declare class AdminAnalyticsService {
             email: boolean;
         };
         pushDevices: {
-            platform: string;
             updatedAt: Date;
+            platform: string;
         }[];
         vendors: {
             total: number;
@@ -152,9 +158,9 @@ export declare class AdminAnalyticsService {
             role: import(".prisma/client").$Enums.WeddingMemberRole;
             weddingId: string;
             owner: {
+                id: string;
                 email: string;
                 name: string;
-                id: string;
             };
             city: string;
             date: Date;
@@ -168,6 +174,7 @@ export declare class AdminAnalyticsService {
             partnerOneName: string;
             partnerTwoName: string;
             planningStage: string;
+            referralSource: string | null;
             cityUndecided: boolean;
             guestsUndecided: boolean;
             hasDayPlan: boolean;
@@ -198,9 +205,9 @@ export declare class AdminAnalyticsService {
             };
             members: {
                 user: {
+                    id: string;
                     email: string;
                     name: string;
-                    id: string;
                 };
                 role: import(".prisma/client").$Enums.WeddingMemberRole;
             }[];
@@ -210,15 +217,15 @@ export declare class AdminAnalyticsService {
                 acceptedAt: Date | null;
             }[];
             website: {
-                updatedAt: Date;
-                slug: string;
-                publishedAt: Date | null;
-                templateId: string;
                 published: boolean;
+                slug: string;
+                templateId: string;
+                publishedAt: Date | null;
+                updatedAt: Date;
             } | null;
             invitation: {
-                updatedAt: Date;
                 templateId: string;
+                updatedAt: Date;
             } | null;
         } | null;
     }>;

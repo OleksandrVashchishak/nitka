@@ -10,4 +10,5 @@ export declare class UpsertWeddingDto {
     cityUndecided?: boolean;
     guestsUndecided?: boolean;
     dateUndecided?: boolean;
+    referralSource?: string;
 }

@@ -10,6 +10,8 @@ import {
   Min,
 } from 'class-validator';
 
+import { REFERRAL_SOURCES } from '../../common/referral';
+
 export class UpsertWeddingDto {
   @IsDateString()
   date!: string;
@@ -64,4 +66,9 @@ export class UpsertWeddingDto {
   @IsOptional()
   @IsBoolean()
   dateUndecided?: boolean;
+
+  /** «Як ви дізналися про нас?» з онбордингу; без відповіді поле не шлють. */
+  @IsOptional()
+  @IsIn([...REFERRAL_SOURCES])
+  referralSource?: string;
 }

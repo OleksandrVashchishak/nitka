@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { TaskStatus, WeddingMemberRole } from '@prisma/client';
+import { writeReferralSource } from '../common/referral';
 import { readDateUndecided } from '../common/wedding-date';
 import { EmailService } from '../email/email.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -356,6 +357,9 @@ export class WeddingsService {
         },
       });
       await this.syncDefaultTasks(access.wedding.id);
+      if (dto.referralSource) {
+        await writeReferralSource(this.prisma, access.wedding.id, dto.referralSource);
+      }
 
       if (dto.dateUndecided !== undefined) {
         const wasUndecided = await this.readDateUndecided(access.wedding.id);
@@ -400,6 +404,9 @@ export class WeddingsService {
       include: { tasks: TASK_ORDER },
     });
     if (dto.dateUndecided) await this.writeDateUndecided(wedding.id, true);
+    if (dto.referralSource) {
+      await writeReferralSource(this.prisma, wedding.id, dto.referralSource);
+    }
 
     return this.loadWeddingWithMeta(wedding.id, userId);
   }

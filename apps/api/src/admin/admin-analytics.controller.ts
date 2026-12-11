@@ -48,6 +48,7 @@ export class AdminAnalyticsController {
     @Query('dateFrom') dateFrom?: string,
     @Query('dateTo') dateTo?: string,
     @Query('activity') activity?: string,
+    @Query('referralSource') referralSource?: string,
   ) {
     return this.analytics.listUsers({
       q,
@@ -58,6 +59,7 @@ export class AdminAnalyticsController {
       dateFrom,
       dateTo,
       activity,
+      referralSource,
     });
   }
 

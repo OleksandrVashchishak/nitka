@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminAnalyticsService = void 0;
 const common_1 = require("@nestjs/common");
+const referral_1 = require("../common/referral");
 const prisma_service_1 = require("../prisma/prisma.service");
 function daysAgo(days) {
     const d = new Date();
@@ -140,6 +141,7 @@ let AdminAnalyticsService = class AdminAnalyticsService {
             },
             funnel,
             dropoff,
+            referralSources: await (0, referral_1.countReferralSources)(this.prisma),
         };
     }
     async getDropoffCounts() {
@@ -245,6 +247,12 @@ let AdminAnalyticsService = class AdminAnalyticsService {
         if (planningStage) {
             weddingFilter.planningStage = planningStage;
         }
+        const referralSource = query.referralSource?.trim();
+        if (referralSource) {
+            weddingFilter.id = {
+                in: await (0, referral_1.weddingIdsWithReferral)(this.prisma, referralSource),
+            };
+        }
         if (query.dateFrom || query.dateTo) {
             weddingFilter.date = {};
             if (query.dateFrom) {
@@ -342,6 +350,7 @@ let AdminAnalyticsService = class AdminAnalyticsService {
                 },
             }),
         ]);
+        const referrals = await (0, referral_1.referralSourcesFor)(this.prisma, users.flatMap((u) => (u.wedding ? [u.wedding.id] : [])));
         return {
             page,
             limit,
@@ -367,6 +376,7 @@ let AdminAnalyticsService = class AdminAnalyticsService {
                             guestsPlan: w.guests,
                             budgetPlan: w.budget,
                             planningStage: w.planningStage,
+                            referralSource: referrals.get(w.id) ?? null,
                             guestsCount: w._count.guestList,
                             budgetItemsCount: w._count.budgetItems,
                             tasksCount: w._count.tasks,
@@ -574,6 +584,7 @@ let AdminAnalyticsService = class AdminAnalyticsService {
                     partnerOneName: w.partnerOneName,
                     partnerTwoName: w.partnerTwoName,
                     planningStage: w.planningStage,
+                    referralSource: await (0, referral_1.readReferralSource)(this.prisma, w.id),
                     cityUndecided: w.cityUndecided,
                     guestsUndecided: w.guestsUndecided,
                     hasDayPlan: isNonEmptyJson(w.dayPlan),

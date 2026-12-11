@@ -172,6 +172,8 @@ export function AdminDashboardPage() {
         </div>
       </section>
 
+      <ReferralSection sources={stats.referralSources ?? []} />
+
       <section className="admin-section">
         <h2>Весілля</h2>
         <div className="admin-stats-grid">
@@ -212,5 +214,48 @@ export function AdminDashboardPage() {
         </div>
       </section>
     </>
+  );
+}
+
+/** «Як ви дізналися про нас?» з онбордингу: частка серед тих, хто відповів. */
+function ReferralSection({
+  sources,
+}: {
+  sources: AdminStats["referralSources"];
+}) {
+  const answered = sources.filter((item) => item.source !== null);
+  const answeredTotal = answered.reduce((sum, item) => sum + item.count, 0);
+  const noAnswer = sources.find((item) => item.source === null)?.count ?? 0;
+  return (
+    <section className="admin-section">
+      <h2>Звідки дізналися</h2>
+      <p className="admin-muted">
+        Відповіли {answeredTotal} · без відповіді {noAnswer} (зокрема ті, хто
+        зареєструвався до появи статистики)
+      </p>
+      {answeredTotal > 0 ? (
+        <div className="admin-funnel">
+          {answered.map((item) => {
+            const share = Math.round((item.count / answeredTotal) * 100);
+            return (
+              <div key={item.source} className="admin-funnel__row">
+                <div className="admin-funnel__meta">
+                  <span>{item.source}</span>
+                  <strong>
+                    {item.count} · {share}%
+                  </strong>
+                </div>
+                <div className="admin-funnel__track">
+                  <div
+                    className="admin-funnel__bar"
+                    style={{ width: `${Math.max(4, share)}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </section>
   );
 }

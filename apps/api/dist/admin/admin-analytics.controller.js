@@ -33,7 +33,7 @@ let AdminAnalyticsController = class AdminAnalyticsController {
     getStats() {
         return this.analytics.getStats();
     }
-    listUsers(q, page, limit, city, planningStage, dateFrom, dateTo, activity) {
+    listUsers(q, page, limit, city, planningStage, dateFrom, dateTo, activity, referralSource) {
         return this.analytics.listUsers({
             q,
             page,
@@ -43,6 +43,7 @@ let AdminAnalyticsController = class AdminAnalyticsController {
             dateFrom,
             dateTo,
             activity,
+            referralSource,
         });
     }
     getUser(id) {
@@ -104,8 +105,9 @@ __decorate([
     __param(5, (0, common_1.Query)('dateFrom')),
     __param(6, (0, common_1.Query)('dateTo')),
     __param(7, (0, common_1.Query)('activity')),
+    __param(8, (0, common_1.Query)('referralSource')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Number, Number, String, String, String, String, String]),
+    __metadata("design:paramtypes", [String, Number, Number, String, String, String, String, String, String]),
     __metadata("design:returntype", void 0)
 ], AdminAnalyticsController.prototype, "listUsers", null);
 __decorate([

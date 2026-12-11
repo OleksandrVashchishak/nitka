@@ -336,6 +336,8 @@ END $$`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS notif_emailed_at TIMESTAMP(3)`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS gender TEXT`,
   `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS date_undecided BOOLEAN NOT NULL DEFAULT false`,
+  // «Як ви дізналися про нас» з онбордингу реєстрації (статистика в адмінці)
+  `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS referral_source TEXT`,
   `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`,
   `CREATE TABLE IF NOT EXISTS notifications (
   id TEXT PRIMARY KEY,

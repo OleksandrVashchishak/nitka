@@ -4,6 +4,12 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import {
+  countReferralSources,
+  readReferralSource,
+  referralSourcesFor,
+  weddingIdsWithReferral,
+} from '../common/referral';
 import { PrismaService } from '../prisma/prisma.service';
 
 function daysAgo(days: number) {
@@ -158,6 +164,8 @@ export class AdminAnalyticsService {
       },
       funnel,
       dropoff,
+      // «Як ви дізналися про нас?»: source null — пара не відповіла (або зареєструвалась до питання).
+      referralSources: await countReferralSources(this.prisma),
     };
   }
 
@@ -263,6 +271,7 @@ export class AdminAnalyticsService {
     dateFrom?: string;
     dateTo?: string;
     activity?: string;
+    referralSource?: string;
   }) {
     const page = Math.max(1, query.page ?? 1);
     const limit = Math.min(100, Math.max(1, query.limit ?? 25));
@@ -289,6 +298,12 @@ export class AdminAnalyticsService {
     }
     if (planningStage) {
       weddingFilter.planningStage = planningStage;
+    }
+    const referralSource = query.referralSource?.trim();
+    if (referralSource) {
+      weddingFilter.id = {
+        in: await weddingIdsWithReferral(this.prisma, referralSource),
+      };
     }
     if (query.dateFrom || query.dateTo) {
       weddingFilter.date = {};
@@ -389,6 +404,11 @@ export class AdminAnalyticsService {
       }),
     ]);
 
+    const referrals = await referralSourcesFor(
+      this.prisma,
+      users.flatMap((u) => (u.wedding ? [u.wedding.id] : [])),
+    );
+
     return {
       page,
       limit,
@@ -414,6 +434,7 @@ export class AdminAnalyticsService {
                 guestsPlan: w.guests,
                 budgetPlan: w.budget,
                 planningStage: w.planningStage,
+                referralSource: referrals.get(w.id) ?? null,
                 guestsCount: w._count.guestList,
                 budgetItemsCount: w._count.budgetItems,
                 tasksCount: w._count.tasks,
@@ -627,6 +648,7 @@ export class AdminAnalyticsService {
             partnerOneName: w.partnerOneName,
             partnerTwoName: w.partnerTwoName,
             planningStage: w.planningStage,
+            referralSource: await readReferralSource(this.prisma, w.id),
             cityUndecided: w.cityUndecided,
             guestsUndecided: w.guestsUndecided,
             hasDayPlan: isNonEmptyJson(w.dayPlan),

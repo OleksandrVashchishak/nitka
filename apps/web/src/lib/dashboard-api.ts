@@ -270,6 +270,9 @@ export function upsertWedding(input: {
 
   guestsUndecided?: boolean;
 
+  /** «Як ви дізналися про нас?» з онбордингу; без відповіді не шлемо. */
+  referralSource?: string;
+
 }) {
 
   return apiFetch<Wedding>("/api/weddings/me", {

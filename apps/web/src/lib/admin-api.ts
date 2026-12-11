@@ -80,6 +80,8 @@ export type AdminStats = {
     tasksNoBudget: number;
     guestsNoDayPlan: number;
   };
+  /** «Як ви дізналися про нас?»; source null — без відповіді. */
+  referralSources: { source: string | null; count: number }[];
 };
 
 export type AdminUserListItem = {
@@ -100,6 +102,7 @@ export type AdminUserListItem = {
     guestsPlan: number;
     budgetPlan: number;
     planningStage: string;
+    referralSource: string | null;
     guestsCount: number;
     budgetItemsCount: number;
     tasksCount: number;
@@ -157,6 +160,7 @@ export type AdminUserDetail = {
     partnerOneName: string;
     partnerTwoName: string;
     planningStage: string;
+    referralSource: string | null;
     cityUndecided: boolean;
     guestsUndecided: boolean;
     hasDayPlan: boolean;
@@ -208,6 +212,7 @@ export type AdminUsersQuery = {
   dateFrom?: string;
   dateTo?: string;
   activity?: string;
+  referralSource?: string;
 };
 
 async function adminFetch<T>(
@@ -256,6 +261,7 @@ export function fetchAdminUsers(
   if (params?.dateFrom) search.set("dateFrom", params.dateFrom);
   if (params?.dateTo) search.set("dateTo", params.dateTo);
   if (params?.activity) search.set("activity", params.activity);
+  if (params?.referralSource) search.set("referralSource", params.referralSource);
   const qs = search.toString();
   return adminFetch<AdminUsersResponse>(
     `/api/admin/users${qs ? `?${qs}` : ""}`,

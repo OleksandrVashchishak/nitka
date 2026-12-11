@@ -13,6 +13,7 @@ exports.UpsertWeddingDto = void 0;
 const openapi = require("@nestjs/swagger");
 const class_transformer_1 = require("class-transformer");
 const class_validator_1 = require("class-validator");
+const referral_1 = require("../../common/referral");
 class UpsertWeddingDto {
     static _OPENAPI_METADATA_FACTORY() {
         return { date: { required: true, type: () => String }, city: { required: true, type: () => String }, guests: { required: true, type: () => Number, minimum: 1 }, budget: { required: true, type: () => Number, minimum: 0 }, partnerOneName: { required: false, type: () => String, maxLength: 80 }, partnerTwoName: { required: false, type: () => String, maxLength: 80 }, couplePhotoUrl: { required: false, type: () => String, nullable: true, maxLength: 2000 }, planningStage: { required: false, type: () => String, enum: [
@@ -21,7 +22,7 @@ class UpsertWeddingDto {
                     'PLANNING_NO_VENUE',
                     'PLANNING_WITH_VENUE',
                     'FINAL_DETAILS',
-                ] }, cityUndecided: { required: false, type: () => Boolean }, guestsUndecided: { required: false, type: () => Boolean }, dateUndecided: { required: false, type: () => Boolean, description: "\u0414\u0430\u0442\u0443 \u0449\u0435 \u043D\u0435 \u043E\u0431\u0440\u0430\u043B\u0438 (\u0443 `date` \u2014 \u0442\u0438\u043C\u0447\u0430\u0441\u043E\u0432\u0430)." } };
+                ] }, cityUndecided: { required: false, type: () => Boolean }, guestsUndecided: { required: false, type: () => Boolean }, dateUndecided: { required: false, type: () => Boolean, description: "\u0414\u0430\u0442\u0443 \u0449\u0435 \u043D\u0435 \u043E\u0431\u0440\u0430\u043B\u0438 (\u0443 `date` \u2014 \u0442\u0438\u043C\u0447\u0430\u0441\u043E\u0432\u0430)." }, referralSource: { required: false, type: () => String, description: "\u00AB\u042F\u043A \u0432\u0438 \u0434\u0456\u0437\u043D\u0430\u043B\u0438\u0441\u044F \u043F\u0440\u043E \u043D\u0430\u0441?\u00BB \u0437 \u043E\u043D\u0431\u043E\u0440\u0434\u0438\u043D\u0433\u0443; \u0431\u0435\u0437 \u0432\u0456\u0434\u043F\u043E\u0432\u0456\u0434\u0456 \u043F\u043E\u043B\u0435 \u043D\u0435 \u0448\u043B\u044E\u0442\u044C.", enum: [...referral_1.REFERRAL_SOURCES] } };
     }
 }
 exports.UpsertWeddingDto = UpsertWeddingDto;
@@ -89,4 +90,9 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], UpsertWeddingDto.prototype, "dateUndecided", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)([...referral_1.REFERRAL_SOURCES]),
+    __metadata("design:type", String)
+], UpsertWeddingDto.prototype, "referralSource", void 0);
 //# sourceMappingURL=upsert-wedding.dto.js.map

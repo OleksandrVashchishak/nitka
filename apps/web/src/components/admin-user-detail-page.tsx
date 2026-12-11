@@ -228,6 +228,8 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
                 <dd>{new Date(w.date).toLocaleDateString("uk-UA")}</dd>
                 <dt>Етап</dt>
                 <dd>{w.planningStage}</dd>
+                <dt>Звідки дізналися</dt>
+                <dd>{w.referralSource ?? "—"}</dd>
                 <dt>План гостей</dt>
                 <dd>
                   {w.guestsPlan}

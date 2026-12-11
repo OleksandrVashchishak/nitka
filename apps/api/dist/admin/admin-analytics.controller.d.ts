@@ -77,8 +77,12 @@ export declare class AdminAnalyticsController {
             tasksNoBudget: number;
             guestsNoDayPlan: number;
         };
+        referralSources: {
+            source: string | null;
+            count: number;
+        }[];
     }>;
-    listUsers(q?: string, page?: number, limit?: number, city?: string, planningStage?: string, dateFrom?: string, dateTo?: string, activity?: string): Promise<{
+    listUsers(q?: string, page?: number, limit?: number, city?: string, planningStage?: string, dateFrom?: string, dateTo?: string, activity?: string, referralSource?: string): Promise<{
         page: number;
         limit: number;
         total: number;
@@ -100,6 +104,7 @@ export declare class AdminAnalyticsController {
                 guestsPlan: number;
                 budgetPlan: number;
                 planningStage: string;
+                referralSource: string | null;
                 guestsCount: number;
                 budgetItemsCount: number;
                 tasksCount: number;
@@ -165,6 +170,7 @@ export declare class AdminAnalyticsController {
             partnerOneName: string;
             partnerTwoName: string;
             planningStage: string;
+            referralSource: string | null;
             cityUndecided: boolean;
             guestsUndecided: boolean;
             hasDayPlan: boolean;
@@ -194,12 +200,12 @@ export declare class AdminAnalyticsController {
                 };
             };
             members: {
-                role: import(".prisma/client").$Enums.WeddingMemberRole;
                 user: {
                     id: string;
                     email: string;
                     name: string;
                 };
+                role: import(".prisma/client").$Enums.WeddingMemberRole;
             }[];
             recentInvites: {
                 createdAt: Date;
@@ -235,12 +241,12 @@ export declare class AdminAnalyticsController {
         unread: number;
         items: {
             id: string;
+            createdAt: Date;
             email: string;
             name: string;
-            createdAt: Date;
-            message: string;
-            readAt: Date | null;
             status: import(".prisma/client").$Enums.ContactStatus;
+            readAt: Date | null;
+            message: string;
             replyBody: string | null;
             repliedAt: Date | null;
         }[];
@@ -251,24 +257,24 @@ export declare class AdminAnalyticsController {
     }>;
     setContactStatus(id: string, dto: UpdateContactStatusDto): Promise<{
         id: string;
+        createdAt: Date;
         email: string;
         name: string;
-        createdAt: Date;
-        message: string;
-        readAt: Date | null;
         status: import(".prisma/client").$Enums.ContactStatus;
+        readAt: Date | null;
+        message: string;
         replyBody: string | null;
         repliedAt: Date | null;
     }>;
     replyContact(id: string, dto: ReplyContactDto): Promise<{
         message: {
             id: string;
+            createdAt: Date;
             email: string;
             name: string;
-            createdAt: Date;
-            message: string;
-            readAt: Date | null;
             status: import(".prisma/client").$Enums.ContactStatus;
+            readAt: Date | null;
+            message: string;
             replyBody: string | null;
             repliedAt: Date | null;
         };
