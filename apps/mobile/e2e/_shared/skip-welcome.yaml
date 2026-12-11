@@ -1,0 +1,11 @@
+# After a clean launch the welcome screen comes first (only until someone signs in on the device).
+# Waits for it and opens the login form. No Cyrillic.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 60000
+- takeScreenshot: welcome
+- tapOn:
+    id: "welcome-login"

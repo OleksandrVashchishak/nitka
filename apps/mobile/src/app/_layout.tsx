@@ -24,6 +24,7 @@ import { useVersionCheck } from "@/hooks/use-version-check";
 import { useAuthStore } from "@/lib/auth-store";
 import { setupConnection } from "@/lib/connection";
 import { useOnboardingStore } from "@/lib/onboarding-store";
+import { useWelcomeStore } from "@/lib/welcome-store";
 import { persistOptions, queryClient, setupQueryLifecycle } from "@/lib/query-client";
 import { UpdateRequiredScreen } from "@/screens/update/update-required-screen";
 import { cabinet } from "@/theme";
@@ -68,7 +69,8 @@ export default function RootLayout() {
   const fontsReady = fontsLoaded || fontError !== null;
   const authReady = useAuthStore((state) => state.hydrated);
   const draftReady = useOnboardingStore((state) => state.hydrated);
-  const sessionReady = authReady && draftReady;
+  const welcomeReady = useWelcomeStore((state) => state.hydrated);
+  const sessionReady = authReady && draftReady && welcomeReady;
   const signedIn = useAuthStore((state) => state.user !== null);
   // Онбординг реєстрації після створення акаунта ще не завершено — кабінет поки закритий.
   const onboarding = useOnboardingStore((state) => state.active);
@@ -78,6 +80,7 @@ export default function RootLayout() {
   useEffect(() => {
     void useAuthStore.getState().hydrate();
     void useOnboardingStore.getState().hydrate();
+    void useWelcomeStore.getState().hydrate();
     const cleanupQuery = setupQueryLifecycle();
     const cleanupConnection = setupConnection();
     return () => {
@@ -85,6 +88,11 @@ export default function RootLayout() {
       cleanupConnection();
     };
   }, []);
+
+  // Хто хоч раз увійшов чи зареєструвався, тому вітальний екран більше не показуємо.
+  useEffect(() => {
+    if (signedIn) useWelcomeStore.getState().markSeen();
+  }, [signedIn]);
 
   useEffect(() => {
     if (fontsReady && sessionReady) void SplashScreen.hideAsync();

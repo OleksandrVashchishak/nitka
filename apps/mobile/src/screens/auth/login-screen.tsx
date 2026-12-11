@@ -8,6 +8,7 @@ import { hasErrors, loginErrors, withoutError, type FieldErrors } from "@/compon
 import { AuthCard, AuthDivider, AuthFormError, AuthShell } from "@/components/auth/auth-shell";
 import { EyeIcon, EyeOffIcon, GoogleIcon } from "@/icons/auth-icons";
 import { useAuthStore } from "@/lib/auth-store";
+import { useWelcomeStore } from "@/lib/welcome-store";
 import { haptics } from "@/lib/haptics";
 import { getErrorMessage, toast } from "@/lib/toast";
 import { cabinet, spacing } from "@/theme";
@@ -20,6 +21,7 @@ const HIT_SLOP = 12;
 const MIN_PASSWORD = 6; // як minLength у вебі
 
 export function LoginScreen() {
+  const fromWelcome = useWelcomeStore((state) => !state.seen);
   const login = useAuthStore((state) => state.login);
   const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
@@ -56,6 +58,8 @@ export function LoginScreen() {
 
   return (
     <AuthShell
+      // Поки вітальний екран доступний, вхід відкрито з нього — стрілка назад; інакше вхід стартовий — лого.
+      onBack={fromWelcome ? () => router.back() : undefined}
       title="Вітаємо з поверненням"
       subtitle="Увійдіть, щоб продовжити планування вашого ідеального дня"
       actions={

@@ -6,6 +6,7 @@ appId: ${APP_ID}
 - launchApp:
     clearState: true
     clearKeychain: true # iOS keeps the session in the Keychain after a reinstall
+- runFlow: ../_shared/skip-welcome.yaml
 - extendedWaitUntil:
     visible:
       id: "login-email"
