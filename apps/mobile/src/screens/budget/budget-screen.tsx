@@ -5,7 +5,7 @@ import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useScrollToTop } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -27,6 +27,7 @@ import {
   type Currency,
   type SortMode,
 } from "@/components/budget/budget";
+import { useEntryStagger } from "@/hooks/use-entry-stagger";
 import { BudgetRow } from "@/components/budget/budget-row";
 import { PLAN_CATEGORY_OPTIONS } from "@/components/checklist/checklist";
 import { budgetKeys } from "@/components/budget/query-keys";
@@ -48,10 +49,10 @@ import { normalizeSearchText } from "@/lib/list-search";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
 import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
-import { PageLoader } from "@/ui/page-loader";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Select } from "@/ui/select";
 import { Text } from "@/ui/text";
+import { ScreenSkeleton } from "@/ui/skeleton";
 
 const emptyArt = require("../../../assets/images/empty-budget.png");
 
@@ -109,14 +110,11 @@ export function BudgetScreen({
   const money = (value: number) => formatMoney(value, currency);
 
   // Stagger лише на першу появу списку (до 8 рядків).
-  const animateRows = useRef(true);
+  const animateRows = useEntryStagger(query);
   // Повторний тап по активному табу — список нагору.
   const listRef = useRef<FlashListRef<BudgetRowData>>(null);
   useScrollToTop(listRef);
   const reduceMotion = useReducedMotion();
-  useEffect(() => {
-    if (query.data) animateRows.current = false;
-  }, [query.data]);
 
   async function refresh() {
     setRefreshing(true);
@@ -151,7 +149,7 @@ export function BudgetScreen({
     );
   }
 
-  if (query.isPending) return <PageLoader label="Завантажуємо бюджет…" />;
+  if (query.isPending) return <ScreenSkeleton label="Завантажуємо бюджет…" />;
 
   if (!query.data) {
     const needWedding = query.error?.message.toLowerCase().includes("весілля") ?? false;

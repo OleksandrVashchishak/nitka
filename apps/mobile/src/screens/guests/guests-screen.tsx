@@ -6,11 +6,12 @@ import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useScrollToTop } from "expo-router";
 import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useEntryStagger } from "@/hooks/use-entry-stagger";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { SwipeableRow } from "@/components/cabinet/swipeable-row";
 import {
@@ -42,9 +43,9 @@ import { uaGuestsOfLabel } from "@/lib/ua-name-case";
 import { brand, cabinet, spacing } from "@/theme";
 import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
-import { PageLoader } from "@/ui/page-loader";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
+import { ScreenSkeleton } from "@/ui/skeleton";
 
 const emptyArt = require("../../../assets/images/guests-empty.svg");
 // .cabinet-guests-empty-art 310×202; на вузьких екранах стискається разом із карткою
@@ -81,14 +82,11 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
   const counts = useMemo(() => countGuests(guests), [guests]);
 
   // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
-  const animateRows = useRef(true);
+  const animateRows = useEntryStagger(query);
   // Повторний тап по активному табу — список нагору.
   const listRef = useRef<FlashListRef<Guest>>(null);
   useScrollToTop(listRef);
   const reduceMotion = useReducedMotion();
-  useEffect(() => {
-    if (query.data) animateRows.current = false;
-  }, [query.data]);
 
   function openFilters() {
     setDraft(filters);
@@ -126,7 +124,7 @@ export function GuestsScreen({ onAdd, onGuestMenu, onEdit, onDelete, sheets }: G
     );
   }
 
-  if (query.isPending) return <PageLoader label="Завантажуємо гостей…" />;
+  if (query.isPending) return <ScreenSkeleton label="Завантажуємо гостей…" />;
 
   if (query.isError) {
     return (

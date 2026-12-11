@@ -4,7 +4,7 @@
 import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Linking,
   RefreshControl,
@@ -15,6 +15,7 @@ import {
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useEntryStagger } from "@/hooks/use-entry-stagger";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import { QuickAddButton } from "@/components/cabinet/list-controls";
 import { BackTitle } from "@/components/cabinet/page-header";
@@ -47,10 +48,10 @@ import { duration, enterDown, stagger } from "@/theme/motion";
 import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
-import { PageLoader } from "@/ui/page-loader";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
+import { ScreenSkeleton } from "@/ui/skeleton";
 
 const emptyArt = require("../../../assets/images/empty-vendors.png");
 
@@ -75,11 +76,8 @@ export function VendorsScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   // Stagger лише на першу появу списку (до 8 рядків).
-  const animateRows = useRef(true);
+  const animateRows = useEntryStagger(query);
   const reduceMotion = useReducedMotion();
-  useEffect(() => {
-    if (query.data) animateRows.current = false;
-  }, [query.data]);
 
   const manual = query.data?.manual ?? [];
   const plan = query.data?.plan ?? [];
@@ -203,7 +201,7 @@ export function VendorsScreen() {
     );
   }
 
-  if (query.isPending) return <PageLoader label="Завантажуємо підрядників…" />;
+  if (query.isPending) return <ScreenSkeleton label="Завантажуємо підрядників…" />;
 
   const header = (
     <View style={styles.titleRow}>

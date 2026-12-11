@@ -5,11 +5,12 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { router, useScrollToTop } from "expo-router";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useEntryStagger } from "@/hooks/use-entry-stagger";
 import { EmptyState } from "@/components/cabinet/empty-state";
 import {
   FilterGroup,
@@ -45,9 +46,9 @@ import { normalizeSearchText } from "@/lib/list-search";
 import { brand, cabinet, spacing } from "@/theme";
 import { duration, enterDown, stagger } from "@/theme/motion";
 import { Button } from "@/ui/button";
-import { PageLoader } from "@/ui/page-loader";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Text } from "@/ui/text";
+import { ScreenSkeleton } from "@/ui/skeleton";
 
 type ChecklistScreenProps = {
   ownerName: string;
@@ -114,14 +115,11 @@ export function ChecklistScreen({
   const counts = useMemo(() => countRows(rows), [rows]);
 
   // Stagger лише на першу появу списку (до 8 рядків), пошук і фільтри не анімуються.
-  const animateRows = useRef(true);
+  const animateRows = useEntryStagger(query);
   // Повторний тап по активному табу — список нагору.
   const listRef = useRef<FlashListRef<ChecklistRow>>(null);
   useScrollToTop(listRef);
   const reduceMotion = useReducedMotion();
-  useEffect(() => {
-    if (query.data) animateRows.current = false;
-  }, [query.data]);
 
   async function refresh() {
     const result = await query.refetch();
@@ -183,7 +181,7 @@ export function ChecklistScreen({
     );
   }
 
-  if (query.isPending) return <PageLoader label="Завантажуємо задачі…" />;
+  if (query.isPending) return <ScreenSkeleton label="Завантажуємо задачі…" />;
 
   if (query.isError) {
     return (

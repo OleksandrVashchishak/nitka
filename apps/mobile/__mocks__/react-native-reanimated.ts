@@ -33,6 +33,8 @@ export const FadeOutDown = builder();
 export const Easing = {
   bezier: () => (t: number) => t,
   linear: (t: number) => t,
+  sin: (t: number) => t,
+  inOut: (fn: (t: number) => number) => fn,
 };
 
 export const ReduceMotion = { System: "system", Always: "always", Never: "never" } as const;
@@ -65,6 +67,10 @@ export function withSpring<T>(value: T) {
 
 export function withSequence<T>(...values: T[]) {
   return values[values.length - 1];
+}
+
+export function withRepeat<T>(value: T) {
+  return value;
 }
 
 export function withDelay<T>(_delay: number, value: T) {

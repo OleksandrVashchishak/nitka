@@ -23,7 +23,7 @@ import { getMyWedding } from "@/lib/dashboard-api";
 import { knownWeddingDate } from "@/lib/wedding-date";
 import { brand, cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
-import { PageLoader } from "@/ui/page-loader";
+import { ScreenSkeleton } from "@/ui/skeleton";
 import { ScreenGlow } from "@/ui/screen-glow";
 
 // .cabinet-mobile-brand img: 130×27; дзвіночок 20×22.
@@ -59,7 +59,7 @@ export function OverviewScreen() {
   if (wedding.isPending) {
     return (
       <Shell>
-        <PageLoader label="Завантажуємо кабінет…" />
+        <ScreenSkeleton variant="cards" label="Завантажуємо кабінет…" bare />
       </Shell>
     );
   }
