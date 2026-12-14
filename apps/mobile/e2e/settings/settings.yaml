@@ -1,6 +1,7 @@
 # Step 2.6: settings hub and its three screens (any couple account, scripts/LOCAL.md).
 # Read-only on purpose: no password change, no account deletion, no partner removal.
-# Hub -> Profile (fields, partner card) -> Security (delete-account sheet: empty password error)
+# Real deletion: delete-account.yaml (own throwaway account).
+# Hub -> Profile (fields, partner card) -> Security (delete-account sheet: empty and wrong password)
 # -> Notifications (email toggle twice, back to the saved value) -> logout confirm cancelled.
 # Profile also opens the change-password sheet and closes it without saving.
 # No Cyrillic in flows.
@@ -78,6 +79,19 @@ appId: ${APP_ID}
 - assertVisible:
     id: "delete-account-error"
 - takeScreenshot: 2.6-5-delete-account
+- tapOn:
+    id: "delete-account-password"
+- inputText: "wrong-password-e2e" # API answers 400, the account stays
+- assertNotVisible:
+    id: "delete-account-error" # typing clears the empty-password error
+- tapOn:
+    id: "delete-account-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "delete-account-error" # wrong password, from the API
+    timeout: 15000
+- assertVisible:
+    id: "delete-account-password" # the sheet stays open, nothing was deleted
 - tapOn:
     id: "delete-account-cancel"
 - extendedWaitUntil:

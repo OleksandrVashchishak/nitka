@@ -6,13 +6,14 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { DeleteAccountSheet } from "@/components/settings/delete-account-sheet";
 import { runExport } from "@/components/settings/export-data";
-import { EXPORT_ITEMS, isWeddingOwner, type ExportId } from "@/components/settings/settings";
+import { EXPORT_ITEMS, type ExportId } from "@/components/settings/settings";
 import { SettingsCard, SettingsRow, SettingsShell } from "@/components/settings/settings-ui";
 import { useWedding } from "@/components/settings/use-settings";
 import { CabinetNavIcon } from "@/icons/cabinet-nav-icon";
 import { TrashIcon } from "@/icons/row-icons";
 import { ShareNodesIcon } from "@/icons/inspiration-icons";
-import { deleteAccountRequest } from "@/lib/auth-api";
+import { apiFetch } from "@/lib/client-api";
+import { DELETE_ACCOUNT_SUMMARY } from "@/lib/delete-account";
 import { useAuthStore } from "@/lib/auth-store";
 import { haptics } from "@/lib/haptics";
 import { getErrorMessage, toast } from "@/lib/toast";
@@ -47,10 +48,18 @@ export function SettingsSecurityScreen() {
   }
 
   async function confirmDelete(password: string) {
-    if (!accessToken) throw new Error("Сесію завершено. Увійди знову");
+    if (!accessToken) throw new Error("Сесію завершено. Увійдіть знову");
     setDeleteBusy(true);
     try {
-      await deleteAccountRequest(accessToken, { password });
+      // apiFetch: протухлий токен оновлюється сам, без мережі — «Немає звʼязку з сервером»,
+      // невірний пароль — текст API під полем. silent: помилку показує шторка, не toast.
+      const res = await apiFetch<{ ok: boolean } | null>("/api/auth/account", {
+        method: "DELETE",
+        body: JSON.stringify({ password }),
+        silent: true,
+      });
+      // null — сесія вже недійсна (apiFetch сам вийшов на екран входу).
+      if (!res?.ok) throw new Error("Сесію завершено. Увійдіть знову");
       haptics.success();
       setSession({ user: null, accessToken: null, refreshToken: null });
       toast.success("Акаунт видалено");
@@ -105,7 +114,7 @@ export function SettingsSecurityScreen() {
           </Text>
         </View>
         <Text color={cabinet.textSubtle} style={styles.dangerText}>
-          Видалення акаунта призведе до повного знищення всіх даних, включно з архівами.
+          {DELETE_ACCOUNT_SUMMARY}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -121,7 +130,7 @@ export function SettingsSecurityScreen() {
 
       <DeleteAccountSheet
         open={deleteOpen}
-        isOwner={isWeddingOwner(wedding)}
+        wedding={wedding}
         loading={deleteBusy}
         onClose={() => setDeleteOpen(false)}
         onConfirm={confirmDelete}

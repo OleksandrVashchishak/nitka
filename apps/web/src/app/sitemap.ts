@@ -28,6 +28,7 @@ const STATIC_ROUTES: ReadonlyArray<{
   { path: "/plan-dnya", changeFrequency: "monthly", priority: 0.8 },
   { path: "/terms", changeFrequency: "monthly", priority: 0.3 },
   { path: "/privacy", changeFrequency: "monthly", priority: 0.3 },
+  { path: "/delete-account", changeFrequency: "monthly", priority: 0.2 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

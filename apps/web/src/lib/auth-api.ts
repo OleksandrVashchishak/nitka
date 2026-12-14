@@ -173,14 +173,22 @@ export async function deleteAccountRequest(
   accessToken: string,
   input: { password: string },
 ): Promise<{ ok: boolean }> {
-  const res = await fetch(`${API_URL}/api/auth/account`, {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(input),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/auth/account`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    throw new Error("Немає звʼязку з сервером. Перевірте інтернет і спробуйте ще раз");
+  }
+  if (res.status === 401) {
+    throw new Error("Сесію завершено. Увійдіть знову, щоб видалити акаунт");
+  }
   if (!res.ok) throw new Error(await parseError(res));
   return res.json();
 }

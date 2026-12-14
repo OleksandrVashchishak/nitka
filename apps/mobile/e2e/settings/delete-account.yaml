@@ -1,0 +1,86 @@
+# Account deletion end to end (App Store 5.1.1(v), Google Play): registers a throwaway account
+# via register.yaml, then More -> Settings -> Security -> Delete account: cancel, wrong password,
+# correct password -> the app lands on the login screen, and the old password no longer works.
+# Pass a unique ASCII REG_EMAIL=e2e-reg-<tag>@test.local and REG_PASSWORD (TESTING.md).
+# No cleanup needed: the flow deletes its own account. No Cyrillic in flows.
+appId: ${APP_ID}
+---
+- runFlow: ../auth/register.yaml
+- tapOn:
+    id: "tab-more"
+- extendedWaitUntil:
+    visible:
+      id: "screen-more"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "more-settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings-nav-security"
+    timeout: 15000
+- tapOn:
+    id: "settings-nav-security"
+- extendedWaitUntil:
+    visible:
+      id: "settings-delete-account"
+    timeout: 15000
+- waitForAnimationToEnd
+# cancel: nothing happens
+- tapOn:
+    id: "settings-delete-account"
+- extendedWaitUntil:
+    visible:
+      id: "delete-account-password"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "delete-account-cancel"
+- extendedWaitUntil:
+    notVisible:
+      id: "delete-account-password"
+    timeout: 5000
+- waitForAnimationToEnd
+# wrong password: inline error from the API, the sheet stays
+- tapOn:
+    id: "settings-delete-account"
+- extendedWaitUntil:
+    visible:
+      id: "delete-account-password"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "delete-account-password"
+- inputText: "wrong-password-e2e"
+- tapOn:
+    id: "delete-account-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "delete-account-error"
+    timeout: 15000
+- takeScreenshot: delete-account-1-wrong-password
+# correct password: account deleted, back to login
+- tapOn:
+    id: "delete-account-password"
+- eraseText: 40
+- inputText: ${REG_PASSWORD}
+- tapOn:
+    id: "delete-account-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000
+- takeScreenshot: delete-account-2-login
+# the deleted account cannot sign in again
+- tapOn:
+    id: "login-email"
+- inputText: ${REG_EMAIL}
+- tapOn:
+    id: "login-password"
+- inputText: ${REG_PASSWORD}
+- pressKey: Enter
+- runFlow: ../_shared/dismiss-save-password.yaml
+- assertNotVisible:
+    id: "screen-overview"
+- assertVisible:
+    id: "login-email"

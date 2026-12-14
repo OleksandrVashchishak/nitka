@@ -7,7 +7,8 @@ import { TextInput } from "@/components/ui/text-input";
 
 type Props = {
   open: boolean;
-  isOwner: boolean;
+  /** Текст попередження (deleteAccountDescription з @/lib/delete-account) */
+  description: string;
   loading?: boolean;
   onClose: () => void;
   onConfirm: (password: string) => Promise<void> | void;
@@ -15,7 +16,7 @@ type Props = {
 
 export function SettingsDeleteAccountModal({
   open,
-  isOwner,
+  description,
   loading = false,
   onClose,
   onConfirm,
@@ -43,9 +44,6 @@ export function SettingsDeleteAccountModal({
     }
   }
 
-  const description = isOwner
-    ? "Видалення акаунта знищить весілля і всі дані (гості, бюджет, план дня тощо). Цю дію не можна скасувати."
-    : "Видалення акаунта прибере ваш доступ і всі повʼязані з акаунтом дані. Цю дію не можна скасувати.";
 
   return (
     <CabinetOverlay

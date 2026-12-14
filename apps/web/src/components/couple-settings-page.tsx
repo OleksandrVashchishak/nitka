@@ -9,6 +9,7 @@ import { DeleteConfirmModal } from "@/components/delete-confirm-modal";
 import { PageLoader } from "@/components/ui-loader";
 import { RequireAuth } from "@/components/require-auth";
 import { SettingsDeleteAccountModal } from "@/components/settings/settings-delete-account-modal";
+import { deleteAccountDescription } from "@/lib/delete-account";
 import { SettingsNotificationsPanel } from "@/components/settings/settings-notifications-panel";
 import type { NotifPrefs } from "@/components/settings/settings-notifications-panel";
 import { SettingsProfilePanel } from "@/components/settings/settings-profile-panel";
@@ -526,7 +527,7 @@ function CoupleSettingsInner() {
 
       <SettingsDeleteAccountModal
         open={deleteOpen}
-        isOwner={Boolean(wedding) && wedding?.myRole !== "PARTNER"}
+        description={deleteAccountDescription(wedding)}
         loading={deleteBusy}
         onClose={() => setDeleteOpen(false)}
         onConfirm={confirmDeleteAccount}

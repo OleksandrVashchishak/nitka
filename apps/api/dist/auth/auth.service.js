@@ -49,6 +49,8 @@ const client_1 = require("@prisma/client");
 const bcrypt = __importStar(require("bcrypt"));
 const email_service_1 = require("../email/email.service");
 const prisma_service_1 = require("../prisma/prisma.service");
+const upload_storage_1 = require("../uploads/upload-storage");
+const account_deletion_1 = require("./account-deletion");
 const ACCESS_TTL = '15m';
 const REFRESH_TTL = '7d';
 const RESET_TTL = '1h';
@@ -276,8 +278,11 @@ let AuthService = class AuthService {
         if (!ok) {
             throw new common_1.BadRequestException('Невірний пароль');
         }
-        await this.prisma.user.delete({ where: { id: userId } });
-        return { ok: true };
+        const result = await (0, account_deletion_1.deleteUserAccount)(this.prisma, userId);
+        if (result.uploadUrls.length) {
+            void (0, upload_storage_1.deleteStoredUploads)(result.uploadUrls).catch(() => undefined);
+        }
+        return { ok: true, weddingTransferred: Boolean(result.transferredTo) };
     }
     async me(userId) {
         const user = await this.prisma.user.findUnique({

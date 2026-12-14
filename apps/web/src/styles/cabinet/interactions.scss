@@ -21,6 +21,7 @@
       .cabinet-panel-link,
       .cabinet-overview-guests-link,
       .cabinet-overview-day-plan-link,
+      .cabinet-settings-danger-link,
       .cabinet-show-more
     ) {
     --_hover-t: var(--motion-duration-hover-out);
@@ -39,6 +40,7 @@
         .cabinet-panel-link,
         .cabinet-overview-guests-link,
         .cabinet-overview-day-plan-link,
+        .cabinet-settings-danger-link,
         .cabinet-show-more
       ):hover {
       --_hover-t: var(--motion-duration-fast);

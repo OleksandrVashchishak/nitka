@@ -9,6 +9,8 @@ import { Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { EmailService } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { deleteStoredUploads } from '../uploads/upload-storage';
+import { deleteUserAccount } from './account-deletion';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtPayload } from './jwt.strategy';
@@ -289,8 +291,12 @@ export class AuthService {
       throw new BadRequestException('Невірний пароль');
     }
 
-    await this.prisma.user.delete({ where: { id: userId } });
-    return { ok: true };
+    const result = await deleteUserAccount(this.prisma, userId);
+    // Файли — після коміту: якщо сховище недоступне, акаунт однаково видалено.
+    if (result.uploadUrls.length) {
+      void deleteStoredUploads(result.uploadUrls).catch(() => undefined);
+    }
+    return { ok: true, weddingTransferred: Boolean(result.transferredTo) };
   }
 
   async me(userId: string) {

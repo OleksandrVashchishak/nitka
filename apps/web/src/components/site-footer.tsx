@@ -23,6 +23,7 @@ const SUPPORT_LINKS = [
   { href: "/terms", label: "Умови використання" },
   { href: "/privacy", label: "Політика конфіденційності" },
   { href: "/cookies", label: "Політика cookie" },
+  { href: "/delete-account", label: "Видалення акаунта" },
   { href: "/napyshit-nam", label: "Напишіть нам" },
 ] as const;
 

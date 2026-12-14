@@ -91,5 +91,6 @@ export declare class AuthController {
     }>;
     deleteAccount(user: AuthUser, dto: DeleteAccountDto): Promise<{
         ok: boolean;
+        weddingTransferred: boolean;
     }>;
 }

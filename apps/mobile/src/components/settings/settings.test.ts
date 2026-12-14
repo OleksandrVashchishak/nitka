@@ -1,9 +1,9 @@
+import { deleteAccountDescription } from "@/lib/delete-account";
 import type { Wedding } from "@/lib/dashboard-api";
 
 import {
   coupleLabel,
   dayPlanHtml,
-  deleteAccountText,
   exportFileName,
   isWeddingOwner,
   partnerState,
@@ -54,8 +54,10 @@ test("власник чи партнер — різний текст видал�
   expect(isWeddingOwner(wedding())).toBe(true);
   expect(isWeddingOwner(wedding({ myRole: "PARTNER" }))).toBe(false);
   expect(isWeddingOwner(null)).toBe(false);
-  expect(deleteAccountText(true)).toMatch(/знищить весілля/);
-  expect(deleteAccountText(false)).toMatch(/прибере ваш доступ/);
+  expect(deleteAccountDescription(wedding())).toMatch(/весілля з усіма даними/);
+  expect(deleteAccountDescription(wedding({ members: [{ id: "1", role: "PARTNER", user: { id: "u", name: "А", email: "a@x.ua" } }] }))).toMatch(/перейде партнерові/);
+  expect(deleteAccountDescription(wedding({ myRole: "PARTNER" }))).toMatch(/лишиться в партнера/);
+  expect(deleteAccountDescription(null)).toMatch(/відновити акаунт і дані не вийде/);
 });
 
 test("пароль: поточний, мінімум 8, збіг", () => {

@@ -9,6 +9,7 @@ const DOC_LINKS = [
   { href: "/privacy", label: "Політика конфіденційності" },
   { href: "/terms", label: "Умови використання" },
   { href: "/cookies", label: "Політика cookie" },
+  { href: "/delete-account", label: "Видалення акаунта" },
 ] as const;
 
 export function LegalPage({ doc }: { doc: LegalDoc }) {

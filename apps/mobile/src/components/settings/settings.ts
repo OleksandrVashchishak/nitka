@@ -76,12 +76,6 @@ export function isWeddingOwner(wedding: Wedding | null | undefined) {
   return Boolean(wedding) && wedding?.myRole !== "PARTNER";
 }
 
-export function deleteAccountText(isOwner: boolean) {
-  return isOwner
-    ? "Видалення акаунта знищить весілля і всі дані (гості, бюджет, план дня тощо). Цю дію не можна скасувати."
-    : "Видалення акаунта прибере ваш доступ і всі повʼязані з акаунтом дані. Цю дію не можна скасувати.";
-}
-
 export const PASSWORD_MIN = 8;
 
 export type PasswordInput = { currentPassword: string; newPassword: string; confirmPassword: string };

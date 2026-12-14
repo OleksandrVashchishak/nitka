@@ -65,6 +65,7 @@ export declare class AuthService {
     }>;
     deleteAccount(userId: string, password: string): Promise<{
         ok: boolean;
+        weddingTransferred: boolean;
     }>;
     me(userId: string): Promise<{
         gender: "female" | "male" | null;

@@ -3,7 +3,9 @@
 import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
 import { IconDownload } from "@/components/icon-download";
 import { IconTrash } from "@/components/icon-trash";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { DELETE_ACCOUNT_PATH, DELETE_ACCOUNT_SUMMARY } from "@/lib/delete-account";
 
 export type SettingsExportItem = {
   id: string;
@@ -84,8 +86,10 @@ export function SettingsSecurityPanel({
           </h3>
         </div>
         <p className="cabinet-settings-danger-text">
-          Видалення акаунта призведе до повного знищення всіх даних, включно з
-          архівами.
+          {DELETE_ACCOUNT_SUMMARY}{" "}
+          <Link href={DELETE_ACCOUNT_PATH} className="cabinet-settings-danger-link">
+            Що саме видаляється
+          </Link>
         </p>
         <div className="cabinet-settings-danger-actions">
           <Button

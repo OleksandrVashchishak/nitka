@@ -3,24 +3,25 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { deleteAccountDescription } from "@/lib/delete-account";
+import type { Wedding } from "@/lib/dashboard-api";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 
-import { deleteAccountText } from "./settings";
 
 type Props = {
   open: boolean;
-  isOwner: boolean;
+  wedding: Wedding | null | undefined;
   loading: boolean;
   onClose: () => void;
   /** Кидає помилку з текстом від API — показуємо під полем */
   onConfirm: (password: string) => Promise<void>;
 };
 
-export function DeleteAccountSheet({ open, isOwner, loading, onClose, onConfirm }: Props) {
+export function DeleteAccountSheet({ open, wedding, loading, onClose, onConfirm }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
@@ -52,12 +53,15 @@ export function DeleteAccountSheet({ open, isOwner, loading, onClose, onConfirm 
         <Text variant="heading" accessibilityRole="header">
           Видалити акаунт
         </Text>
-        <Text color={cabinet.textSubtle}>{deleteAccountText(isOwner)}</Text>
+        <Text color={cabinet.textSubtle}>{deleteAccountDescription(wedding)}</Text>
         <TextInput
           label="Пароль"
           size="m"
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(value) => {
+            setPassword(value);
+            setError(null); // стара помилка зникає, щойно поле змінили
+          }}
           secureTextEntry
           autoComplete="current-password"
           textContentType="password"
