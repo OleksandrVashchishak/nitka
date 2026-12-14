@@ -3,7 +3,6 @@
 // (.cabinet-tasks-drawer на мобілці: на весь екран, кнопки стовпчиком «Зберегти» над «Скасувати»);
 // тут — шторка на всю висоту. Назву шаблонної задачі змінити не можна (як у вебі).
 import { Keyboard, StyleSheet, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { PLAN_CATEGORY_OPTIONS, type FormCategory } from "@/components/checklist/checklist";
 import { TaskResponsibleAvatar } from "@/components/cabinet/responsible-avatar";
@@ -17,7 +16,7 @@ import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { DateInput } from "@/ui/date-input";
 import { Select } from "@/ui/select";
-import { Sheet } from "@/ui/sheet";
+import { Sheet, SheetFormScroll } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
@@ -121,7 +120,7 @@ export function TaskFormSheet({
         </View>
       }
     >
-      <KeyboardAwareScrollView
+      <SheetFormScroll
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
         bottomOffset={spacing.x5}
@@ -197,7 +196,7 @@ export function TaskFormSheet({
             testID="task-form-other"
           />
         ) : null}
-      </KeyboardAwareScrollView>
+      </SheetFormScroll>
     </Sheet>
   );
 }

@@ -1,6 +1,5 @@
 // Форма «Додати / Редагувати підрядника» (дровер у вебі) — шторка на всю висоту.
 import { Keyboard, StyleSheet, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import {
   VENDOR_CONTACT_METHODS,
@@ -13,7 +12,7 @@ import { spacing } from "@/theme";
 import { ChoiceChips } from "@/ui/choice-chips";
 import { PhoneInput } from "@/ui/phone-input";
 import { Select } from "@/ui/select";
-import { Sheet } from "@/ui/sheet";
+import { Sheet, SheetFormScroll } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 
@@ -92,7 +91,7 @@ export function VendorFormSheet({ open, form, saving, onChange, onSave, onClose 
         <SheetActions saving={saving} loadingText="Зберігаємо…" testID="vendor-form" onCancel={onClose} onSave={onSave} />
       }
     >
-      <KeyboardAwareScrollView
+      <SheetFormScroll
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
         bottomOffset={spacing.x5}
@@ -171,7 +170,7 @@ export function VendorFormSheet({ open, form, saving, onChange, onSave, onClose 
             {moneyRow("Треба доплатити", "balance")}
           </>
         ) : null}
-      </KeyboardAwareScrollView>
+      </SheetFormScroll>
     </Sheet>
   );
 }

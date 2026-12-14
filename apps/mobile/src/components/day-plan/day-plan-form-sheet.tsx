@@ -1,12 +1,11 @@
 // Форма «Додати / Редагувати подію» (day-plan-event-modal.tsx, дровер) — шторка на всю висоту.
 import { Keyboard, StyleSheet } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { SheetActions, SheetHead } from "@/components/vendors/sheet-parts";
 import { DAY_PLAN_DURATION_OPTIONS, formatDurationUk } from "@/lib/day-plan";
 import { spacing } from "@/theme";
 import { Select } from "@/ui/select";
-import { Sheet } from "@/ui/sheet";
+import { Sheet, SheetFormScroll } from "@/ui/sheet";
 import { TextInput } from "@/ui/text-input";
 import { useSheetFocus } from "@/ui/use-sheet-focus";
 
@@ -48,7 +47,7 @@ export function DayPlanFormSheet({ open, form, onChange, onSave, onClose }: DayP
         />
       }
     >
-      <KeyboardAwareScrollView
+      <SheetFormScroll
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
         bottomOffset={spacing.x5}
@@ -74,7 +73,7 @@ export function DayPlanFormSheet({ open, form, onChange, onSave, onClose }: DayP
           scrollable
           testID="day-plan-form-duration"
         />
-      </KeyboardAwareScrollView>
+      </SheetFormScroll>
     </Sheet>
   );
 }

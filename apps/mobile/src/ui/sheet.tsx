@@ -18,11 +18,13 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentProps,
   type PropsWithChildren,
   type ReactNode,
 } from "react";
 import { BackHandler, Keyboard, Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { FullWindowOverlay } from "react-native-screens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -51,6 +53,24 @@ export type SheetProps = {
 };
 
 const HANDLE_WIDTH = 36;
+/**
+ * Закріплений низ форми-шторки («Скасувати / Зберегти») їде над клавіатурою (QA-BUGS №12).
+ * Поки лише Android: там низ ховався під клавіатурою. На iOS шторку веде Мак —
+ * увімкнути й там після перевірки на айфоні.
+ */
+const STICKY_FOOTER = Platform.OS === "android";
+
+/** Скільки над клавіатурою займає закріплений низ шторки (0 — низ лишається внизу). */
+const SheetFooterOffsetContext = createContext(0);
+
+/**
+ * Прокрутка форми в `Sheet fullHeight`: KeyboardAwareScrollView, у якого `bottomOffset`
+ * враховує низ над клавіатурою — поле у фокусі не ховається під «Скасувати / Зберегти».
+ */
+export function SheetFormScroll({ bottomOffset = 0, ...props }: ComponentProps<typeof KeyboardAwareScrollView>) {
+  const footerOffset = useContext(SheetFooterOffsetContext);
+  return <KeyboardAwareScrollView {...props} bottomOffset={bottomOffset + footerOffset} />;
+}
 const FULL_HEIGHT = ["100%"];
 
 // Шторка всередині RN Modal (екран пошуку) інакше малюється під ним: кореневий
@@ -159,18 +179,22 @@ export function Sheet({
     (props: BottomSheetFooterProps) =>
       footer ? (
         <BottomSheetFooter {...props}>
-          <View
-            style={[styles.footer, { backgroundColor, paddingBottom: insets.bottom + spacing.xl }]}
-            onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
-          >
-            {footer}
-          </View>
+          {/* Над клавіатурою safe area знизу не потрібна: зсуваємо низ на неї назад (як contact-ui). */}
+          <KeyboardStickyView enabled={fullHeight && STICKY_FOOTER} offset={{ closed: 0, opened: insets.bottom }}>
+            <View
+              style={[styles.footer, { backgroundColor, paddingBottom: insets.bottom + spacing.xl }]}
+              onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+            >
+              {footer}
+            </View>
+          </KeyboardStickyView>
         </BottomSheetFooter>
       ) : null,
-    [footer, backgroundColor, insets.bottom],
+    [footer, backgroundColor, insets.bottom, fullHeight],
   );
 
   const bottomPadding = footer ? footerHeight : insets.bottom + spacing.x3;
+  const footerOffset = footer && fullHeight && STICKY_FOOTER ? Math.max(footerHeight - insets.bottom, 0) : 0;
 
   if (!mounted) return null;
 
@@ -204,7 +228,7 @@ export function Sheet({
         // всередині (KeyboardAwareScrollView) не рухається — довгі форми не гортались.
         <View style={[styles.full, { paddingBottom: footer ? footerHeight : 0 }]} testID={testID}>
           {header}
-          {children}
+          <SheetFooterOffsetContext.Provider value={footerOffset}>{children}</SheetFooterOffsetContext.Provider>
         </View>
       ) : scrollable ? (
         <>

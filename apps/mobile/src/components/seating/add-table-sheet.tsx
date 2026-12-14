@@ -2,14 +2,13 @@
 // і скільки гостей за кожним. На мобілці вебу без «Скасувати» й підказки, кнопка — «Зберегти».
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { CloseIcon } from "@/icons/list-icons";
 import type { SeatTableKind } from "@/lib/seat-layout";
 import { ADD_TABLE_TITLE, parsePositiveInt } from "@/lib/seating-plan";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
-import { Sheet } from "@/ui/sheet";
+import { Sheet, SheetFormScroll } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { useSheetFocus } from "@/ui/use-sheet-focus";
@@ -77,7 +76,7 @@ export function AddTableSheet({ kind, onClose, onAdd }: Props) {
         </Button>
       }
     >
-      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" bottomOffset={spacing.x5}>
+      <SheetFormScroll contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" bottomOffset={spacing.x5}>
         <TextInput
           testID="seat-add-table-count"
           size="m"
@@ -99,7 +98,7 @@ export function AddTableSheet({ kind, onClose, onAdd }: Props) {
           keyboardType="number-pad"
           returnKeyType="done"
         />
-      </KeyboardAwareScrollView>
+      </SheetFormScroll>
     </Sheet>
   );
 }

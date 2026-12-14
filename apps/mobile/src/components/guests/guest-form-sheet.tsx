@@ -3,7 +3,6 @@
 import { StyleSheet, View } from "react-native";
 
 import { FieldOnGreyContext } from "@/ui/field-style";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import {
   CHILD_NEED_OPTIONS,
@@ -28,7 +27,7 @@ import { ChoiceChips } from "@/ui/choice-chips";
 import { Field } from "@/ui/field";
 import { PhoneInput } from "@/ui/phone-input";
 import { Select } from "@/ui/select";
-import { Sheet } from "@/ui/sheet";
+import { Sheet, SheetFormScroll } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
@@ -106,7 +105,7 @@ export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, s
         </View>
       }
     >
-      <KeyboardAwareScrollView
+      <SheetFormScroll
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
         bottomOffset={spacing.x5}
@@ -270,7 +269,7 @@ export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, s
           ) : null}
 </FieldOnGreyContext.Provider>
         </View>
-      </KeyboardAwareScrollView>
+      </SheetFormScroll>
     </Sheet>
   );
 }

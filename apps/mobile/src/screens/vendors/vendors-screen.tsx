@@ -39,7 +39,7 @@ import {
   type VendorForm,
   type VendorListRow,
 } from "@/components/vendors/vendors";
-import { EditIcon, TrashIcon } from "@/icons/row-icons";
+import { EditIcon, MessageIcon, PhoneIcon, TrashIcon } from "@/icons/row-icons";
 import { getVendorPipeline, type ExternalVendor } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
@@ -126,11 +126,13 @@ export function VendorsScreen() {
           {
             key: "call",
             label: "Подзвонити",
+            icon: <PhoneIcon />,
             onPress: () => openUrl(`tel:${number}`),
           },
           {
             key: "sms",
             label: "Написати SMS",
+            icon: <MessageIcon />,
             onPress: () => openUrl(`sms:${number}`),
           },
           { kind: "divider", key: "divider" },

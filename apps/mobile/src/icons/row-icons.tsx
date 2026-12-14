@@ -1,4 +1,5 @@
 // Іконки дій над рядком: icon-trash.tsx, icon-edit.tsx, IconAddCircle (cabinet-task-icons.tsx).
+// PhoneIcon / MessageIcon — лише в апці («Подзвонити» / «Написати SMS» у меню підрядника, QA-BUGS №7).
 import Svg, { Circle, Path } from "react-native-svg";
 
 import { cabinet } from "@/theme";
@@ -37,6 +38,37 @@ export function AddCircleIcon({ size = 20, color = cabinet.text }: IconProps) {
     <Svg width={size} height={size} viewBox="0 0 20 20" fill="none">
       <Circle cx={10} cy={10} r={9.25} stroke={color} strokeWidth={1.5} />
       <Path d="M6 10h8M10 14V6" stroke={color} strokeWidth={1.5} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** Лінія 1.6 px на 16 px, як EditIcon (1.5 на viewBox 15). */
+const CONTACT_STROKE = 2.4;
+
+export function PhoneIcon({ size = 16, color = cabinet.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"
+        stroke={color}
+        strokeWidth={CONTACT_STROKE}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function MessageIcon({ size = 16, color = cabinet.text }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"
+        stroke={color}
+        strokeWidth={CONTACT_STROKE}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }

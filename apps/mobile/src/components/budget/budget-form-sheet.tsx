@@ -1,7 +1,6 @@
 // Форма «Внести / Редагувати витрату» (CabinetOverlay drawer у budget-page.tsx):
 // на мобілці — шторка на всю висоту з кнопками стовпчиком.
 import { Keyboard, StyleSheet, View } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { CloseIcon } from "@/icons/list-icons";
 import { PLAN_CATEGORY_OPTIONS } from "@/components/checklist/checklist";
@@ -9,7 +8,7 @@ import type { ExternalVendor } from "@/lib/dashboard-api";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Select } from "@/ui/select";
-import { Sheet } from "@/ui/sheet";
+import { Sheet, SheetFormScroll } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
@@ -96,7 +95,7 @@ export function BudgetFormSheet({
         </View>
       }
     >
-      <KeyboardAwareScrollView
+      <SheetFormScroll
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
         bottomOffset={spacing.x5}
@@ -183,7 +182,7 @@ export function BudgetFormSheet({
             {warning}
           </Text>
         ) : null}
-      </KeyboardAwareScrollView>
+      </SheetFormScroll>
     </Sheet>
   );
 }
