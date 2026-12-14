@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.DayPlanService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
+const wedding_date_1 = require("../common/wedding-date");
 const email_service_1 = require("../email/email.service");
 const notifications_service_1 = require("../notifications/notifications.service");
 const prisma_service_1 = require("../prisma/prisma.service");
@@ -78,7 +79,9 @@ let DayPlanService = class DayPlanService {
         return {
             token: share.token,
             weddingId: share.wedding.id,
-            date: share.wedding.date,
+            date: (await (0, wedding_date_1.readDateUndecided)(this.prisma, share.wedding.id))
+                ? null
+                : share.wedding.date,
             partnerOneName: share.wedding.partnerOneName,
             partnerTwoName: share.wedding.partnerTwoName,
             events: events === null ? [] : this.sortEvents(events),

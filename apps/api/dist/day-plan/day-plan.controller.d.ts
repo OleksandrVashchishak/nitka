@@ -8,7 +8,7 @@ export declare class DayPlanController {
     getPublic(token: string): Promise<{
         token: string;
         weddingId: string;
-        date: Date;
+        date: Date | null;
         partnerOneName: string;
         partnerTwoName: string;
         events: import("./day-plan.defaults").DayPlanEventPayload[];

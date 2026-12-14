@@ -25,7 +25,7 @@ export declare class DayPlanService {
     getPublicByToken(token: string): Promise<{
         token: string;
         weddingId: string;
-        date: Date;
+        date: Date | null;
         partnerOneName: string;
         partnerTwoName: string;
         events: DayPlanEventPayload[];

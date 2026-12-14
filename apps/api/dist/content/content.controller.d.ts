@@ -8,19 +8,19 @@ export declare class ContentController {
             posts: number;
         };
     } & {
-        name: string;
         id: string;
-        sortOrder: number;
+        name: string;
         slug: string;
+        sortOrder: number;
         description: string;
         icon: string;
         coverUrl: string | null;
     })[]>;
     getTopic(slug: string): Promise<{
-        name: string;
         id: string;
-        sortOrder: number;
+        name: string;
         slug: string;
+        sortOrder: number;
         description: string;
         icon: string;
         coverUrl: string | null;
@@ -29,37 +29,37 @@ export declare class ContentController {
     list(topic?: string, kind?: ContentKind, featured?: string, q?: string, city?: string, page?: string, limit?: string): Promise<{
         items: ({
             topic: {
-                name: string;
                 id: string;
-                sortOrder: number;
+                name: string;
                 slug: string;
+                sortOrder: number;
                 description: string;
                 icon: string;
                 coverUrl: string | null;
             };
             author: {
-                name: string;
                 id: string;
+                name: string;
             } | null;
         } & {
             id: string;
             createdAt: Date;
             city: string | null;
+            slug: string;
+            publishedAt: Date | null;
             updatedAt: Date;
             title: string;
             status: import(".prisma/client").$Enums.ContentStatus;
-            slug: string;
+            body: import("@prisma/client/runtime/library").JsonValue;
             coverUrl: string | null;
             kind: import(".prisma/client").$Enums.ContentKind;
             featured: boolean;
             excerpt: string;
-            body: import("@prisma/client/runtime/library").JsonValue;
             seoTitle: string;
             seoDescription: string;
             ogImageUrl: string | null;
             topicId: string;
             authorId: string | null;
-            publishedAt: Date | null;
         })[];
         total: number;
         page: number;
@@ -67,36 +67,36 @@ export declare class ContentController {
     }>;
     getBySlug(slug: string): Promise<{
         topic: {
-            name: string;
             id: string;
-            sortOrder: number;
+            name: string;
             slug: string;
+            sortOrder: number;
             description: string;
             icon: string;
             coverUrl: string | null;
         };
         author: {
-            name: string;
             id: string;
+            name: string;
         } | null;
     } & {
         id: string;
         createdAt: Date;
         city: string | null;
+        slug: string;
+        publishedAt: Date | null;
         updatedAt: Date;
         title: string;
         status: import(".prisma/client").$Enums.ContentStatus;
-        slug: string;
+        body: import("@prisma/client/runtime/library").JsonValue;
         coverUrl: string | null;
         kind: import(".prisma/client").$Enums.ContentKind;
         featured: boolean;
         excerpt: string;
-        body: import("@prisma/client/runtime/library").JsonValue;
         seoTitle: string;
         seoDescription: string;
         ogImageUrl: string | null;
         topicId: string;
         authorId: string | null;
-        publishedAt: Date | null;
     }>;
 }

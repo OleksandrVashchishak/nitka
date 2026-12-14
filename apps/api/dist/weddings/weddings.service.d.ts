@@ -24,15 +24,15 @@ export declare class WeddingsService {
         dateUndecided: boolean;
         tasks: ({
             id: string;
-            weddingId: string;
             createdAt: Date;
+            weddingId: string;
             templateId: string | null;
+            sortOrder: number;
             title: string;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
             dueDate: Date | null;
             dueRemindedAt: Date | null;
-            sortOrder: number;
             isCustom: boolean;
             assignee: string | null;
             source: string | null;
@@ -42,15 +42,15 @@ export declare class WeddingsService {
             assigneeName: null;
         })[] | ({
             id: string;
-            weddingId: string;
             createdAt: Date;
+            weddingId: string;
             templateId: string | null;
+            sortOrder: number;
             title: string;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
             dueDate: Date | null;
             dueRemindedAt: Date | null;
-            sortOrder: number;
             isCustom: boolean;
             assignee: string | null;
             source: string | null;
@@ -71,16 +71,16 @@ export declare class WeddingsService {
             };
         } & {
             id: string;
-            userId: string;
-            weddingId: string;
             role: import(".prisma/client").$Enums.WeddingMemberRole;
             createdAt: Date;
+            userId: string;
+            weddingId: string;
         })[];
         id: string;
+        guests: number;
         userId: string;
         date: Date;
         city: string;
-        guests: number;
         budget: number;
         partnerOneName: string;
         partnerTwoName: string;
@@ -88,6 +88,7 @@ export declare class WeddingsService {
         planningStage: string;
         cityUndecided: boolean;
         guestsUndecided: boolean;
+        referralSource: string | null;
         dayPlan: import("@prisma/client/runtime/library").JsonValue | null;
         vendorPlan: import("@prisma/client/runtime/library").JsonValue | null;
         seatingDraft: import("@prisma/client/runtime/library").JsonValue | null;
@@ -136,15 +137,15 @@ export declare class WeddingsService {
         dateUndecided: boolean;
         tasks: ({
             id: string;
-            weddingId: string;
             createdAt: Date;
+            weddingId: string;
             templateId: string | null;
+            sortOrder: number;
             title: string;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
             dueDate: Date | null;
             dueRemindedAt: Date | null;
-            sortOrder: number;
             isCustom: boolean;
             assignee: string | null;
             source: string | null;
@@ -154,15 +155,15 @@ export declare class WeddingsService {
             assigneeName: null;
         })[] | ({
             id: string;
-            weddingId: string;
             createdAt: Date;
+            weddingId: string;
             templateId: string | null;
+            sortOrder: number;
             title: string;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
             dueDate: Date | null;
             dueRemindedAt: Date | null;
-            sortOrder: number;
             isCustom: boolean;
             assignee: string | null;
             source: string | null;
@@ -183,16 +184,16 @@ export declare class WeddingsService {
             };
         } & {
             id: string;
-            userId: string;
-            weddingId: string;
             role: import(".prisma/client").$Enums.WeddingMemberRole;
             createdAt: Date;
+            userId: string;
+            weddingId: string;
         })[];
         id: string;
+        guests: number;
         userId: string;
         date: Date;
         city: string;
-        guests: number;
         budget: number;
         partnerOneName: string;
         partnerTwoName: string;
@@ -200,6 +201,7 @@ export declare class WeddingsService {
         planningStage: string;
         cityUndecided: boolean;
         guestsUndecided: boolean;
+        referralSource: string | null;
         dayPlan: import("@prisma/client/runtime/library").JsonValue | null;
         vendorPlan: import("@prisma/client/runtime/library").JsonValue | null;
         seatingDraft: import("@prisma/client/runtime/library").JsonValue | null;
@@ -225,15 +227,15 @@ export declare class WeddingsService {
         dateUndecided: boolean;
         tasks: ({
             id: string;
-            weddingId: string;
             createdAt: Date;
+            weddingId: string;
             templateId: string | null;
+            sortOrder: number;
             title: string;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
             dueDate: Date | null;
             dueRemindedAt: Date | null;
-            sortOrder: number;
             isCustom: boolean;
             assignee: string | null;
             source: string | null;
@@ -243,15 +245,15 @@ export declare class WeddingsService {
             assigneeName: null;
         })[] | ({
             id: string;
-            weddingId: string;
             createdAt: Date;
+            weddingId: string;
             templateId: string | null;
+            sortOrder: number;
             title: string;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
             dueDate: Date | null;
             dueRemindedAt: Date | null;
-            sortOrder: number;
             isCustom: boolean;
             assignee: string | null;
             source: string | null;
@@ -272,16 +274,16 @@ export declare class WeddingsService {
             };
         } & {
             id: string;
-            userId: string;
-            weddingId: string;
             role: import(".prisma/client").$Enums.WeddingMemberRole;
             createdAt: Date;
+            userId: string;
+            weddingId: string;
         })[];
         id: string;
+        guests: number;
         userId: string;
         date: Date;
         city: string;
-        guests: number;
         budget: number;
         partnerOneName: string;
         partnerTwoName: string;
@@ -289,6 +291,7 @@ export declare class WeddingsService {
         planningStage: string;
         cityUndecided: boolean;
         guestsUndecided: boolean;
+        referralSource: string | null;
         dayPlan: import("@prisma/client/runtime/library").JsonValue | null;
         vendorPlan: import("@prisma/client/runtime/library").JsonValue | null;
         seatingDraft: import("@prisma/client/runtime/library").JsonValue | null;
@@ -299,15 +302,15 @@ export declare class WeddingsService {
         dateUndecided: boolean;
         tasks: ({
             id: string;
-            weddingId: string;
             createdAt: Date;
+            weddingId: string;
             templateId: string | null;
+            sortOrder: number;
             title: string;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
             dueDate: Date | null;
             dueRemindedAt: Date | null;
-            sortOrder: number;
             isCustom: boolean;
             assignee: string | null;
             source: string | null;
@@ -317,15 +320,15 @@ export declare class WeddingsService {
             assigneeName: null;
         })[] | ({
             id: string;
-            weddingId: string;
             createdAt: Date;
+            weddingId: string;
             templateId: string | null;
+            sortOrder: number;
             title: string;
             categorySlug: string | null;
             status: import(".prisma/client").$Enums.TaskStatus;
             dueDate: Date | null;
             dueRemindedAt: Date | null;
-            sortOrder: number;
             isCustom: boolean;
             assignee: string | null;
             source: string | null;
@@ -346,16 +349,16 @@ export declare class WeddingsService {
             };
         } & {
             id: string;
-            userId: string;
-            weddingId: string;
             role: import(".prisma/client").$Enums.WeddingMemberRole;
             createdAt: Date;
+            userId: string;
+            weddingId: string;
         })[];
         id: string;
+        guests: number;
         userId: string;
         date: Date;
         city: string;
-        guests: number;
         budget: number;
         partnerOneName: string;
         partnerTwoName: string;
@@ -363,6 +366,7 @@ export declare class WeddingsService {
         planningStage: string;
         cityUndecided: boolean;
         guestsUndecided: boolean;
+        referralSource: string | null;
         dayPlan: import("@prisma/client/runtime/library").JsonValue | null;
         vendorPlan: import("@prisma/client/runtime/library").JsonValue | null;
         seatingDraft: import("@prisma/client/runtime/library").JsonValue | null;
@@ -387,15 +391,15 @@ export declare class WeddingsService {
     })>;
     createSmartPlanTasks(userId: string, dto: CreateSmartPlanTasksDto): Promise<({
         id: string;
-        weddingId: string;
         createdAt: Date;
+        weddingId: string;
         templateId: string | null;
+        sortOrder: number;
         title: string;
         categorySlug: string | null;
         status: import(".prisma/client").$Enums.TaskStatus;
         dueDate: Date | null;
         dueRemindedAt: Date | null;
-        sortOrder: number;
         isCustom: boolean;
         assignee: string | null;
         source: string | null;

@@ -11,19 +11,19 @@ export declare class ContentService implements OnModuleInit {
             posts: number;
         };
     } & {
-        name: string;
         id: string;
-        sortOrder: number;
+        name: string;
         slug: string;
+        sortOrder: number;
         description: string;
         icon: string;
         coverUrl: string | null;
     })[]>;
     getTopicBySlug(slug: string): Promise<{
-        name: string;
         id: string;
-        sortOrder: number;
+        name: string;
         slug: string;
+        sortOrder: number;
         description: string;
         icon: string;
         coverUrl: string | null;
@@ -39,37 +39,37 @@ export declare class ContentService implements OnModuleInit {
     }): Promise<{
         items: ({
             topic: {
-                name: string;
                 id: string;
-                sortOrder: number;
+                name: string;
                 slug: string;
+                sortOrder: number;
                 description: string;
                 icon: string;
                 coverUrl: string | null;
             };
             author: {
-                name: string;
                 id: string;
+                name: string;
             } | null;
         } & {
             id: string;
             createdAt: Date;
             city: string | null;
+            slug: string;
+            publishedAt: Date | null;
             updatedAt: Date;
             title: string;
             status: import(".prisma/client").$Enums.ContentStatus;
-            slug: string;
+            body: Prisma.JsonValue;
             coverUrl: string | null;
             kind: import(".prisma/client").$Enums.ContentKind;
             featured: boolean;
             excerpt: string;
-            body: Prisma.JsonValue;
             seoTitle: string;
             seoDescription: string;
             ogImageUrl: string | null;
             topicId: string;
             authorId: string | null;
-            publishedAt: Date | null;
         })[];
         total: number;
         page: number;
@@ -78,37 +78,37 @@ export declare class ContentService implements OnModuleInit {
     listPublishedCities(): Promise<string[]>;
     getPublishedBySlug(slug: string): Promise<{
         topic: {
-            name: string;
             id: string;
-            sortOrder: number;
+            name: string;
             slug: string;
+            sortOrder: number;
             description: string;
             icon: string;
             coverUrl: string | null;
         };
         author: {
-            name: string;
             id: string;
+            name: string;
         } | null;
     } & {
         id: string;
         createdAt: Date;
         city: string | null;
+        slug: string;
+        publishedAt: Date | null;
         updatedAt: Date;
         title: string;
         status: import(".prisma/client").$Enums.ContentStatus;
-        slug: string;
+        body: Prisma.JsonValue;
         coverUrl: string | null;
         kind: import(".prisma/client").$Enums.ContentKind;
         featured: boolean;
         excerpt: string;
-        body: Prisma.JsonValue;
         seoTitle: string;
         seoDescription: string;
         ogImageUrl: string | null;
         topicId: string;
         authorId: string | null;
-        publishedAt: Date | null;
     }>;
     private seedTopicsAndPosts;
 }

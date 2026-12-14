@@ -41,11 +41,11 @@ export declare class BudgetService {
         }[];
         items: {
             id: string;
-            weddingId: string;
             createdAt: Date;
-            category: string;
+            weddingId: string;
             notes: string | null;
             title: string;
+            category: string;
             estimated: number;
             actual: number;
             paid: boolean;
@@ -84,11 +84,11 @@ export declare class BudgetService {
         }[];
         items: {
             id: string;
-            weddingId: string;
             createdAt: Date;
-            category: string;
+            weddingId: string;
             notes: string | null;
             title: string;
+            category: string;
             estimated: number;
             actual: number;
             paid: boolean;
@@ -127,11 +127,11 @@ export declare class BudgetService {
         }[];
         items: {
             id: string;
-            weddingId: string;
             createdAt: Date;
-            category: string;
+            weddingId: string;
             notes: string | null;
             title: string;
+            category: string;
             estimated: number;
             actual: number;
             paid: boolean;
@@ -170,11 +170,11 @@ export declare class BudgetService {
         }[];
         items: {
             id: string;
-            weddingId: string;
             createdAt: Date;
-            category: string;
+            weddingId: string;
             notes: string | null;
             title: string;
+            category: string;
             estimated: number;
             actual: number;
             paid: boolean;
@@ -213,11 +213,11 @@ export declare class BudgetService {
         }[];
         items: {
             id: string;
-            weddingId: string;
             createdAt: Date;
-            category: string;
+            weddingId: string;
             notes: string | null;
             title: string;
+            category: string;
             estimated: number;
             actual: number;
             paid: boolean;

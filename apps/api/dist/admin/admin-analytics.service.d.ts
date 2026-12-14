@@ -204,12 +204,12 @@ export declare class AdminAnalyticsService {
                 };
             };
             members: {
+                role: import(".prisma/client").$Enums.WeddingMemberRole;
                 user: {
                     id: string;
                     email: string;
                     name: string;
                 };
-                role: import(".prisma/client").$Enums.WeddingMemberRole;
             }[];
             recentInvites: {
                 createdAt: Date;
@@ -217,9 +217,9 @@ export declare class AdminAnalyticsService {
                 acceptedAt: Date | null;
             }[];
             website: {
-                published: boolean;
                 slug: string;
                 templateId: string;
+                published: boolean;
                 publishedAt: Date | null;
                 updatedAt: Date;
             } | null;

@@ -23,9 +23,9 @@ export declare class ContactService {
             email: string;
             name: string;
             createdAt: Date;
-            message: string;
-            readAt: Date | null;
             status: import(".prisma/client").$Enums.ContactStatus;
+            readAt: Date | null;
+            message: string;
             replyBody: string | null;
             repliedAt: Date | null;
         }[];
@@ -39,9 +39,9 @@ export declare class ContactService {
         email: string;
         name: string;
         createdAt: Date;
-        message: string;
-        readAt: Date | null;
         status: import(".prisma/client").$Enums.ContactStatus;
+        readAt: Date | null;
+        message: string;
         replyBody: string | null;
         repliedAt: Date | null;
     }>;
@@ -51,9 +51,9 @@ export declare class ContactService {
             email: string;
             name: string;
             createdAt: Date;
-            message: string;
-            readAt: Date | null;
             status: import(".prisma/client").$Enums.ContactStatus;
+            readAt: Date | null;
+            message: string;
             replyBody: string | null;
             repliedAt: Date | null;
         };

@@ -200,12 +200,12 @@ export declare class AdminAnalyticsController {
                 };
             };
             members: {
+                role: import(".prisma/client").$Enums.WeddingMemberRole;
                 user: {
                     id: string;
                     email: string;
                     name: string;
                 };
-                role: import(".prisma/client").$Enums.WeddingMemberRole;
             }[];
             recentInvites: {
                 createdAt: Date;
@@ -213,9 +213,9 @@ export declare class AdminAnalyticsController {
                 acceptedAt: Date | null;
             }[];
             website: {
-                published: boolean;
                 slug: string;
                 templateId: string;
+                published: boolean;
                 publishedAt: Date | null;
                 updatedAt: Date;
             } | null;
@@ -241,9 +241,9 @@ export declare class AdminAnalyticsController {
         unread: number;
         items: {
             id: string;
-            createdAt: Date;
             email: string;
             name: string;
+            createdAt: Date;
             status: import(".prisma/client").$Enums.ContactStatus;
             readAt: Date | null;
             message: string;
@@ -257,9 +257,9 @@ export declare class AdminAnalyticsController {
     }>;
     setContactStatus(id: string, dto: UpdateContactStatusDto): Promise<{
         id: string;
-        createdAt: Date;
         email: string;
         name: string;
+        createdAt: Date;
         status: import(".prisma/client").$Enums.ContactStatus;
         readAt: Date | null;
         message: string;
@@ -269,9 +269,9 @@ export declare class AdminAnalyticsController {
     replyContact(id: string, dto: ReplyContactDto): Promise<{
         message: {
             id: string;
-            createdAt: Date;
             email: string;
             name: string;
+            createdAt: Date;
             status: import(".prisma/client").$Enums.ContactStatus;
             readAt: Date | null;
             message: string;

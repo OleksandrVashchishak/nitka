@@ -8,16 +8,16 @@ export declare class VendorsService {
     getPipeline(userId: string): Promise<{
         manual: {
             id: string;
+            name: string;
+            createdAt: Date;
             userId: string;
             city: string;
             website: string | null;
-            createdAt: Date;
-            name: string;
             updatedAt: Date;
-            category: string;
             phone: string | null;
-            quotedPrice: number | null;
             notes: string | null;
+            category: string;
+            quotedPrice: number | null;
             stage: import(".prisma/client").$Enums.VendorPipelineStage;
         }[];
         plan: string[];
@@ -28,31 +28,31 @@ export declare class VendorsService {
     private normalizeVendorPlan;
     createExternal(userId: string, dto: CreateExternalVendorDto): Promise<{
         id: string;
+        name: string;
+        createdAt: Date;
         userId: string;
         city: string;
         website: string | null;
-        createdAt: Date;
-        name: string;
         updatedAt: Date;
-        category: string;
         phone: string | null;
-        quotedPrice: number | null;
         notes: string | null;
+        category: string;
+        quotedPrice: number | null;
         stage: import(".prisma/client").$Enums.VendorPipelineStage;
     }>;
     private notifyVendor;
     updateExternal(userId: string, id: string, dto: UpdateExternalVendorDto): Promise<{
         id: string;
+        name: string;
+        createdAt: Date;
         userId: string;
         city: string;
         website: string | null;
-        createdAt: Date;
-        name: string;
         updatedAt: Date;
-        category: string;
         phone: string | null;
-        quotedPrice: number | null;
         notes: string | null;
+        category: string;
+        quotedPrice: number | null;
         stage: import(".prisma/client").$Enums.VendorPipelineStage;
     }>;
     removeExternal(userId: string, id: string): Promise<{
