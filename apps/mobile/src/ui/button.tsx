@@ -1,8 +1,8 @@
 // Порт apps/web/src/components/ui/button.tsx (+ styles/ui/_button.scss): ті самі
 // size / tone / fullWidth / loading / loadingText. Замість hover і «хвилі» —
 // press-стан: scale.press + темніший фон (DESIGN-SYSTEM.md, розділ 4).
-import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from "react-native";
+import { useState, type ReactNode } from "react";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type PressableProps } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { brand, cabinet, radii, spacing, type TypographyVariant } from "@/theme";
@@ -33,6 +33,12 @@ export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
 
 /** Висота кнопки фіксована, тож напис завжди в один рядок: довгий (чи великий системний шрифт) трохи стискається. */
 const FIT_MIN_SCALE = 0.8;
+/**
+ * Android: adjustsFontSizeToFit ламає напис, що й так влазить, — переносить решту слів у прихований
+ * другий рядок («Змінити пароль» → «Змінити», QA-BUGS №5). Тому там стискаємо лише напис, який
+ * справді обрізався («…» в onTextLayout): для такого стискання Android працює правильно.
+ */
+const FIT_ALWAYS = Platform.OS === "ios";
 
 const SIZES: Record<ButtonSize, { height: number; paddingHorizontal: number; text: TypographyVariant }> = {
   s: { height: 36, paddingHorizontal: spacing.xl, text: "buttonS" },
@@ -76,6 +82,9 @@ export function Button({
   const reduceMotion = useReducedMotion();
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: pressScale.get() }] }));
   const inactive = disabled || loading;
+  const label = loading && loadingText ? loadingText : children;
+  const [overflow, setOverflow] = useState<ReactNode>(null);
+  const fit = FIT_ALWAYS || overflow === label;
 
   return (
     <Animated.View style={[fullWidth && styles.full, animatedStyle]}>
@@ -111,11 +120,19 @@ export function Button({
           variant={sizeStyle.text}
           color={toneStyle.color}
           numberOfLines={1}
-          adjustsFontSizeToFit
+          adjustsFontSizeToFit={fit}
           minimumFontScale={FIT_MIN_SCALE}
           style={styles.label}
+          onTextLayout={
+            fit
+              ? undefined
+              : (event) => {
+                  const lines = event.nativeEvent.lines;
+                  if (lines.length > 1 || (typeof label === "string" && !lines[0]?.text.startsWith(label))) setOverflow(label);
+                }
+          }
         >
-          {loading && loadingText ? loadingText : children}
+          {label}
         </Text>
       </Pressable>
     </Animated.View>

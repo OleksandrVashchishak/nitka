@@ -19,6 +19,13 @@ appId: ${APP_ID}
     id: "more-settings"
 - tapOn:
     id: "settings-logout"
+# 2.6: logout asks for confirmation (ConfirmSheet, like DeleteConfirmModal on the web)
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     visible:
       id: "login-submit"

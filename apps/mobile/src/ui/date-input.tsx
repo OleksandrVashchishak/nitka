@@ -4,7 +4,7 @@
 // Значення — рядок YYYY-MM-DD, як у вебі; показуємо ДД.ММ.РРРР.
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Keyboard, Platform, StyleSheet, View } from "react-native";
 
 import { haptics } from "@/lib/haptics";
 import { CabinetNavIcon } from "@/icons/cabinet-nav-icon";
@@ -57,6 +57,8 @@ export function DateInput({ label, value, onChange, placeholder = "дд.мм.р�
   }
 
   function open() {
+    // Інакше на Android після діалогу клавіатура знову над екраном (фокус у попередньому полі, QA-BUGS №9).
+    Keyboard.dismiss();
     const initial = parseIso(value) ?? new Date();
     if (Platform.OS === "android") {
       DateTimePickerAndroid.open({

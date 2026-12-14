@@ -1,5 +1,6 @@
 # Step 1.5: guests list - search, filters, sort, pull to refresh (seeded test account).
-# Search uses the digit 1 ("Test Guest 1" in the seed): no Cyrillic in flows.
+# Search types the start of a seeded name built from \u escapes in a JS expression: the file
+# stays ASCII (no Cyrillic in flows), the app gets Cyrillic text.
 appId: ${APP_ID}
 ---
 - runFlow: ../_shared/login.yaml
@@ -18,7 +19,7 @@ appId: ${APP_ID}
     visible:
       id: "search-input"
     timeout: 5000
-- inputText: "1"
+- inputText: ${'\u0425\u0440\u0435'} # start of a seeded guest group name
 - extendedWaitUntil:
     visible:
       id: "search-results"

@@ -31,8 +31,13 @@ appId: ${APP_ID}
     id: "seat-presidium-seats"
 - tapOn:
     id: "seat-format-mixed"
-- assertVisible:
-    id: "seat-long-count"
+# the count fields open below the fold (no auto scroll, like on the web)
+- scrollUntilVisible:
+    element:
+      id: "seat-long-count"
+- scrollUntilVisible:
+    element:
+      id: "seat-round-count"
 - tapOn:
     id: "seat-round-count"
 - waitForAnimationToEnd
@@ -88,5 +93,8 @@ appId: ${APP_ID}
     visible:
       id: "screen-seating"
     timeout: 10000
-- assertVisible:
-    id: "section-soon"
+# 2.15b: the saved draft opens the seating plan (was the "soon" stub in 2.15a)
+- extendedWaitUntil:
+    visible:
+      id: "seat-plan"
+    timeout: 10000

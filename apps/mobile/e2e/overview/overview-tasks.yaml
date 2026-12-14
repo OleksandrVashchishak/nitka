@@ -2,6 +2,8 @@
 # -e TEST_EMAIL=<upcoming account> (scripts/LOCAL.md). The flow deletes one task, so run
 # `npm run local:seed` afterwards to restore the demo data. No Cyrillic in flows.
 # Seed order by due date: the first visible task is overdue and still open; 3 of 10 are done (30%).
+# Needs exactly the seeded 10 tasks: run it on a fresh seed, before smart-planning.yaml (that one
+# adds the plan to the tasks and the readiness is no longer 40% after the check).
 appId: ${APP_ID}
 ---
 - runFlow: ../_shared/login.yaml

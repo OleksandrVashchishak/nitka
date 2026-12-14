@@ -10,6 +10,8 @@ import {
 
   ContentStatus,
 
+  Prisma,
+
   PrismaClient,
 
   RsvpStatus,
@@ -1060,6 +1062,9 @@ async function seedUpcomingCouple(passwordHash: string) {
       { id: 'seed-4', title: 'Церемонія', time: '16:00', durationMin: 60 },
       { id: 'seed-5', title: 'Банкет', time: '17:30', durationMin: 300 },
     ],
+    // Розсадки немає: e2e-флоу візарда (apps/mobile/e2e/seating) починають з порожнього стану.
+    seatingDraft: Prisma.DbNull,
+    seatingPlan: Prisma.DbNull,
   };
   const wedding = await prisma.wedding.upsert({
     where: { userId: user.id },

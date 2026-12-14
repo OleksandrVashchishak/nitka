@@ -1,7 +1,8 @@
 # Step 2.9: support and feedback forms (any couple account, scripts/LOCAL.md).
 # Each send creates one row in ContactMessage (admin inbox); the seed has none to keep.
-# Support: prefilled name/email -> question -> sent toast, field cleared.
-# Feedback: empty send -> error; rating toggles; answer -> sent toast; Cancel goes back.
+# Support: prefilled name/email -> question -> sent (field cleared).
+# Feedback: empty send -> error; rating toggles; answer -> sent (field cleared); Cancel goes back.
+# The "sent" toast itself is not asserted: Maestro misses it by timing (TESTING.md, QA-BUGS #10).
 # No Cyrillic in flows.
 appId: ${APP_ID}
 ---
@@ -44,11 +45,9 @@ appId: ${APP_ID}
 - tapOn:
     id: "support-submit"
 - extendedWaitUntil:
-    visible:
-      id: "toast-.*"
-    timeout: 10000
-- assertNotVisible:
-    text: ${'.*' + output.stamp + '.*'}
+    notVisible:
+      text: ${'.*' + output.stamp + '.*'}
+    timeout: 30000
 - runFlow: ../_shared/wait-toast.yaml
 - runFlow: ../_shared/back.yaml
 # --- feedback
@@ -98,13 +97,11 @@ appId: ${APP_ID}
 - tapOn:
     id: "feedback-submit"
 - extendedWaitUntil:
-    visible:
-      id: "toast-.*"
-    timeout: 10000
+    notVisible:
+      text: ${'.*' + output.stamp + '.*'}
+    timeout: 30000
 - assertNotVisible:
     id: "contact-error"
-- assertNotVisible:
-    text: ${'.*' + output.stamp + '.*'}
 - runFlow: ../_shared/wait-toast.yaml
 - tapOn:
     id: "feedback-cancel"

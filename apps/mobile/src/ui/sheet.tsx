@@ -110,8 +110,9 @@ export function Sheet({
 
   useEffect(() => {
     openRef.current = open;
-    // iOS не ховає клавіатуру сама: вона лишалась поверх шторки (вибір, календар дати).
-    if (open && Platform.OS === "ios") Keyboard.dismiss();
+    // Клавіатура сама не ховається: лишалась поверх шторки (вибір, календар дати) — на iOS,
+    // а на Android повністю закривала шторку варіантів Select (QA-BUGS №4).
+    if (open) Keyboard.dismiss();
     // Закрив батько («Скасувати», ✕, після збереження) — швидко, кривою виходу.
     if (!open) ref.current?.dismiss(sheet.exit);
   }, [open]);
