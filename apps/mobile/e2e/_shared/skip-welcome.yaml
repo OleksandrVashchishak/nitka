@@ -1,11 +1,20 @@
 # After a clean launch the welcome screen comes first (only until someone signs in on the device).
 # Waits for it and opens the login form. No Cyrillic.
+# The bottom bar slides in from below the screen ~2 s after the logo. While it moves Maestro
+# sees it at its start point (off screen) and skips it, so wait for the animation to end first,
+# then for the login link itself (QA-BUGS #15).
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:
     visible:
       id: "welcome-screen"
     timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "welcome-login"
+    timeout: 10000
 - takeScreenshot: welcome
 - tapOn:
     id: "welcome-login"

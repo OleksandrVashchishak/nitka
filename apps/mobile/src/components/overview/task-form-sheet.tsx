@@ -81,7 +81,8 @@ export function TaskFormSheet({
       testID="task-form"
       header={
         <View style={styles.head}>
-          <Text variant="heading" accessibilityRole="header">
+          {/* flex: на Android курсив у тісно виміряному тексті губить друге слово (QA-BUGS №13) */}
+          <Text variant="heading" accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
           <Pressable
@@ -202,6 +203,9 @@ export function TaskFormSheet({
 }
 
 const styles = StyleSheet.create({
+  title: {
+    flex: 1,
+  },
   head: {
     flexDirection: "row",
     alignItems: "center",

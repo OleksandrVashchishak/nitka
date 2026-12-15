@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
-import Animated, { useReducedMotion } from "react-native-reanimated";
+import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
@@ -47,7 +47,8 @@ import { EditIcon, TrashIcon } from "@/icons/row-icons";
 import { getBudget } from "@/lib/budget-api";
 import { normalizeSearchText } from "@/lib/list-search";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
-import { listRise, riseIn } from "@/theme/motion";
+import { listRise } from "@/theme/motion";
+import { ListRise } from "@/ui/list-rise";
 import { Button } from "@/ui/button";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Select } from "@/ui/select";
@@ -143,12 +144,11 @@ export function BudgetScreen({
       </SwipeableRow>
     );
     // Обгортка — завжди: FlashList малює рядки в кілька проходів, і зміна структури між ними
-    // перемонтувала б рядок без анімації. entering діє лише при монтуванні.
-    const rise = withStagger && index < listRise.max;
+    // перемонтувала б рядок. Рішення «анімувати» ListRise бере лише при монтуванні.
     return (
-      <Animated.View entering={rise ? riseIn(reduceMotion, index, listRise) : undefined}>
+      <ListRise animate={withStagger && index < listRise.max} reduceMotion={reduceMotion} index={index} config={listRise}>
         {card}
-      </Animated.View>
+      </ListRise>
     );
   }
 

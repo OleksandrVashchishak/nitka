@@ -115,6 +115,10 @@ appId: ${APP_ID}
     id: "guest-name"
 - waitForAnimationToEnd
 - inputText: "Ed"
+# Close the keyboard first: with it open the sticky footer is under it for
+# accessibility on Android (QA-BUGS 20), and Maestro cannot find Save.
+- pressKey: Enter
+- waitForAnimationToEnd
 - tapOn:
     id: "guest-form-save"
 - extendedWaitUntil:

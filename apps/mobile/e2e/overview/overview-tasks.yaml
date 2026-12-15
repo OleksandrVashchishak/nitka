@@ -81,6 +81,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - inputText: "Mama"
 - takeScreenshot: 2.2c-overview-task-form
+# Close the keyboard first: with it open Save is under it for accessibility (QA-BUGS 20)
+- pressKey: Enter
+- waitForAnimationToEnd
 - tapOn:
     id: "task-form-save"
 - extendedWaitUntil:

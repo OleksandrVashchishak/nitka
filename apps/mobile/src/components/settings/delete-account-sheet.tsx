@@ -1,16 +1,16 @@
 // «Видалити акаунт» (settings-delete-account-modal.tsx): у вебі модалка по центру, в апці — шторка
-// з паролем. Вимога App Store: акаунт можна видалити з самої апки.
+// на всю висоту з паролем. Вимога App Store: акаунт можна видалити з самої апки.
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { deleteAccountDescription } from "@/lib/delete-account";
 import type { Wedding } from "@/lib/dashboard-api";
+import { SheetHead } from "@/components/vendors/sheet-parts";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
-
 
 type Props = {
   open: boolean;
@@ -47,12 +47,28 @@ export function DeleteAccountSheet({ open, wedding, loading, onClose, onConfirm 
     }
   }
 
+  // На всю висоту, як решта форм: компактна шторка на Android лишалась під клавіатурою разом з
+  // полем і кнопкою (QA-BUGS №21). Поле вгорі, низ із кнопками їде над клавіатурою (Sheet).
+  const close = loading ? () => undefined : onClose;
   return (
-    <Sheet open={open} onClose={loading ? () => undefined : onClose} testID="delete-account-sheet">
+    <Sheet
+      open={open}
+      onClose={close}
+      fullHeight
+      testID="delete-account-sheet"
+      header={<SheetHead title="Видалити акаунт" testID="delete-account" onClose={close} />}
+      footer={
+        <View style={styles.actions}>
+          <Button tone="ink" size="m" fullWidth loading={loading} loadingText="…" testID="delete-account-confirm" onPress={() => void confirm()}>
+            Видалити акаунт
+          </Button>
+          <Button tone="ghost" size="m" fullWidth disabled={loading} testID="delete-account-cancel" onPress={onClose}>
+            Скасувати
+          </Button>
+        </View>
+      }
+    >
       <View style={styles.body}>
-        <Text variant="heading" accessibilityRole="header">
-          Видалити акаунт
-        </Text>
         <Text color={cabinet.textSubtle}>{deleteAccountDescription(wedding)}</Text>
         <TextInput
           label="Пароль"
@@ -75,14 +91,6 @@ export function DeleteAccountSheet({ open, wedding, loading, onClose, onConfirm 
             {error}
           </Text>
         ) : null}
-        <View style={styles.actions}>
-          <Button tone="ink" size="m" fullWidth loading={loading} loadingText="…" testID="delete-account-confirm" onPress={() => void confirm()}>
-            Видалити акаунт
-          </Button>
-          <Button tone="ghost" size="m" fullWidth disabled={loading} testID="delete-account-cancel" onPress={onClose}>
-            Скасувати
-          </Button>
-        </View>
       </View>
     </Sheet>
   );
@@ -90,12 +98,11 @@ export function DeleteAccountSheet({ open, wedding, loading, onClose, onConfirm 
 
 const styles = StyleSheet.create({
   body: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.xxl,
-    paddingTop: spacing.md,
+    gap: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xxl,
   },
   actions: {
-    gap: spacing.lg,
-    marginTop: spacing.lg,
+    gap: spacing.md,
   },
 });

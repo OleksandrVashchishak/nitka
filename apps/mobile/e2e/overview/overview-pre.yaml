@@ -51,15 +51,18 @@ appId: ${APP_ID}
     element:
       id: "overview-guests"
     direction: DOWN
-- assertVisible:
-    id: "overview-inspiration"
+# the seeded day plan has events: the card links to the plan, inspiration comes after it
 - scrollUntilVisible:
     element:
-      id: "overview-day-plan-add"
+      id: "overview-inspiration"
     direction: DOWN
 - takeScreenshot: 2.2b-overview-pre-cards
+- scrollUntilVisible:
+    element:
+      id: "overview-day-plan-link"
+    direction: UP
 - tapOn:
-    id: "overview-day-plan-add"
+    id: "overview-day-plan-link"
 - extendedWaitUntil:
     visible:
       id: "screen-day-plan"

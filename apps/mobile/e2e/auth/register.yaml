@@ -45,6 +45,9 @@ appId: ${APP_ID}
     id: "register-partner-name"
 - waitForAnimationToEnd
 - inputText: "Andrii"
+# "done" closes the keyboard: with it open the date field sits under the sticky "next" bar
+- pressKey: Enter
+- waitForAnimationToEnd
 # date: confirm today's date (Android system dialog, iOS calendar in a sheet)
 - tapOn:
     id: "register-date"
@@ -90,7 +93,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible:
       id: "register-city"
-    timeout: 30000
+    timeout: 60000 # cold start of a dev build reloads the JS bundle from Metro
 - assertNotVisible:
     id: "screen-overview"
 - tapOn:

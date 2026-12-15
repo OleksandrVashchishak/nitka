@@ -16,6 +16,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { AuthBar } from "@/components/auth/auth-shell";
 import { BrandLogo } from "@/icons/brand-logo";
@@ -49,6 +50,10 @@ export function WelcomeScreen() {
   const lift = useSharedValue(0);
   const text = useSharedValue(0);
   const bar = useSharedValue(0);
+  // Reanimated рухає низ в обхід shadow tree: без нового рендеру межі кнопок у дереві доступності
+  // лишаються в стартовій точці (за нижнім краєм), і TalkBack / Maestro їх не бачать (QA-BUGS №15).
+  // Тож коли низ доїхав, рендеримо його вже без анімованого стилю.
+  const [barSettled, setBarSettled] = useState(false);
 
   useEffect(() => {
     if (textHeight === 0) return;
@@ -56,7 +61,12 @@ export function WelcomeScreen() {
     logo.value = timing(LOGO_IN);
     lift.value = withDelay(LOGO_UP_AT, timing(LOGO_UP));
     text.value = withDelay(reduce ? 300 : TEXT_AT, timing(TEXT_IN));
-    bar.value = withDelay(reduce ? 500 : BAR_AT, timing(BAR_IN));
+    bar.value = withDelay(
+      reduce ? 500 : BAR_AT,
+      withTiming(1, { duration: reduce ? 300 : BAR_IN, easing: ease, ...noReduce }, (finished) => {
+        if (finished) scheduleOnRN(setBarSettled, true);
+      }),
+    );
   }, [textHeight, reduce, logo, lift, text, bar]);
 
   const offset = (textHeight + TEXT_GAP) / 2;
@@ -97,7 +107,7 @@ export function WelcomeScreen() {
         </Animated.View>
       </View>
 
-      <Animated.View style={barStyle}>
+      <Animated.View style={barSettled ? undefined : barStyle}>
         <AuthBar>
           <Button testID="welcome-start" tone="ink" fullWidth onPress={() => router.push("/register")}>
             Почати планування

@@ -10,7 +10,18 @@ import { Pressable } from "@/ui/pressable";
 
 const HIT_SLOP = 12;
 
-export function SheetHead({ title, subtitle, onClose }: { title: string; subtitle?: string; onClose: () => void }) {
+export function SheetHead({
+  title,
+  subtitle,
+  onClose,
+  testID,
+}: {
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  /** Кнопка ✕ отримує `<testID>-close` */
+  testID?: string;
+}) {
   return (
     <View style={styles.head}>
       <View style={styles.titleRow}>
@@ -18,7 +29,13 @@ export function SheetHead({ title, subtitle, onClose }: { title: string; subtitl
         <Text variant="heading" accessibilityRole="header" style={styles.flex}>
           {title}
         </Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onClose}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Закрити"
+          hitSlop={HIT_SLOP}
+          testID={testID ? `${testID}-close` : undefined}
+          onPress={onClose}
+        >
           <CloseIcon />
         </Pressable>
       </View>

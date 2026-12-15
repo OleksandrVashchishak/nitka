@@ -12,7 +12,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import Animated, { useReducedMotion } from "react-native-reanimated";
+import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useEntryStagger } from "@/hooks/use-entry-stagger";
@@ -44,7 +44,8 @@ import { getVendorPipeline, type ExternalVendor } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { brand, cabinet, fontScale, radii, spacing } from "@/theme";
-import { listRise, riseIn } from "@/theme/motion";
+import { listRise } from "@/theme/motion";
+import { ListRise } from "@/ui/list-rise";
 import { ActionSheet, type ActionSheetItem } from "@/ui/action-sheet";
 import { Button } from "@/ui/button";
 import { ConfirmSheet } from "@/ui/confirm-sheet";
@@ -195,12 +196,11 @@ export function VendorsScreen() {
         </SwipeableRow>
       );
     // Обгортка — завжди: FlashList малює рядки в кілька проходів, і зміна структури між ними
-    // перемонтувала б рядок без анімації. entering діє лише при монтуванні.
-    const rise = animateRows.current && index < listRise.max;
+    // перемонтувала б рядок. Рішення «анімувати» ListRise бере лише при монтуванні.
     return (
-      <Animated.View entering={rise ? riseIn(reduceMotion, index, listRise) : undefined}>
+      <ListRise animate={animateRows.current && index < listRise.max} reduceMotion={reduceMotion} index={index} config={listRise}>
         {card}
-      </Animated.View>
+      </ListRise>
     );
   }
 

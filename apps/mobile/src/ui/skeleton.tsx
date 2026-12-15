@@ -65,15 +65,17 @@ function Pulse({ label, testID, children }: { label: string; testID: string; chi
 
   const pulseStyle = useAnimatedStyle(() => ({ opacity: pulse.get() }));
 
+  // Поява і пульсація — на різних View: обидві анімують opacity, і на одному вигляді пульсація
+  // перебиває FadeIn (Reanimated попереджає, банер LogBox ламав флоу — QA-BUGS №16).
   return (
     <Animated.View
       entering={FadeIn.duration(duration.slow).easing(easing.enter).delay(SHOW_DELAY).reduceMotion(ReduceMotion.Never)}
-      style={[styles.root, pulseStyle]}
+      style={styles.fill}
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       testID={testID}
     >
-      {children}
+      <Animated.View style={[styles.root, pulseStyle]}>{children}</Animated.View>
     </Animated.View>
   );
 }
@@ -125,6 +127,7 @@ function CardsShape() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: cabinet.background },
+  fill: { flex: 1 },
   root: { flex: 1, gap: spacing.xl, paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
   block: { backgroundColor: cabinet.notifSkeleton },
   chips: { flexDirection: "row", gap: spacing.md },

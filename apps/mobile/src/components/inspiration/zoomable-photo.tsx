@@ -23,6 +23,9 @@ const ZOOMED = 1.01;
 const DISMISS_DISTANCE = 120;
 const DISMISS_VELOCITY = 900;
 const AXIS_LOCK = 12;
+// Тап — лише якщо палець майже не рухався: без межі RNGH рахує тапом будь-який дотик до 500 мс,
+// і швидкий свайп на сусіднє фото ще й ховав кнопки перегляду (QA-BUGS №22).
+const TAP_SLOP = 10;
 
 type Size = { width: number; height: number };
 
@@ -145,6 +148,7 @@ export function ZoomablePhoto({ src, page, dismissProgress, onZoomChange, onTap,
 
   const doubleTap = useTapGesture({
     numberOfTaps: 2,
+    maxDistance: TAP_SLOP,
     onActivate: (e) => {
       if (scale.get() > ZOOMED) {
         settle(1, 0, 0);
@@ -157,6 +161,7 @@ export function ZoomablePhoto({ src, page, dismissProgress, onZoomChange, onTap,
   });
 
   const singleTap = useTapGesture({
+    maxDistance: TAP_SLOP,
     onActivate: () => {
       scheduleOnRN(onTap);
     },

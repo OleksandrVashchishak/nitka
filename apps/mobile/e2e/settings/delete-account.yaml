@@ -51,9 +51,11 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - tapOn:
     id: "delete-account-password"
+- waitForAnimationToEnd
 - inputText: "wrong-password-e2e"
-- tapOn:
-    id: "delete-account-confirm"
+# Submit from the keyboard ("done" runs the same confirm): on Android the compact sheet stays
+# under the open keyboard, Confirm is hidden there (QA-BUGS #21).
+- pressKey: Enter
 - extendedWaitUntil:
     visible:
       id: "delete-account-error"
@@ -62,10 +64,11 @@ appId: ${APP_ID}
 # correct password: account deleted, back to login
 - tapOn:
     id: "delete-account-password"
+- waitForAnimationToEnd # inputText drops characters while the keyboard is still opening
 - eraseText: 40
 - inputText: ${REG_PASSWORD}
-- tapOn:
-    id: "delete-account-confirm"
+- waitForAnimationToEnd # let the last typed character reach the state before submitting
+- pressKey: Enter # see above
 - extendedWaitUntil:
     visible:
       id: "login-email"

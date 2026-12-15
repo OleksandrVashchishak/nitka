@@ -1,0 +1,21 @@
+# Clean start and login through the form (used by login.yaml).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true # iOS keeps the session in the Keychain after a reinstall
+- runFlow: skip-welcome.yaml
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 60000
+- tapOn:
+    id: "login-email"
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    id: "login-password"
+- inputText: ${TEST_PASSWORD}
+# Submit from the keyboard (returnKeyType "go"). Not hideKeyboard: on Android it
+# presses Back and closes the app if the keyboard is already hidden.
+- pressKey: Enter
+- runFlow: dismiss-save-password.yaml

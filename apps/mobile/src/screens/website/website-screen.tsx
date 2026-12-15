@@ -21,7 +21,7 @@ import { ScreenSkeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-const emptyArt = require("../../../assets/images/empty-website.png");
+const emptyArt = require("../../../assets/images/empty-website.jpg");
 const customArt = require("../../../assets/images/custom-design.jpg");
 
 const ART = { width: 280, height: 202 };

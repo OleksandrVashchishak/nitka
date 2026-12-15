@@ -73,7 +73,7 @@ export function PasswordSheet({ open, onClose }: PasswordSheetProps) {
       onClose={close}
       fullHeight
       testID="password-sheet"
-      header={<SheetHead title="Змінити пароль" onClose={close} />}
+      header={<SheetHead title="Змінити пароль" testID="settings-password" onClose={close} />}
       footer={
         <SheetActions
           saving={busy}

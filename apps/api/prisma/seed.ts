@@ -811,6 +811,9 @@ async function seedCouple(passwordHash: string) {
       partnerTwoName: 'Андрій',
 
       planningStage: 'PLANNING_WITH_VENUE',
+      // Дошки натхнення — стартові: e2e-флоу (apps/mobile/e2e/inspiration) чекають їх, а ручні тести
+      // зберігають сюди свої дошки (QA-BUGS №19).
+      inspirationBoards: Prisma.DbNull,
 
     },
 
@@ -1081,6 +1084,8 @@ async function seedUpcomingCouple(passwordHash: string) {
   await prisma.weddingMember.deleteMany({
     where: { weddingId: wedding.id, role: WeddingMemberRole.PARTNER },
   });
+  // Сайту немає: e2e website-dashboard створює його з нуля, а website-editor міняє дизайн.
+  await prisma.weddingWebsite.deleteMany({ where: { weddingId: wedding.id } });
 
   await prisma.guest.deleteMany({ where: { weddingId: wedding.id } });
   for (const g of GUEST_SEED) {

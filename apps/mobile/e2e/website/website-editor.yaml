@@ -30,9 +30,11 @@ appId: ${APP_ID}
       id: "website-design-gentle"
 - tapOn:
     id: "website-design-gentle"
-- scrollUntilVisible:
+- waitForAnimationToEnd
+- scrollUntilVisible: # the cards are live site previews (WebView): slow on a busy emulator
     element:
       id: "website-design-custom"
+    timeout: 45000
 - tapOn:
     id: "website-design-custom"
 - scrollUntilVisible:
@@ -82,7 +84,10 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - inputText: " e2e"
 - takeScreenshot: 2.16-details
-- hideKeyboard
+# The keyboard is open here (multiline field: Enter adds a new line), so Back only closes it.
+# Otherwise it comes back after the preview closes and covers Next.
+- pressKey: back
+- waitForAnimationToEnd
 - tapOn:
     id: "website-preview"
 - extendedWaitUntil:

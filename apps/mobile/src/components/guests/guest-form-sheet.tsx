@@ -73,7 +73,8 @@ export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, s
       testID="guest-form"
       header={
         <View style={styles.head}>
-          <Text variant="heading" accessibilityRole="header">
+          {/* flex: на Android курсив у тісно виміряному тексті губить друге слово (QA-BUGS №13) */}
+          <Text variant="heading" accessibilityRole="header" style={styles.flex}>
             {form.editingId ? "Редагувати гостя" : "Додати гостя"}
           </Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onClose}>

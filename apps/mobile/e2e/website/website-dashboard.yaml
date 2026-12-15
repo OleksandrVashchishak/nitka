@@ -25,6 +25,13 @@ appId: ${APP_ID}
       - takeScreenshot: 2.16a-empty
       - tapOn:
           id: "website-create"
+      # a new site opens the editor right away; go back to the dashboard
+      - extendedWaitUntil:
+          visible:
+            id: "website-tab-design"
+          timeout: 20000
+      - waitForAnimationToEnd
+      - runFlow: ../_shared/back.yaml
 - extendedWaitUntil:
     visible:
       id: "website-cover"

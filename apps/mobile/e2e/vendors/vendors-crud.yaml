@@ -24,9 +24,11 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - takeScreenshot: 2.12-vendors
 # add a booked vendor into the empty "video" type
-- scrollUntilVisible:
+- scrollUntilVisible: # centered: at the bottom edge the tap lands on the gesture bar
     element:
       id: "vendor-add-video"
+    centerElement: true
+- waitForAnimationToEnd # rows animate their layout after the list loads
 - tapOn:
     id: "vendor-add-video"
 - extendedWaitUntil:

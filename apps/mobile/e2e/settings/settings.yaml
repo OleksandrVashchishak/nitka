@@ -43,8 +43,10 @@ appId: ${APP_ID}
     timeout: 5000
 - waitForAnimationToEnd
 - takeScreenshot: 2.6-2b-password
+# Close with the header X: with the keyboard open the sticky Cancel / Save sit above it on
+# screen, but their accessibility bounds stay under the keyboard (QA-BUGS #20).
 - tapOn:
-    id: "settings-password-cancel"
+    id: "settings-password-close"
 - extendedWaitUntil:
     notVisible:
       id: "settings-password-current"
@@ -84,8 +86,9 @@ appId: ${APP_ID}
 - inputText: "wrong-password-e2e" # API answers 400, the account stays
 - assertNotVisible:
     id: "delete-account-error" # typing clears the empty-password error
-- tapOn:
-    id: "delete-account-confirm"
+# Submit from the keyboard ("done" runs the same confirm): on Android the compact sheet stays
+# under the open keyboard, Confirm is hidden there (QA-BUGS #21).
+- pressKey: Enter
 - extendedWaitUntil:
     visible:
       id: "delete-account-error" # wrong password, from the API
@@ -107,10 +110,13 @@ appId: ${APP_ID}
 # --- notifications
 - tapOn:
     id: "settings-nav-notifications"
-- extendedWaitUntil:
-    visible:
+# Event types come first now, the delivery channels are below them
+- scrollUntilVisible:
+    element:
       id: "settings-channel-email"
+    direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd
 - takeScreenshot: 2.6-6-notifications
 - tapOn:
     id: "settings-channel-email"

@@ -42,7 +42,8 @@ appId: ${APP_ID}
     id: "seat-round-count"
 - waitForAnimationToEnd
 - inputText: "3"
-- hideKeyboard
+- pressKey: Enter # "done" closes the keyboard; hideKeyboard is Back on Android and closes the wizard
+- waitForAnimationToEnd
 - takeScreenshot: 2.15a-step1
 - scrollUntilVisible:
     element:
@@ -60,7 +61,8 @@ appId: ${APP_ID}
     id: "seat-group-0"
 - waitForAnimationToEnd
 - inputText: "Friends"
-- hideKeyboard
+- pressKey: Enter # "done" closes the keyboard; hideKeyboard is Back on Android and closes the wizard
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       id: "seat-assign-.*"

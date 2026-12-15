@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 
-import { isNetworkError, useAuthStore } from "@/lib/auth-store";
+import { isNetworkError, RESTORE_WAIT_MS, useAuthStore } from "@/lib/auth-store";
 import { useToastStore } from "@/lib/toast";
 
 const secure = SecureStore as typeof SecureStore & { __reset: () => void };
@@ -116,4 +116,23 @@ test("вихід чистить сесію навіть без відповід�
   expect(useAuthStore.getState().user).toBeNull();
   expect(await SecureStore.getItemAsync("fata.auth.user")).toBeNull();
   expect(useToastStore.getState().items.at(-1)?.title).toBe("Ви вийшли з акаунта");
+});
+
+test("сплеш не чекає на мережу без відповіді: сесія зі сховища за RESTORE_WAIT_MS", async () => {
+  jest.useFakeTimers();
+  try {
+    await SecureStore.setItemAsync("fata.auth.access", "access-1");
+    await SecureStore.setItemAsync("fata.auth.refresh", "refresh-1");
+    await SecureStore.setItemAsync("fata.auth.user", JSON.stringify(user));
+    fetchMock.mockImplementation(() => new Promise(() => undefined)); // мережа мовчить
+
+    const done = useAuthStore.getState().hydrate();
+    await jest.advanceTimersByTimeAsync(RESTORE_WAIT_MS);
+    await done;
+
+    expect(useAuthStore.getState().hydrated).toBe(true);
+    expect(useAuthStore.getState().accessToken).toBe("access-1");
+  } finally {
+    jest.useRealTimers();
+  }
 });

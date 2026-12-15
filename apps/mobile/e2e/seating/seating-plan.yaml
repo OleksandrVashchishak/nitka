@@ -17,9 +17,13 @@ appId: ${APP_ID}
     visible:
       id: "seat-plan"
     timeout: 10000
-# guests tab (default): search and filters
-- assertVisible:
-    id: "seat-plan-search"
+# guests tab: search and filters (the plan opens on the map tab now)
+- tapOn:
+    id: "seat-plan-tab-guests"
+- extendedWaitUntil:
+    visible:
+      id: "seat-plan-search"
+    timeout: 5000
 - takeScreenshot: 2.15b-guests
 - tapOn:
     id: "seat-plan-filters"

@@ -206,9 +206,15 @@ appId: ${APP_ID}
       id: "screen-more"
     timeout: 5000
 - waitForAnimationToEnd
-- runFlow: ../_shared/close-overlay.yaml
-- extendedWaitUntil:
-    visible:
-      id: "screen-more"
-    timeout: 15000
 - takeScreenshot: 1.4-navigation
+# "More" is a tab now (it was a sheet): Android Back from it goes to the first tab and keeps
+# the app open (QA-BUGS #18). iOS has no system Back here.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+      - extendedWaitUntil:
+          visible:
+            id: "screen-overview"
+          timeout: 15000

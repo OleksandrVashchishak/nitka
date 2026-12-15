@@ -10,7 +10,9 @@ import { cabinet } from "@/theme";
 // Вітальний екран — перший, доки на цьому телефоні ще ніхто не входив (welcome-store).
 // Перший екран групи при старті без сесії. Коли вітальний уже бачили (guard вимкнено), Expo Router
 // бере наступний доступний — вхід.
-export const unstable_settings = { initialRouteName: "welcome" };
+// `anchor` замість застарілого `initialRouteName`: той у dev кидає console.warn, банер LogBox
+// лягає на «Увійти» й ламає всі флоу Maestro (QA-BUGS №14).
+export const unstable_settings = { anchor: "welcome" };
 
 export default function AuthLayout() {
   const signedIn = useAuthStore((state) => state.user !== null);

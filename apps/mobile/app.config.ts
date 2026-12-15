@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { withAndroidManifest, withAndroidStyles, type ConfigPlugin } from "expo/config-plugins";
 
 // Адреса API вшивається в апку на етапі збірки зі змінної EXPO_PUBLIC_API_URL
 // (локально — apps/mobile/.env, у збірках EAS — профіль у eas.json, крок 0.7).
@@ -15,7 +16,32 @@ if (easProfile && PROD_PROFILES.has(easProfile)) {
   }
 }
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
+// Локальна release-збірка для регресії Maestro (TESTING.md, «Швидкий прогін»): E2E_RELEASE=1.
+// Release на Android забороняє http, а локальний API — http://10.0.2.2:3001, тож лише для неї
+// дозволяємо cleartext. Профілі EAS (preview / production) цього ніколи не отримують.
+const e2eRelease = process.env.E2E_RELEASE === "1" && !easProfile;
+const withE2eCleartext: ConfigPlugin = (cfg) =>
+  withAndroidManifest(cfg, (mod) => {
+    const app = mod.modResults.manifest.application?.[0];
+    if (app) app.$["android:usesCleartextTraffic"] = "true";
+    return mod;
+  });
+
+// Апка лише світла (userInterfaceStyle: "light"), але prebuild завжди дає AppTheme на DayNight —
+// і нативні діалоги (календар, годинник) у темній темі системи ставали темними (QA-BUGS №29).
+const withLightAndroidTheme: ConfigPlugin = (cfg) =>
+  withAndroidStyles(cfg, (mod) => {
+    const theme = mod.modResults.resources.style?.find((style) => style.$.name === "AppTheme");
+    if (theme) theme.$.parent = "Theme.AppCompat.Light.NoActionBar";
+    return mod;
+  });
+
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const app = withLightAndroidTheme(appConfig(config));
+  return e2eRelease ? withE2eCleartext(app) : app;
+};
+
+const appConfig = (config: ConfigContext["config"]): ExpoConfig => ({
   ...config,
   name: "fata.studio",
   slug: "fata-studio",

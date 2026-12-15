@@ -84,6 +84,8 @@ async function readSession(): Promise<Session> {
 // перетворюють на Error з текстом від API — такі тексти з цих префіксів не починаються.
 const NETWORK_ERROR_MESSAGE = /^(fetch failed|network request failed)/i;
 
+export const RESTORE_WAIT_MS = 4000;
+
 export function isNetworkError(err: unknown) {
   return err instanceof TypeError || (err instanceof Error && NETWORK_ERROR_MESSAGE.test(err.message));
 }
@@ -103,7 +105,15 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   hydrate: async () => {
     set(await readSession());
-    await get().restoreSession();
+    // Сплеш не чекає на мережу довше за RESTORE_WAIT_MS: у fetch на Android немає таймауту,
+    // і при мережі без відповіді апка висіла б на сплеші (QA-BUGS №30). Далі — зі збереженою
+    // сесією; перевірка доходить у фоні й за відмови сервера все одно виходить з акаунта.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, RESTORE_WAIT_MS);
+    });
+    await Promise.race([get().restoreSession(), timeout]);
+    clearTimeout(timer);
     set({ hydrated: true });
   },
 
