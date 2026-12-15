@@ -12,6 +12,7 @@ import { spacing } from "@/theme";
 import { ChoiceChips } from "@/ui/choice-chips";
 import { PhoneInput } from "@/ui/phone-input";
 import { Select } from "@/ui/select";
+import { useDiscardConfirm } from "@/ui/use-discard-confirm";
 import { Sheet, SheetFormScroll } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
@@ -46,6 +47,7 @@ type VendorFormSheetProps = {
 };
 
 export function VendorFormSheet({ open, form, saving, onChange, onSave, onClose }: VendorFormSheetProps) {
+  const { dirty, requestClose, discardConfirm } = useDiscardConfirm(open, form, onClose);
   const set = (patch: Partial<VendorForm>) => onChange({ ...form, ...patch });
   const field = contactField(form.contactMethod);
   const contact = CONTACT_FIELDS[form.contactMethod] ?? OTHER_CONTACT;
@@ -81,14 +83,16 @@ export function VendorFormSheet({ open, form, saving, onChange, onSave, onClose 
   }
 
   return (
-    <Sheet
+    <>
+      <Sheet
       open={open}
-      onClose={onClose}
+      preventDismiss={dirty}
+      onClose={requestClose}
       fullHeight
       testID="vendor-form"
-      header={<SheetHead title={form.editingId ? "Редагувати підрядника" : "Додати підрядника"} onClose={onClose} />}
+      header={<SheetHead title={form.editingId ? "Редагувати підрядника" : "Додати підрядника"} onClose={requestClose} />}
       footer={
-        <SheetActions saving={saving} loadingText="Зберігаємо…" testID="vendor-form" onCancel={onClose} onSave={onSave} />
+        <SheetActions saving={saving} loadingText="Зберігаємо…" testID="vendor-form" onCancel={requestClose} onSave={onSave} />
       }
     >
       <SheetFormScroll
@@ -172,6 +176,8 @@ export function VendorFormSheet({ open, form, saving, onChange, onSave, onClose 
         ) : null}
       </SheetFormScroll>
     </Sheet>
+      {discardConfirm}
+    </>
   );
 }
 

@@ -139,6 +139,13 @@ appId: ${APP_ID}
     timeout: 5000
 - tapOn:
     id: "vendor-form-cancel"
+# the form was changed: closing asks to discard (QA-BUGS #32)
+- extendedWaitUntil:
+    visible:
+      id: "confirm-yes"
+    timeout: 5000
+- tapOn:
+    id: "confirm-yes"
 - extendedWaitUntil:
     notVisible:
       id: "vendor-form-name"

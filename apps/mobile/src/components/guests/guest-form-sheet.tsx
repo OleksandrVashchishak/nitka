@@ -27,6 +27,7 @@ import { ChoiceChips } from "@/ui/choice-chips";
 import { Field } from "@/ui/field";
 import { PhoneInput } from "@/ui/phone-input";
 import { Select } from "@/ui/select";
+import { useDiscardConfirm } from "@/ui/use-discard-confirm";
 import { Sheet, SheetFormScroll } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
@@ -61,14 +62,17 @@ type GuestFormSheetProps = {
 };
 
 export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, saving, onSave, onClose }: GuestFormSheetProps) {
+  const { dirty, requestClose, discardConfirm } = useDiscardConfirm(open, form, onClose);
   const set = (patch: Partial<GuestFormState>) => onChange({ ...form, ...patch });
   const setCompanion = (key: string, patch: Partial<Omit<CompanionDraft, "key">>) =>
     set({ companions: form.companions.map((row) => (row.key === key ? patchCompanion(row, patch) : row)) });
 
   return (
-    <Sheet
+    <>
+      <Sheet
       open={open}
-      onClose={onClose}
+      preventDismiss={dirty}
+      onClose={requestClose}
       fullHeight
       testID="guest-form"
       header={
@@ -77,7 +81,7 @@ export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, s
           <Text variant="heading" accessibilityRole="header" style={styles.flex}>
             {form.editingId ? "Редагувати гостя" : "Додати гостя"}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onClose}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={requestClose}>
             <CloseIcon />
           </Pressable>
         </View>
@@ -85,7 +89,7 @@ export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, s
       footer={
         <View style={styles.actions}>
           <View style={styles.action}>
-            <Button tone="ghost" size="m" fullWidth testID="guest-form-cancel" onPress={onClose}>
+            <Button tone="ghost" size="m" fullWidth testID="guest-form-cancel" onPress={requestClose}>
               Скасувати
             </Button>
           </View>
@@ -272,6 +276,8 @@ export function GuestFormSheet({ open, form, onChange, ownerName, partnerName, s
         </View>
       </SheetFormScroll>
     </Sheet>
+      {discardConfirm}
+    </>
   );
 }
 

@@ -16,7 +16,8 @@ import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { DateInput } from "@/ui/date-input";
 import { Select } from "@/ui/select";
-import { Sheet, SheetFormScroll } from "@/ui/sheet";
+import { useDiscardConfirm } from "@/ui/use-discard-confirm";
+import { Sheet, SheetFormScroll, SheetStackedActions } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
@@ -24,7 +25,6 @@ import { Pressable } from "@/ui/pressable";
 import type { TaskEditForm } from "./overview-tasks";
 
 const HIT_SLOP = 12;
-const ACTIONS_GAP = 10;
 
 const CATEGORY_OPTIONS: { value: CabinetCategoryId; label: string }[] =
   CABINET_CATEGORIES.map(({ id, label }) => ({
@@ -64,6 +64,7 @@ export function TaskFormSheet({
   onSave,
   onClose,
 }: TaskFormSheetProps) {
+  const { dirty, requestClose, discardConfirm } = useDiscardConfirm(open, form, onClose);
   const set = (patch: Partial<TaskEditForm>) => onChange({ ...form, ...patch });
   const options: { value: TaskAssignee; label: string }[] = [
     { value: "none", label: "Ніхто" },
@@ -74,9 +75,11 @@ export function TaskFormSheet({
   ];
 
   return (
-    <Sheet
+    <>
+      <Sheet
       open={open}
-      onClose={onClose}
+      preventDismiss={dirty}
+      onClose={requestClose}
       fullHeight
       testID="task-form"
       header={
@@ -89,14 +92,14 @@ export function TaskFormSheet({
             accessibilityRole="button"
             accessibilityLabel="Закрити"
             hitSlop={HIT_SLOP}
-            onPress={onClose}
+            onPress={requestClose}
           >
             <CloseIcon />
           </Pressable>
         </View>
       }
       footer={
-        <View style={styles.actions}>
+        <SheetStackedActions>
           <Button
             tone="black"
             size="m"
@@ -114,11 +117,11 @@ export function TaskFormSheet({
             size="m"
             fullWidth
             testID="task-form-cancel"
-            onPress={onClose}
+            onPress={requestClose}
           >
             Скасувати
           </Button>
-        </View>
+        </SheetStackedActions>
       }
     >
       <SheetFormScroll
@@ -199,6 +202,8 @@ export function TaskFormSheet({
         ) : null}
       </SheetFormScroll>
     </Sheet>
+      {discardConfirm}
+    </>
   );
 }
 
@@ -220,8 +225,5 @@ const styles = StyleSheet.create({
     gap: spacing.xxl,
     paddingVertical: spacing.xxl,
     paddingHorizontal: spacing.xl,
-  },
-  actions: {
-    gap: ACTIONS_GAP,
   },
 });

@@ -8,7 +8,8 @@ import type { ExternalVendor } from "@/lib/dashboard-api";
 import { cabinet, spacing } from "@/theme";
 import { Button } from "@/ui/button";
 import { Select } from "@/ui/select";
-import { Sheet, SheetFormScroll } from "@/ui/sheet";
+import { useDiscardConfirm } from "@/ui/use-discard-confirm";
+import { Sheet, SheetFormScroll, SheetStackedActions } from "@/ui/sheet";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
@@ -17,7 +18,6 @@ import { MENU_PAYERS, payerLabels, VENDOR_CATEGORY, type BudgetFormState } from 
 import { PayerAvatar } from "./payer-avatar";
 
 const HIT_SLOP = 12;
-const ACTIONS_GAP = 10;
 const AMOUNT_FLEX = 1.6; // .cabinet-budget-amount-row: 1.6fr 1fr
 
 const CURRENCY_OPTIONS = [
@@ -56,13 +56,16 @@ export function BudgetFormSheet({
   onSave,
   onClose,
 }: BudgetFormSheetProps) {
+  const { dirty, requestClose, discardConfirm } = useDiscardConfirm(open, form, onClose);
   const set = (patch: Partial<BudgetFormState>) => onChange({ ...form, ...patch });
   const labels = payerLabels(ownerName, partnerName);
 
   return (
-    <Sheet
+    <>
+      <Sheet
       open={open}
-      onClose={onClose}
+      preventDismiss={dirty}
+      onClose={requestClose}
       fullHeight
       testID="budget-form"
       header={
@@ -71,13 +74,13 @@ export function BudgetFormSheet({
           <Text variant="heading" accessibilityRole="header" style={styles.title}>
             {form.editingId ? "Редагувати витрату" : "Внести витрату"}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={onClose}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Закрити" hitSlop={HIT_SLOP} onPress={requestClose}>
             <CloseIcon />
           </Pressable>
         </View>
       }
       footer={
-        <View style={styles.actions}>
+        <SheetStackedActions>
           <Button
             tone="black"
             size="m"
@@ -89,10 +92,10 @@ export function BudgetFormSheet({
           >
             Зберегти
           </Button>
-          <Button tone="ghost" size="m" fullWidth testID="budget-form-cancel" onPress={onClose}>
+          <Button tone="ghost" size="m" fullWidth testID="budget-form-cancel" onPress={requestClose}>
             Скасувати
           </Button>
-        </View>
+        </SheetStackedActions>
       }
     >
       <SheetFormScroll
@@ -184,6 +187,8 @@ export function BudgetFormSheet({
         ) : null}
       </SheetFormScroll>
     </Sheet>
+      {discardConfirm}
+    </>
   );
 }
 
@@ -215,8 +220,5 @@ const styles = StyleSheet.create({
   },
   currency: {
     flex: 1,
-  },
-  actions: {
-    gap: ACTIONS_GAP,
   },
 });

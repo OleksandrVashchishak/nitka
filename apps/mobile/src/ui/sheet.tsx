@@ -12,6 +12,7 @@ import {
   type BottomSheetFooterProps,
 } from "@gorhom/bottom-sheet";
 import {
+  Children,
   createContext,
   useCallback,
   useContext,
@@ -49,6 +50,11 @@ export type SheetProps = {
    * закриття: свайп за ручку, «Скасувати»/✕, «Назад» на Android.
    */
   fullHeight?: boolean;
+  /**
+   * У формі є незбережені зміни: свайп шторку не закриває, а тап по фону й «Назад»
+   * лише кличуть `onClose` — той питає «Скасувати зміни?» (`useDiscardConfirm`, QA-BUGS №32).
+   */
+  preventDismiss?: boolean;
   testID?: string;
 };
 
@@ -72,6 +78,38 @@ export function SheetFormScroll({ bottomOffset = 0, ...props }: ComponentProps<t
   return <KeyboardAwareScrollView {...props} bottomOffset={bottomOffset + footerOffset} />;
 }
 const FULL_HEIGHT = ["100%"];
+
+/** Відкрита клавіатура (Android): низ форми тоді над нею і має бути компактним (QA-BUGS №31). */
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(() => Keyboard.isVisible());
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", () => setOpen(true));
+    const hide = Keyboard.addListener("keyboardDidHide", () => setOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return open;
+}
+
+/**
+ * Кнопки низу форми, що за адаптивом стоять стовпчиком («Зберегти» над «Скасувати»).
+ * Поки на Android відкрита клавіатура, стають в один рядок («Скасувати | Зберегти»), інакше
+ * на малому екрані над клавіатурою лишався один рядок форми (QA-BUGS №31).
+ * Діти — у порядку стовпчика: перша — головна дія.
+ */
+export function SheetStackedActions({ children }: PropsWithChildren) {
+  const compact = useKeyboardOpen() && STICKY_FOOTER;
+  if (!compact) return <View style={styles.stacked}>{children}</View>;
+  return (
+    <View style={styles.inline}>
+      {Children.map(children, (child) => (
+        <View style={styles.inlineItem}>{child}</View>
+      ))}
+    </View>
+  );
+}
 
 // Шторка всередині RN Modal (екран пошуку) інакше малюється під ним: кореневий
 // шар шторок лежить нижче модалки. На iOS такі шторки виносимо в окреме вікно
@@ -104,6 +142,7 @@ export function Sheet({
   footer,
   scrollable = false,
   fullHeight = false,
+  preventDismiss = false,
   testID,
 }: SheetProps) {
   const ref = useRef<BottomSheetModal>(null);
@@ -167,12 +206,14 @@ export function Sheet({
         appearsOnIndex={0}
         disappearsOnIndex={-1}
         // Тап по фону закриває пружиною sheet.spring (gorhom не дає свій конфіг для цього тапу).
-        pressBehavior="close"
+        // Із незбереженими змінами — лише питаємо батька (onClose → «Скасувати зміни?»).
+        pressBehavior={preventDismiss ? "none" : "close"}
+        onPress={preventDismiss ? onClose : undefined}
         style={[props.style, styles.backdrop]}
         opacity={1}
       />
     ),
-    [],
+    [preventDismiss, onClose],
   );
 
   const renderFooter = useCallback(
@@ -205,7 +246,7 @@ export function Sheet({
       enableDynamicSizing={!fullHeight}
       snapPoints={fullHeight ? FULL_HEIGHT : undefined}
       enableContentPanningGesture={!fullHeight}
-      enablePanDownToClose
+      enablePanDownToClose={!preventDismiss}
       // Відкриття й свайп — пружина без відскоку, що підхоплює швидкість пальця (motion.ts).
       animationConfigs={sheet.spring}
       // Шторка поверх шторки (Select у формі) кладеться зверху, а нижня лишається.
@@ -261,6 +302,16 @@ const styles = StyleSheet.create({
     backgroundColor: cabinet.lineStrong,
   },
   full: {
+    flex: 1,
+  },
+  stacked: {
+    gap: spacing.ml,
+  },
+  inline: {
+    flexDirection: "row-reverse",
+    gap: spacing.ml,
+  },
+  inlineItem: {
     flex: 1,
   },
   footer: {
