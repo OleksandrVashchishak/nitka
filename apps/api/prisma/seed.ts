@@ -1041,6 +1041,38 @@ function daysFromNow(days: number) {
  * Друга тестова пара з майбутнім весіллям — для Огляду «до весілля» (мобілка, крок 2.2b).
  * Партнера не запрошено (видно банер «Запросіть …»), є гості, бюджет, підрядники, план дня й задачі.
  */
+// Пара, що ще не обрала дату (date_undecided): e2e apps/mobile/e2e/settings/wedding-date.yaml
+// обирає дату на Огляді, тож кожен сид повертає «дату не обрано».
+async function seedUndecidedCouple(passwordHash: string) {
+  const email = 'undecided@test.local';
+  const user = await prisma.user.upsert({
+    where: { email },
+    update: { name: 'Ірина і Максим', role: 'COUPLE', emailVerifiedAt: new Date(), password: passwordHash },
+    create: { email, name: 'Ірина і Максим', role: 'COUPLE', emailVerifiedAt: new Date(), password: passwordHash },
+  });
+  const weddingData = {
+    // Як у реєстрації з «ще вирішуємо»: у date — тимчасова дата на рік уперед.
+    date: daysFromNow(365),
+    dateUndecided: true,
+    city: 'Київ',
+    guests: 80,
+    budget: 400000,
+    partnerOneName: 'Ірина',
+    partnerTwoName: 'Максим',
+    planningStage: 'EXPLORING',
+  };
+  const wedding = await prisma.wedding.upsert({
+    where: { userId: user.id },
+    update: weddingData,
+    create: { userId: user.id, ...weddingData },
+  });
+  await prisma.weddingMember.upsert({
+    where: { userId: user.id },
+    create: { weddingId: wedding.id, userId: user.id, role: WeddingMemberRole.OWNER },
+    update: { weddingId: wedding.id, role: WeddingMemberRole.OWNER },
+  });
+}
+
 async function seedUpcomingCouple(passwordHash: string) {
   const email = 'upcoming@test.local';
   const user = await prisma.user.upsert({
@@ -1178,6 +1210,7 @@ async function main() {
 
   await seedCouple(passwordHash);
   await seedUpcomingCouple(passwordHash);
+  await seedUndecidedCouple(passwordHash);
 
 
 
@@ -1201,7 +1234,7 @@ async function main() {
 
   );
 
-  console.log(`логини: couple@test.local, upcoming@test.local / *@demo.local — пароль ${PASSWORD}`);
+  console.log(`логини: couple@test.local, upcoming@test.local, undecided@test.local / *@demo.local — пароль ${PASSWORD}`);
 
 }
 

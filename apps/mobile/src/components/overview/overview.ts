@@ -88,6 +88,11 @@ export function daysLabel(daysLeft: number) {
   return daysLeft === 0 ? "сьогодні" : "вже відбулось";
 }
 
+/** Текст перед `daysLabel`: «…одружуєтесь через 150 днів», але «…одружуєтесь сьогодні» (QA-BUGS №33). */
+export function daysLead(daysLeft: number) {
+  return daysLeft > 0 ? "одружуєтесь через " : "одружуєтесь ";
+}
+
 /** Як formatMoneyUsd у couple-overview.tsx (uk-UA: «$9 268»). */
 export function formatMoneyUsdUk(uah: number) {
   const usd = Math.round(uah / USD_RATE);

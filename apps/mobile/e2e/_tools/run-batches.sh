@@ -2,14 +2,15 @@
 # Fast full Maestro run (TESTING.md, "Fast run"): one Maestro process per batch,
 # system animations off, one login per batch (REUSE_SESSION), seed before each batch.
 #
-#   TEST_PASSWORD=... COUPLE_EMAIL=... UPCOMING_EMAIL=... \
-#     bash apps/mobile/e2e/_tools/run-batches.sh [auth|couple|upcoming ...]
+#   TEST_PASSWORD=... COUPLE_EMAIL=... UPCOMING_EMAIL=... UNDECIDED_EMAIL=... \
+#     bash apps/mobile/e2e/_tools/run-batches.sh [auth|couple|upcoming|undecided ...]
 #
 # Credentials come from the environment (scripts/LOCAL.md, test accounts), never from the repo.
 # Run from the repo root with api (+ web for the website flows) up and the app installed
 # (best: the release build, TESTING.md). Results: apps/mobile/.screenshots/run-<time>/.
 set -u
 : "${TEST_PASSWORD:?set TEST_PASSWORD}" "${COUPLE_EMAIL:?set COUPLE_EMAIL}" "${UPCOMING_EMAIL:?set UPCOMING_EMAIL}"
+: "${UNDECIDED_EMAIL:?set UNDECIDED_EMAIL}"
 
 APP_ID=${APP_ID:-com.anonymous.fatastudio}
 E2E=apps/mobile/e2e
@@ -31,6 +32,8 @@ UPCOMING="overview/overview-pre.yaml overview/overview-tasks.yaml checklist/chec
   budget/budget-crud.yaml vendors/vendors-crud.yaml day-plan/day-plan.yaml seating/seating-wizard.yaml
   seating/seating-plan.yaml website/website-dashboard.yaml website/website-editor.yaml
   smart-planning/smart-planning.yaml"
+# wedding date not chosen yet (seed account with date_undecided)
+UNDECIDED="settings/wedding-date.yaml"
 
 batch() { # name email reuse flows...
   local name=$1 email=$2 reuse=$3; shift 3
@@ -49,12 +52,13 @@ batch() { # name email reuse flows...
   grep -E '\[(Passed|Failed)\]' "$OUT/$name.log" | sed 's/^/  /'
 }
 
-[ $# -eq 0 ] && set -- auth couple upcoming
+[ $# -eq 0 ] && set -- auth couple upcoming undecided
 for b in "$@"; do
   case $b in
     auth) batch auth "$COUPLE_EMAIL" false $AUTH ;; # auth flows always start signed out
     couple) batch couple "$COUPLE_EMAIL" true $COUPLE ;;
     upcoming) batch upcoming "$UPCOMING_EMAIL" true $UPCOMING ;;
+    undecided) batch undecided "$UNDECIDED_EMAIL" true $UNDECIDED ;;
     *) echo "unknown batch: $b"; exit 2 ;;
   esac
 done

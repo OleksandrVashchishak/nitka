@@ -5,6 +5,7 @@ import {
   dayPlanEventsLabel,
   dayPlanSummary,
   daysLabel,
+  daysLead,
   daysUntil,
   formatMoneyUsd,
   formatMoneyUsdUk,
@@ -107,6 +108,8 @@ describe("pre-wedding texts", () => {
     expect(daysLabel(22)).toBe("22 дні");
     expect(daysLabel(0)).toBe("сьогодні");
     expect(daysLabel(-3)).toBe("вже відбулось");
+    expect(daysLead(150)).toBe("одружуєтесь через ");
+    expect(daysLead(0)).toBe("одружуєтесь ");
   });
 
   it("formats money with uk-UA grouping", () => {

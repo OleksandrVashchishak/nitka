@@ -72,7 +72,7 @@ npm run local:seed        # якщо тестовий акаунт не логі
 - **Флоу задач Огляду** (`e2e/overview/overview-tasks.yaml`, акаунт `upcoming@test.local`) видаляє одну задачу й міняє відповідального — після прогону `npm run local:seed`. Флоу потрібні рівно 10 задач сиду: у повному прогоні запускай його **до** `smart-planning.yaml` (той додає план до задач).
 - **Повний прогін — швидкий режим (рішення власника, 2026-12-15).** Партіями за акаунтом (без входу, `couple@test.local`, `upcoming@test.local`), з `npm run local:seed` перед партією; сид скидає й чернетку розсадки `upcoming@test.local`, тож `seating-wizard.yaml` → `seating-plan.yaml` після сиду проходять знову. Скрипт робить усе сам:
   ```bash
-  TEST_PASSWORD=... COUPLE_EMAIL=... UPCOMING_EMAIL=... bash apps/mobile/e2e/_tools/run-batches.sh   # або: auth couple upcoming
+  TEST_PASSWORD=... COUPLE_EMAIL=... UPCOMING_EMAIL=... UNDECIDED_EMAIL=... bash apps/mobile/e2e/_tools/run-batches.sh   # або: auth couple upcoming undecided
   ```
   - **Один процес Maestro на партію** (усі флоу партії одним `maestro test`): JVM і драйвер стартують раз.
   - **Логін раз на партію:** `-e REUSE_SESSION=true` — `_shared/login.yaml` перезапускає апку й лишає сесію попереднього флоу; форму входу проходить лише перший флоу партії (перед партією `adb shell pm clear`) або коли сесії немає. Обходу авторизації в апці немає. Флоу `auth/*` і `smoke.yaml` завжди стартують з чистого стану (вхід перевіряє `auth/login.yaml`). Без `REUSE_SESSION` кожен флоу, як і раніше, логіниться начисто — так запускай окремий флоу.

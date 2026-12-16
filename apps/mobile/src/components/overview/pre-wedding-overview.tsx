@@ -28,7 +28,7 @@ import {
   dayPlanEventsLabel,
   dayPlanSummary,
   moreDayPlanEventsLabel,
-  daysLabel,
+  daysLabel, daysLead,
   formatMoneyUsdUk,
   guestSummary,
   overviewSpend,
@@ -108,7 +108,7 @@ export function PreWeddingOverview({ wedding, greetingName, partnerName, daysLef
           <Text variant="greeting" accessibilityRole="header">{`Привіт, ${unbreakableName(greetingName)}!`}</Text>
           {daysLeft === null ? null : (
             <Text style={styles.greetingText}>
-              {`Ви ${partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}одружуєтесь через `}
+              {`Ви ${partnerName ? `з ${uaNameInstrumental(partnerName)} ` : ""}${daysLead(daysLeft)}`}
               <Text variant="bodyBold">{daysLabel(daysLeft)}</Text>.
             </Text>
           )}

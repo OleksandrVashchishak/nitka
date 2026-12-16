@@ -46,6 +46,7 @@ Windows service: `postgresql-x64-16`.
 |-------|------|--------|
 | `couple@test.local` | COUPLE (кабінет, з демо-даними) | `demo1234` |
 | `upcoming@test.local` | COUPLE (весілля через 150 днів від сиду, партнер не запрошений) | `demo1234` |
+| `undecided@test.local` | COUPLE (дату ще не обрано — для e2e `settings/wedding-date.yaml`) | `demo1234` |
 | `reviewer2@demo.local` | COUPLE | `demo1234` |
 | `admin@nitka.local` | COUPLE | `demo1234` |
 
