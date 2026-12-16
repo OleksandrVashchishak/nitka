@@ -28,6 +28,7 @@ import { useWelcomeStore } from "@/lib/welcome-store";
 import { persistOptions, queryClient, setupQueryLifecycle } from "@/lib/query-client";
 import { UpdateRequiredScreen } from "@/screens/update/update-required-screen";
 import { cabinet } from "@/theme";
+import { ContentColumn } from "@/ui/content-column";
 import { ToastViewport } from "@/ui/toast";
 
 void SplashScreen.preventAutoHideAsync();
@@ -42,10 +43,12 @@ function Providers({ children }: { children: ReactNode }) {
     <GestureHandlerRootView style={styles.root}>
       <KeyboardProvider>
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-          <BottomSheetModalProvider>
-            <OfflineBannerLayout>{children}</OfflineBannerLayout>
-            <ToastViewport />
-          </BottomSheetModalProvider>
+          <ContentColumn>
+            <BottomSheetModalProvider>
+              <OfflineBannerLayout>{children}</OfflineBannerLayout>
+              <ToastViewport />
+            </BottomSheetModalProvider>
+          </ContentColumn>
         </PersistQueryClientProvider>
       </KeyboardProvider>
     </GestureHandlerRootView>
@@ -137,5 +140,6 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    backgroundColor: cabinet.background,
   },
 });

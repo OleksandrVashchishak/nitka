@@ -1,7 +1,7 @@
 // Порт cabinet-empty-state.tsx (.cabinet-empty): біла картка з заголовком, текстом і діями.
 // variant "soft" — легкий стан усередині списку (.cabinet-empty--soft).
 import type { ReactNode } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
@@ -66,7 +66,19 @@ export function EmptyState({
       ]}
       testID={testID}
     >
-      {fill ? <View style={styles.fillBody}>{content}</View> : content}
+      {fill ? (
+        // Низький екран (горизонталь на планшеті): вміст гортається, а не обрізається (QA-BUGS №34).
+        <ScrollView
+          style={styles.fillScroll}
+          contentContainerStyle={styles.fillBody}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+        >
+          {content}
+        </ScrollView>
+      ) : (
+        content
+      )}
       {actions ? <View style={styles.actions}>{actions}</View> : null}
     </View>
   );
@@ -90,9 +102,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: spacing.x3,
   },
-  fillBody: {
+  fillScroll: {
     flex: 1,
     alignSelf: "stretch",
+  },
+  fillBody: {
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.xxl,

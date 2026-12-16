@@ -3,7 +3,7 @@
 // Крок 1 «Столи» → крок 2 «Гості» → «Розсадити автоматично» віддає чернетку екрану.
 // Групи й гості (крок 2) — GroupsEditor, спільний із «Редагувати групи».
 import { useMemo, useRef, useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 import Animated, { useReducedMotion, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,6 +20,7 @@ import { Button } from "@/ui/button";
 import { RadioGroup, RadioOption } from "@/ui/radio";
 import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
+import { useContentWidth } from "@/ui/content-column";
 
 import { GroupsEditor } from "./groups-editor";
 import { digitsOnly, emptyTablesForm, fillDefaultAssignments, toTablesDraft, type TablesForm } from "./seating-wizard-state";
@@ -53,7 +54,7 @@ type SeatingWizardProps = {
 
 export function SeatingWizard({ guests, ownerName, partnerName, saving, onClose, onComplete }: SeatingWizardProps) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 

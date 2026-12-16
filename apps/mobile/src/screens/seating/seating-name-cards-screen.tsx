@@ -5,7 +5,7 @@
 // (@/lib/name-cards-page), PDF — expo-print.
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
@@ -54,6 +54,7 @@ import { Pressable } from "@/ui/pressable";
 import { ScreenGlow } from "@/ui/screen-glow";
 import { Sheet } from "@/ui/sheet";
 import { Text } from "@/ui/text";
+import { useContentWidth } from "@/ui/content-column";
 
 const THUMB_COLUMNS = 3;
 const GRID_GAP = 8;
@@ -91,7 +92,7 @@ export function SeatingNameCardsScreen() {
 
 function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate: string | null }) {
   const insets = useSafeAreaInsets();
-  const { width: screenW } = useWindowDimensions();
+  const screenW = useContentWidth();
   const [designId, setDesignId] = useState<NameCardDesignId>("botanical");
   const [guestIndex, setGuestIndex] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);

@@ -24,6 +24,7 @@ import { PageLoader } from "@/ui/page-loader";
 import { SheetOverlayProvider } from "@/ui/sheet";
 import { Pressable } from "@/ui/pressable";
 import { Text } from "@/ui/text";
+import { useContentWidth } from "@/ui/content-column";
 
 const CONTROL = 44;
 
@@ -41,7 +42,8 @@ function PhotoViewer() {
   const { id, photo } = useLocalSearchParams<{ id: string; photo: string }>();
   const query = useInspirationBoards();
   const change = useChangeBoards();
-  const page = useWindowDimensions();
+  const window = useWindowDimensions();
+  const page = { width: useContentWidth(), height: window.height };
   const insets = useSafeAreaInsets();
   const dismissProgress = useSharedValue(0);
 
