@@ -49,22 +49,23 @@ export function Prefooter() {
       className={`prefooter${flight ? " prefooter--flight" : ""}`}
       aria-label="Почати з fata.studio"
     >
-      <div ref={stageRef} className="prefooter__stage">
-        <div ref={contentRef} className="prefooter__content">
-          <h2 className="prefooter__title">
-            З fata.studio
-            <br className="prefooter__br prefooter__br--m" />{" "}
-            всі ці речі
-            <br className="prefooter__br prefooter__br--d" />{" "}
-            простіше і
-            <br className="prefooter__br prefooter__br--m" />{" "}
-            безкоштовно
-          </h2>
-          <Button href="/register" tone="accent" size="l" className="prefooter__btn">
-            Розпочати безкоштовно
-          </Button>
-        </div>
+      {/* Outside the scaled artboard: text and button keep their real sizes */}
+      <div ref={contentRef} className="prefooter__content">
+        <h2 className="prefooter__title">
+          З fata.studio
+          <br className="prefooter__br prefooter__br--m" />{" "}
+          всі ці речі
+          <br className="prefooter__br prefooter__br--d" />{" "}
+          простіше і
+          <br className="prefooter__br prefooter__br--m" />{" "}
+          безкоштовно
+        </h2>
+        <Button href="/register" tone="accent" size="l" className="prefooter__btn">
+          Розпочати безкоштовно
+        </Button>
+      </div>
 
+      <div ref={stageRef} className="prefooter__stage">
         <div ref={collageRef} className="prefooter__collage" aria-hidden>
           {SHOTS.map((shot) => (
             <div

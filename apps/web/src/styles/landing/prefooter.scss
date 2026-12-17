@@ -213,11 +213,20 @@
   }
 }
 
-/* The 1440×821 artboard scales with the viewport — on wide screens too,
-   so photos and title keep the proportions of the layout. */
+/* The 1440×821 photo artboard scales with the viewport — on wide screens
+   too. Title and button live outside it and keep the layout's sizes
+   (button text 16px like every button on the site). */
 @media (min-width: 640px) {
   .prefooter {
     height: calc(100vw * 821 / 1440);
+
+    .prefooter__content {
+      max-width: min(805px, 90vw);
+    }
+
+    .prefooter__title {
+      font-size: clamp(32px, 4.17vw, 60px);
+    }
 
     .prefooter__stage {
       margin: 0;

@@ -8,15 +8,15 @@ gsap.registerPlugin(ScrollTrigger);
 const STAGE_WIDTH = 1440;
 /** Clear space kept between a photo and the title/button. */
 const TEXT_GAP = 28;
-/** Horizontal distance over which a photo eases off its detour. */
-const DETOUR_FADE = 260;
+/** At the screen edges a photo sits this share of its distance from the middle line. */
+const EDGE_SPREAD = 0.45;
+/** Extra spread at the very middle, on top of what clears the text. */
+const ARC_EXTRA = 1.08;
+/** Tilt at the screen edges, degrees — photos lean along the arc. */
+const ARC_TILT = 5;
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
-const smoothstep = (edge: number, value: number) => {
-  const t = Math.min(1, Math.max(0, value / edge));
-  return t * t * (3 - 2 * t);
-};
 
 /**
  * The collage flies once from off-screen right to off-screen left: it starts
@@ -40,8 +40,8 @@ export function setupPrefooterFlight(opts: {
 
     let text: Box = { left: 0, top: 0, right: 0, bottom: 0 };
     let bounds = { left: 0, right: STAGE_WIDTH };
-    // Per card: how far it must move (stage units) to clear the text, and which way.
-    let detours: number[] = [];
+    // Per card: its distance from the middle line and how far it spreads at the centre.
+    let spreads: { offset: number; centre: number }[] = [];
 
     const measure = () => {
       const stageRect = stage.getBoundingClientRect();
@@ -54,13 +54,27 @@ export function setupPrefooterFlight(opts: {
         bottom: (rect.bottom - stageRect.top) / scale + TEXT_GAP,
       };
       const middle = (text.top + text.bottom) / 2;
-      detours = cards.map((card) => {
-        const top = card.offsetTop;
-        const bottom = top + card.offsetHeight;
-        if (top + card.offsetHeight / 2 < middle) {
-          return -Math.max(0, bottom - text.top);
-        }
-        return Math.max(0, text.bottom - top);
+      const textHalf = (text.bottom - text.top) / 2;
+      // Where the text edge falls on the arc (0 = middle, 1 = screen edge).
+      const textEdge = Math.min(0.9, (text.right - text.left) / STAGE_WIDTH);
+      const atTextEdge = 1 - textEdge * textEdge;
+      spreads = cards.map((card) => {
+        const half = card.offsetHeight / 2;
+        const offset = card.offsetTop + half - middle || 1;
+        const distance = Math.abs(offset);
+        // Spread at the text edge must clear the text.
+        const needAtEdge = (textHalf + half) / distance;
+        const centre =
+          EDGE_SPREAD + (needAtEdge - EDGE_SPREAD) / atTextEdge;
+        // Stay inside the block.
+        const room =
+          offset < 0
+            ? (middle - half) / distance
+            : (stage.offsetHeight - middle - half) / distance;
+        return {
+          offset,
+          centre: Math.min(Math.max(centre, 1) * ARC_EXTRA, Math.max(room, needAtEdge)),
+        };
       });
       bounds = {
         left: Math.min(...cards.map((card) => card.offsetLeft)),
@@ -69,15 +83,22 @@ export function setupPrefooterFlight(opts: {
     };
 
     const ySetters = cards.map((card) => gsap.quickSetter(card, "y", "px"));
+    const rotSetters = cards.map((card) =>
+      gsap.quickSetter(card, "rotation", "deg"),
+    );
     const state = { x: 0 };
 
     const render = () => {
       gsap.set(collage, { x: state.x });
+      const half = STAGE_WIDTH / 2;
       cards.forEach((card, i) => {
-        const left = card.offsetLeft + state.x;
-        const right = left + card.offsetWidth;
-        const apart = Math.max(0, text.left - right, left - text.right);
-        ySetters[i](detours[i] * (1 - smoothstep(DETOUR_FADE, apart)));
+        const centerX = card.offsetLeft + card.offsetWidth / 2 + state.x;
+        const t = Math.max(-1, Math.min(1, (centerX - half) / half));
+        const { offset, centre } = spreads[i];
+        const spread = EDGE_SPREAD + (centre - EDGE_SPREAD) * (1 - t * t);
+        ySetters[i](offset * (spread - 1));
+        // Lean along the oval: tangent of the arc at this point.
+        rotSetters[i](-t * ARC_TILT * Math.sign(offset));
       });
     };
 
