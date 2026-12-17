@@ -113,6 +113,38 @@ export function MobileAppSection() {
             });
           }
 
+          // Lead-in: the phrase starts running as soon as the block rises into
+          // view, at the same pace it keeps once the block is pinned.
+          const leadStart = "top 88%";
+          const leadScroll = () =>
+            Math.max(1, window.innerHeight * 0.88 - headerOffset());
+          const leadEndX = () => {
+            const pace = (phrase.scrollWidth + window.innerWidth) / travel();
+            return Math.round(
+              Math.max(
+                window.innerWidth * 0.15,
+                window.innerWidth - pace * leadScroll(),
+              ),
+            );
+          };
+
+          gsap.fromTo(
+            phrase,
+            { x: () => window.innerWidth },
+            {
+              x: () => leadEndX(),
+              ease: "none",
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: section,
+                start: leadStart,
+                end: pinStart,
+                scrub: 0.4,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+
           // Pin: phrase scrolls; phone + band parallax on separate depths
           const pinTl = gsap.timeline({
             scrollTrigger: {
@@ -127,11 +159,13 @@ export function MobileAppSection() {
             },
           });
 
-          pinTl.to(
+          pinTl.fromTo(
             phrase,
+            { x: () => leadEndX() },
             {
               x: () => -phrase.scrollWidth,
               ease: "none",
+              immediateRender: false,
             },
             0,
           );
