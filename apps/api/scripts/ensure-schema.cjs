@@ -402,8 +402,21 @@ async function bootstrapEmptyDb(prisma) {
     .split(/;\s*$/m)
     .map((s) => s.replace(/^\s*--.*$/gm, '').trim())
     .filter(Boolean);
-  await prisma.$transaction(statements.map((s) => prisma.$executeRawUnsafe(s)));
-  console.log(`[ensure-schema] base schema applied (${statements.length} statements)`);
+  // Частину об'єктів могли вже створити патчі нижче (попередні запуски) — «already exists» пропускаємо.
+  const ALREADY_EXISTS = ['42710', '42P07', '42701', '42P06', '42P16'];
+  let applied = 0;
+  let skipped = 0;
+  for (const s of statements) {
+    try {
+      await prisma.$executeRawUnsafe(s);
+      applied += 1;
+    } catch (err) {
+      const code = err.meta?.code ?? '';
+      if (!ALREADY_EXISTS.includes(code) && !/already exists/i.test(err.message ?? '')) throw err;
+      skipped += 1;
+    }
+  }
+  console.log(`[ensure-schema] base schema: applied=${applied} skipped(existing)=${skipped}`);
 }
 
 async function main() {
