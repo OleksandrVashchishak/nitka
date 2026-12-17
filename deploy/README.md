@@ -88,6 +88,13 @@ umask 077; f=/srv/fata/shared/bot.env; read -rsp 'Токен бота: ' T; echo
 
 **Ліміти nginx** (`limit_req`, відповідь 429): сайт 30 запитів/с з IP із запасом 200, API 20/с із запасом 150, вхід (і в суперадмінку)/реєстрація/відновлення пароля 10/хв із запасом 20. Плюс ліміт у самому API: вхід у суперадмінку — 5 спроб за 15 хв з IP, вхід у кабінет — 5 за 15 хв на email і 30 з IP. Сам сервер (SSR) не обмежується. Скільки відрізано — кнопка «🛡 Трафік і атаки».
 
+## Аналітика (Umami, https://stats.fatastudio.com)
+
+- Окремий сервіс `umami` (`/srv/umami`, 127.0.0.1:3010), окрема база й роль `umami`, секрети в `/srv/umami/.env`.
+- Трекер на сайті вмикає `NEXT_PUBLIC_UMAMI_WEBSITE_ID` у `shared/web.env` (без нього скрипта немає). Без cookie; адмінку не рахує, токени з посилань вирізає (`apps/web/src/components/analytics-script.tsx`).
+- Оновити Umami: `bash /srv/fata/repo/deploy/umami/install.sh v<версія>`. Змінити логін/пароль: `bash /srv/fata/repo/deploy/umami/set-admin.sh`.
+- nginx: `deploy/nginx/stats.fatastudio.conf`, сертифікат окремий (`stats.fatastudio.com`).
+
 ## Змінити конфіг на сервері
 
 Файли тут — джерело правди. Після зміни скопіювати на сервер:
