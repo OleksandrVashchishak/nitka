@@ -12,7 +12,7 @@ sudo -u postgres psql -q -v ON_ERROR_STOP=1 -d "$DB" >/dev/null <<SQL
 DO \$\$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'fata_bot') THEN CREATE ROLE fata_bot LOGIN; END IF;
 END \$\$;
-ALTER ROLE fata_bot WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 5 PASSWORD '$PW';
+ALTER ROLE fata_bot WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 10 PASSWORD '$PW';
 ALTER ROLE fata_bot SET default_transaction_read_only = on;
 ALTER ROLE fata_bot SET statement_timeout = '10s';
 GRANT CONNECT ON DATABASE $DB TO fata_bot;
