@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
 import { Reveal } from "@/components/landing/reveal";
+import { ServiceHeroVideo } from "@/components/landing/service-hero-video";
 import {
   buildServiceJsonLd,
   serializeJsonLd,
@@ -370,10 +371,12 @@ export function VesilnyySaytPage() {
           </div>
         </div>
 
-        <div className="fata-service-hero__media">
-          <div className="fata-service-hero__media-placeholder">
-            місце під зображення
-          </div>
+        <div className="fata-service-hero__media fata-service-hero__media--video">
+          <ServiceHeroVideo
+            src="/landing/hero/website.mp4"
+            poster="/landing/hero/website-poster.jpg"
+            label="Як працює весільний сайт у fata.studio"
+          />
         </div>
       </div>
 
