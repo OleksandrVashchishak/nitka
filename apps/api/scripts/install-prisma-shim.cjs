@@ -20,6 +20,11 @@ function installShim(name, scriptFile) {
 require(${JSON.stringify(shimAbs)});
 `;
 
+  // На Linux .bin/<name> — симлінк на справжній CLI. Без rm запис іде крізь симлінк
+  // і перезаписує сам CLI шимом → шим викликає сам себе (fork bomb).
+  for (const file of [name, `${name}.cmd`, `${name}.ps1`]) {
+    fs.rmSync(path.join(binDir, file), { force: true });
+  }
   fs.writeFileSync(path.join(binDir, name), launcher, { mode: 0o755 });
   fs.writeFileSync(
     path.join(binDir, `${name}.cmd`),
