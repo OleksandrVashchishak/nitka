@@ -219,5 +219,5 @@ git switch main && git merge --ff-only mac/2.9-support && git push
 
 ## 6. Що лишається за власником
 
-- Bundle id / package і Apple Developer (`RELEASE.md`, «Що лишилось для кроку 0.7»).
+- Bundle id / package і Apple Developer (`RELEASE.md`, «Що лишилось для кроку 0.7»). Bundle id обирає Мак (рішення власника 2026-12-17); разом із ним — вхід через Apple і Google на iOS та нові клієнти Google: `IOS-SIGN-IN.md`.
 - Відкриті питання з `PLAN.md`.

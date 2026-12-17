@@ -1,5 +1,7 @@
 # Вхід через Apple і Google на iOS — передача на Мак
 
+**Стан (2026-12-17):** Apple Developer куплено, чекає підтвердження. Bundle id обирає Мак (власник погодив) — **один для iOS `bundleIdentifier` і Android `package`**, змінити після релізу не можна. Клієнти Google під нього теж створює Мак (п. 2).
+
 Код готовий і лежить у `main`, але вимкнений: на iOS кнопки Apple немає, а Google показує «скоро». Вмикається змінними середовища, коли буде акаунт Apple Developer і справжній bundle id (крок 0.7 у `PLAN.md`). Рішення — `DECISIONS.md` №24 (Google) і №25 (Apple).
 
 ## Що вже зроблено (Windows)
@@ -19,7 +21,15 @@
 
 ## 2. Google Cloud (проєкт `fata-studio`)
 
-**Clients → Create client → iOS**: bundle id з п. 1.1 → Create. Записати iOS **Client ID**.
+Доступ: власник додає акаунт Мака в IAM проєкту (роль Editor) або робить це разом з ним. Інструкція по проєкту — `docs/deploy/GOOGLE-AUTH.md`.
+
+1. **Clients → Create client → iOS**: bundle id з п. 1.1 → Create. Записати iOS **Client ID**.
+2. **Android під новий package.** Наявний клієнт «fata android debug» привʼязаний до тимчасового `com.anonymous.fatastudio` — після зміни `package` вхід через Google на Android без нового клієнта падає з `DEVELOPER_ERROR`. **Clients → Create client → Android** для кожного ключа підпису (package — новий, SHA-1 — свій):
+   - debug (локальна збірка): `cd apps/mobile/android && ./gradlew signingReport` → `SHA1` варіанта debug (на Windows-машині зараз `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`, це `~/.android/debug.keystore` — на іншій машині інший);
+   - EAS: `eas credentials -p android` → SHA-1 ключа збірки;
+   - Google Play: Play Console → Test and release → App integrity → App signing key → SHA-1 (зʼявиться після першого завантаження).
+
+   Android-клієнти в `GOOGLE_CLIENT_IDS` додавати **не треба**: апка на Android просить токен для веб-клієнта. Старий клієнт `com.anonymous.fatastudio` після переходу можна видалити.
 
 ## 3. Сервер (`/srv/fata/shared/api.env`, потім `systemctl restart fata-api`)
 
