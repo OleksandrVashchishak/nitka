@@ -2,8 +2,12 @@
 
 import Image from "next/image";
 import {
+  createContext,
+  useCallback,
+  useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -594,15 +598,40 @@ type CompareRow = {
   afterText: ReactNode;
 };
 
-/** A group of pairs that play one after another. */
+/**
+ * All «Було/Стало» pairs on the page share one queue, across groups: a pair
+ * starts only after the previous one (in page order) has finished.
+ */
+const CompareQueueContext = createContext<{
+  doneCount: number;
+  markDone: (order: number) => void;
+}>({ doneCount: Infinity, markDone: () => {} });
+
+function CompareQueue({ children }: { children: ReactNode }) {
+  const [doneCount, setDoneCount] = useState(0);
+  const markDone = useCallback(
+    (order: number) => setDoneCount((count) => Math.max(count, order + 1)),
+    [],
+  );
+  const value = useMemo(() => ({ doneCount, markDone }), [doneCount, markDone]);
+  return (
+    <CompareQueueContext.Provider value={value}>
+      {children}
+    </CompareQueueContext.Provider>
+  );
+}
+
+/** A group of pairs; `first` is the queue position of its first pair. */
 function ComparePairs({
   rows,
+  first,
   className,
 }: {
   rows: CompareRow[];
+  first: number;
   className?: string;
 }) {
-  const [doneCount, setDoneCount] = useState(0);
+  const { doneCount, markDone } = useContext(CompareQueueContext);
 
   return (
     <div className={["fata-sec2-pairs", className].filter(Boolean).join(" ")}>
@@ -610,8 +639,8 @@ function ComparePairs({
         <ComparePair
           key={row.afterTitle}
           row={row}
-          canStart={doneCount >= i}
-          onDone={() => setDoneCount((count) => Math.max(count, i + 1))}
+          canStart={doneCount >= first + i}
+          onDone={() => markDone(first + i)}
         />
       ))}
     </div>
@@ -944,29 +973,38 @@ export function HomeLanding() {
             <Image src="/landing/compare-2.jpg" alt="" fill sizes="42vw" />
           </RevealPhoto>
         </div>
-        <div className="fata-sec2-body">
-          <div className="fata-sec2-body-wrap">
-            <RevealCompareIntro>
-              Ми змінюємо хаос і нерви на упорядковану спокійну організацію
-              весілля:
-            </RevealCompareIntro>
-            <ComparePairs rows={DARK_ROWS} />
+        <CompareQueue>
+          <div className="fata-sec2-body">
+            <div className="fata-sec2-body-wrap">
+              <RevealCompareIntro>
+                Ми змінюємо хаос і нерви на упорядковану спокійну організацію
+                весілля:
+              </RevealCompareIntro>
+              <ComparePairs rows={DARK_ROWS} first={0} />
+            </div>
           </div>
-        </div>
-        <div className="fata-sec2-body is-light">
-          <div className="fata-sec2-body-wrap">
-            <ComparePairs rows={LIGHT_ROWS.slice(0, 2)} />
-            <RevealPhoto className="fata-sec2-breakphoto">
-              <Image
-                src="/landing/compare-2.jpg"
-                alt=""
-                fill
-                sizes="100vw"
+          <div className="fata-sec2-body is-light">
+            <div className="fata-sec2-body-wrap">
+              <ComparePairs
+                rows={LIGHT_ROWS.slice(0, 2)}
+                first={DARK_ROWS.length}
               />
-            </RevealPhoto>
-            <ComparePairs rows={LIGHT_ROWS.slice(2)} className="is-last" />
+              <RevealPhoto className="fata-sec2-breakphoto">
+                <Image
+                  src="/landing/compare-2.jpg"
+                  alt=""
+                  fill
+                  sizes="100vw"
+                />
+              </RevealPhoto>
+              <ComparePairs
+                rows={LIGHT_ROWS.slice(2)}
+                first={DARK_ROWS.length + 2}
+                className="is-last"
+              />
+            </div>
           </div>
-        </div>
+        </CompareQueue>
       </section>
 
 
