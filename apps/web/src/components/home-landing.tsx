@@ -479,11 +479,15 @@ function useCompareSequence(
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      if (rect.bottom < 0) setReach("passed");
-      else if (rect.top < vh * 0.88) setReach("reached");
-      else return;
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      // Mostly scrolled away upward: nobody is watching it any more, so it
+      // finishes at once and stops holding up the pairs below.
+      if (rect.bottom < vh * 0.2) {
+        setReach("passed");
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+      } else if (rect.top < vh * 0.88) {
+        setReach((prev) => (prev === "none" ? "reached" : prev));
+      }
     }
     function onScroll() {
       cancelAnimationFrame(raf);
@@ -501,7 +505,7 @@ function useCompareSequence(
   }, [reduced]);
 
   useEffect(() => {
-    // Jumped past it (anchor, fast fling) or reduced motion: show the end state.
+    // Scrolled past it (or reduced motion): show the end state, free the queue.
     if (reach === "passed") {
       setStage(4);
       onDoneRef.current();
