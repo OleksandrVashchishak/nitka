@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { AppPhone } from "@/components/landing/app-phone";
 import { useEffect, useRef } from "react";
 import { LANDING_PIN_IDS } from "@/components/landing/landing-pin-ids";
 import { Button } from "@/components/ui/button";
@@ -208,13 +208,7 @@ export function MobileAppSection() {
           </p>
         </div>
         <div className="fata-phone">
-          <Image
-            src="/landing/phone.png"
-            alt="Мобільний застосунок fata.studio"
-            width={373}
-            height={773}
-            sizes="(max-width: 1023px) 220px, 373px"
-          />
+          <AppPhone />
         </div>
         <Button
           ref={ctaRef}

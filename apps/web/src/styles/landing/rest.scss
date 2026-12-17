@@ -508,11 +508,16 @@ position: absolute;
   filter: drop-shadow(0 28px 40px rgba(26, 26, 26, 0.18));
 }
 
-.fata-phone img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+/* Телефон з апкою (AppPhone): масштаб під висоту блоку */
+.fata-phone {
+  display: flex;
+  justify-content: center;
+  filter: none;
+
+  .apd {
+    --apd-scale: 0.884;
+    filter: drop-shadow(0 28px 40px rgb(26 26 26 / 0.22));
+  }
 }
 
 .fata-dl {
@@ -625,6 +630,55 @@ position: absolute;
   justify-self: end;
   overflow: hidden;
 }
+/* Скрін сайту-запрошення у вікні браузера */
+.fata-feature-img.is-browser {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgb(26 26 26 / 0.08);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgb(26 26 26 / 0.12);
+}
+
+.fata-browser-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgb(26 26 26 / 0.06);
+  background: #f6f4f1;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d9d4cf;
+  }
+
+  span {
+    margin: 0 auto;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: #fff;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: #7f7e7c;
+    transform: translateX(-12px);
+  }
+}
+
+.fata-browser-view {
+  position: relative;
+  flex: 1;
+}
+
+.fata-browser-view img {
+  object-position: center 45%;
+}
+
 
 .fata-feature-img img {
   object-fit: cover;
@@ -696,6 +750,10 @@ position: absolute;
 
   .fata-phrase {
     font-size: 100.74px;
+
+    .apd {
+      --apd-scale: 0.682;
+    }
     top: 50%;
   }
 
@@ -858,14 +916,30 @@ position: absolute;
   }
 
   .fata-phrase span {
+
+    .apd {
+      --apd-scale: 0.6;
+    }
+
+    @media (max-height: 820px) {
+      .apd {
+        --apd-scale: 0.5;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .apd {
+        --apd-scale: 0.4;
+      }
+    }
     font-size: 53.75px;
     text-transform: uppercase;
   }
 
   .fata-phone {
     order: -1;
-    height: min(560px, calc(100svh - var(--fata-header-h, 72px) - 260px));
-    min-height: 240px;
+    height: auto;
+    min-height: 0;
     transform: none;
   }
 

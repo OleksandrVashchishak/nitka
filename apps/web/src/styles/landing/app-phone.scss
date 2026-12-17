@@ -1,0 +1,651 @@
+/*
+ * Телефон-мокап з екранами апки (components/landing/app-phone.tsx).
+ * Пристрій малюється в натуральну величину iPhone (екран 390×844) і
+ * масштабується через --apd-scale, тож усі розміри нижче — як в апці.
+ * Кольори й типографіка — з cabinet.scss та mobile/src/theme.
+ */
+
+$apd-screen-w: 390px;
+$apd-screen-h: 844px;
+$apd-bezel: 10px;
+$apd-frame: 5px;
+$apd-w: $apd-screen-w + 2 * ($apd-bezel + $apd-frame); // 420
+$apd-h: $apd-screen-h + 2 * ($apd-bezel + $apd-frame); // 874
+
+$ink: #1a1a1a;
+$lime: #f0febb;
+$lime-soft: #f7fedd;
+$progress: #61040f;
+$link: #0088ff;
+$nav-inactive: #938c8c;
+$yes: #3d8b40;
+$no: #d32f2f;
+$pending: #e67a00;
+
+.apd {
+  --apd-scale: 0.72;
+  position: relative;
+  width: calc(#{$apd-w} * var(--apd-scale));
+  height: calc(#{$apd-h} * var(--apd-scale));
+  flex-shrink: 0;
+  filter: drop-shadow(0 30px 45px rgb(20 0 4 / 0.35)) drop-shadow(0 6px 12px rgb(20 0 4 / 0.2));
+}
+
+.apd-device {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: $apd-w;
+  height: $apd-h;
+  padding: $apd-frame;
+  border-radius: 68px;
+  transform: scale(var(--apd-scale));
+  transform-origin: 0 0;
+  /* Бордовий титан: темний винний корпус з холодним відблиском по краю */
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / 0.28) 0%, rgb(255 255 255 / 0) 18%, rgb(255 255 255 / 0) 78%, rgb(255 255 255 / 0.16) 100%),
+    linear-gradient(160deg, #8e2735 0%, #6a1220 38%, #4a0913 70%, #7c1f2d 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    inset 0 0 0 2.5px rgb(60 4 12 / 0.6);
+}
+
+.apd-btn {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4a0913, #8e2735);
+}
+
+.apd-btn--action { left: -3px; top: 168px; height: 32px; }
+.apd-btn--up { left: -3px; top: 228px; height: 60px; }
+.apd-btn--down { left: -3px; top: 302px; height: 60px; }
+.apd-btn--power { right: -3px; top: 250px; height: 96px; background: linear-gradient(270deg, #4a0913, #8e2735); }
+
+.apd-bezel {
+  width: 100%;
+  height: 100%;
+  padding: $apd-bezel;
+  border-radius: 63px;
+  background: #0b0b0c;
+}
+
+.apd-screen-area {
+  position: relative;
+  width: $apd-screen-w;
+  height: $apd-screen-h;
+  overflow: hidden;
+  border-radius: 53px;
+  /* Сяйво кабінету (cab-glow 272px at 204 172) на #F3F3F3 */
+  background:
+    radial-gradient(circle 272px at 204px 172px, rgb(255 226 220 / 0.82) 0, rgb(243 243 243 / 0.82) 272px, transparent 272px) no-repeat,
+    #f3f3f3;
+  color: $ink;
+  font-family: var(--font-sans), Montserrat, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+
+/* ── статус-бар ── */
+.apd-status {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding: 4px 30px 0 46px;
+}
+
+.apd-status-time {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.apd-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.apd-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  border-radius: 20px;
+  background: #000;
+}
+
+/* ── екрани ── */
+.apd-screens {
+  position: absolute;
+  inset: 54px 0 86px;
+}
+
+.apd-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 10px 20px 0;
+  will-change: opacity, transform;
+}
+
+/* Без сценарію видно лише Огляд; анімація керує прозорістю сама */
+.apd-screen--guests,
+.apd-screen--budget {
+  opacity: 0;
+}
+
+.apd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+}
+
+.apd-logo {
+  display: block;
+  width: 130px;
+  height: 27px;
+}
+
+.apd-bell {
+  position: relative;
+  display: inline-flex;
+  color: $ink;
+
+  i {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #ff4200;
+    color: #fff;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 700;
+  }
+}
+
+.apd-hello {
+  margin: 34px 0 0;
+  font-family: var(--font-unbounded), sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.apd-hello-sub {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+
+  strong { font-weight: 700; }
+}
+
+.apd-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 10px;
+  background: $progress;
+  color: $lime;
+  box-shadow: 0 2px 25px rgb(0 0 0 / 0.08);
+}
+
+.apd-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.apd-progress-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+
+  b {
+    font-family: var(--font-unbounded), sans-serif;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  span { font-size: 14px; font-weight: 500; }
+}
+
+.apd-progress-ratio {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.apd-progress-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #ff4200;
+  }
+}
+
+.apd-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.apd-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 26px;
+  text-align: center;
+
+  p { margin: 0; }
+
+  b {
+    display: block;
+    font-family: var(--font-unbounded), sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  span {
+    display: block;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+.apd-h {
+  margin: 28px 0 14px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.apd-tasks,
+.apd-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apd-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  margin-bottom: 4px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.apd-check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #c9c9c9;
+  border-radius: 6px;
+  color: $lime;
+  transition: background 0.25s ease, border-color 0.25s ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+.apd-task.is-done {
+  .apd-check {
+    border-color: $ink;
+    background: $ink;
+
+    svg { opacity: 1; transform: scale(1); }
+  }
+
+  .apd-task-title {
+    color: #a7a7a7;
+    text-decoration: line-through;
+  }
+}
+
+.apd-task-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.apd-task-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 0.3s ease;
+}
+
+.apd-task-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.apd-task-date {
+  font-size: 11px;
+  color: #8a8a8a;
+}
+
+.apd-tag {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+
+  &.is-green { background: #eef3e6; color: #4a5c34; }
+  &.is-lilac { background: #f4f5ff; color: #252525; }
+  &.is-pink { background: #f7ecef; color: #7a4456; }
+  &.is-blue { background: #e8eef7; color: #3f5878; }
+  &.is-orange { background: #fdf0e4; color: #9a4f10; }
+}
+
+.apd-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #8e7cf0;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.apd-dots {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #6f6f6f;
+}
+
+/* ── заголовок вкладок Гості / Бюджет ── */
+.apd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+}
+
+.apd-title {
+  margin: 0;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.apd-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.apd-round {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+
+  &.is-glass {
+    border: 1px solid rgb(255 255 255 / 0.9);
+    background: rgb(255 255 255 / 0.67);
+  }
+
+  &.is-dark {
+    background: $ink;
+    color: #fff;
+  }
+}
+
+.apd-currency {
+  padding: 9px 12px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.67);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.apd-chips {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 16px;
+}
+
+.apd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 13px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.67);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.is-active {
+    border-color: $ink;
+    background: $ink;
+    color: #fff;
+  }
+
+  b {
+    display: inline-block;
+    font-weight: 700;
+  }
+}
+
+.apd-guest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  margin-bottom: 4px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #fff;
+  transition: background 0.4s ease;
+
+  &.is-yes { background: $lime-soft; }
+}
+
+.apd-guest-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.apd-guest-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.is-yes { color: $yes; }
+  &.is-no { color: $no; }
+  &.is-maybe,
+  &.is-pending { color: $pending; }
+}
+
+.apd-budget-stats {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 18px;
+
+  p {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: 0 2px 25px rgb(0 0 0 / 0.06);
+  }
+
+  p:first-child {
+    background: $progress;
+    color: $lime;
+  }
+
+  b {
+    order: 2;
+    font-family: var(--font-unbounded), sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+.apd-expense {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  margin-bottom: 4px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.apd-expense-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.apd-expense-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.apd-expense-amount {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── таб-бар (cabinet-bottom-nav) ── */
+.apd-tabbar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  display: flex;
+  justify-content: space-around;
+  height: 86px;
+  padding: 8px 6px 24px;
+  border-top: 1px solid rgb(0 0 0 / 0.06);
+  background: #fff;
+}
+
+.apd-tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: $nav-inactive;
+  transition: color 0.2s ease;
+
+  svg {
+    width: 24px;
+    height: 24px;
+    overflow: visible;
+  }
+
+  &.is-active { color: $ink; }
+}
+
+.apd-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  z-index: 6;
+  width: 134px;
+  height: 5px;
+  margin-left: -67px;
+  border-radius: 3px;
+  background: $ink;
+}
+
+/* Точка дотику під час сценарію */
+.apd-tap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  background: rgb(26 26 26 / 0.22);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+}

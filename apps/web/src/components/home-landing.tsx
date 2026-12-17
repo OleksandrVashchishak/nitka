@@ -12,6 +12,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useAuthStore } from "@/lib/auth-store";
 import { getHomePath } from "@/lib/routes";
 import { MobileAppSection } from "@/components/landing/mobile-app-section";
+import { AppPhone } from "@/components/landing/app-phone";
 import { Prefooter } from "@/components/landing/prefooter/Prefooter";
 import { useHomeSmoothScroll } from "@/components/landing/smooth-scroll";
 import { Button } from "@/components/ui/button";
@@ -116,8 +117,9 @@ const FEATURES = [
   {
     n: "04",
     title: "Візуалізація та Print Studio",
-    img: "/landing/feat-4.jpg",
-    alt: "Схема розсадки гостей за столами з ілюстрацією танцюючої пари",
+    img: "/landing/feat-4-site.jpg",
+    alt: "Сайт-запрошення fata.studio у дизайні «Ніжний»: Софія & Роман, 12.06.2027",
+    browserUrl: "fatastudio.com/w/sofia-roman",
     points: [
       {
         title: "Готові макети для поліграфії",
@@ -159,14 +161,33 @@ function FeaturesStack() {
                   ))}
                 </div>
               </div>
-              <div className="fata-feature-img">
-                <Image
-                  src={feature.img}
-                  alt={feature.alt}
-                  fill
-                  sizes="(max-width: 1023px) 100vw, 390px"
-                />
-              </div>
+              {"browserUrl" in feature ? (
+                <div className="fata-feature-img is-browser">
+                  <div className="fata-browser-bar" aria-hidden>
+                    <i />
+                    <i />
+                    <i />
+                    <span>{feature.browserUrl}</span>
+                  </div>
+                  <div className="fata-browser-view">
+                    <Image
+                      src={feature.img}
+                      alt={feature.alt}
+                      fill
+                      sizes="(max-width: 1023px) 100vw, 390px"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="fata-feature-img">
+                  <Image
+                    src={feature.img}
+                    alt={feature.alt}
+                    fill
+                    sizes="(max-width: 1023px) 100vw, 390px"
+                  />
+                </div>
+              )}
             </div>
           </div>
         </article>
@@ -453,7 +474,9 @@ function HeroArtboard() {
             !cta ||
             !text ||
             !photo ||
-            !photoMedia
+            !photoMedia ||
+            !phone ||
+            !phoneMedia
           ) {
             return;
           }
@@ -654,6 +677,7 @@ export function HomeLanding() {
               alt="Наречений надягає каблучку нареченій на палець, чорно-біле фото"
               fill
               sizes="42vw"
+  const phoneRef = useRef<HTMLDivElement>(null);
             />
           </RevealPhoto>
 
@@ -674,6 +698,8 @@ export function HomeLanding() {
             </div>
           </div>
         </div>
+          const phone = phoneRef.current;
+          const phoneMedia = phone?.firstElementChild;
         <div className="fata-sec2-body is-light">
           <div className="fata-sec2-body-wrap">
             <div className="fata-sec2-pairs">
@@ -698,6 +724,9 @@ export function HomeLanding() {
         </div>
       </section>
 
+          // Телефон — другий шар: виїжджає слідом за фото, з більшої відстані
+          gsap.set(phoneMedia, { opacity: 0, x: 140, force3D: true });
+          gsap.set(phone, { x: 0, force3D: true });
 
       <MobileAppSection />
 
@@ -707,3 +736,20 @@ export function HomeLanding() {
     </div>
   );
 }
+            )
+            .to(
+              phoneMedia,
+              { opacity: 1, x: 0, duration: 1.1, ease: "power3.out" },
+              0.62,
+          gsap.to(phone, {
+            x: () => Math.round(photo.offsetWidth * 1.45 + 160),
+            ease: "none",
+            scrollTrigger: { ...scrollOut },
+          });
+
+            <div ref={phoneRef} className="fata-hero-phone">
+              <div className="fata-hero-phone-media">
+                <AppPhone animated />
+              </div>
+            </div>
+            <AppPhone className="fata-m-phone" />
