@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
@@ -12,6 +12,8 @@ import {
   resendVerificationRequest,
 } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
+import { GoogleCancelledError, preloadGoogle } from "@/lib/google-auth";
+import { startOnboardingForNewAccount } from "@/lib/onboarding-draft";
 import { getHomePath } from "@/lib/routes";
 import { getErrorMessage, toast } from "@/lib/toast";
 import "@/styles/auth/login.scss";
@@ -19,10 +21,34 @@ import "@/styles/auth/login.scss";
 export function LoginForm() {
   const router = useRouter();
   const login = useAuthStore((s) => s.login);
+  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => preloadGoogle(), []);
+
+  async function onGoogle() {
+    setGoogleLoading(true);
+    try {
+      const { created } = await loginWithGoogle();
+      if (created) {
+        // Нового акаунта без весілля ведемо в онбординг (крок акаунта пропускається).
+        startOnboardingForNewAccount();
+        router.push("/register");
+        return;
+      }
+      const role = useAuthStore.getState().user?.role;
+      router.push(getHomePath(role));
+    } catch (err) {
+      if (err instanceof GoogleCancelledError) return;
+      toast.error(getErrorMessage(err, "Не вдалось увійти через Google"));
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -123,7 +149,9 @@ export function LoginForm() {
               tone="outline"
               fullWidth
               className="mt-5"
-              onClick={() => toast.info("Вхід через Google скоро зʼявиться")}
+              loading={googleLoading}
+              loadingText="Входимо…"
+              onClick={() => void onGoogle()}
             >
               <GoogleIcon />
               Google

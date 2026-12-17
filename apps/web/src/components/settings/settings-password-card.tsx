@@ -7,13 +7,19 @@ import { useSavedFlash } from "@/hooks/use-saved-flash";
 
 type Props = {
   busy?: boolean;
+  /** false — акаунт з Google без пароля: поле «Поточний пароль» не потрібне. */
+  hasPassword?: boolean;
   onSubmit: (input: {
-    currentPassword: string;
+    currentPassword?: string;
     newPassword: string;
   }) => Promise<void> | void;
 };
 
-export function SettingsPasswordCard({ busy = false, onSubmit }: Props) {
+export function SettingsPasswordCard({
+  busy = false,
+  hasPassword = true,
+  onSubmit,
+}: Props) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -31,7 +37,9 @@ export function SettingsPasswordCard({ busy = false, onSubmit }: Props) {
       setError("Паролі не збігаються");
       return;
     }
-    await onSubmit({ currentPassword, newPassword });
+    await onSubmit(
+      hasPassword ? { currentPassword, newPassword } : { newPassword },
+    );
     flashSaved();
     setCurrentPassword("");
     setNewPassword("");
@@ -44,21 +52,28 @@ export function SettingsPasswordCard({ busy = false, onSubmit }: Props) {
       aria-labelledby="settings-password-title"
     >
       <h3 id="settings-password-title" className="cabinet-settings-card-title">
-        Зміна пароля
+        {hasPassword ? "Зміна пароля" : "Пароль"}
       </h3>
+      {hasPassword ? null : (
+        <p className="cabinet-settings-head-text">
+          Ви входите через Google. Задайте пароль, щоб входити ще й за поштою.
+        </p>
+      )}
       <form
         className="cabinet-settings-fields"
         onSubmit={(e) => void handleSubmit(e)}
       >
-        <TextInput
-          label="Поточний пароль"
-          size="m"
-          type="password"
-          value={currentPassword}
-          onChange={(e) => setCurrentPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
+        {hasPassword ? (
+          <TextInput
+            label="Поточний пароль"
+            size="m"
+            type="password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+        ) : null}
         <TextInput
           label="Новий пароль"
           size="m"
@@ -91,9 +106,9 @@ export function SettingsPasswordCard({ busy = false, onSubmit }: Props) {
             size="m"
             loading={busy}
             saved={saved}
-            savedLabel="Пароль змінено"
+            savedLabel={hasPassword ? "Пароль змінено" : "Пароль встановлено"}
           >
-            Змінити пароль
+            {hasPassword ? "Змінити пароль" : "Встановити пароль"}
           </Button>
         </div>
       </form>

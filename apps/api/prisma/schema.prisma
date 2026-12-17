@@ -37,8 +37,11 @@ enum VendorPipelineStage {
 model User {
   id               String   @id @default(cuid())
   email            String   @unique
+  /// Порожній рядок — акаунт створено через Google, пароль не задавали.
   password         String
   name             String
+  /// Google `sub` — привʼязка входу через Google.
+  googleId         String?  @unique @map("google_id")
   role             Role     @default(COUPLE)
   blocked          Boolean  @default(false)
   refreshTokenHash String?  @map("refresh_token_hash")

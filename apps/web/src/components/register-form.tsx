@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/text-input";
 import { checkEmailAvailable } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
+import { GoogleCancelledError, preloadGoogle } from "@/lib/google-auth";
 import { upsertWedding } from "@/lib/dashboard-api";
 import {
   clearOnboardingDraft,
@@ -157,6 +158,8 @@ function randomTestCredentials() {
 export function RegisterForm() {
   const router = useRouter();
   const register = useAuthStore((s) => s.register);
+  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const user = useAuthStore((s) => s.user);
   const hydrated = useAuthStore((s) => s.hydrated);
   const [screen, setScreen] = useState<OnboardingScreen>(1);
@@ -199,6 +202,8 @@ export function RegisterForm() {
       accountSaved,
     });
   }
+
+  useEffect(() => preloadGoogle(), []);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -268,6 +273,11 @@ export function RegisterForm() {
         toast.error("Обери дату весілля або познач «Ми ще вирішуємо»");
         return;
       }
+      if (useAuthStore.getState().user) {
+        // Акаунт уже є (Google зі сторінки входу) — крок акаунта пропускаємо.
+        await createAccountAndContinue();
+        return;
+      }
       persistDraft("2.1");
       setScreen("2.1");
       return;
@@ -333,6 +343,35 @@ export function RegisterForm() {
       setError(getErrorMessage(err, "Не вдалось зареєструватись"));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function continueWithGoogle() {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      persistDraft("2.1");
+      const { created } = await loginWithGoogle({
+        name: `${partnerOneName} і ${partnerTwoName}`,
+        silent: true,
+      });
+      if (!created) {
+        // Акаунт з цією поштою вже є — не перезаписуємо його весілля відповідями онбордингу.
+        clearOnboardingDraft();
+        toast.success("Ви вже з нами", "Увійшли в наявний акаунт");
+        router.push(getHomePath(useAuthStore.getState().user?.role));
+        return;
+      }
+      await saveWedding();
+      persistDraft("2.2", true);
+      setScreen("2.2");
+    } catch (err) {
+      if (err instanceof GoogleCancelledError) return;
+      const message = getErrorMessage(err, "Не вдалось увійти через Google");
+      setError(message);
+      toast.error(message);
+    } finally {
+      setGoogleLoading(false);
     }
   }
 
@@ -582,10 +621,10 @@ export function RegisterForm() {
                 tone="outline"
                 fullWidth
                 className="mt-8 md:mt-10"
-                onClick={() => {
-                  persistDraft("2.1");
-                  toast.info("Вхід через Google скоро зʼявиться");
-                }}
+                loading={googleLoading}
+                loadingText="Зберігаємо…"
+                disabled={loading}
+                onClick={() => void continueWithGoogle()}
               >
                 <GoogleIcon />
                 Продовжити з Google

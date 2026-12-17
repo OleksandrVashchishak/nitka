@@ -10,6 +10,8 @@ type Props = {
   /** Текст попередження (deleteAccountDescription з @/lib/delete-account) */
   description: string;
   loading?: boolean;
+  /** false — акаунт з Google без пароля: підтвердження лише кнопкою. */
+  requirePassword?: boolean;
   onClose: () => void;
   onConfirm: (password: string) => Promise<void> | void;
 };
@@ -18,6 +20,7 @@ export function SettingsDeleteAccountModal({
   open,
   description,
   loading = false,
+  requirePassword = true,
   onClose,
   onConfirm,
 }: Props) {
@@ -33,7 +36,7 @@ export function SettingsDeleteAccountModal({
 
   async function handleConfirm() {
     setError(null);
-    if (!password.trim()) {
+    if (requirePassword && !password.trim()) {
       setError("Введіть пароль");
       return;
     }
@@ -82,29 +85,35 @@ export function SettingsDeleteAccountModal({
       }
     >
       <p className="cabinet-confirm-modal__text">{description}</p>
-      <div className="cabinet-settings-delete-password">
-        <TextInput
-          label="Пароль"
-          size="m"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-          disabled={loading}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              void handleConfirm();
-            }
-          }}
-        />
-        {error ? (
-          <p className="cabinet-settings-stub" role="alert">
-            {error}
-          </p>
-        ) : null}
-      </div>
+      {requirePassword ? (
+        <div className="cabinet-settings-delete-password">
+          <TextInput
+            label="Пароль"
+            size="m"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+            disabled={loading}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void handleConfirm();
+              }
+            }}
+          />
+          {error ? (
+            <p className="cabinet-settings-stub" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      ) : error ? (
+        <p className="cabinet-settings-stub" role="alert">
+          {error}
+        </p>
+      ) : null}
     </CabinetOverlay>
   );
 }

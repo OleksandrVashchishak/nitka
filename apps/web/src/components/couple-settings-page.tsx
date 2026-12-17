@@ -26,6 +26,7 @@ import {
 import {
   changePasswordRequest,
   deleteAccountRequest,
+  meRequest,
 } from "@/lib/auth-api";
 import { uploadFile } from "@/lib/client-api";
 import {
@@ -128,6 +129,8 @@ function CoupleSettingsInner() {
   const [partner, setPartner] = useState<PartnerInviteInfo | null>(null);
   const [inviteBusy, setInviteBusy] = useState(false);
   const [passwordBusy, setPasswordBusy] = useState(false);
+  /** false — акаунт з Google без пароля: пароль задається без поточного. */
+  const [hasPassword, setHasPassword] = useState(true);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>(DEFAULT_NOTIF_PREFS);
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -135,6 +138,13 @@ function CoupleSettingsInner() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [exportBusy, setExportBusy] = useState<SettingsExportId | null>(null);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    void meRequest(accessToken)
+      .then((me) => setHasPassword(me.hasPassword !== false))
+      .catch(() => undefined);
+  }, [accessToken]);
 
   useEffect(() => {
     const next = parseSettingsTab(searchParams.get("tab"));
@@ -253,7 +263,7 @@ function CoupleSettingsInner() {
   }
 
   async function onPasswordSubmit(input: {
-    currentPassword: string;
+    currentPassword?: string;
     newPassword: string;
   }) {
     if (!accessToken) {
@@ -268,7 +278,8 @@ function CoupleSettingsInner() {
         accessToken: data.accessToken,
         refreshToken: data.refreshToken,
       });
-      toast.success("Пароль змінено");
+      toast.success(hasPassword ? "Пароль змінено" : "Пароль встановлено");
+      setHasPassword(true);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Не змінено пароль");
       throw err;
@@ -406,7 +417,10 @@ function CoupleSettingsInner() {
     }
     setDeleteBusy(true);
     try {
-      await deleteAccountRequest(accessToken, { password });
+      await deleteAccountRequest(
+        accessToken,
+        hasPassword ? { password } : {},
+      );
       useAuthStore.setState({
         user: null,
         accessToken: null,
@@ -488,6 +502,7 @@ function CoupleSettingsInner() {
             }
             inviteBusy={inviteBusy}
             passwordBusy={passwordBusy}
+            hasPassword={hasPassword}
             onNameChange={setName}
             onNameBlur={() => void onNameBlur()}
             onWeddingDateChange={setWeddingDate}
@@ -529,6 +544,7 @@ function CoupleSettingsInner() {
         open={deleteOpen}
         description={deleteAccountDescription(wedding)}
         loading={deleteBusy}
+        requirePassword={hasPassword}
         onClose={() => setDeleteOpen(false)}
         onConfirm={confirmDeleteAccount}
       />

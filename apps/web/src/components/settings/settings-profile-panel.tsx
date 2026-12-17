@@ -16,12 +16,13 @@ type Props = {
   partner: PartnerInviteInfo | null;
   inviteBusy?: boolean;
   passwordBusy?: boolean;
+  hasPassword?: boolean;
   onNameChange: (value: string) => void;
   onNameBlur: () => void;
   onWeddingDateChange: (value: string) => void;
   onWeddingDateBlur: () => void;
   onPasswordSubmit: (input: {
-    currentPassword: string;
+    currentPassword?: string;
     newPassword: string;
   }) => Promise<void> | void;
   onCopyInvite: (input: {
@@ -40,6 +41,7 @@ export function SettingsProfilePanel({
   partner,
   inviteBusy = false,
   passwordBusy = false,
+  hasPassword = true,
   onNameChange,
   onNameBlur,
   onWeddingDateChange,
@@ -68,7 +70,11 @@ export function SettingsProfilePanel({
         onWeddingDateBlur={onWeddingDateBlur}
       />
 
-      <SettingsPasswordCard busy={passwordBusy} onSubmit={onPasswordSubmit} />
+      <SettingsPasswordCard
+        busy={passwordBusy}
+        hasPassword={hasPassword}
+        onSubmit={onPasswordSubmit}
+      />
 
       <SettingsPartnerCard
         status={partnerStatus}

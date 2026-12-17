@@ -337,6 +337,9 @@ END $$`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS notif_settings JSONB`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS notif_emailed_at TIMESTAMP(3)`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS gender TEXT`,
+  // Вхід через Google
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id TEXT`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS users_google_id_key ON users(google_id)`,
   `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS date_undecided BOOLEAN NOT NULL DEFAULT false`,
   // «Як ви дізналися про нас» з онбордингу реєстрації (статистика в адмінці)
   `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS referral_source TEXT`,

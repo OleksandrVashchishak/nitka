@@ -4,12 +4,14 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
   AuthUser,
+  googleAuthRequest,
   loginRequest,
   logoutRequest,
   meRequest,
   refreshRequest,
   registerRequest,
 } from "@/lib/auth-api";
+import { requestGoogleCode } from "@/lib/google-auth";
 import { toast } from "@/lib/toast";
 
 type AuthState = {
@@ -28,6 +30,14 @@ type AuthState = {
     },
     options?: { silent?: boolean },
   ) => Promise<void>;
+  /**
+   * Вхід / реєстрація через Google (popup). `created` — акаунт щойно створено.
+   * GoogleCancelledError — користувач закрив вікно.
+   */
+  loginWithGoogle: (options?: {
+    name?: string;
+    silent?: boolean;
+  }) => Promise<{ created: boolean }>;
   logout: () => Promise<void>;
   restoreSession: () => Promise<void>;
 };
@@ -67,6 +77,21 @@ export const useAuthStore = create<AuthState>()(
             `Ми надіслали лист на ${data.user.email}`,
           );
         }
+      },
+
+      loginWithGoogle: async (options) => {
+        const code = await requestGoogleCode();
+        const data = await googleAuthRequest({ code, name: options?.name });
+        set({
+          user: data.user,
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+        });
+        if (!options?.silent) {
+          if (data.created) toast.success("Акаунт створено", "Ласкаво просимо");
+          else toast.success("Вітаємо знову", data.user.name);
+        }
+        return { created: data.created };
       },
 
       logout: async () => {

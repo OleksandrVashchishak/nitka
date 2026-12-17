@@ -9,6 +9,7 @@
 | активний реліз | `/srv/fata/current` → симлінк |
 | секрети API | `/srv/fata/shared/api.env` (600, не в git) |
 | змінні вебу | `/srv/fata/shared/web.env` (зразок — `web.env.example`) |
+| вхід через Google | [`docs/deploy/GOOGLE-AUTH.md`](../docs/deploy/GOOGLE-AUTH.md) |
 | фото користувачів | `/srv/fata/shared/uploads` (симлінк з `apps/api/uploads`) |
 | сервіси | `fata-api` (:3001), `fata-web` (:3000), лише 127.0.0.1 |
 | nginx | `nginx/fatastudio.conf` + `nginx/snippets/*` |

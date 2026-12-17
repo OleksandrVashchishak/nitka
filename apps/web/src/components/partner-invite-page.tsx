@@ -12,6 +12,7 @@ import {
   getPartnerInvitePreview,
 } from "@/lib/dashboard-api";
 import { useAuthStore } from "@/lib/auth-store";
+import { GoogleCancelledError, preloadGoogle } from "@/lib/google-auth";
 import { detectUaNameGender } from "@/lib/ua-name-case";
 import { toast } from "@/lib/toast";
 import "@/styles/auth/partner-invite.scss";
@@ -51,6 +52,7 @@ export function PartnerInvitePage() {
   const hydrated = useAuthStore((s) => s.hydrated);
   const login = useAuthStore((s) => s.login);
   const register = useAuthStore((s) => s.register);
+  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -67,6 +69,8 @@ export function PartnerInvitePage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  useEffect(() => preloadGoogle(), []);
 
   useEffect(() => {
     void (async () => {
@@ -115,6 +119,22 @@ export function PartnerInvitePage() {
       await joinAfterAuth();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Не вдалось прийняти");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onGoogle() {
+    setBusy(true);
+    setError(null);
+    try {
+      await loginWithGoogle({
+        name: (preview?.inviteeName || "").trim() || undefined,
+      });
+      await joinAfterAuth();
+    } catch (err) {
+      if (err instanceof GoogleCancelledError) return;
+      setError(err instanceof Error ? err.message : "Не вдалось увійти");
     } finally {
       setBusy(false);
     }
@@ -201,9 +221,8 @@ export function PartnerInvitePage() {
                 size="m"
                 tone="outline"
                 fullWidth
-                onClick={() =>
-                  toast.info("Вхід через Google скоро зʼявиться")
-                }
+                disabled={busy}
+                onClick={() => void onGoogle()}
               >
                 <GoogleIcon />
                 Продовжити з Google

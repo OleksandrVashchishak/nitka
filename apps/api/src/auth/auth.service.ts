@@ -7,11 +7,13 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { OAuth2Client } from 'google-auth-library';
 import { EmailService } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { deleteStoredUploads } from '../uploads/upload-storage';
 import { deleteUserAccount } from './account-deletion';
 import { LoginDto } from './dto/login.dto';
+import { GoogleAuthDto } from './dto/google-auth.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtPayload } from './jwt.strategy';
 
@@ -19,6 +21,16 @@ const ACCESS_TTL = '15m';
 const REFRESH_TTL = '7d';
 const RESET_TTL = '1h';
 const VERIFY_TTL = '24h';
+
+/** Акаунт без пароля (створено через Google): bcrypt.compare з '' завжди false. */
+const NO_PASSWORD = '';
+
+function googleClientIds() {
+  return (process.env.GOOGLE_CLIENT_IDS ?? process.env.GOOGLE_CLIENT_ID ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+}
 
 @Injectable()
 export class AuthService {
@@ -71,6 +83,11 @@ export class AuthService {
       throw new UnauthorizedException('Невірний email або пароль');
     }
 
+    if (user.password === NO_PASSWORD) {
+      throw new UnauthorizedException(
+        'Цей акаунт створено через Google — увійдіть через Google',
+      );
+    }
     const ok = await bcrypt.compare(dto.password, user.password);
     if (!ok) {
       throw new UnauthorizedException('Невірний email або пароль');
@@ -87,6 +104,99 @@ export class AuthService {
     await this.touchActivityDay(user.id);
 
     return this.issueTokens(user);
+  }
+
+  /**
+   * Вхід / реєстрація через Google. Шукаємо за google_id, далі за підтвердженою
+   * поштою (привʼязуємо Google до наявного акаунта), інакше створюємо новий.
+   * `created` — новий акаунт (клієнт веде в онбординг).
+   */
+  async google(dto: GoogleAuthDto) {
+    const profile = await this.verifyGoogle(dto);
+    const email = profile.email.trim().toLowerCase();
+
+    let user =
+      (await this.prisma.user.findUnique({
+        where: { googleId: profile.sub },
+      })) ?? (await this.prisma.user.findUnique({ where: { email } }));
+    let created = false;
+
+    if (user) {
+      if (user.blocked) {
+        throw new UnauthorizedException('Акаунт заблоковано');
+      }
+      user = await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          googleId: profile.sub,
+          lastLoginAt: new Date(),
+          emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+        },
+      });
+    } else {
+      const name =
+        dto.name?.trim() || profile.name?.trim() || email.split('@')[0];
+      user = await this.prisma.user.create({
+        data: {
+          email,
+          name: name.slice(0, 200),
+          password: NO_PASSWORD,
+          googleId: profile.sub,
+          role: Role.COUPLE,
+          emailVerifiedAt: new Date(),
+          lastLoginAt: new Date(),
+        },
+      });
+      created = true;
+      void this.sendWelcomeEmail(user.email, user.name);
+    }
+
+    await this.touchActivityDay(user.id);
+    return { ...(await this.issueTokens(user)), created };
+  }
+
+  private async verifyGoogle(dto: GoogleAuthDto) {
+    const clientIds = googleClientIds();
+    const clientId = clientIds[0];
+    if (!clientId) {
+      throw new BadRequestException('Вхід через Google не налаштовано');
+    }
+    const invalid = new UnauthorizedException(
+      'Не вдалось увійти через Google. Спробуйте ще раз',
+    );
+
+    let idToken = dto.idToken;
+    if (!idToken && dto.code) {
+      const secret = process.env.GOOGLE_CLIENT_SECRET;
+      if (!secret) {
+        throw new BadRequestException('Вхід через Google не налаштовано');
+      }
+      // redirect_uri 'postmessage' — код із popup Google Identity Services.
+      const client = new OAuth2Client(clientId, secret, 'postmessage');
+      try {
+        const { tokens } = await client.getToken(dto.code);
+        idToken = tokens.id_token ?? undefined;
+      } catch {
+        throw invalid;
+      }
+    }
+    if (!idToken) {
+      throw new BadRequestException('Потрібен code або idToken');
+    }
+
+    try {
+      const ticket = await new OAuth2Client(clientId).verifyIdToken({
+        idToken,
+        audience: clientIds,
+      });
+      const payload = ticket.getPayload();
+      if (!payload?.sub || !payload.email || payload.email_verified === false) {
+        throw invalid;
+      }
+      return { sub: payload.sub, email: payload.email, name: payload.name };
+    } catch {
+      throw invalid;
+    }
   }
 
   async verifyEmail(token: string) {
@@ -280,15 +390,18 @@ export class AuthService {
     return { ok: true };
   }
 
-  async deleteAccount(userId: string, password: string) {
+  async deleteAccount(userId: string, password?: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new UnauthorizedException();
     }
 
-    const ok = await bcrypt.compare(password, user.password);
-    if (!ok) {
-      throw new BadRequestException('Невірний пароль');
+    // Без пароля (Google) — достатньо чинної сесії.
+    if (user.password !== NO_PASSWORD) {
+      const ok = await bcrypt.compare(password ?? '', user.password);
+      if (!ok) {
+        throw new BadRequestException('Невірний пароль');
+      }
     }
 
     const result = await deleteUserAccount(this.prisma, userId);
@@ -308,12 +421,19 @@ export class AuthService {
         name: true,
         role: true,
         createdAt: true,
+        password: true,
       },
     });
     if (!user) {
       throw new UnauthorizedException();
     }
-    return { ...user, gender: await this.readGender(userId) };
+    const { password, ...rest } = user;
+    return {
+      ...rest,
+      /** false — акаунт з Google без пароля (пароль задається без поточного). */
+      hasPassword: password !== NO_PASSWORD,
+      gender: await this.readGender(userId),
+    };
   }
 
   async updateMe(userId: string, patch: { gender?: 'female' | 'male' | null }) {
@@ -340,7 +460,7 @@ export class AuthService {
 
   async changePassword(
     userId: string,
-    currentPassword: string,
+    currentPassword: string | undefined,
     newPassword: string,
   ) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
@@ -348,9 +468,12 @@ export class AuthService {
       throw new UnauthorizedException();
     }
 
-    const ok = await bcrypt.compare(currentPassword, user.password);
-    if (!ok) {
-      throw new BadRequestException('Невірний поточний пароль');
+    // Акаунт з Google без пароля: перший пароль задається без поточного.
+    if (user.password !== NO_PASSWORD) {
+      const ok = await bcrypt.compare(currentPassword ?? '', user.password);
+      if (!ok) {
+        throw new BadRequestException('Невірний поточний пароль');
+      }
     }
 
     if (currentPassword === newPassword) {

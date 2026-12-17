@@ -58,3 +58,23 @@ export function clearOnboardingDraft() {
   if (!canUseStorage()) return;
   window.localStorage.removeItem(ONBOARDING_DRAFT_KEY);
 }
+
+/**
+ * Акаунт створено поза онбордингом (Google на сторінці входу): весілля ще немає,
+ * тож починаємо онбординг з першого кроку, а крок «акаунт» пропускаємо.
+ */
+export function startOnboardingForNewAccount() {
+  saveOnboardingDraft({
+    planningStage: "PLANNING_WITH_VENUE",
+    firstName: "",
+    partnerFirstName: "",
+    date: "",
+    dateUndecided: false,
+    city: "",
+    cityUndecided: false,
+    guestBand: "",
+    referral: "",
+    screen: 1,
+    accountSaved: true,
+  });
+}

@@ -1,9 +1,10 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsOptional, IsString, MinLength } from 'class-validator';
 
 export class ChangePasswordDto {
+  /** Необовʼязковий для акаунта з Google без пароля (сервіс перевіряє). */
+  @IsOptional()
   @IsString()
-  @MinLength(1)
-  currentPassword!: string;
+  currentPassword?: string;
 
   @IsString()
   @MinLength(8)

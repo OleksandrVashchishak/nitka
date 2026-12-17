@@ -5,6 +5,8 @@ export type AuthUser = {
   email: string;
   name: string;
   role: Role;
+  /** Лише з /auth/me: false — акаунт з Google без пароля. */
+  hasPassword?: boolean;
 };
 
 export type AuthResponse = {
@@ -89,6 +91,19 @@ export async function loginRequest(input: {
   return res.json();
 }
 
+export async function googleAuthRequest(input: {
+  code: string;
+  name?: string;
+}): Promise<AuthResponse & { created: boolean }> {
+  const res = await fetch(`${API_URL}/api/auth/google`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}
+
 export async function verifyEmailRequest(
   token: string,
 ): Promise<{ ok: boolean }> {
@@ -155,7 +170,7 @@ export async function logoutRequest(accessToken: string) {
 
 export async function changePasswordRequest(
   accessToken: string,
-  input: { currentPassword: string; newPassword: string },
+  input: { currentPassword?: string; newPassword: string },
 ): Promise<AuthResponse> {
   const res = await fetch(`${API_URL}/api/auth/change-password`, {
     method: "POST",
@@ -171,7 +186,7 @@ export async function changePasswordRequest(
 
 export async function deleteAccountRequest(
   accessToken: string,
-  input: { password: string },
+  input: { password?: string },
 ): Promise<{ ok: boolean }> {
   let res: Response;
   try {

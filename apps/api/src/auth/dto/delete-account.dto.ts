@@ -1,7 +1,8 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class DeleteAccountDto {
+  /** Необовʼязковий для акаунта з Google без пароля (сервіс перевіряє). */
+  @IsOptional()
   @IsString()
-  @MinLength(6)
-  password!: string;
+  password?: string;
 }

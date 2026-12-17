@@ -27,3 +27,34 @@ find "$OUT" -maxdepth 1 -type f \( -name 'db-*.dump' -o -name 'uploads-*.tar.gz'
 find "$OUT" -maxdepth 1 -type f -name '*.tmp' -mmin +120 -delete
 
 echo "backup ok: db-$TS.dump ($(du -h "$OUT/db-$TS.dump" | cut -f1)), uploads-$TS.tar.gz ($(du -h "$OUT/uploads-$TS.tar.gz" | cut -f1))"
+
+# ---------- Копія поза сервером: Cloudflare R2 ----------
+# Ключі — у shared/r2.env (600, не в git): RCLONE_CONFIG_R2_ACCESS_KEY_ID, RCLONE_CONFIG_R2_SECRET_ACCESS_KEY,
+# RCLONE_CONFIG_R2_ENDPOINT. Немає файлу — лише локальний бекап.
+# Ліміт: якщо разом із новим бекапом у bucket буде > R2_MAX_GB — НЕ вивантажуємо (безкоштовно 10 GB).
+# Старі копії в R2 видаляє правило bucket «delete after 30 days».
+R2ENV=$BASE/shared/r2.env
+[ -f "$R2ENV" ] || { echo "r2: немає $R2ENV — пропускаю копію поза сервером"; exit 0; }
+set -a; . "$R2ENV"; set +a
+export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_CONFIG_R2_ACL=private \
+       RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
+REMOTE="r2:${R2_BUCKET:-fata-backups}"
+GB=$((1024 * 1024 * 1024))
+MAX=$(( ${R2_MAX_GB:-9} * GB ))
+FILE_MAX=$((2 * GB))
+
+DB_BYTES=$(stat -c %s "$OUT/db-$TS.dump")
+UP_BYTES=$(stat -c %s "$OUT/uploads-$TS.tar.gz")
+for b in "$DB_BYTES" "$UP_BYTES"; do
+  [ "$b" -le "$FILE_MAX" ] || { echo "❌ r2: файл бекапу > 2 GB — не вивантажую, перевір uploads/базу" >&2; exit 2; }
+done
+USED=$(rclone size "$REMOTE" --json | grep -o '"bytes":[0-9]*' | cut -d: -f2)
+NEW=$((DB_BYTES + UP_BYTES))
+if [ $((USED + NEW)) -gt "$MAX" ]; then
+  echo "❌ r2: у bucket $((USED / 1024 / 1024)) MB + новий $((NEW / 1024 / 1024)) MB > ліміт ${R2_MAX_GB:-9} GB — не вивантажую" >&2
+  exit 2
+fi
+
+rclone copyto "$OUT/db-$TS.dump" "$REMOTE/db/db-$TS.dump"
+rclone copyto "$OUT/uploads-$TS.tar.gz" "$REMOTE/uploads/uploads-$TS.tar.gz"
+echo "r2 ok: у bucket тепер ~$(((USED + NEW) / 1024 / 1024)) MB з ліміту ${R2_MAX_GB:-9} GB"
