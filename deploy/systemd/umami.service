@@ -1,0 +1,23 @@
+[Unit]
+Description=Umami analytics (stats.fatastudio.com)
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=umami
+Group=umami
+WorkingDirectory=/srv/umami/app
+EnvironmentFile=/srv/umami/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npx --no-install next start -H 127.0.0.1 -p 3010
+Restart=on-failure
+RestartSec=5
+MemoryMax=768M
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
