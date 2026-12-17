@@ -1,0 +1,29 @@
+[Unit]
+Description=fata.studio admin Telegram bot (read-only stats & alerts)
+After=network-online.target postgresql.service
+Wants=network-online.target
+# Без bot.env бот не стартує (і не сиплеться рестартами) — сайт і деплой від нього не залежать
+ConditionPathExists=/srv/fata/shared/bot.env
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=fata
+Group=fata
+# adm — читати /var/log/nginx і fail2ban.log; systemd-journal — журнали сервісів
+SupplementaryGroups=adm systemd-journal
+# bot-current — останній реліз, де бот зібрався (ставить deploy.sh); не обов'язково = current
+WorkingDirectory=/srv/fata/bot-current/apps/bot
+EnvironmentFile=/srv/fata/shared/bot.env
+Environment=NODE_ENV=production TZ=Europe/Kyiv
+ExecStart=/usr/bin/node dist/main.js
+Restart=always
+RestartSec=10
+TimeoutStopSec=10
+# NoNewPrivileges не ставимо: бот викликає `sudo fail2ban-client status sshd` (лише це, див. sudoers-fata)
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

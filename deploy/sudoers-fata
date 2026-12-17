@@ -1,2 +1,4 @@
-# /etc/sudoers.d/fata — deploy.sh може лише перезапускати свої сервіси.
+# /etc/sudoers.d/fata — deploy.sh може лише перезапускати свої сервіси; бот — лише дивитись бани fail2ban.
 fata ALL=(root) NOPASSWD: /usr/bin/systemctl restart fata-api.service fata-web.service
+fata ALL=(root) NOPASSWD: /usr/bin/systemctl restart fata-bot.service
+fata ALL=(root) NOPASSWD: /usr/bin/fail2ban-client status sshd

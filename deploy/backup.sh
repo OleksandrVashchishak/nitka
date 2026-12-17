@@ -9,6 +9,11 @@ OUT=$BASE/backups
 KEEP_DAYS=${KEEP_DAYS:-14}
 TS=$(date +%Y%m%d-%H%M)
 
+# Журнал для бота (кнопка «Сервер»): <час>\t<ok|fail>\t<МБ у R2 або ->\t<коментар>
+BLOG=$BASE/shared/backups.log
+blog() { printf '%s\t%s\t%s\t%s\n' "$(date -Iseconds)" "$1" "$2" "$3" >> "$BLOG" 2>/dev/null || true; }
+trap 'blog fail - "backup.sh впав на рядку $LINENO"' ERR
+
 DB=$(grep '^DATABASE_URL=' "$BASE/shared/api.env" | cut -d= -f2-)
 mkdir -p "$OUT"
 umask 077
@@ -34,7 +39,7 @@ echo "backup ok: db-$TS.dump ($(du -h "$OUT/db-$TS.dump" | cut -f1)), uploads-$T
 # Ліміт: якщо разом із новим бекапом у bucket буде > R2_MAX_GB — НЕ вивантажуємо (безкоштовно 10 GB).
 # Старі копії в R2 видаляє правило bucket «delete after 30 days».
 R2ENV=$BASE/shared/r2.env
-[ -f "$R2ENV" ] || { echo "r2: немає $R2ENV — пропускаю копію поза сервером"; exit 0; }
+[ -f "$R2ENV" ] || { echo "r2: немає $R2ENV — пропускаю копію поза сервером"; blog ok - "лише локально (немає r2.env)"; exit 0; }
 set -a; . "$R2ENV"; set +a
 # NO_HEAD: rclone 1.60 після PUT робить HEAD ?versionId=…, а R2 відповідає 501 → зайві помилки й повтори
 export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_CONFIG_R2_ACL=private \
@@ -47,15 +52,17 @@ FILE_MAX=$((2 * GB))
 DB_BYTES=$(stat -c %s "$OUT/db-$TS.dump")
 UP_BYTES=$(stat -c %s "$OUT/uploads-$TS.tar.gz")
 for b in "$DB_BYTES" "$UP_BYTES"; do
-  [ "$b" -le "$FILE_MAX" ] || { echo "❌ r2: файл бекапу > 2 GB — не вивантажую, перевір uploads/базу" >&2; exit 2; }
+  [ "$b" -le "$FILE_MAX" ] || { echo "❌ r2: файл бекапу > 2 GB — не вивантажую, перевір uploads/базу" >&2; blog fail - "r2: файл > 2 GB"; exit 2; }
 done
 USED=$(rclone size "$REMOTE" --json | grep -o '"bytes":[0-9]*' | cut -d: -f2)
 NEW=$((DB_BYTES + UP_BYTES))
 if [ $((USED + NEW)) -gt "$MAX" ]; then
   echo "❌ r2: у bucket $((USED / 1024 / 1024)) MB + новий $((NEW / 1024 / 1024)) MB > ліміт ${R2_MAX_GB:-9} GB — не вивантажую" >&2
+  blog fail "$((USED / 1024 / 1024))" "r2: ліміт ${R2_MAX_GB:-9} GB, не вивантажено"
   exit 2
 fi
 
 rclone copyto "$OUT/db-$TS.dump" "$REMOTE/db/db-$TS.dump"
 rclone copyto "$OUT/uploads-$TS.tar.gz" "$REMOTE/uploads/uploads-$TS.tar.gz"
 echo "r2 ok: у bucket тепер ~$(((USED + NEW) / 1024 / 1024)) MB з ліміту ${R2_MAX_GB:-9} GB"
+blog ok "$(((USED + NEW) / 1024 / 1024))" "локально + R2"

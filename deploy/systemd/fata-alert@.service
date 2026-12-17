@@ -1,0 +1,13 @@
+[Unit]
+Description=fata.studio: Telegram alert that %i failed
+# Запускається через OnFailure=fata-alert@%N.service у fata-api / fata-web / fata-backup.
+
+[Service]
+Type=oneshot
+User=fata
+Group=fata
+# Читати журнал юніта, що впав
+SupplementaryGroups=systemd-journal
+# repo/, а не current/: працює, навіть якщо останній деплой зламаний
+ExecStart=/bin/bash /srv/fata/repo/deploy/alert-failed.sh %i
+TimeoutStartSec=30

@@ -1,5 +1,7 @@
 [Unit]
 Description=fata.studio nightly backup (db + uploads)
+# Бекап упав (зокрема R2 відмовив через ліміт) → повідомлення в Telegram
+OnFailure=fata-alert@%N.service
 After=postgresql.service
 Requires=postgresql.service
 

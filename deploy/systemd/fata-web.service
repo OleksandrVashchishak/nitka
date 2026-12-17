@@ -1,5 +1,7 @@
 [Unit]
 Description=fata.studio web (Next.js)
+# Упав (для API/вебу — коли systemd здався з рестартами) → повідомлення в Telegram
+OnFailure=fata-alert@%N.service
 After=network-online.target fata-api.service
 Wants=network-online.target
 
