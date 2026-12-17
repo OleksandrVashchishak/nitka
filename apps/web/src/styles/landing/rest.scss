@@ -423,7 +423,8 @@ position: absolute;
   position: absolute;
   top: 43%;
   left: 0;
-  z-index: 3;
+  /* Над зеленою смугою (0), під телефоном і текстом (.fata-mobile-stage, 2) */
+  z-index: 1;
   width: max-content;
   margin: 0;
   color: #f0febb;
