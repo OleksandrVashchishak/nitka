@@ -19,9 +19,10 @@ const smoothstep = (edge: number, value: number) => {
 };
 
 /**
- * The collage flies once from off-screen right to off-screen left while the
- * block is pinned. Near the title each photo bends up (if it sits above the
- * middle) or down, just enough to pass the text, then returns to its line.
+ * The collage flies once from off-screen right to off-screen left: it starts
+ * as the block enters the viewport and finishes when the pin releases. Near
+ * the title each photo bends up (if it sits above the middle) or down, just
+ * enough to pass the text, then returns to its line.
  */
 export function setupPrefooterFlight(opts: {
   section: HTMLElement;
@@ -88,6 +89,21 @@ export function setupPrefooterFlight(opts: {
     state.x = startX();
     render();
 
+    // The pin holds the block in place; the flight itself starts earlier, as
+    // soon as the block enters from below, and ends together with the pin.
+    const pin = ScrollTrigger.create({
+      id: LANDING_PIN_IDS[1],
+      trigger: section,
+      start: "center center",
+      end: () => `+=${Math.round(window.innerHeight * 2.2)}`,
+      pin: true,
+      invalidateOnRefresh: true,
+      onRefresh: () => {
+        measure();
+        render();
+      },
+    });
+
     gsap.fromTo(
       state,
       { x: () => startX() },
@@ -96,18 +112,11 @@ export function setupPrefooterFlight(opts: {
         ease: "none",
         onUpdate: render,
         scrollTrigger: {
-          id: LANDING_PIN_IDS[1],
           trigger: section,
-          // The whole block is on screen: photos start entering right away.
-          start: "center center",
-          end: () => `+=${Math.round(window.innerHeight * 2.2)}`,
-          pin: true,
+          start: "top 85%",
+          end: () => pin.end,
           scrub: 1,
           invalidateOnRefresh: true,
-          onRefresh: () => {
-            measure();
-            render();
-          },
         },
       },
     );
