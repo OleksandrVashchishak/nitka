@@ -7,8 +7,9 @@ import { StyleSheet, View, type TextInputInstance } from "react-native";
 import { hasErrors, loginErrors, withoutError, type FieldErrors } from "@/components/auth/auth-form";
 import { AuthCard, AuthDivider, AuthFormError, AuthShell } from "@/components/auth/auth-shell";
 import { EyeIcon, EyeOffIcon, GoogleIcon } from "@/icons/auth-icons";
-import { useAuthStore } from "@/lib/auth-store";
-import { GoogleCancelledError, googleSignInAvailable } from "@/lib/google-sign-in";
+import { AppleSignInButton } from "@/components/auth/apple-sign-in-button";
+import { useAuthStore, type SocialProvider } from "@/lib/auth-store";
+import { SignInCancelledError, googleSignInAvailable } from "@/lib/google-sign-in";
 import { useOnboardingStore } from "@/lib/onboarding-store";
 import { useWelcomeStore } from "@/lib/welcome-store";
 import { haptics } from "@/lib/haptics";
@@ -25,7 +26,7 @@ const MIN_PASSWORD = 6; // як minLength у вебі
 export function LoginScreen() {
   const fromWelcome = useWelcomeStore((state) => !state.seen);
   const login = useAuthStore((state) => state.login);
-  const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
+  const loginWithSocial = useAuthStore((state) => state.loginWithSocial);
   const [googleLoading, setGoogleLoading] = useState(false);
   const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
@@ -60,21 +61,21 @@ export function LoginScreen() {
     }
   }
 
-  async function onGoogle() {
+  async function onSocial(provider: SocialProvider) {
     if (loading || googleLoading) return;
     setGoogleLoading(true);
     setFormError(null);
     try {
-      await loginWithGoogle({
+      await loginWithSocial(provider, {
         // Новий акаунт без весілля — в онбординг (root-guard відкриє реєстрацію з першого кроку).
         beforeSession: (created) => {
           if (created) useOnboardingStore.getState().startForNewAccount();
         },
       });
     } catch (err) {
-      if (err instanceof GoogleCancelledError) return;
+      if (err instanceof SignInCancelledError) return;
       haptics.error();
-      setFormError(getErrorMessage(err, "Не вдалось увійти через Google"));
+      setFormError(getErrorMessage(err, "Не вдалось увійти"));
     } finally {
       setGoogleLoading(false);
     }
@@ -188,10 +189,11 @@ export function LoginScreen() {
           icon={<GoogleIcon />}
           loading={googleLoading}
           loadingText="Входимо…"
-          onPress={() => (googleSignInAvailable() ? void onGoogle() : toast.info("Вхід через Google скоро зʼявиться"))}
+          onPress={() => (googleSignInAvailable() ? void onSocial("google") : toast.info("Вхід через Google скоро зʼявиться"))}
         >
           Продовжити з Google
         </Button>
+        <AppleSignInButton disabled={loading || googleLoading} onPress={() => void onSocial("apple")} />
       </AuthCard>
     </AuthShell>
   );

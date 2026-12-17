@@ -5,6 +5,15 @@ import { withAndroidManifest, withAndroidStyles, type ConfigPlugin } from "expo/
 // (локально — apps/mobile/.env, у збірках EAS — профіль у eas.json, крок 0.7).
 // Таблиця середовищ — docs/mobileApp/API.md, розділ 8.
 const PROD_PROFILES = new Set(["preview", "production"]);
+
+// Вхід через Apple і Google на iOS вмикаються змінними — до налаштування Apple Developer
+// і iOS-клієнта Google їх у збірці немає (docs/mobileApp/IOS-SIGN-IN.md).
+const appleSignIn = process.env.EXPO_PUBLIC_APPLE_SIGN_IN === "1";
+const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() ?? "";
+// iOS URL scheme Google = Client ID навпаки: com.googleusercontent.apps.<id без суфікса>.
+const googleIosUrlScheme = googleIosClientId
+  ? `com.googleusercontent.apps.${googleIosClientId.replace(/\.apps\.googleusercontent\.com$/, "")}`
+  : "";
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 const easProfile = process.env.EAS_BUILD_PROFILE;
 
@@ -55,6 +64,8 @@ const appConfig = (config: ConfigContext["config"]): ExpoConfig => ({
     icon: "./assets/expo.icon",
     // Тимчасовий id, справжній погоджуємо на кроці 0.7 (змінити після релізу неможливо).
     bundleIdentifier: "com.anonymous.fatastudio",
+    // Capability «Sign In with Apple» (entitlement) — лише коли вхід через Apple увімкнено.
+    ...(appleSignIn ? { usesAppleSignIn: true } : {}),
   },
   android: {
     adaptiveIcon: {
@@ -72,6 +83,11 @@ const appConfig = (config: ConfigContext["config"]): ExpoConfig => ({
     "expo-secure-store",
     "@react-native-community/datetimepicker",
     "expo-sharing",
+    ...(appleSignIn ? ["expo-apple-authentication"] : []),
+    // Без Firebase плагін лише додає iOS URL scheme; на Android не потрібен (DECISIONS №24).
+    ...(googleIosUrlScheme
+      ? [["@react-native-google-signin/google-signin", { iosUrlScheme: googleIosUrlScheme }] as [string, object]]
+      : []),
     [
       "expo-image-picker",
       {

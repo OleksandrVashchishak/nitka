@@ -12,7 +12,16 @@ import { EmailService } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { deleteStoredUploads } from '../uploads/upload-storage';
 import { deleteUserAccount } from './account-deletion';
+import {
+  appleClientIds,
+  appleKeyConfig,
+  exchangeAppleCode,
+  revokeAppleToken,
+  verifyAppleIdentityToken,
+  type AppleProfile,
+} from './apple-auth';
 import { LoginDto } from './dto/login.dto';
+import { AppleAuthDto } from './dto/apple-auth.dto';
 import { GoogleAuthDto } from './dto/google-auth.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtPayload } from './jwt.strategy';
@@ -113,12 +122,72 @@ export class AuthService {
    */
   async google(dto: GoogleAuthDto) {
     const profile = await this.verifyGoogle(dto);
-    const email = profile.email.trim().toLowerCase();
+    return this.socialSignIn({
+      provider: 'googleId',
+      sub: profile.sub,
+      email: profile.email.trim().toLowerCase(),
+      name: dto.name?.trim() || profile.name?.trim(),
+    });
+  }
 
+  /**
+   * Sign in with Apple (апка, iOS). Пошта може бути прихованою адресою
+   * `@privaterelay.appleid.com` — тоді це просто окремий акаунт. Якщо налаштовано
+   * ключ .p8, міняємо authorization code на refresh token (для відкликання).
+   */
+  async apple(dto: AppleAuthDto) {
+    const audiences = appleClientIds();
+    if (!audiences.length) {
+      throw new BadRequestException('Вхід через Apple не налаштовано');
+    }
+    let profile: AppleProfile;
+    try {
+      profile = await verifyAppleIdentityToken(
+        this.jwt,
+        dto.identityToken,
+        audiences,
+      );
+    } catch {
+      throw new UnauthorizedException(
+        'Не вдалось увійти через Apple. Спробуйте ще раз',
+      );
+    }
+
+    let refreshToken: string | null = null;
+    const keyConfig = appleKeyConfig();
+    if (keyConfig && dto.authorizationCode) {
+      refreshToken = await exchangeAppleCode(
+        this.jwt,
+        keyConfig,
+        audiences[0],
+        dto.authorizationCode,
+      ).catch(() => null);
+    }
+
+    return this.socialSignIn({
+      provider: 'appleId',
+      sub: profile.sub,
+      email: profile.email,
+      name: dto.name?.trim(),
+      extra: refreshToken ? { appleRefreshToken: refreshToken } : undefined,
+    });
+  }
+
+  /**
+   * Спільне для Google і Apple: шукаємо за id провайдера, далі за поштою (привʼязуємо
+   * до наявного акаунта), інакше створюємо акаунт без пароля. `created` — новий акаунт.
+   */
+  private async socialSignIn(input: {
+    provider: 'googleId' | 'appleId';
+    sub: string;
+    email: string | null;
+    name?: string;
+    extra?: { appleRefreshToken?: string };
+  }) {
+    const { provider, sub, email } = input;
     let user =
-      (await this.prisma.user.findUnique({
-        where: { googleId: profile.sub },
-      })) ?? (await this.prisma.user.findUnique({ where: { email } }));
+      (await this.prisma.user.findFirst({ where: { [provider]: sub } })) ??
+      (email ? await this.prisma.user.findUnique({ where: { email } }) : null);
     let created = false;
 
     if (user) {
@@ -128,20 +197,26 @@ export class AuthService {
       user = await this.prisma.user.update({
         where: { id: user.id },
         data: {
-          googleId: profile.sub,
+          [provider]: sub,
+          ...input.extra,
           lastLoginAt: new Date(),
           emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
         },
       });
     } else {
-      const name =
-        dto.name?.trim() || profile.name?.trim() || email.split('@')[0];
+      if (!email) {
+        throw new UnauthorizedException(
+          'Не отримали пошту від Apple. Спробуйте ще раз',
+        );
+      }
+      const name = input.name || email.split('@')[0];
       user = await this.prisma.user.create({
         data: {
           email,
           name: name.slice(0, 200),
           password: NO_PASSWORD,
-          googleId: profile.sub,
+          [provider]: sub,
+          ...input.extra,
           role: Role.COUPLE,
           emailVerifiedAt: new Date(),
           lastLoginAt: new Date(),
@@ -402,6 +477,18 @@ export class AuthService {
       if (!ok) {
         throw new BadRequestException('Невірний пароль');
       }
+    }
+
+    // Apple вимагає відкликати доступ апки до Apple ID при видаленні акаунта.
+    const keyConfig = appleKeyConfig();
+    const appleClientId = appleClientIds()[0];
+    if (user.appleRefreshToken && keyConfig && appleClientId) {
+      await revokeAppleToken(
+        this.jwt,
+        keyConfig,
+        appleClientId,
+        user.appleRefreshToken,
+      ).catch(() => false);
     }
 
     const result = await deleteUserAccount(this.prisma, userId);

@@ -14,6 +14,7 @@ import {
   type AuthResponse,
   type AuthUser,
 } from "@/lib/auth-api";
+import { signInWithApple } from "@/lib/apple-sign-in";
 import { signInWithGoogle, signOutFromGoogle } from "@/lib/google-sign-in";
 import { toast } from "@/lib/toast";
 
@@ -40,18 +41,23 @@ type AuthState = Session & {
     options?: { silent?: boolean },
   ) => Promise<void>;
   /**
-   * Вхід / реєстрація через Google. `beforeSession(created)` викликається до збереження
-   * сесії — щоб новий акаунт одразу потрапив в онбординг, а не в кабінет (root-guard).
-   * GoogleCancelledError — користувач закрив вибір акаунта.
+   * Вхід / реєстрація через Google чи Apple. `beforeSession(created)` викликається до
+   * збереження сесії — щоб новий акаунт одразу потрапив в онбординг, а не в кабінет
+   * (root-guard). SignInCancelledError — користувач закрив вікно входу.
    */
-  loginWithGoogle: (options?: {
-    name?: string;
-    silent?: boolean;
-    beforeSession?: (created: boolean) => void;
-  }) => Promise<{ created: boolean }>;
+  loginWithSocial: (
+    provider: SocialProvider,
+    options?: {
+      name?: string;
+      silent?: boolean;
+      beforeSession?: (created: boolean) => void;
+    },
+  ) => Promise<{ created: boolean }>;
   logout: () => Promise<void>;
   restoreSession: () => Promise<void>;
 };
+
+export type SocialProvider = "google" | "apple";
 
 const EMPTY: Session = { user: null, accessToken: null, refreshToken: null };
 
@@ -143,8 +149,9 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     }
   },
 
-  loginWithGoogle: async (options) => {
-    const data = await signInWithGoogle({ name: options?.name });
+  loginWithSocial: async (provider, options) => {
+    const signIn = provider === "apple" ? signInWithApple : signInWithGoogle;
+    const data = await signIn({ name: options?.name });
     options?.beforeSession?.(data.created);
     get().setSession(fromResponse(data));
     if (!options?.silent) {

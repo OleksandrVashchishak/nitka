@@ -42,6 +42,10 @@ model User {
   name             String
   /// Google `sub` — привʼязка входу через Google.
   googleId         String?  @unique @map("google_id")
+  /// Apple `sub` — привʼязка Sign in with Apple.
+  appleId          String?  @unique @map("apple_id")
+  /// Refresh token Apple — лише щоб відкликати доступ при видаленні акаунта.
+  appleRefreshToken String? @map("apple_refresh_token")
   role             Role     @default(COUPLE)
   blocked          Boolean  @default(false)
   refreshTokenHash String?  @map("refresh_token_hash")

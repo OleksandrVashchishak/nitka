@@ -1,7 +1,7 @@
 // Вхід через Google в апці: нативний Google Sign-In дає ID-токен для веб-клієнта
 // (EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID — той самий, що у вебі), API міняє його на нашу сесію
 // (POST /api/auth/google { idToken }). Налаштування Google Cloud — docs/deploy/GOOGLE-AUTH.md.
-// iOS — коли буде iOS-клієнт (EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID) і Sign in with Apple.
+// iOS — коли задано EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID (docs/mobileApp/IOS-SIGN-IN.md).
 import {
   GoogleSignin,
   isErrorWithCode,
@@ -15,11 +15,11 @@ import { googleAuthRequest, type AuthResponse } from "@/lib/auth-api";
 const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || "";
 const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || "";
 
-/** Користувач закрив вікно вибору акаунта — не помилка. */
-export class GoogleCancelledError extends Error {
+/** Користувач закрив вікно вибору акаунта (Google чи Apple) — не помилка. */
+export class SignInCancelledError extends Error {
   constructor() {
-    super("Вхід через Google скасовано");
-    this.name = "GoogleCancelledError";
+    super("Вхід скасовано");
+    this.name = "SignInCancelledError";
   }
 }
 
@@ -58,16 +58,16 @@ export async function signInWithGoogle(options?: {
     // Щоразу показуємо вибір акаунта, а не тихо беремо попередній.
     await GoogleSignin.signOut().catch(() => undefined);
     const response = await GoogleSignin.signIn();
-    if (!isSuccessResponse(response)) throw new GoogleCancelledError();
+    if (!isSuccessResponse(response)) throw new SignInCancelledError();
     idToken = response.data.idToken;
   } catch (err) {
-    if (err instanceof GoogleCancelledError) throw err;
+    if (err instanceof SignInCancelledError) throw err;
     if (isErrorWithCode(err)) {
-      if (err.code === statusCodes.SIGN_IN_CANCELLED) throw new GoogleCancelledError();
+      if (err.code === statusCodes.SIGN_IN_CANCELLED) throw new SignInCancelledError();
       if (err.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
         throw new Error("На пристрої немає Google Play Services");
       }
-      if (err.code === statusCodes.IN_PROGRESS) throw new GoogleCancelledError();
+      if (err.code === statusCodes.IN_PROGRESS) throw new SignInCancelledError();
     }
     throw new Error("Не вдалось увійти через Google");
   }

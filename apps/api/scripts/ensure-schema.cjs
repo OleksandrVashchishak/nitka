@@ -340,6 +340,10 @@ END $$`,
   // Вхід через Google
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id TEXT`,
   `CREATE UNIQUE INDEX IF NOT EXISTS users_google_id_key ON users(google_id)`,
+  // Sign in with Apple
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_id TEXT`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS users_apple_id_key ON users(apple_id)`,
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_refresh_token TEXT`,
   `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS date_undecided BOOLEAN NOT NULL DEFAULT false`,
   // «Як ви дізналися про нас» з онбордингу реєстрації (статистика в адмінці)
   `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS referral_source TEXT`,

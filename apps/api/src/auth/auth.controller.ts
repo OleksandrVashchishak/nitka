@@ -11,6 +11,7 @@ import {
 import { RateLimit, RateLimitGuard } from '../common/rate-limit.guard';
 import { AuthService } from './auth.service';
 import { CurrentUser, AuthUser } from './current-user.decorator';
+import { AppleAuthDto } from './dto/apple-auth.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CheckEmailDto } from './dto/check-email.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
@@ -48,6 +49,13 @@ export class AuthController {
   @RateLimit({ by: 'ip', limit: 30, windowSeconds: 15 * 60 })
   google(@Body() dto: GoogleAuthDto) {
     return this.authService.google(dto);
+  }
+
+  @Post('apple')
+  @UseGuards(RateLimitGuard)
+  @RateLimit({ by: 'ip', limit: 30, windowSeconds: 15 * 60 })
+  apple(@Body() dto: AppleAuthDto) {
+    return this.authService.apple(dto);
   }
 
   @Post('verify-email')

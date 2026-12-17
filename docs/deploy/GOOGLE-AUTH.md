@@ -12,7 +12,7 @@
 
 - `apps/mobile/.env` і `eas.json`: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` = Client ID **веб**-клієнта.
 - Android: OAuth-клієнт типу Android на кожен ключ підпису (package + SHA-1). Є: «fata android debug» (`com.anonymous.fatastudio`, debug.keystore). Перед EAS-збірками додати SHA-1 з `eas credentials`, перед Play — з Play Console (App signing). Помилка `DEVELOPER_ERROR` = немає клієнта з цим SHA-1.
-- iOS: iOS-клієнт (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`), його ID дописати в `GOOGLE_CLIENT_IDS` на сервері (першим лишається веб-клієнт). Разом із Sign in with Apple.
+- iOS: iOS-клієнт (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`), його ID дописати в `GOOGLE_CLIENT_IDS` на сервері (першим лишається веб-клієнт). Разом із Sign in with Apple — покроково в `docs/mobileApp/IOS-SIGN-IN.md`.
 
 ## 1. Google Cloud Console (один раз)
 

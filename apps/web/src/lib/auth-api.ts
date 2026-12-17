@@ -106,6 +106,21 @@ export async function googleAuthRequest(input: {
   return res.json();
 }
 
+/** Sign in with Apple (лише апка, iOS): identity token і authorization code з Apple. */
+export async function appleAuthRequest(input: {
+  identityToken: string;
+  authorizationCode?: string;
+  name?: string;
+}): Promise<AuthResponse & { created: boolean }> {
+  const res = await fetch(`${API_URL}/api/auth/apple`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return res.json();
+}
+
 export async function verifyEmailRequest(
   token: string,
 ): Promise<{ ok: boolean }> {

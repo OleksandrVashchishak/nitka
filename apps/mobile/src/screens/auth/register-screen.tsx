@@ -42,8 +42,9 @@ import { CityField, FieldError, OnboardingChip, OnboardingStepper } from "@/comp
 import { GoogleIcon } from "@/icons/auth-icons";
 import { BackIcon } from "@/icons/cabinet-icons";
 import { checkEmailAvailable } from "@/lib/auth-api";
-import { useAuthStore } from "@/lib/auth-store";
-import { GoogleCancelledError, googleSignInAvailable } from "@/lib/google-sign-in";
+import { AppleSignInButton } from "@/components/auth/apple-sign-in-button";
+import { useAuthStore, type SocialProvider } from "@/lib/auth-store";
+import { SignInCancelledError, googleSignInAvailable } from "@/lib/google-sign-in";
 import { upsertWedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import type { OnboardingScreen } from "@/lib/onboarding-draft";
@@ -67,7 +68,7 @@ const doneImage = require("../../../assets/images/onboarding-done.jpg");
 
 export function RegisterScreen() {
   const register = useAuthStore((state) => state.register);
-  const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
+  const loginWithSocial = useAuthStore((state) => state.loginWithSocial);
   const [googleLoading, setGoogleLoading] = useState(false);
   const signedIn = useAuthStore((state) => state.user !== null);
   const saveDraft = useOnboardingStore((state) => state.save);
@@ -219,14 +220,14 @@ export function RegisterScreen() {
     }
   }
 
-  async function continueWithGoogle() {
+  async function continueWithSocial(provider: SocialProvider) {
     if (loading || googleLoading) return;
     setError(null);
     setGoogleLoading(true);
     persistDraft("2.1");
     try {
       const names = partnerNames(answers);
-      const { created } = await loginWithGoogle({
+      const { created } = await loginWithSocial(provider, {
         name: `${names.partnerOneName} і ${names.partnerTwoName}`,
         silent: true,
         // Новий акаунт — лишаємось в онбордингу; наявний — одразу в кабінет.
@@ -246,8 +247,8 @@ export function RegisterScreen() {
       go("2.2");
     } catch (err) {
       if (!useAuthStore.getState().user) setActive(false);
-      if (err instanceof GoogleCancelledError) return;
-      const message = getErrorMessage(err, "Не вдалось увійти через Google");
+      if (err instanceof SignInCancelledError) return;
+      const message = getErrorMessage(err, "Не вдалось зареєструватись");
       setError(message);
       fail(message);
     } finally {
@@ -509,7 +510,7 @@ export function RegisterScreen() {
                 loadingText="Зберігаємо…"
                 onPress={() => {
                   if (googleSignInAvailable()) {
-                    void continueWithGoogle();
+                    void continueWithSocial("google");
                     return;
                   }
                   persistDraft("2.1");
@@ -518,6 +519,10 @@ export function RegisterScreen() {
               >
                 Продовжити з Google
               </Button>
+              <AppleSignInButton
+                disabled={loading || googleLoading}
+                onPress={() => void continueWithSocial("apple")}
+              />
               <View style={styles.or}>
                 <View style={styles.orLine} />
                 <Text variant="small" color={cabinet.hint}>
