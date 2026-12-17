@@ -3,30 +3,28 @@ export type Shot = {
   src: string;
   width: number;
   height: number;
-  /** +1 arcs above center, -1 below */
-  orbit: 1 | -1;
 };
 
-/** Desktop orbit strip — sizes from original Figma collage */
+/** Collage from Figma; photos are the inspiration board images (/public/inspiration) */
 export const SHOTS: Shot[] = [
-  { id: 1, src: "/landing/prefooter/footer-placeholder-1.jpg", width: 140, height: 153, orbit: 1 },
-  { id: 2, src: "/landing/prefooter/footer-placeholder-2.jpg", width: 140, height: 153, orbit: -1 },
-  { id: 3, src: "/landing/prefooter/footer-placeholder-3.jpg", width: 140, height: 153, orbit: 1 },
-  { id: 4, src: "/landing/prefooter/footer-placeholder-4.jpg", width: 140, height: 91, orbit: -1 },
-  { id: 5, src: "/landing/prefooter/footer-placeholder-5.jpg", width: 140, height: 91, orbit: 1 },
-  { id: 6, src: "/landing/prefooter/footer-placeholder-6.jpg", width: 140, height: 91, orbit: -1 },
-  { id: 7, src: "/landing/prefooter/footer-placeholder-7.jpg", width: 140, height: 91, orbit: 1 },
-  { id: 8, src: "/landing/prefooter/footer-placeholder-8.jpg", width: 140, height: 119, orbit: -1 },
-  { id: 9, src: "/landing/prefooter/footer-placeholder-9.jpg", width: 140, height: 119, orbit: 1 },
-  { id: 10, src: "/landing/prefooter/footer-placeholder-10.jpg", width: 140, height: 184, orbit: -1 },
-  { id: 11, src: "/landing/prefooter/footer-placeholder-11.jpg", width: 112, height: 122, orbit: 1 },
-  { id: 12, src: "/landing/prefooter/footer-placeholder-12.jpg", width: 93, height: 122, orbit: -1 },
-  { id: 13, src: "/landing/prefooter/footer-placeholder-13.jpg", width: 113, height: 127, orbit: 1 },
-  { id: 14, src: "/landing/prefooter/footer-placeholder-14.jpg", width: 68, height: 76, orbit: -1 },
-  { id: 15, src: "/landing/prefooter/footer-placeholder-15.jpg", width: 68, height: 76, orbit: 1 },
-  { id: 16, src: "/landing/prefooter/footer-placeholder-16.png", width: 106, height: 76, orbit: -1 },
-  { id: 17, src: "/landing/prefooter/footer-placeholder-17.jpg", width: 68, height: 76, orbit: 1 },
-  { id: 18, src: "/landing/prefooter/footer-placeholder-18.jpg", width: 102, height: 76, orbit: -1 },
+  { id: 1, src: "/inspiration/photoshoot-1.jpg", width: 140, height: 153 },
+  { id: 2, src: "/inspiration/florals-1.jpg", width: 140, height: 153 },
+  { id: 3, src: "/inspiration/photoshoot-2.jpg", width: 140, height: 153 },
+  { id: 4, src: "/inspiration/tables-1.jpg", width: 140, height: 91 },
+  { id: 5, src: "/inspiration/florals-5.jpg", width: 140, height: 91 },
+  { id: 6, src: "/inspiration/arch-1.jpg", width: 140, height: 91 },
+  { id: 7, src: "/inspiration/florals-4.jpg", width: 140, height: 91 },
+  { id: 8, src: "/inspiration/tables-2.jpg", width: 140, height: 119 },
+  { id: 9, src: "/inspiration/photoshoot-3.jpg", width: 140, height: 119 },
+  { id: 10, src: "/inspiration/arch-2.jpg", width: 140, height: 184 },
+  { id: 11, src: "/inspiration/cake-1.jpg", width: 112, height: 122 },
+  { id: 12, src: "/inspiration/photoshoot-4.jpg", width: 93, height: 122 },
+  { id: 13, src: "/inspiration/tables-3.jpg", width: 113, height: 127 },
+  { id: 14, src: "/inspiration/photoshoot-5.jpg", width: 68, height: 76 },
+  { id: 15, src: "/inspiration/florals-2.jpg", width: 68, height: 76 },
+  { id: 16, src: "/inspiration/tables-4.jpg", width: 106, height: 76 },
+  { id: 17, src: "/inspiration/photoshoot-6.jpg", width: 68, height: 76 },
+  { id: 18, src: "/inspiration/florals-3.jpg", width: 102, height: 76 },
 ];
 
 /** Ids used in the mobile static collage */

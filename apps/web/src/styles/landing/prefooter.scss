@@ -66,36 +66,7 @@
     /* visual styles → .fata-button */
   }
 
-  /* ——— orbit track (mounted only when .prefooter--orbit) ——— */
-  &__track {
-    display: flex;
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    align-items: center;
-    width: max-content;
-    height: 100%;
-    gap: 18px;
-    padding: 0 4vw;
-    pointer-events: none;
-    will-change: transform;
-  }
-
-  &__card {
-    position: relative;
-    flex: 0 0 auto;
-    overflow: hidden;
-    will-change: transform;
-
-    img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-  }
-
-  /* ——— static collage (default / mobile / reduced-motion) ——— */
+  /* ——— collage: photos fly out to these spots (prefooter-burst.ts) ——— */
   &__collage {
     position: absolute;
     inset: 0;
@@ -242,39 +213,10 @@
   }
 }
 
-/* Desktop orbit mode — fluid, NO scale() (breaks ScrollTrigger math) */
-.prefooter--orbit {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 720px;
-
-  .prefooter__stage {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    transform: none;
-  }
-
-  /* Off-screen right until GSAP pin scrub pulls the track through */
-  .prefooter__track {
-    transform: translate3d(100vw, 0, 0);
-  }
-
-  .prefooter__content {
-    max-width: min(805px, 90vw);
-  }
-
-  .prefooter__title {
-    font-size: clamp(36px, 4.2vw, 60px);
-  }
-}
-
-/*
-  Static collage <1440: scale artboard into viewport.
-  Only when NOT in orbit mode.
-*/
-@media (max-width: 1439px) {
-  .prefooter:not(.prefooter--orbit) {
+/* The 1440×821 artboard scales with the viewport — on wide screens too,
+   so photos and title keep the proportions of the layout. */
+@media (min-width: 640px) {
+  .prefooter {
     height: calc(100vw * 821 / 1440);
 
     .prefooter__stage {
@@ -287,7 +229,7 @@
 
 /* Mobile collage 428×561 */
 @media (max-width: 639px) {
-  .prefooter:not(.prefooter--orbit) {
+  .prefooter {
     height: calc(100vw * 561 / 428);
 
     .prefooter__stage {
