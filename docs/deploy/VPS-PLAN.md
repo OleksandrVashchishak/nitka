@@ -75,7 +75,10 @@ Node 22.24, PostgreSQL 16.16 (лише localhost), nginx 1.24, certbot 2.9 (ав
 
 **Перевірка:** `node -v`, `psql` підключається, `nginx -t` ок.
 
-### Етап 2. Перший запуск на тимчасових адресах
+### Етап 2. Перший запуск — ✅ зроблено 2026-12-17
+
+Реліз `e93c11b` працює: `fata-api` + `fata-web` під systemd, схема створена (`ensure-schema`, 20 таблиць), юзерів 0. Знайдено й виправлено баг: `install-prisma-shim.cjs` на Linux перезаписував справжній CLI prisma/nest крізь симлінк у `.bin` → `prisma generate` викликав сам себе до вичерпання RAM.
+
 
 1. Клонуємо репо, ставимо залежності.
 2. **API** збираємо по-нормальному на сервері (`prisma generate && nest build`) — 8 GB вистачає, обхідні шляхи Render не потрібні. Старт — той самий `scripts/start-render.js` (він робить `ensure-schema` → схема створюється так само, як на Render; `prisma db push --accept-data-loss` у проді **не запускаємо**).
@@ -86,7 +89,10 @@ Node 22.24, PostgreSQL 16.16 (лише localhost), nginx 1.24, certbot 2.9 (ав
 
 **Важливо:** API — **один процес**. Нагадування (`notification-reminders`, `setInterval`) і rate limit живуть у пам'яті; два процеси = подвійні сповіщення.
 
-### Етап 3. Домен і SSL (сайт ще на Render, нікому не заважаємо)
+### Етап 3. Домен і SSL — ✅ зроблено 2026-12-17
+
+DNS у GoDaddy (`A @`, `A api`, `CNAME www`), сертифікат Let's Encrypt на 3 імені (webroot, продовження перевірене `--dry-run`, хук `reload nginx`). nginx 1.24: `listen 443 ssl http2` (директиви `http2 on` ще нема).
+
 
 1. У DNS-панелі домену (де купувався) ставимо:
    | Тип | Ім'я | Значення | TTL |
@@ -102,7 +108,7 @@ Node 22.24, PostgreSQL 16.16 (лише localhost), nginx 1.24, certbot 2.9 (ав
 
 **Перевірка:** `https://fatastudio.com` відкривається з замочком, `https://api.fatastudio.com/api/health` → ok, `https://api.fatastudio.com/api/docs` (Swagger).
 
-### Етап 4. Зміни в коді (один коміт, нічого не ламає на Render)
+### Етап 4. Зміни в коді — ✅ зроблено (`ac62369`)
 
 - `apps/web/next.config.ts` → `images.remotePatterns` додати `https://api.fatastudio.com/api/uploads/**` (якщо фото зберігаються локально, а не в Cloudinary).
 - `apps/web/src/lib/site.ts` → фолбек `https://fata.studio` замінити на `https://fatastudio.com`.
