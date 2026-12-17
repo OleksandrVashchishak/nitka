@@ -225,14 +225,14 @@ function NameCardsEditor({ names, weddingDate }: { names: string[]; weddingDate:
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={option.name}
                 testID={`name-cards-design-${option.id}`}
-                style={[styles.tile, active && styles.tileActive]}
+                style={[styles.tile, { width: tileW + (TILE_PAD + 1) * 2 }, active && styles.tileActive]}
                 onPress={() => {
                   if (!active) haptics.selection();
                   setDesignId(option.id);
                 }}
               >
                 <CardFront html={tilePages[option.id]} width={tileW} />
-                <Text variant="caption" numberOfLines={1} style={styles.tileName}>
+                <Text variant="caption" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.tileName}>
                   {option.name}
                 </Text>
                 {active ? (
