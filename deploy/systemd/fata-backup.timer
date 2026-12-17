@@ -1,0 +1,11 @@
+[Unit]
+Description=fata.studio nightly backup at 03:30 (Europe/Kyiv)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+# Якщо сервер був вимкнений о 03:30 — зробити бекап одразу після старту
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

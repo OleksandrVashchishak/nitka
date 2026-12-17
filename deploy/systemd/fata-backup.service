@@ -1,0 +1,13 @@
+[Unit]
+Description=fata.studio nightly backup (db + uploads)
+After=postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=fata
+Group=fata
+# repo/, а не current/: бекап не залежить від того, чи вдався останній деплой
+ExecStart=/bin/bash /srv/fata/repo/deploy/backup.sh
+Nice=10
+IOSchedulingClass=idle
