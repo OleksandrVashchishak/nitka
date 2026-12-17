@@ -191,6 +191,40 @@ export function setupPrefooterFlight(opts: {
         },
       },
     );
+
+    // The photos are gone by the time the footer scrolls in, and the block is
+    // taller than what is left on screen: the text would end up under the
+    // header above an empty band. Ease it down so that, at the very end of the
+    // page, it sits in the middle of the part of the block still visible.
+    const endShift = () => {
+      const vh = window.innerHeight;
+      const height = section.offsetHeight;
+      const header =
+        document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      const top = (vh - height) / 2 - (ScrollTrigger.maxScroll(window) - pin.end);
+      const visibleTop = Math.max(top, Math.max(0, header));
+      const visibleBottom = Math.min(top + height, vh);
+      return Math.max(0, (visibleTop + visibleBottom) / 2 - (top + height / 2));
+    };
+
+    // Keep the CSS centring (translate -50% -50%) as percents GSAP owns.
+    gsap.set(content, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
+    gsap.fromTo(
+      content,
+      { y: 0 },
+      {
+        y: endShift,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: section,
+          start: () => pin.end,
+          end: "max",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      },
+    );
   }, section);
 
   return () => ctx.revert();
