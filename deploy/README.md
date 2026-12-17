@@ -99,6 +99,12 @@ umask 077; f=/srv/fata/shared/bot.env; read -rsp 'Токен бота: ' T; echo
 
 Налаштування під 8 GB — `deploy/postgres/fata-tuning.conf` → `/etc/postgresql/16/main/conf.d/`. Зміна `shared_buffers` потребує `systemctl restart postgresql` (API й Umami перезапустяться разом). Повільні запити (>500 мс) — у `journalctl -u postgresql@16-main`.
 
+## Помилки (Sentry, https://fata-studio.sentry.io, регіон EU)
+
+- Проєкти: `fata-web`, `fata-api`, `fata-mobile`. DSN: `NEXT_PUBLIC_SENTRY_DSN` у `shared/web.env` (вшивається при збірці → після зміни потрібен деплой), `SENTRY_DSN` у `shared/api.env` (досить `systemctl restart fata-api`), мобілка — `EXPO_PUBLIC_SENTRY_DSN` у `apps/mobile/eas.json`.
+- Без IP, cookie, заголовків і тіл запитів; токени з адрес вирізає `apps/web/src/lib/sentry-scrub.ts`. Веб шле через `/monitoring` на нашому домені.
+- Source maps поки не вантажаться (потрібен `SENTRY_AUTH_TOKEN` + `SENTRY_ORG=fata-studio`, `SENTRY_PROJECT=fata-web` у `web.env`).
+
 ## Змінити конфіг на сервері
 
 Файли тут — джерело правди. Після зміни скопіювати на сервер:
