@@ -19,6 +19,7 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.fatastudio.com",
         "EXPO_PUBLIC_SITE_URL": "https://fatastudio.com",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://55f771f1a57f453e8b271133d1fe2184@o4512618674192384.ingest.de.sentry.io/4512618680090704",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "518291836029-ftauv61h1ahjk28la8u0k948dklocon5.apps.googleusercontent.com"
       }
     },
@@ -27,6 +28,7 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.fatastudio.com",
         "EXPO_PUBLIC_SITE_URL": "https://fatastudio.com",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://55f771f1a57f453e8b271133d1fe2184@o4512618674192384.ingest.de.sentry.io/4512618680090704",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "518291836029-ftauv61h1ahjk28la8u0k948dklocon5.apps.googleusercontent.com"
       }
     }
