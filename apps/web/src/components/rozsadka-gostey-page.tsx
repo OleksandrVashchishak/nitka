@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
 import { Reveal } from "@/components/landing/reveal";
+import { ServiceHeroVideo } from "@/components/landing/service-hero-video";
 import {
   buildServiceJsonLd,
   serializeJsonLd,
@@ -372,10 +373,12 @@ export function RozsadkaGosteyPage() {
           </div>
         </div>
 
-        <div className="fata-service-hero__media">
-          <div className="fata-service-hero__media-placeholder">
-            місце під зображення
-          </div>
+        <div className="fata-service-hero__media fata-service-hero__media--video">
+          <ServiceHeroVideo
+            src="/landing/hero/seating.mp4"
+            poster="/landing/hero/seating-poster.jpg"
+            label="Як працює розсадка гостей у fata.studio"
+          />
         </div>
       </div>
 
