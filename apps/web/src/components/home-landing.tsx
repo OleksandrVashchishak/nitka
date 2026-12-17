@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -11,8 +12,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useAuthStore } from "@/lib/auth-store";
 import { getHomePath } from "@/lib/routes";
-import { MobileAppSection } from "@/components/landing/mobile-app-section";
 import { AppPhone } from "@/components/landing/app-phone";
+import { MobileAppSection } from "@/components/landing/mobile-app-section";
 import { Prefooter } from "@/components/landing/prefooter/Prefooter";
 import { useHomeSmoothScroll } from "@/components/landing/smooth-scroll";
 import { Button } from "@/components/ui/button";
@@ -196,23 +197,201 @@ function FeaturesStack() {
   );
 }
 
+/** Ribbon width in px: matches the hairline of the cross, tapering to the tips. */
+const SCRIBBLE_MAX_WIDTH = 1.5;
+const SCRIBBLE_SAMPLES = 180;
+
+type ScribbleGeometry = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  ribbon: string;
+  spine: string;
+};
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+const superellipse = (value: number, roundness: number) =>
+  Math.sign(value) * Math.abs(value) ** (2 / roundness);
+
+const formatPoint = ([x, y]: [number, number]) =>
+  `${x.toFixed(1)} ${y.toFixed(1)}`;
+
+/**
+ * Hand-drawn loop around a text box: a slightly tilted ellipse that goes
+ * round once and overshoots, so the end lands just outside the start.
+ */
+function buildScribble(
+  box: { x: number; y: number; w: number; h: number },
+  maxRight: number,
+) {
+  // Narrow phone columns make a tall box: a squarer loop clears its corners.
+  const narrow = box.w < 240;
+  const roundness = narrow ? 3.2 : 2;
+  const padX = narrow ? 10 : clamp(box.w * 0.08, 12, 28);
+  const padY = narrow ? 14 : clamp(box.h * 0.14, 12, 22);
+  const wantedRx = (box.w / 2) * (narrow ? 1.08 : 1.3) + padX;
+  // Near the screen edge: lean into the column gap first, then shrink.
+  // 1.06 leaves room for the spiral's overshoot.
+  const cx = Math.max(
+    box.x + box.w / 2 - 14,
+    Math.min(box.x + box.w / 2, maxRight - wantedRx * 1.06),
+  );
+  const cy = box.y + box.h / 2;
+  const rx = Math.max(box.w / 2 + 6, Math.min(wantedRx, (maxRight - cx) / 1.06));
+  const ry = (box.h / 2) * (narrow ? 1.16 : 1.28) + padY;
+  const tilt = (-2.5 * Math.PI) / 180;
+  const startAngle = (-148 * Math.PI) / 180;
+  const sweep = Math.PI * 2 * 1.14;
+
+  const spine: [number, number][] = [];
+  for (let i = 0; i <= SCRIBBLE_SAMPLES; i += 1) {
+    const t = i / SCRIBBLE_SAMPLES;
+    const angle = startAngle + sweep * t;
+    const spiral = 0.975 + 0.07 * t;
+    const wobble = 1 + 0.012 * Math.sin(2 * angle + 0.7);
+    const ex = rx * spiral * wobble * superellipse(Math.cos(angle), roundness);
+    const ey = ry * spiral * wobble * superellipse(Math.sin(angle), roundness);
+    spine.push([
+      cx + ex * Math.cos(tilt) - ey * Math.sin(tilt),
+      cy + ex * Math.sin(tilt) + ey * Math.cos(tilt),
+    ]);
+  }
+
+  const left: [number, number][] = [];
+  const right: [number, number][] = [];
+  spine.forEach(([x, y], i) => {
+    const [px, py] = spine[Math.max(0, i - 1)];
+    const [nx, ny] = spine[Math.min(spine.length - 1, i + 1)];
+    const dx = nx - px;
+    const dy = ny - py;
+    const len = Math.hypot(dx, dy) || 1;
+    const t = i / SCRIBBLE_SAMPLES;
+    const taper = clamp(Math.min(t / 0.12, (1 - t) / 0.24), 0, 1);
+    const half =
+      (SCRIBBLE_MAX_WIDTH * (0.08 + 0.92 * Math.sin((taper * Math.PI) / 2))) / 2;
+    left.push([x - (dy / len) * half, y + (dx / len) * half]);
+    right.push([x + (dy / len) * half, y - (dx / len) * half]);
+  });
+
+  const xs = spine.map(([x]) => x);
+  const ys = spine.map(([, y]) => y);
+  const margin = 8;
+  const minX = Math.min(...xs) - margin;
+  const minY = Math.min(...ys) - margin;
+
+  return {
+    left: minX,
+    top: minY,
+    width: Math.max(...xs) + margin - minX,
+    height: Math.max(...ys) + margin - minY,
+    ribbon: `M${[...left, ...right.reverse()].map(formatPoint).join("L")}Z`,
+    spine: `M${spine.map(formatPoint).join("L")}`,
+  } satisfies ScribbleGeometry;
+}
+
+/** Tight box of the title + copy, in the cell's coordinates. */
+function measureCellText(cell: HTMLElement) {
+  const title = cell.querySelector<HTMLElement>(".fata-compare-title");
+  const copy = cell.querySelector<HTMLElement>(".fata-compare-copy");
+  if (!title || !copy) return null;
+
+  const cellLeft = cell.getBoundingClientRect().left;
+  const range = document.createRange();
+  let minX = Infinity;
+  let maxX = -Infinity;
+  for (const el of [title, copy]) {
+    range.selectNodeContents(el);
+    for (const rect of Array.from(range.getClientRects())) {
+      if (rect.width < 1) continue;
+      minX = Math.min(minX, rect.left - cellLeft);
+      maxX = Math.max(maxX, rect.right - cellLeft);
+    }
+  }
+  if (!Number.isFinite(minX)) return null;
+
+  // Vertical extent from layout offsets: the reveal's translateY must not skew it.
+  const top = title.offsetTop;
+  const bottom = copy.offsetTop + copy.offsetHeight;
+  return { x: minX, y: top, w: maxX - minX, h: bottom - top };
+}
+
 function Scribble() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [geometry, setGeometry] = useState<ScribbleGeometry | null>(null);
+  const maskId = `fata-scribble-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+
+  useEffect(() => {
+    const cell = svgRef.current?.parentElement;
+    if (!cell) return;
+
+    let raf = 0;
+    function measure() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!cell) return;
+        const box = measureCellText(cell);
+        if (!box) return;
+        const maxRight =
+          document.documentElement.clientWidth -
+          cell.getBoundingClientRect().left -
+          6;
+        setGeometry(buildScribble(box, maxRight));
+      });
+    }
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(cell);
+    document.fonts?.ready.then(measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <svg
+      ref={svgRef}
       className="fata-scribble"
-      viewBox="0 0 420 140"
+      viewBox={
+        geometry
+          ? `${geometry.left} ${geometry.top} ${geometry.width} ${geometry.height}`
+          : undefined
+      }
+      style={
+        geometry
+          ? {
+              left: geometry.left,
+              top: geometry.top,
+              width: geometry.width,
+              height: geometry.height,
+            }
+          : undefined
+      }
       fill="none"
       aria-hidden
     >
-      <path
-        className="fata-scribble-path"
-        d="M48 78c-18-28 38-58 118-64 86-6 168 8 198 38 28 28 8 54-48 64-62 12-168 16-228-2-42-12-52-38-28-52 18-10 62-4 96 6"
-        pathLength={1}
-        stroke="#FF4200"
-        strokeWidth={3.25}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      {geometry ? (
+        <>
+          <defs>
+            <mask id={maskId} maskUnits="userSpaceOnUse">
+              <path
+                className="fata-scribble-reveal"
+                d={geometry.spine}
+                pathLength={1}
+                stroke="#fff"
+                strokeWidth={10}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </mask>
+          </defs>
+          <path d={geometry.ribbon} fill="#FF4200" mask={`url(#${maskId})`} />
+        </>
+      ) : null}
     </svg>
   );
 }
@@ -255,55 +434,76 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-/** 0 idle → 1 before → 2 crossed → 3 after → 4 circled */
-function useCompareScrollStage(reduced: boolean) {
+/** ms after a pair starts at which it reaches stage 1..4. */
+const COMPARE_STAGE_AT = [0, 650, 1450, 2000];
+/** The loop takes ~1.1s to draw; the next pair waits for it. */
+const COMPARE_PAIR_MS = 3100;
+
+/**
+ * 0 idle → 1 before → 2 crossed → 3 after → 4 circled, played once in time
+ * (not scrubbed by scroll). A pair starts when it is scrolled to and the
+ * previous pair of its group has finished.
+ */
+function useCompareSequence(
+  reduced: boolean,
+  canStart: boolean,
+  onDone: () => void,
+) {
   const ref = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState(0);
+  const [reach, setReach] = useState<"none" | "reached" | "passed">("none");
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   useEffect(() => {
     if (reduced) {
-      setStage(4);
+      setReach("passed");
       return;
     }
-
     const el = ref.current;
     if (!el) return;
 
     let raf = 0;
-
-    function update() {
+    function check() {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      // Slightly early, but not as aggressive as the last nudge.
-      const start = vh * 1.08;
-      const end = vh * 0.34;
-      const focus = rect.top + Math.min(rect.height * 0.22, 64);
-      const raw = (start - focus) / (start - end);
-      const p = Math.min(1, Math.max(0, raw));
-
-      let next = 0;
-      if (p >= 0.02) next = 1;
-      if (p >= 0.14) next = 2;
-      if (p >= 0.3) next = 3;
-      if (p >= 0.48) next = 4;
-      setStage((prev) => (prev === next ? prev : next));
+      if (rect.bottom < 0) setReach("passed");
+      else if (rect.top < vh * 0.78) setReach("reached");
+      else return;
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     }
-
     function onScroll() {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
+      raf = requestAnimationFrame(check);
     }
 
-    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    check();
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
   }, [reduced]);
+
+  useEffect(() => {
+    // Jumped past it (anchor, fast fling) or reduced motion: show the end state.
+    if (reach === "passed") {
+      setStage(4);
+      onDoneRef.current();
+      return;
+    }
+    if (reach !== "reached" || !canStart) return;
+
+    const timers = COMPARE_STAGE_AT.map((at, i) =>
+      window.setTimeout(() => setStage(i + 1), at),
+    );
+    timers.push(window.setTimeout(() => onDoneRef.current(), COMPARE_PAIR_MS));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [reach, canStart]);
 
   return { ref, stage };
 }
@@ -380,18 +580,48 @@ function RevealCompareIntro({ children }: { children: ReactNode }) {
   );
 }
 
+type CompareRow = {
+  beforeTitle: string;
+  beforeText: ReactNode;
+  afterTitle: string;
+  afterText: ReactNode;
+};
+
+/** A group of pairs that play one after another. */
+function ComparePairs({
+  rows,
+  className,
+}: {
+  rows: CompareRow[];
+  className?: string;
+}) {
+  const [doneCount, setDoneCount] = useState(0);
+
+  return (
+    <div className={["fata-sec2-pairs", className].filter(Boolean).join(" ")}>
+      {rows.map((row, i) => (
+        <ComparePair
+          key={row.afterTitle}
+          row={row}
+          canStart={doneCount >= i}
+          onDone={() => setDoneCount((count) => Math.max(count, i + 1))}
+        />
+      ))}
+    </div>
+  );
+}
+
 function ComparePair({
   row,
+  canStart,
+  onDone,
 }: {
-  row: {
-    beforeTitle: string;
-    beforeText: ReactNode;
-    afterTitle: string;
-    afterText: ReactNode;
-  };
+  row: CompareRow;
+  canStart: boolean;
+  onDone: () => void;
 }) {
   const reduced = usePrefersReducedMotion();
-  const { ref, stage } = useCompareScrollStage(reduced);
+  const { ref, stage } = useCompareSequence(reduced, canStart, onDone);
 
   return (
     <div
@@ -445,6 +675,7 @@ function HeroArtboard() {
   const textRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const photoMediaRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -465,6 +696,8 @@ function HeroArtboard() {
           const text = textRef.current;
           const photo = photoRef.current;
           const photoMedia = photoMediaRef.current;
+          const phone = phoneRef.current;
+          const phoneMedia = phone?.firstElementChild;
           if (
             !tagline ||
             !titleYou ||
@@ -491,6 +724,9 @@ function HeroArtboard() {
             transformOrigin: "50% 60%",
             force3D: true,
           });
+          // Телефон — другий шар: виїжджає слідом за фото, з більшої відстані
+          gsap.set(phoneMedia, { opacity: 0, x: 140, force3D: true });
+          gsap.set(phone, { x: 0, force3D: true });
           gsap.set(text, { x: 0, force3D: true });
           gsap.set(photo, { x: 0, force3D: true });
 
@@ -520,6 +756,11 @@ function HeroArtboard() {
                 ease: "power3.out",
               },
               0.28,
+            )
+            .to(
+              phoneMedia,
+              { opacity: 1, x: 0, duration: 1.1, ease: "power3.out" },
+              0.62,
             );
 
           const scrollOut = {
@@ -538,6 +779,12 @@ function HeroArtboard() {
 
           gsap.to(photo, {
             x: () => Math.round(photo.offsetWidth * 1.2 + 96),
+            ease: "none",
+            scrollTrigger: { ...scrollOut },
+          });
+
+          gsap.to(phone, {
+            x: () => Math.round(photo.offsetWidth * 1.45 + 160),
             ease: "none",
             scrollTrigger: { ...scrollOut },
           });
@@ -616,6 +863,11 @@ function HeroArtboard() {
                 />
               </div>
             </div>
+            <div ref={phoneRef} className="fata-hero-phone">
+              <div className="fata-hero-phone-media">
+                <AppPhone animated />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -645,6 +897,7 @@ function HeroArtboard() {
               sizes="(max-width: 1023px) 100vw, 555px"
               priority
             />
+            <AppPhone className="fata-m-phone" />
           </div>
           <HeroCta className="fata-m-cta" />
         </div>
@@ -677,7 +930,6 @@ export function HomeLanding() {
               alt="Наречений надягає каблучку нареченій на палець, чорно-біле фото"
               fill
               sizes="42vw"
-  const phoneRef = useRef<HTMLDivElement>(null);
             />
           </RevealPhoto>
 
@@ -691,22 +943,12 @@ export function HomeLanding() {
               Ми змінюємо хаос і нерви на упорядковану спокійну організацію
               весілля:
             </RevealCompareIntro>
-            <div className="fata-sec2-pairs">
-              {DARK_ROWS.map((row) => (
-                <ComparePair key={row.afterTitle} row={row} />
-              ))}
-            </div>
+            <ComparePairs rows={DARK_ROWS} />
           </div>
         </div>
-          const phone = phoneRef.current;
-          const phoneMedia = phone?.firstElementChild;
         <div className="fata-sec2-body is-light">
           <div className="fata-sec2-body-wrap">
-            <div className="fata-sec2-pairs">
-              {LIGHT_ROWS.slice(0, 2).map((row) => (
-                <ComparePair key={row.afterTitle} row={row} />
-              ))}
-            </div>
+            <ComparePairs rows={LIGHT_ROWS.slice(0, 2)} />
             <RevealPhoto className="fata-sec2-breakphoto">
               <Image
                 src="/landing/compare-2.jpg"
@@ -715,18 +957,11 @@ export function HomeLanding() {
                 sizes="100vw"
               />
             </RevealPhoto>
-            <div className="fata-sec2-pairs is-last">
-              {LIGHT_ROWS.slice(2).map((row) => (
-                <ComparePair key={row.afterTitle} row={row} />
-              ))}
-            </div>
+            <ComparePairs rows={LIGHT_ROWS.slice(2)} className="is-last" />
           </div>
         </div>
       </section>
 
-          // Телефон — другий шар: виїжджає слідом за фото, з більшої відстані
-          gsap.set(phoneMedia, { opacity: 0, x: 140, force3D: true });
-          gsap.set(phone, { x: 0, force3D: true });
 
       <MobileAppSection />
 
@@ -736,20 +971,3 @@ export function HomeLanding() {
     </div>
   );
 }
-            )
-            .to(
-              phoneMedia,
-              { opacity: 1, x: 0, duration: 1.1, ease: "power3.out" },
-              0.62,
-          gsap.to(phone, {
-            x: () => Math.round(photo.offsetWidth * 1.45 + 160),
-            ease: "none",
-            scrollTrigger: { ...scrollOut },
-          });
-
-            <div ref={phoneRef} className="fata-hero-phone">
-              <div className="fata-hero-phone-media">
-                <AppPhone animated />
-              </div>
-            </div>
-            <AppPhone className="fata-m-phone" />
