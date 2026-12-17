@@ -12,6 +12,7 @@ import { MIN_PASSWORD as MIN_REGISTER_PASSWORD } from "@/components/auth/onboard
 import { GoogleIcon } from "@/icons/auth-icons";
 import { BrandLogo } from "@/icons/brand-logo";
 import { useAuthStore } from "@/lib/auth-store";
+import { GoogleCancelledError, googleSignInAvailable } from "@/lib/google-sign-in";
 import { acceptPartnerInvite, getPartnerInvitePreview } from "@/lib/dashboard-api";
 import { queryClient } from "@/lib/query-client";
 import { toast } from "@/lib/toast";
@@ -114,6 +115,23 @@ function PartnerInvite({ token }: { token: string }) {
     }
   }
 
+  async function onGoogle() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await useAuthStore.getState().loginWithGoogle({
+        name: (preview?.inviteeName || "").trim() || undefined,
+      });
+      await joinAfterAuth();
+    } catch (err) {
+      if (err instanceof GoogleCancelledError) return;
+      setError(err instanceof Error ? err.message : "Не вдалось увійти");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function onAuthSubmit() {
     if (!canSubmit || busy) return;
     setBusy(true);
@@ -188,7 +206,8 @@ function PartnerInvite({ token }: { token: string }) {
               tone="outline"
               fullWidth
               icon={<GoogleIcon />}
-              onPress={() => toast.info("Вхід через Google скоро зʼявиться")}
+              disabled={busy}
+              onPress={() => (googleSignInAvailable() ? void onGoogle() : toast.info("Вхід через Google скоро зʼявиться"))}
             >
               Продовжити з Google
             </Button>

@@ -43,6 +43,7 @@ import { GoogleIcon } from "@/icons/auth-icons";
 import { BackIcon } from "@/icons/cabinet-icons";
 import { checkEmailAvailable } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
+import { GoogleCancelledError, googleSignInAvailable } from "@/lib/google-sign-in";
 import { upsertWedding } from "@/lib/dashboard-api";
 import { haptics } from "@/lib/haptics";
 import type { OnboardingScreen } from "@/lib/onboarding-draft";
@@ -66,6 +67,8 @@ const doneImage = require("../../../assets/images/onboarding-done.jpg");
 
 export function RegisterScreen() {
   const register = useAuthStore((state) => state.register);
+  const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const signedIn = useAuthStore((state) => state.user !== null);
   const saveDraft = useOnboardingStore((state) => state.save);
   const setActive = useOnboardingStore((state) => state.setActive);
@@ -142,6 +145,11 @@ export function RegisterScreen() {
         else if (problems.partnerFirstName) partnerRef.current?.focus();
         return;
       }
+      if (useAuthStore.getState().user) {
+        // Акаунт уже є (Google на екрані входу) — крок акаунта пропускаємо.
+        void createAccountAndContinue();
+        return;
+      }
       persistDraft("2.1");
       go("2.1");
       return;
@@ -208,6 +216,42 @@ export function RegisterScreen() {
       fail(message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function continueWithGoogle() {
+    if (loading || googleLoading) return;
+    setError(null);
+    setGoogleLoading(true);
+    persistDraft("2.1");
+    try {
+      const names = partnerNames(answers);
+      const { created } = await loginWithGoogle({
+        name: `${names.partnerOneName} і ${names.partnerTwoName}`,
+        silent: true,
+        // Новий акаунт — лишаємось в онбордингу; наявний — одразу в кабінет.
+        beforeSession: (isNew) => {
+          if (isNew) setActive(true);
+          else clearDraft();
+        },
+      });
+      if (!created) {
+        // Акаунт з цією поштою вже є — його весілля відповідями онбордингу не перезаписуємо.
+        toast.success("Ви вже з нами", "Увійшли в наявний акаунт");
+        return;
+      }
+      await upsertWedding(weddingPayload(answers));
+      persistDraft("2.2", true);
+      haptics.success();
+      go("2.2");
+    } catch (err) {
+      if (!useAuthStore.getState().user) setActive(false);
+      if (err instanceof GoogleCancelledError) return;
+      const message = getErrorMessage(err, "Не вдалось увійти через Google");
+      setError(message);
+      fail(message);
+    } finally {
+      setGoogleLoading(false);
     }
   }
 
@@ -461,7 +505,13 @@ export function RegisterScreen() {
                 tone="soft"
                 fullWidth
                 icon={<GoogleIcon />}
+                loading={googleLoading}
+                loadingText="Зберігаємо…"
                 onPress={() => {
+                  if (googleSignInAvailable()) {
+                    void continueWithGoogle();
+                    return;
+                  }
                   persistDraft("2.1");
                   toast.info("Вхід через Google скоро зʼявиться");
                 }}

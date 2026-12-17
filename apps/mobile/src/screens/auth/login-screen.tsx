@@ -8,6 +8,8 @@ import { hasErrors, loginErrors, withoutError, type FieldErrors } from "@/compon
 import { AuthCard, AuthDivider, AuthFormError, AuthShell } from "@/components/auth/auth-shell";
 import { EyeIcon, EyeOffIcon, GoogleIcon } from "@/icons/auth-icons";
 import { useAuthStore } from "@/lib/auth-store";
+import { GoogleCancelledError, googleSignInAvailable } from "@/lib/google-sign-in";
+import { useOnboardingStore } from "@/lib/onboarding-store";
 import { useWelcomeStore } from "@/lib/welcome-store";
 import { haptics } from "@/lib/haptics";
 import { getErrorMessage, toast } from "@/lib/toast";
@@ -23,6 +25,8 @@ const MIN_PASSWORD = 6; // як minLength у вебі
 export function LoginScreen() {
   const fromWelcome = useWelcomeStore((state) => !state.seen);
   const login = useAuthStore((state) => state.login);
+  const loginWithGoogle = useAuthStore((state) => state.loginWithGoogle);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
@@ -53,6 +57,26 @@ export function LoginScreen() {
       setFormError(getErrorMessage(err, "Не вдалось увійти"));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function onGoogle() {
+    if (loading || googleLoading) return;
+    setGoogleLoading(true);
+    setFormError(null);
+    try {
+      await loginWithGoogle({
+        // Новий акаунт без весілля — в онбординг (root-guard відкриє реєстрацію з першого кроку).
+        beforeSession: (created) => {
+          if (created) useOnboardingStore.getState().startForNewAccount();
+        },
+      });
+    } catch (err) {
+      if (err instanceof GoogleCancelledError) return;
+      haptics.error();
+      setFormError(getErrorMessage(err, "Не вдалось увійти через Google"));
+    } finally {
+      setGoogleLoading(false);
     }
   }
 
@@ -157,7 +181,15 @@ export function LoginScreen() {
 
         <AuthDivider />
 
-        <Button tone="soft" fullWidth icon={<GoogleIcon />} onPress={() => toast.info("Вхід через Google скоро зʼявиться")}>
+        <Button
+          testID="login-google"
+          tone="soft"
+          fullWidth
+          icon={<GoogleIcon />}
+          loading={googleLoading}
+          loadingText="Входимо…"
+          onPress={() => (googleSignInAvailable() ? void onGoogle() : toast.info("Вхід через Google скоро зʼявиться"))}
+        >
           Продовжити з Google
         </Button>
       </AuthCard>

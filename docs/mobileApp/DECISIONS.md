@@ -140,3 +140,11 @@
 **Чому:** раніше відповідь ніде не зберігалась. Старі реєстрації лишаються «без відповіді».
 **Технічно:** колонку додає `ensure-schema.cjs`; читання й запис — сирим SQL (як `date_undecided`).
 
+
+## 24. Вхід через Google — @react-native-google-signin/google-signin (Original) — 2026-12-17
+
+**Рішення:** нативний Google Sign-In (безкоштовний модуль «Original», v17) дає ID-токен для **веб**-клієнта (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`), апка шле його в `POST /api/auth/google { idToken }` — той самий ендпоінт, що й у вебі, сервер нічого нового не потребує. Логіка — `src/lib/google-sign-in.ts`, дія `loginWithGoogle` в auth-store; кнопки на вході, реєстрації (крок 2.1) і запрошенні партнера. Новий акаунт з екрана входу йде в онбординг (`startForNewAccount`, крок акаунта пропускається); наявний акаунт з реєстрації просто входить, весілля не перезаписується.
+**Чому:** один серверний шлях для вебу й апок; Original безкоштовний і достатній (Credential Manager — у платній версії).
+**Android:** у Google Cloud (проєкт `fata-studio`) — Android-клієнт на кожен ключ підпису (package + SHA-1): зараз лише debug (`android/app/debug.keystore`, «fata android debug»). Для EAS-збірок і Play App Signing — окремі клієнти з їхніми SHA-1 (`eas credentials`, Play Console), інакше `DEVELOPER_ERROR`. Package тимчасовий (`com.anonymous.fatastudio`) — після 0.7 клієнти перестворити.
+**iOS:** не увімкнено. Потрібні iOS-клієнт (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, його ID — у `GOOGLE_CLIENT_IDS` на сервері, плагін з `iosUrlScheme`) і обовʼязково **Sign in with Apple** (App Store 4.8). Без iOS-клієнта кнопка на iOS показує «скоро».
+**Технічно:** config-плагін бібліотеки без Firebase лише додає iOS URL scheme і вимагає `iosUrlScheme`, тож для Android він не підключений. Jest — мок `__mocks__/@react-native-google-signin/google-signin.ts`.

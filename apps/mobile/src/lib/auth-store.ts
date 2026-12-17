@@ -14,6 +14,7 @@ import {
   type AuthResponse,
   type AuthUser,
 } from "@/lib/auth-api";
+import { signInWithGoogle, signOutFromGoogle } from "@/lib/google-sign-in";
 import { toast } from "@/lib/toast";
 
 const KEYS = {
@@ -38,6 +39,16 @@ type AuthState = Session & {
     input: { email: string; password: string; name: string; role: "COUPLE" },
     options?: { silent?: boolean },
   ) => Promise<void>;
+  /**
+   * Вхід / реєстрація через Google. `beforeSession(created)` викликається до збереження
+   * сесії — щоб новий акаунт одразу потрапив в онбординг, а не в кабінет (root-guard).
+   * GoogleCancelledError — користувач закрив вибір акаунта.
+   */
+  loginWithGoogle: (options?: {
+    name?: string;
+    silent?: boolean;
+    beforeSession?: (created: boolean) => void;
+  }) => Promise<{ created: boolean }>;
   logout: () => Promise<void>;
   restoreSession: () => Promise<void>;
 };
@@ -132,7 +143,19 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     }
   },
 
+  loginWithGoogle: async (options) => {
+    const data = await signInWithGoogle({ name: options?.name });
+    options?.beforeSession?.(data.created);
+    get().setSession(fromResponse(data));
+    if (!options?.silent) {
+      if (data.created) toast.success("Акаунт створено");
+      else toast.success(data.user.name ? `Вітаємо знову, ${data.user.name}` : "Вітаємо знову");
+    }
+    return { created: data.created };
+  },
+
   logout: async () => {
+    signOutFromGoogle();
     const token = get().accessToken;
     try {
       if (token) await logoutRequest(token);

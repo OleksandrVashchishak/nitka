@@ -91,8 +91,10 @@ export async function loginRequest(input: {
   return res.json();
 }
 
+/** Вхід через Google: `code` з popup вебу або `idToken` з нативного входу (апка). */
 export async function googleAuthRequest(input: {
-  code: string;
+  code?: string;
+  idToken?: string;
   name?: string;
 }): Promise<AuthResponse & { created: boolean }> {
   const res = await fetch(`${API_URL}/api/auth/google`, {

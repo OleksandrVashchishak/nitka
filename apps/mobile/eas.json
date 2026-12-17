@@ -9,20 +9,25 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "518291836029-ftauv61h1ahjk28la8u0k948dklocon5.apps.googleusercontent.com"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.fatastudio.com",
-        "EXPO_PUBLIC_SITE_URL": "https://fatastudio.com"
+        "EXPO_PUBLIC_SITE_URL": "https://fatastudio.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "518291836029-ftauv61h1ahjk28la8u0k948dklocon5.apps.googleusercontent.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.fatastudio.com",
-        "EXPO_PUBLIC_SITE_URL": "https://fatastudio.com"
+        "EXPO_PUBLIC_SITE_URL": "https://fatastudio.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "518291836029-ftauv61h1ahjk28la8u0k948dklocon5.apps.googleusercontent.com"
       }
     }
   },

@@ -47,6 +47,8 @@ type OnboardingState = {
   save: (draft: OnboardingDraft) => void;
   setActive: (active: boolean) => void;
   clear: () => void;
+  /** Акаунт створено через Google на вході: весілля ще немає — онбординг з першого кроку. */
+  startForNewAccount: () => void;
 };
 
 export const useOnboardingStore = create<OnboardingState>()((set) => ({
@@ -69,5 +71,23 @@ export const useOnboardingStore = create<OnboardingState>()((set) => ({
   clear: () => {
     set({ draft: null, active: false });
     void removeItem(KEY);
+  },
+
+  startForNewAccount: () => {
+    const draft: OnboardingDraft = {
+      planningStage: "PLANNING_WITH_VENUE",
+      firstName: "",
+      partnerFirstName: "",
+      date: "",
+      dateUndecided: false,
+      city: "",
+      cityUndecided: false,
+      guestBand: "",
+      referral: "",
+      screen: 1,
+      accountSaved: true,
+    };
+    set({ draft, active: true });
+    void setItem(KEY, JSON.stringify(draft));
   },
 }));

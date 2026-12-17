@@ -6,7 +6,13 @@
 - Користувача шукаємо за `google_id`, далі за поштою: наявний акаунт з тією ж поштою просто привʼязується до Google.
 - Новий акаунт створюється без пароля (`password = ''`): вхід за поштою для нього неможливий, поки не задасть пароль у Налаштуваннях («Встановити пароль» — без поточного) або через «Забули пароль?». Видалення акаунта — без пароля.
 - Відповідь має `created: true` для нового акаунта: з `/login` веде в онбординг, з `/register` — продовжує онбординг. Наявний акаунт з `/register` просто входить, його весілля не перезаписується.
-- Для мобілки той самий ендпоінт приймає `{ idToken }` (нативний Google Sign-In); ID клієнтів iOS/Android додати в `GOOGLE_CLIENT_IDS`.
+- Мобілка (Android) шле `{ idToken }` з нативного Google Sign-In; токен видано для веб-клієнта, тож сервер нічого додаткового не потребує. Деталі — `docs/mobileApp/DECISIONS.md` №24.
+
+## Мобілка
+
+- `apps/mobile/.env` і `eas.json`: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` = Client ID **веб**-клієнта.
+- Android: OAuth-клієнт типу Android на кожен ключ підпису (package + SHA-1). Є: «fata android debug» (`com.anonymous.fatastudio`, debug.keystore). Перед EAS-збірками додати SHA-1 з `eas credentials`, перед Play — з Play Console (App signing). Помилка `DEVELOPER_ERROR` = немає клієнта з цим SHA-1.
+- iOS: iOS-клієнт (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`), його ID дописати в `GOOGLE_CLIENT_IDS` на сервері (першим лишається веб-клієнт). Разом із Sign in with Apple.
 
 ## 1. Google Cloud Console (один раз)
 
