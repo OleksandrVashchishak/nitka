@@ -876,7 +876,7 @@ function HeroArtboard() {
           <div className="fata-hero-main">
             <div ref={textRef} className="fata-hero-main-text">
               <p className="fata-tagline">
-                Єдина платформа <em>для всіх весільних завдань</em>
+                Онлайн-планер на весілля <em>для всіх весільних завдань</em>
               </p>
               <div role="heading" aria-level={1} className="fata-title">
                 <span className="fata-title-serif">
@@ -915,7 +915,7 @@ function HeroArtboard() {
       <div className="fata-hero-mobile min-[1024px]:!hidden">
         <div className="fata-m-main">
           <p className="fata-m-kicker">
-            Єдина платформа <em>для всіх весільних завдань</em>
+            Онлайн-планер на весілля <em>для всіх весільних завдань</em>
           </p>
           <h1 className="fata-m-title">
             <span className="fata-m-top">

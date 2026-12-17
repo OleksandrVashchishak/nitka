@@ -3,9 +3,9 @@ import { HomeLanding } from "@/components/home-landing";
 import { SITE_NAME } from "@/lib/site";
 import { buildHomeJsonLd, serializeJsonLd } from "@/lib/service-json-ld";
 
-const TITLE = `Планування весілля онлайн: чекліст, бюджет, гості · ${SITE_NAME}`;
+const TITLE = `Онлайн-планер на весілля: чек лист, бюджет, гості · ${SITE_NAME}`;
 const DESCRIPTION =
-  "Безкоштовна платформа для планування весілля в Україні: чекліст, бюджет, список гостей, розсадка, запрошення та сайт пари — усе вдвох в одному місці.";
+  "Безкоштовний онлайн-планер на весілля українською: чек лист підготовки, бюджет, список гостей, розсадка й електронні запрошення — плануйте весілля вдвох в одному місці.";
 
 export const metadata: Metadata = {
   title: TITLE,

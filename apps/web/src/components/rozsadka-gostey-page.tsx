@@ -332,9 +332,9 @@ function ServiceOtherTools() {
   );
 }
 
-export const PAGE_TITLE = "Інтерактивна розсадка гостей на весілля";
+export const PAGE_TITLE = "Розсадка гостей на весілля онлайн: схема столів";
 export const PAGE_DESCRIPTION =
-  "Схема столів для весілля онлайн: розсадка гостей перетягуванням, готові макети посадкових карт та іменних карток для друку.";
+  "Розсадка гостей на весіллі без таблиць: схема столів онлайн, гості перетягуванням, готові посадкові та іменні картки для друку.";
 
 export function RozsadkaGosteyPage() {
   const jsonLd = buildServiceJsonLd({
