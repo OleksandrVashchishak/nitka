@@ -1,0 +1,40 @@
+name: Deploy to VPS
+
+# Пуш у main → деплой на fatastudio.com (deploy/deploy.sh на сервері:
+# збірка в окремій папці, перемикання, health-check, автовідкат).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "apps/mobile/**"
+      - ".cursor/**"
+      - ".claude/**"
+  workflow_dispatch:
+
+# Деплої йдуть по черзі, жоден не обривається посередині
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Деплой на сервер
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          echo "85.208.51.220 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDKbgrVyIjuhI57SyfwRlgbVMWMO6P0NL0SRck924UzQ" > ~/.ssh/known_hosts
+          # Команду визначає сервер (примусова команда в authorized_keys), тут вона не передається
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 fata@85.208.51.220
+
+      - name: Перевірка сайту
+        run: |
+          curl -fsS --retry 5 --retry-delay 3 https://api.fatastudio.com/api/health
+          curl -fsS --retry 5 --retry-delay 3 -o /dev/null https://fatastudio.com/

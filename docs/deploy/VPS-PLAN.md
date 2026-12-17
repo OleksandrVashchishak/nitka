@@ -137,7 +137,10 @@ DNS у GoDaddy (`A @`, `A api`, `CNAME www`), сертифікат Let's Encrypt
 - `sitemap.xml`, `robots.txt`, OG-картинки з правильним доменом;
 - перезавантажити сервер → усе піднялось саме.
 
-### Етап 7. Бекапи і моніторинг (до переїзду даних, не після)
+### Етап 7. Бекапи і моніторинг — ◐ частково (2026-12-17)
+
+Зроблено: `fata-backup.timer` (03:30, 14 днів), відновлення перевірене в тестову базу — збігається з живою. Також journald обмежено 500 MB / 1 місяць. Лишилось: копія поза сервером, UptimeRobot.
+
 
 1. `backup-db.sh` щоночі (cron, 03:30): `pg_dump -Fc` → `/srv/fata/backups`, зберігати 14 днів.
 2. **Копія поза сервером** (Cloudflare R2 / Backblaze B2 — безкоштовно до 10 GB) + папка `uploads/`. Бекап, що лежить на тому ж сервері, не рятує, якщо сервер помер.
@@ -145,7 +148,7 @@ DNS у GoDaddy (`A @`, `A api`, `CNAME www`), сертифікат Let's Encrypt
 4. UptimeRobot (безкоштовно): `https://fatastudio.com` і `https://api.fatastudio.com/api/health` кожні 5 хв → лист/Telegram, якщо лежить.
 5. Ротація логів journald (обмежити, щоб не з'їли диск).
 
-### Етап 8. Автодеплой
+### Етап 8. Автодеплой — ✅ 2026-12-17 (`deploy/remote-deploy.sh` + `.github/workflows/deploy-vps.yml`)
 
 `deploy.sh` на сервері:
 1. `git pull` main;

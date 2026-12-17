@@ -25,6 +25,28 @@ systemctl status fata-api fata-web
 
 Відкат вручну: `ln -sfn /srv/fata/releases/<попередній> /srv/fata/current && systemctl restart fata-api fata-web`.
 
+## Автодеплой
+
+Пуш у `main` → GitHub Actions (`.github/workflows/deploy-vps.yml`) → SSH `fata@` ключем із секрету `VPS_DEPLOY_KEY`.
+На сервері цей ключ має примусову команду (`authorized_keys`: `command="…/remote-deploy.sh",restrict`) — він уміє лише задеплоїти `main`, без консолі й тунелів.
+Зміни лише в `docs/`, `*.md`, `apps/mobile/` деплой не запускають. Вручну — Actions → Deploy to VPS → Run workflow.
+
+## Бекапи
+
+`fata-backup.timer` щоночі о 03:30 → `deploy/backup.sh`: `pg_dump -Fc` + архів `uploads/` у `/srv/fata/backups`, зберігаються 14 днів.
+
+```bash
+systemctl start fata-backup.service && journalctl -u fata-backup -n 5   # бекап зараз
+ls -lh /srv/fata/backups
+# Відновити базу (УВАГА: перезаписує дані):
+systemctl stop fata-api
+sudo -u fata bash -c 'pg_restore --clean --if-exists --no-owner -d "$(grep ^DATABASE_URL= /srv/fata/shared/api.env | cut -d= -f2-)" /srv/fata/backups/db-<час>.dump'
+systemctl start fata-api
+# Фото: tar -xzf /srv/fata/backups/uploads-<час>.tar.gz -C /srv/fata/shared
+```
+
+Бекапи поки лише на цьому ж сервері — копія поза ним (етап 7 плану) ще не налаштована.
+
 ## Змінити конфіг на сервері
 
 Файли тут — джерело правди. Після зміни скопіювати на сервер:
