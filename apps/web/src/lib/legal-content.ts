@@ -1,7 +1,5 @@
-/** Юридичні тексти (UA). Реквізити нижче — підставити перед запуском. */
+/** Юридичні тексти (UA). */
 
-// TODO: підставити справжні реквізити перед продом
-export const LEGAL_OPERATOR = "ФОП [ПІБ], РНОКПП [код], адреса: [адреса]";
 export const LEGAL_EMAIL = "hello@fatastudio.com";
 export const LEGAL_UPDATED = "17 грудня 2026 року";
 
@@ -24,7 +22,6 @@ export type LegalDoc = {
 const CONTACT_SECTION: LegalSection = {
   title: "Контакти",
   text: [
-    `Власник сервісу: ${LEGAL_OPERATOR}.`,
     `З будь-яких питань пишіть на ${LEGAL_EMAIL} або через форму на сторінці «Напишіть нам».`,
   ],
 };

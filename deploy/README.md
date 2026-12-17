@@ -95,6 +95,10 @@ umask 077; f=/srv/fata/shared/bot.env; read -rsp 'Токен бота: ' T; echo
 - Оновити Umami: `bash /srv/fata/repo/deploy/umami/install.sh v<версія>`. Змінити логін/пароль: `bash /srv/fata/repo/deploy/umami/set-admin.sh`.
 - nginx: `deploy/nginx/stats.fatastudio.conf`, сертифікат окремий (`stats.fatastudio.com`).
 
+## Postgres
+
+Налаштування під 8 GB — `deploy/postgres/fata-tuning.conf` → `/etc/postgresql/16/main/conf.d/`. Зміна `shared_buffers` потребує `systemctl restart postgresql` (API й Umami перезапустяться разом). Повільні запити (>500 мс) — у `journalctl -u postgresql@16-main`.
+
 ## Змінити конфіг на сервері
 
 Файли тут — джерело правди. Після зміни скопіювати на сервер:
