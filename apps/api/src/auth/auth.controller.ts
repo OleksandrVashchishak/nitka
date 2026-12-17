@@ -39,7 +39,14 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
+  // Захист від перебору: 5 спроб на акаунт і 30 з IP за 15 хв
+  // (IP м'якший — за одним NAT можуть бути кілька пар).
   @Post('login')
+  @UseGuards(RateLimitGuard)
+  @RateLimit(
+    { by: 'email', limit: 5, windowSeconds: 15 * 60 },
+    { by: 'ip', limit: 30, windowSeconds: 15 * 60 },
+  )
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
