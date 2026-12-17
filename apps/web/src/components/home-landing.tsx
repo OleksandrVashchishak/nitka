@@ -377,7 +377,14 @@ function Scribble() {
       {geometry ? (
         <>
           <defs>
-            <mask id={maskId} maskUnits="userSpaceOnUse">
+            <mask
+              id={maskId}
+              maskUnits="userSpaceOnUse"
+              x={geometry.left}
+              y={geometry.top}
+              width={geometry.width}
+              height={geometry.height}
+            >
               <path
                 className="fata-scribble-reveal"
                 d={geometry.spine}
