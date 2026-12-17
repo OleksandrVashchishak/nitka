@@ -21,20 +21,23 @@ async function bootstrap() {
     credentials: true,
   });
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('fata.studio API')
-    .setDescription('Wedding planning API')
-    .setVersion('0.1.0')
-    .addBearerAuth(
-      { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
-      'JWT',
-    )
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  document.security = [{ JWT: [] }];
-  SwaggerModule.setup('docs', app, document, {
-    useGlobalPrefix: true,
-  });
+  // Swagger (/api/docs) — лише локально: на проді не світимо опис усього API.
+  if (process.env.NODE_ENV !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('fata.studio API')
+      .setDescription('Wedding planning API')
+      .setVersion('0.1.0')
+      .addBearerAuth(
+        { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        'JWT',
+      )
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    document.security = [{ JWT: [] }];
+    SwaggerModule.setup('docs', app, document, {
+      useGlobalPrefix: true,
+    });
+  }
 
   await app.listen(
     process.env.PORT ? Number(process.env.PORT) : 3001,

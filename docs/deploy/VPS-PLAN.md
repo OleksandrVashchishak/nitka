@@ -106,7 +106,7 @@ DNS у GoDaddy (`A @`, `A api`, `CNAME www`), сертифікат Let's Encrypt
 2. nginx-конфіги + `certbot --nginx` для трьох імен, автопродовження сертифікатів.
 3. nginx: `client_max_body_size` під завантаження фото, gzip, кеш для `/_next/static`, заголовки безпеки (HSTS — після того, як усе стабільно).
 
-**Перевірка:** `https://fatastudio.com` відкривається з замочком, `https://api.fatastudio.com/api/health` → ok, `https://api.fatastudio.com/api/docs` (Swagger).
+**Перевірка:** `https://fatastudio.com` відкривається з замочком, `https://api.fatastudio.com/api/health` → ok. Swagger (`/api/docs`) на проді вимкнений — лише локально.
 
 ### Етап 4. Зміни в коді — ✅ зроблено (`ac62369`)
 
