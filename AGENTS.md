@@ -45,6 +45,8 @@ First-time / new machine: `local:setup` → `local:install` → `local:db` → `
 
 ## Prod
 
+Усі сервіси, акаунти, аналітика й моніторинг (Umami, GA4, Sentry, Telegram-бот, UptimeRobot, R2…) і щотижневий огляд — **`docs/SERVICES.md`**. Питання «що в нас є для аналітики / які сервіси» — звідти.
+
 VPS Contabo `85.208.51.220`, домен **fatastudio.com** (сайт) + **api.fatastudio.com** (API для вебу й мобілки). nginx + systemd (`fata-api`, `fata-web`) + Postgres на тому ж сервері. Деплой — автоматично з `main` через GitHub Actions. Як усе влаштовано, логи, бекапи, відкат — `deploy/README.md`; історія переїзду — `docs/deploy/VPS-PLAN.md`.
 
 API в проді: `npm run build` (`prisma generate && nest build`) → `npm run start:prod` (`scripts/start-prod.js`: `ensure-schema` → `dist/main.js`). `prisma db push` і `prisma:seed` на проді не запускати.
