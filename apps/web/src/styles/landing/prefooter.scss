@@ -337,3 +337,23 @@
     }
   }
 }
+
+/* Desktop flight: the pinned block fills the screen, artboard centered in it */
+.prefooter.prefooter--flight {
+  height: max(100vh, calc(100vw * 821 / 1440));
+  height: max(100dvh, calc(100vw * 821 / 1440));
+
+  .prefooter__stage {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%) scale(calc(100vw / 1440px));
+    transform-origin: 0 50%;
+  }
+
+  /* Photos wait off-screen right until the scroll pulls them through */
+  .prefooter__collage {
+    transform: translate3d(1600px, 0, 0);
+    will-change: transform;
+  }
+}

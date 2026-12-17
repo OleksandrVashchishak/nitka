@@ -1,33 +1,56 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { setupPrefooterBurst } from "./prefooter-burst";
+import { setupPrefooterFlight } from "./prefooter-flight";
 import { MOBILE_SHOT_IDS, SHOTS } from "./shots";
 import "@/styles/landing/prefooter.scss";
 
 const MOBILE_ID_SET = new Set<number>(MOBILE_SHOT_IDS);
 
+const FLIGHT_MQ =
+  "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+
+function usePrefersFlight(): boolean {
+  const [flight, setFlight] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(FLIGHT_MQ);
+    const sync = () => setFlight(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  return flight;
+}
+
 export function Prefooter() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const collageRef = useRef<HTMLDivElement>(null);
+  const flight = usePrefersFlight();
 
   useEffect(() => {
+    if (!flight) return;
     const section = sectionRef.current;
     const stage = stageRef.current;
-    if (!section || !stage) return;
-    return setupPrefooterBurst({ section, stage });
-  }, []);
+    const content = contentRef.current;
+    const collage = collageRef.current;
+    if (!section || !stage || !content || !collage) return;
+    return setupPrefooterFlight({ section, stage, content, collage });
+  }, [flight]);
 
   return (
     <section
       ref={sectionRef}
-      className="prefooter"
+      className={`prefooter${flight ? " prefooter--flight" : ""}`}
       aria-label="Почати з fata.studio"
     >
       <div ref={stageRef} className="prefooter__stage">
-        <div className="prefooter__content">
+        <div ref={contentRef} className="prefooter__content">
           <h2 className="prefooter__title">
             З fata.studio
             <br className="prefooter__br prefooter__br--m" />{" "}
@@ -42,7 +65,7 @@ export function Prefooter() {
           </Button>
         </div>
 
-        <div className="prefooter__collage" aria-hidden>
+        <div ref={collageRef} className="prefooter__collage" aria-hidden>
           {SHOTS.map((shot) => (
             <div
               key={shot.id}
