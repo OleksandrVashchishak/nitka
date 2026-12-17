@@ -31,14 +31,15 @@ EOF
   chown umami:umami "$ENV_FILE"
 fi
 
-corepack enable >/dev/null 2>&1 || npm i -g pnpm >/dev/null
-
 rm -rf "$APP.new"
 sudo -u umami git clone -q --depth 1 --branch "$VERSION" https://github.com/umami-software/umami.git "$APP.new"
 cd "$APP.new"
 sudo -u umami cp "$ENV_FILE" .env
-sudo -u umami env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile --reporter=silent
-sudo -u umami env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_OPTIONS=--max-old-space-size=3072 pnpm run build
+# Umami вимагає точну версію pnpm (engines.pnpm) — беремо саме її
+PNPM_V=$(node -p 'const p=require("./package.json");(p.engines&&p.engines.pnpm)||(p.packageManager||"pnpm@9").split("@")[1]')
+PNPM="npx -y pnpm@$PNPM_V"
+sudo -u umami -H $PNPM install --frozen-lockfile --reporter=silent
+sudo -u umami -H env NODE_OPTIONS=--max-old-space-size=3072 $PNPM run build
 
 systemctl stop umami 2>/dev/null || true
 rm -rf "$APP.old"; [ -d "$APP" ] && mv "$APP" "$APP.old"
