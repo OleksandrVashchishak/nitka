@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/auth-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooterWrapper } from "@/components/site-footer";
 import { ToastViewport } from "@/components/toast-viewport";
+import { AnalyticsScript } from "@/components/analytics-script";
 import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import {
   akzidenz,
@@ -78,6 +79,7 @@ export default function RootLayout({
           <SiteFooterWrapper />
           <ToastViewport />
         </AuthProvider>
+        <AnalyticsScript />
       </body>
     </html>
   );
