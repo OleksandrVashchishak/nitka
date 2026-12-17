@@ -442,9 +442,9 @@ function usePrefersReducedMotion() {
 }
 
 /** ms after a pair starts at which it reaches stage 1..4. */
-const COMPARE_STAGE_AT = [0, 650, 1450, 2000];
-/** The loop takes ~1.1s to draw; the next pair waits for it. */
-const COMPARE_PAIR_MS = 3100;
+const COMPARE_STAGE_AT = [0, 400, 900, 1250];
+/** The loop takes ~0.75s to draw; the next pair waits for it. */
+const COMPARE_PAIR_MS = 2000;
 
 /**
  * 0 idle → 1 before → 2 crossed → 3 after → 4 circled, played once in time
@@ -476,7 +476,7 @@ function useCompareSequence(
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       if (rect.bottom < 0) setReach("passed");
-      else if (rect.top < vh * 0.78) setReach("reached");
+      else if (rect.top < vh * 0.88) setReach("reached");
       else return;
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
