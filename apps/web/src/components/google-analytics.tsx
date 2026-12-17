@@ -1,34 +1,14 @@
 "use client";
 
-import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-import { analyticsPath, isAnalyticsExcluded } from "@/lib/analytics-path";
+import { analyticsPath, canLoadAnalytics, isAnalyticsExcluded } from "@/lib/analytics-path";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 type Gtag = (...args: unknown[]) => void;
 type GaWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag };
-
-/**
- * Черга gtag: команди лягають у dataLayer, gtag.js підхопить їх, коли завантажиться,
- * тож перший перегляд не губиться. Ініціалізація — один раз.
- */
-function getGtag(id: string): Gtag {
-  const w = window as GaWindow;
-  if (!w.gtag) {
-    w.dataLayer = w.dataLayer || [];
-    w.gtag = function gtag() {
-      // gtag.js чекає саме обʼєкт arguments
-      // eslint-disable-next-line prefer-rest-params
-      w.dataLayer!.push(arguments);
-    };
-    w.gtag("js", new Date());
-    w.gtag("config", id, { send_page_view: false });
-  }
-  return w.gtag;
-}
 
 /** Посилання з нашого сайту теж чистимо — у попередній сторінці міг бути токен. */
 function cleanReferrer() {
@@ -43,30 +23,54 @@ function cleanReferrer() {
   }
 }
 
+/** Завантажує gtag.js. Перший перегляд тег надішле сам — з поточною (чистою) адресою. */
+function loadGtag(id: string, pageLocation: string) {
+  const w = window as GaWindow;
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = function gtag() {
+    // gtag.js чекає саме обʼєкт arguments
+    // eslint-disable-next-line prefer-rest-params
+    w.dataLayer!.push(arguments);
+  };
+  w.gtag("js", new Date());
+  w.gtag("set", { page_location: pageLocation, page_referrer: cleanReferrer() });
+  w.gtag("config", id);
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(script);
+}
+
 /**
- * Google Analytics 4 (`NEXT_PUBLIC_GA_ID`, без нього нічого не рендерить).
- * Автоматичні перегляди вимкнено (`send_page_view: false`, у потоці GA вимкнено
- * й «Page changes based on browser history events»): page_view шлемо самі з
- * очищеним шляхом — без query і токенів (`analytics-path.ts`), адмінку не рахуємо.
+ * Google Analytics 4 (`NEXT_PUBLIC_GA_ID`, без нього нічого не робить).
+ * Тег при завантаженні шле перегляд із повним URL, тому вантажимо його лише на чистій
+ * адресі (`canLoadAnalytics`: без токенів у шляху, секретів у query, не адмінка).
+ * Переходи всередині сайту шлемо самі з очищеним шляхом — у потоці GA вимкнено
+ * «Page changes based on browser history events».
  */
 export function GoogleAnalytics() {
   const pathname = usePathname();
 
   useEffect(() => {
     if (!GA_ID || !pathname) return;
-    const gtag = getGtag(GA_ID);
+    const w = window as GaWindow;
     const path = analyticsPath(pathname);
     const pageLocation = window.location.origin + path;
-    // Для всіх подальших подій (скрол, кліки) — теж очищена адреса.
-    gtag("set", { page_location: pageLocation, page_referrer: cleanReferrer() });
+
+    if (!w.gtag) {
+      if (canLoadAnalytics(pathname, window.location.search)) loadGtag(GA_ID, pageLocation);
+      return;
+    }
+
+    // Для всіх подальших подій (скрол, кліки) — очищена адреса.
+    w.gtag("set", { page_location: pageLocation });
     if (isAnalyticsExcluded(pathname)) return;
-    gtag("event", "page_view", {
+    w.gtag("event", "page_view", {
       page_location: pageLocation,
       page_path: path,
       page_title: document.title,
     });
   }, [pathname]);
 
-  if (!GA_ID) return null;
-  return <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />;
+  return null;
 }
