@@ -2,16 +2,35 @@
 import type { Pool } from 'pg';
 import { loadConfig, type Config } from './config';
 import { createPool, newContacts, newSites, newUsers } from './db';
-import { busiestIp } from './logs';
+import { fetchMain, wasAttempted } from './deploycheck';
+import { extractErrors, groupErrors, journalSince } from './errors';
+import { busiestIp, failedLogins } from './logs';
 import * as R from './reports';
 import { alertAllowed, loadState, saveState, type BotState } from './state';
 import { truncate } from './stats';
-import { deployRunning, diskInfo, httpOk, memInfo, memUsedPct, restartCount, serviceStates } from './system';
-import { esc, Telegram, TelegramError, type InlineKeyboard, type TgUpdate } from './telegram';
+import {
+  deployRunning,
+  diskInfo,
+  httpOk,
+  lastLines,
+  latestBackups,
+  memInfo,
+  memUsedPct,
+  parseBackupLog,
+  parseDeployLine,
+  restartCount,
+  serviceStates,
+  sslDaysLeft,
+} from './system';
+import { esc, Telegram, TelegramError, type InlineKeyboard, type TgMessage, type TgUpdate } from './telegram';
 import { kyivDate, kyivParts } from './time';
+import { Umami } from './umami';
 
 const MIN = 60_000;
 const ALERT_COOLDOWN = 30 * MIN;
+/** Попередження «заздалегідь» (SSL, бекап, R2) — не частіше двох разів на добу. */
+const WARN_COOLDOWN = 12 * 60 * MIN;
+const FIND_PROMPT = '🔎 Кого шукаємо?';
 
 const MENU: InlineKeyboard = [
   [
@@ -22,6 +41,10 @@ const MENU: InlineKeyboard = [
   [
     { text: '🔻 Воронка', callback_data: 'funnel' },
     { text: '📣 Звідки приходять', callback_data: 'sources' },
+  ],
+  [
+    { text: '🧭 Продукт', callback_data: 'product' },
+    { text: '🔎 Знайти юзера', callback_data: 'find' },
   ],
   [
     { text: '🛡 Трафік і атаки', callback_data: 'traffic' },
@@ -36,6 +59,7 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 class Bot {
   private username = '';
+  private botId = 0;
   private stopping = false;
   private saveChain: Promise<void> = Promise.resolve();
   /** Скільки перевірок поспіль сервіс лежить, і чи вже повідомили. */
@@ -46,6 +70,7 @@ class Bot {
     private readonly cfg: Config,
     private readonly tg: Telegram,
     private readonly pool: Pool,
+    private readonly umami: Umami,
     private readonly state: BotState,
   ) {}
 
@@ -61,8 +86,18 @@ class Bot {
   }
 
   async start() {
-    const me = await this.tg.call<{ username: string }>('getMe');
+    const me = await this.tg.call<{ id: number; username: string }>('getMe');
     this.username = me.username;
+    this.botId = me.id;
+    await this.tg
+      .call('setMyCommands', {
+        commands: [
+          { command: 'start', description: 'Меню зі статистикою' },
+          { command: 'user', description: 'Знайти юзера: /user email або ім’я' },
+        ],
+        scope: { type: 'chat', chat_id: this.cfg.chatId },
+      })
+      .catch((e) => log('[bot] setMyCommands:', errMsg(e)));
     // Перший запуск: позначити «вже бачили» все, що є, щоб не засипати старими подіями.
     const nowIso = new Date().toISOString();
     this.state.lastUserAt ??= nowIso;
@@ -76,6 +111,8 @@ class Bot {
     this.every(30_000, () => this.checkServices(), 'services', 10_000);
     this.every(10 * MIN, () => this.checkResources(), 'resources', 30_000);
     this.every(MIN, () => this.scheduledReports(), 'reports', 15_000);
+    this.every(60 * MIN, () => this.errorsDigest(), 'errors', 90_000);
+    this.every(5 * MIN, () => this.checkUndeployed(), 'undeployed', 60_000);
     await this.pollUpdates();
   }
 
@@ -133,9 +170,19 @@ class Bot {
         return;
       }
       if (!this.isOurChat(msg.chat.id)) return; // чужі чати — мовчки ігноруємо
-      const m = /^\/(start|menu)(?:@(\w+))?(?:\s|$)/.exec(msg.text ?? '');
+      // Відповідь на «🔎 Кого шукаємо?»
+      if (this.isFindReply(msg)) {
+        await this.tg.send(this.cfg.chatId, await this.safeRender(() => R.userReport(this.pool, this.cfg, msg.text ?? '')));
+        return;
+      }
+      const m = /^\/(start|menu|user)(?:@(\w+))?(?:\s+([\s\S]*))?$/.exec((msg.text ?? '').trim());
       if (!m) return;
       if (m[2] && m[2].toLowerCase() !== this.username.toLowerCase()) return;
+      if (m[1] === 'user') {
+        if (!m[3]?.trim()) await this.askFind();
+        else await this.tg.send(this.cfg.chatId, await this.safeRender(() => R.userReport(this.pool, this.cfg, m[3])));
+        return;
+      }
       await this.tg.send(this.cfg.chatId, '<b>fata.studio admin</b>\nОберіть, що показати:', MENU);
       return;
     }
@@ -143,16 +190,36 @@ class Bot {
     if (cq) {
       if (!this.isOurChat(cq.message?.chat.id)) return; // і не відповідаємо, щоб не видати бота
       await this.tg.answerCallback(cq.id);
-      const started = Date.now();
-      let text: string;
-      try {
-        text = await this.render(cq.data ?? '');
-      } catch (e) {
-        log('[render]', cq.data, errMsg(e));
-        text = `⚠️ Не вдалося зібрати дані: ${esc(errMsg(e).slice(0, 200))}`;
+      if (cq.data === 'find') {
+        await this.askFind();
+        return;
       }
+      const started = Date.now();
+      const text = await this.safeRender(() => this.render(cq.data ?? ''));
       log(`[menu] ${cq.data} ${Date.now() - started} мс`);
       await this.tg.send(this.cfg.chatId, text, MENU);
+    }
+  }
+
+  private isFindReply(msg: TgMessage): boolean {
+    const r = msg.reply_to_message;
+    return !!r && r.from?.id === this.botId && (r.text ?? '').startsWith(FIND_PROMPT) && !!msg.text;
+  }
+
+  private askFind() {
+    return this.tg.send(
+      this.cfg.chatId,
+      `${FIND_PROMPT}\nНадішліть email або частину імені <b>у відповідь на це повідомлення</b>. Або: <code>/user email</code>`,
+      { force_reply: true, input_field_placeholder: 'email або ім’я' },
+    );
+  }
+
+  private async safeRender(fn: () => Promise<string>): Promise<string> {
+    try {
+      return await fn();
+    } catch (e) {
+      log('[render]', errMsg(e));
+      return `⚠️ Не вдалося зібрати дані: ${esc(errMsg(e).slice(0, 200))}`;
     }
   }
 
@@ -161,11 +228,13 @@ class Bot {
       case 'today':
       case 'week':
       case 'month':
-        return R.periodReport(this.pool, action);
+        return R.periodReport(this.pool, this.umami, action);
       case 'funnel':
         return R.funnelReport(this.pool);
       case 'sources':
-        return R.sourcesReport(this.pool);
+        return R.sourcesReport(this.pool, this.umami);
+      case 'product':
+        return R.productReport(this.pool, this.umami, this.cfg);
       case 'traffic':
         return R.trafficReport(this.cfg);
       case 'server':
@@ -219,6 +288,24 @@ class Bot {
     const s5 = entries.filter((e) => e.status >= 500).length;
     if (s5 > this.cfg.errors5xxPerMin && alertAllowed(this.state, 'traffic_5xx', now, ALERT_COOLDOWN)) {
       await this.notify(`🔥 <b>Сплеск помилок 5xx</b>: ${s5} за хвилину (поріг ${this.cfg.errors5xxPerMin})`);
+      await this.save();
+    }
+    // Перебір паролів до кабінету: з одного IP за 10 хв і загалом за годину
+    const hour = await R.readAccess(this.cfg, now - 60 * MIN);
+    const failed = failedLogins(hour.entries);
+    const perIp = new Map<string, number>();
+    for (const e of failed) if (e.time >= now - 10 * MIN) perIp.set(e.ip, (perIp.get(e.ip) ?? 0) + 1);
+    const worst = [...perIp.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (worst && worst[1] >= this.cfg.failedLoginsPerIp10m && alertAllowed(this.state, 'login_ip', now, ALERT_COOLDOWN)) {
+      await this.notify(
+        `🔐 <b>Перебір паролів</b>: <code>${esc(worst[0])}</code> — ${worst[1]} невдалих входів за 10 хв` +
+          ` (з них відрізано лімітом: ${failed.filter((e) => e.ip === worst[0] && e.status === 429).length})`,
+      );
+      await this.save();
+    } else if (failed.length >= this.cfg.failedLoginsPerHour && alertAllowed(this.state, 'login_total', now, ALERT_COOLDOWN)) {
+      await this.notify(
+        `🔐 <b>Багато невдалих входів</b>: ${failed.length} за годину з ${new Set(failed.map((e) => e.ip)).size} IP`,
+      );
       await this.save();
     }
     const bans = await R.bansSince(this.cfg, now - 60 * MIN);
@@ -282,6 +369,100 @@ class Bot {
       await this.notify(`📉 <b>Пам'ять (RAM+swap) зайнята на ${pct}%</b>`);
       await this.save();
     }
+    await this.earlyWarnings(now);
+  }
+
+  /** Те, що ще не зламалось, але скоро зламається: сертифікат, бекап, місце в R2. */
+  private async earlyWarnings(now: number) {
+    const ssl = await sslDaysLeft(this.cfg.sslHost);
+    if (ssl !== null && ssl < 14 && alertAllowed(this.state, 'ssl', now, WARN_COOLDOWN)) {
+      await this.notify(
+        `🔒 <b>SSL-сертифікат закінчується через ${ssl} дн.</b>\ncertbot мав оновити його сам — перевір <code>systemctl status certbot.timer</code>`,
+      );
+      await this.save();
+    }
+    const { db: last } = await latestBackups(this.cfg.backupsDir);
+    const ageH = last ? (now - last.mtime.getTime()) / 3_600_000 : Infinity;
+    if (ageH > 30 && alertAllowed(this.state, 'backup_stale', now, WARN_COOLDOWN)) {
+      await this.notify(
+        last
+          ? `💾 <b>Бекапу не було ${Math.round(ageH)} год</b> (останній ${esc(last.name)}). Перевір <code>systemctl status fata-backup.timer</code>`
+          : '💾 <b>Локальних бекапів немає</b>. Перевір <code>systemctl status fata-backup.timer</code>',
+      );
+      await this.save();
+    }
+    const entries = (await lastLines(this.cfg.backupsLog, 20)).map(parseBackupLog).filter((e) => e && e.r2Mb !== null);
+    const r2 = entries[entries.length - 1];
+    if (r2 && r2.r2Mb !== null) {
+      const pctR2 = Math.round((r2.r2Mb / (this.cfg.r2MaxGb * 1024)) * 100);
+      if (pctR2 > 80 && alertAllowed(this.state, 'r2_full', now, WARN_COOLDOWN)) {
+        await this.notify(
+          `☁️ <b>R2 заповнено на ${pctR2}%</b> (${r2.r2Mb} MB з ${this.cfg.r2MaxGb} GB). Скоро нові бекапи перестануть вивантажуватись`,
+        );
+        await this.save();
+      }
+    }
+  }
+
+  // ---------- Помилки з журналів (раз на годину) ----------
+
+  private async errorsDigest() {
+    const now = Date.now();
+    const since = Math.max(this.state.lastErrorsAt ?? now - 60 * MIN, now - 6 * 60 * MIN);
+    const [apiLines, webLines] = await Promise.all([journalSince('fata-api', since), journalSince('fata-web', since)]);
+    this.state.lastErrorsAt = now;
+    await this.save();
+    const api = groupErrors(extractErrors(apiLines, 'api'));
+    const web = groupErrors(extractErrors(webLines, 'web'));
+    if (api.total + web.total === 0) return;
+    const block = (title: string, g: ReturnType<typeof groupErrors>) =>
+      g.total === 0
+        ? []
+        : [`<b>${title}: ${g.total}</b>`, ...g.top.map((e) => `• ${e.count}× <code>${esc(e.text)}</code>`)];
+    await this.notify(
+      [
+        `🐞 <b>Помилки за ${Math.max(1, Math.round((now - since) / 60_000))} хв</b>`,
+        ...block('API', api),
+        ...block('Веб', web),
+        '<i>Деталі: journalctl -u fata-api / -u fata-web</i>',
+      ].join('\n'),
+    );
+  }
+
+  // ---------- Коміт у main, який не доїхав на прод ----------
+
+  private async checkUndeployed() {
+    const deployed = (await lastLines(this.cfg.deploysLog, 50))
+      .map(parseDeployLine)
+      .filter((e): e is NonNullable<typeof e> => !!e);
+    const lastSha = deployed[deployed.length - 1]?.sha;
+    const head = await fetchMain(this.cfg.repoDir, this.cfg.gitMirror, lastSha);
+    if (!head) return;
+    const s = this.state;
+    if (wasAttempted(head.sha, deployed.map((d) => d.sha)) || !head.deployable) {
+      if (s.pendingMain) {
+        if (s.pendingMain.alerted && wasAttempted(head.sha, deployed.map((d) => d.sha)))
+          await this.notify(`✅ Деплой наздогнав main: <code>${head.sha.slice(0, 7)}</code>`);
+        s.pendingMain = undefined;
+        await this.save();
+      }
+      return;
+    }
+    if (s.pendingMain?.sha !== head.sha) {
+      // Новий коміт: якщо попередній уже тривожили — тривога лишається актуальною
+      s.pendingMain = { sha: head.sha, seenAt: s.pendingMain?.seenAt ?? Date.now(), alerted: s.pendingMain?.alerted ?? false };
+      await this.save();
+    }
+    const p = s.pendingMain!;
+    const waited = Math.round((Date.now() - p.seenAt) / MIN);
+    if (!p.alerted && waited >= this.cfg.undeployedMinutes && !(await deployRunning())) {
+      p.alerted = true;
+      await this.save();
+      await this.notify(
+        `⚠️ <b>Коміт не доїхав на прод</b> уже ${waited} хв\n<code>${head.sha.slice(0, 7)}</code> ${esc(head.subject.slice(0, 120))}\n` +
+          'Схоже, GitHub Actions не задеплоїв: GitHub → Actions → Deploy to VPS (подивитись помилку або Run workflow).',
+      );
+    }
   }
 
   // ---------- Звіти за розкладом ----------
@@ -294,12 +475,15 @@ class Bot {
     if (p.h >= 21 && p.h < 23 && this.state.lastEvening !== today) {
       this.state.lastEvening = today;
       await this.save();
-      await this.notify(`🌙 <b>Вечірній звіт</b>\n\n${await R.periodReport(this.pool, 'today', now)}`);
+      await this.notify(`🌙 <b>Вечірній звіт</b>\n\n${await R.periodReport(this.pool, this.umami, 'today', now)}`);
     }
     if (p.weekday === 1 && p.h >= 10 && p.h < 12 && this.state.lastWeekly !== today) {
       this.state.lastWeekly = today;
       await this.save();
-      const [week, funnel] = await Promise.all([R.periodReport(this.pool, 'week', now), R.funnelReport(this.pool, now)]);
+      const [week, funnel] = await Promise.all([
+        R.periodReport(this.pool, this.umami, 'week', now),
+        R.funnelReport(this.pool, now),
+      ]);
       await this.notify(`📈 <b>Тижневий звіт</b>\n\n${week}\n\n${funnel}`);
     }
   }
@@ -319,11 +503,13 @@ async function main() {
   const tg = new Telegram(cfg.token);
   const pool = createPool(cfg.databaseUrl);
   const state = await loadState(cfg.stateFile);
-  const bot = new Bot(cfg, tg, pool, state);
+  const umami = Umami.create(cfg.umamiDatabaseUrl, cfg.umamiDomain);
+  const bot = new Bot(cfg, tg, pool, umami, state);
   const shutdown = async () => {
     bot.stop();
     await bot.save();
     await pool.end().catch(() => undefined);
+    await umami.end();
     process.exit(0);
   };
   process.on('SIGTERM', shutdown);

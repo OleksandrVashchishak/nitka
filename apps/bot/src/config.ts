@@ -5,6 +5,12 @@ export interface Config {
   /** Чат, з яким бот працює: група адмінів (від'ємний id) або особистий чат власника. */
   chatId: number;
   databaseUrl: string;
+  /** База Umami (відвідування). Немає — рядки про відвідувачів просто не показуються. */
+  umamiDatabaseUrl?: string;
+  umamiDomain: string;
+  /** Робоча копія репо (для URL origin) і власне легке дзеркало main бота. */
+  repoDir: string;
+  gitMirror: string;
   stateFile: string;
   deploysLog: string;
   backupsDir: string;
@@ -20,6 +26,10 @@ export interface Config {
   errors5xxPerMin: number;
   bansPerHour: number;
   r2MaxGb: number;
+  failedLoginsPerIp10m: number;
+  failedLoginsPerHour: number;
+  /** Через скільки хвилин незадеплоєний коміт у main — це тривога. */
+  undeployedMinutes: number;
 }
 
 function req(name: string, ...fallbacks: string[]): string {
@@ -42,6 +52,10 @@ export function loadConfig(): Config {
     token: req('TG_BOT_TOKEN'),
     chatId: chat,
     databaseUrl: req('BOT_DATABASE_URL'),
+    umamiDatabaseUrl: process.env.BOT_UMAMI_DATABASE_URL?.trim() || undefined,
+    umamiDomain: process.env.UMAMI_DOMAIN || 'fatastudio.com',
+    repoDir: process.env.REPO_DIR || '/srv/fata/repo',
+    gitMirror: process.env.BOT_GIT_MIRROR || '/srv/fata/shared/bot-mirror.git',
     stateFile: process.env.BOT_STATE_FILE || '/srv/fata/shared/bot-state.json',
     deploysLog: process.env.DEPLOYS_LOG || '/srv/fata/shared/deploys.log',
     backupsDir: process.env.BACKUPS_DIR || '/srv/fata/backups',
@@ -56,5 +70,8 @@ export function loadConfig(): Config {
     errors5xxPerMin: num('ALERT_5XX_PER_MIN', 30),
     bansPerHour: num('ALERT_BANS_PER_HOUR', 20),
     r2MaxGb: num('R2_MAX_GB', 9),
+    failedLoginsPerIp10m: num('ALERT_FAILED_LOGINS_IP_10M', 10),
+    failedLoginsPerHour: num('ALERT_FAILED_LOGINS_HOUR', 40),
+    undeployedMinutes: num('ALERT_UNDEPLOYED_MIN', 25),
   };
 }

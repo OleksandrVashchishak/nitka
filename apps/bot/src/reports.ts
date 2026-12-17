@@ -5,6 +5,7 @@ import type { Config } from './config';
 import * as db from './db';
 import {
   accessTime,
+  failedLogins,
   fail2banTime,
   isBanLine,
   parseAccessLine,
@@ -12,7 +13,7 @@ import {
   tailRotated,
   type AccessEntry,
 } from './logs';
-import { formatFunnel, formatPeriod, formatSources } from './stats';
+import { formatFunnel, formatPeriod, formatProduct, formatReferrers, formatSources, formatUserCard } from './stats';
 import {
   DEPLOY_ICONS,
   diskInfo,
@@ -28,14 +29,23 @@ import {
 } from './system';
 import { esc } from './telegram';
 import { fmtKyiv, kyivDate, kyivMidnight } from './time';
+import type { Umami } from './umami';
 
 const DAY = 86_400_000;
 
-export async function periodReport(pool: Pool, kind: 'today' | 'week' | 'month', now = new Date()): Promise<string> {
+export async function periodReport(
+  pool: Pool,
+  umami: Umami,
+  kind: 'today' | 'week' | 'month',
+  now = new Date(),
+): Promise<string> {
   if (kind === 'today') {
     const from = kyivMidnight(now);
-    const cur = await db.periodCounts(pool, from, now, kyivDate(from), kyivDate(new Date(now.getTime() + DAY)));
-    return formatPeriod(`📊 Сьогодні, ${fmtKyiv(now)}`, cur);
+    const [cur, visits] = await Promise.all([
+      db.periodCounts(pool, from, now, kyivDate(from), kyivDate(new Date(now.getTime() + DAY))),
+      umami.visits(from, now),
+    ]);
+    return formatPeriod(`📊 Сьогодні, ${fmtKyiv(now)}`, cur, undefined, undefined, { cur: visits });
   }
   const days = kind === 'week' ? 7 : 30;
   const from = kyivMidnight(now, days - 1);
@@ -43,21 +53,46 @@ export async function periodReport(pool: Pool, kind: 'today' | 'week' | 'month',
   // Попередній період — той самий проміжок, зсунутий назад (з урахуванням поточної години).
   const prevTo = new Date(from.getTime() + (now.getTime() - from.getTime()) - days * DAY);
   const tomorrow = kyivDate(new Date(now.getTime() + DAY));
-  const [cur, prev, tot] = await Promise.all([
+  const [cur, prev, tot, vCur, vPrev] = await Promise.all([
     db.periodCounts(pool, from, now, kyivDate(from), tomorrow),
     db.periodCounts(pool, prevFrom, prevTo, kyivDate(prevFrom), kyivDate(from)),
     db.totals(pool),
+    umami.visits(from, now),
+    umami.visits(prevFrom, prevTo),
   ]);
   const title = kind === 'week' ? '📅 Тиждень (7 днів)' : '🗓 Місяць (30 днів)';
-  return formatPeriod(title, cur, prev, tot);
+  return formatPeriod(title, cur, prev, tot, { cur: vCur, prev: vPrev });
 }
 
 export async function funnelReport(pool: Pool, now = new Date()): Promise<string> {
   return formatFunnel(await db.funnel(pool, kyivMidnight(now, 29)), 30);
 }
 
-export async function sourcesReport(pool: Pool, now = new Date()): Promise<string> {
-  return formatSources(await db.sources(pool, kyivMidnight(now, 29)), 30);
+export async function sourcesReport(pool: Pool, umami: Umami, now = new Date()): Promise<string> {
+  const since = kyivMidnight(now, 29);
+  const [rows, refs] = await Promise.all([db.sources(pool, since), umami.referrers(since)]);
+  return formatSources(rows, 30).replace('📣 Звідки приходять', '📣 Звідки приходять — відповіді в онбордингу') + formatReferrers(refs, 30);
+}
+
+export async function productReport(pool: Pool, umami: Umami, cfg: Config, now = new Date()): Promise<string> {
+  const weekAgo = kyivMidnight(now, 6);
+  const today = kyivDate(now);
+  const [rsvp, sites, sleeping, app] = await Promise.all([
+    db.rsvpSince(pool, weekAgo),
+    umami.sites(weekAgo),
+    db.sleepingUsers(pool, today),
+    db.appStats(pool),
+  ]);
+  return formatProduct({ rsvp, sites, sleeping, app, siteUrl: cfg.siteUrl, today });
+}
+
+export async function userReport(pool: Pool, cfg: Config, query: string): Promise<string> {
+  const q = query.trim();
+  if (q.length < 2) return '🔎 Напишіть щонайменше 2 символи: email або частину імені.';
+  const { total, users } = await db.findUsers(pool, q.slice(0, 100));
+  if (total === 0) return `🔎 За «${esc(q)}» нікого не знайдено.`;
+  const head = total > users.length ? `🔎 Знайдено ${total}, показую ${users.length} найновіших:\n\n` : '';
+  return head + users.map((u) => formatUserCard(u, cfg.siteUrl)).join('\n\n');
 }
 
 // ---------- Трафік ----------
@@ -99,6 +134,8 @@ export async function trafficReport(cfg: Config, now = Date.now()): Promise<stri
   const day = await readAccess(cfg, now - DAY);
   const hourEntries = day.entries.filter((e) => e.time >= now - 3_600_000);
   const [bans, bansDay] = await Promise.all([fail2banBanned(), bansSince(cfg, now - DAY)]);
+  const failedDay = failedLogins(day.entries);
+  const failedHour = failedDay.filter((e) => e.time >= now - 3_600_000);
   return [
     '<b>🛡 Трафік і атаки</b>',
     '',
@@ -106,6 +143,8 @@ export async function trafficReport(cfg: Config, now = Date.now()): Promise<stri
     '',
     ...trafficBlock('За 24 год', day.entries, day.truncated),
     '',
+    `<b>Невдалі входи в кабінет</b>: за 1 год ${failedHour.length}, за 24 год ${failedDay.length}` +
+      (failedDay.length ? ` (IP: ${new Set(failedDay.map((e) => e.ip)).size})` : ''),
     `<b>fail2ban (ssh)</b>: забанено зараз ${bans.current ?? '?'}, за добу ${bansDay ?? '?'}, всього з запуску ${bans.total ?? '?'}`,
   ].join('\n');
 }

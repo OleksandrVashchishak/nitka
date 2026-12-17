@@ -19,6 +19,7 @@ export interface TgMessage {
   from?: TgUser;
   text?: string;
   migrate_to_chat_id?: number;
+  reply_to_message?: TgMessage;
 }
 
 export interface TgCallbackQuery {
@@ -41,6 +42,14 @@ export interface InlineButton {
 }
 
 export type InlineKeyboard = InlineButton[][];
+
+/** Inline-кнопки або будь-яка інша reply_markup (наприклад force_reply). */
+export type Markup = InlineKeyboard | Record<string, unknown>;
+
+function markup(m?: Markup): Record<string, unknown> {
+  if (!m) return {};
+  return { reply_markup: Array.isArray(m) ? { inline_keyboard: m } : m };
+}
 
 export class TelegramError extends Error {
   constructor(
@@ -106,7 +115,7 @@ export class Telegram {
   }
 
   /** Надіслати HTML-повідомлення. Черга гарантує паузу ≥ 1 с між повідомленнями. */
-  send(chatId: number, html: string, keyboard?: InlineKeyboard): Promise<TgMessage> {
+  send(chatId: number, html: string, keyboard?: Markup): Promise<TgMessage> {
     const job = this.sendChain.then(async () => {
       const wait = this.lastSendAt + 1050 - Date.now();
       if (wait > 0) await sleep(wait);
@@ -116,7 +125,7 @@ export class Telegram {
           text: html,
           parse_mode: 'HTML',
           link_preview_options: { is_disabled: true },
-          ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}),
+          ...markup(keyboard),
         });
       } finally {
         this.lastSendAt = Date.now();

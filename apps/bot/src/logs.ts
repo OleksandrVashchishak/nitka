@@ -168,3 +168,10 @@ export function busiestIp(entries: AccessEntry[]): [string, number] | null {
   for (const e of entries) ips.set(e.ip, (ips.get(e.ip) ?? 0) + 1);
   return top(ips, 1)[0] ?? null;
 }
+
+/** Невдалі спроби входу: 401 (невірний пароль) або 429 (вже відрізано лімітом) на POST /api/auth/login. */
+export function failedLogins(entries: AccessEntry[]): AccessEntry[] {
+  return entries.filter(
+    (e) => e.method === 'POST' && e.path === '/api/auth/login' && (e.status === 401 || e.status === 429),
+  );
+}

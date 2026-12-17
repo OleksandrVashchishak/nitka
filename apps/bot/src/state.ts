@@ -13,6 +13,10 @@ export interface BotState {
   /** 'YYYY-MM-DD' останнього вечірнього / тижневого звіту */
   lastEvening?: string;
   lastWeekly?: string;
+  /** До якого моменту вже переглянули журнали на помилки (мс). */
+  lastErrorsAt?: number;
+  /** Останній коміт main, якого ще немає в deploys.log: коли вперше побачили і чи вже тривожили. */
+  pendingMain?: { sha: string; seenAt: number; alerted: boolean };
 }
 
 export function emptyState(): BotState {
