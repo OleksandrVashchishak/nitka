@@ -33,6 +33,10 @@ cd "$DEST/apps/api"
 npm ci --include=dev --no-audit --no-fund --loglevel=error
 log "API: prisma generate + nest build"
 # Справжні CLI напряму: у node_modules/.bin стоять шими під Render (nest build там — no-op).
+# Запобіжник: якщо шим таки перезаписав справжній CLI — стоп, інакше prisma викликає сама себе.
+if grep -q -- "-shim.cjs" node_modules/prisma/build/index.js node_modules/@nestjs/cli/bin/nest.js; then
+  echo "❌ CLI prisma/nest перезаписаний шимом — дивись scripts/install-prisma-shim.cjs"; exit 1
+fi
 node node_modules/prisma/build/index.js generate >/dev/null
 rm -rf dist ./*.tsbuildinfo
 node node_modules/@nestjs/cli/bin/nest.js build
