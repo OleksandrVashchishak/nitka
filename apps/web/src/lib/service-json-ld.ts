@@ -1,4 +1,4 @@
-import { getSiteUrl, SITE_NAME } from "@/lib/site";
+import { getSiteUrl, INSTAGRAM_URL, SITE_NAME } from "@/lib/site";
 
 type ServiceJsonLdInput = {
   /** Шлях сторінки, напр. `/vesilnyy-plan`. */
@@ -38,6 +38,7 @@ export function buildServiceJsonLd({
           "@type": "ImageObject",
           url: `${siteUrl}/landing/logo-512.png`,
         },
+        sameAs: [INSTAGRAM_URL],
       },
       {
         "@type": "WebSite",
@@ -123,6 +124,7 @@ export function buildHomeJsonLd() {
           "@type": "ImageObject",
           url: `${siteUrl}/landing/logo-512.png`,
         },
+        sameAs: [INSTAGRAM_URL],
       },
       {
         "@type": "WebSite",

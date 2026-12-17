@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isAdminPath, isCabinetPath } from "@/lib/routes";
+import { INSTAGRAM_URL } from "@/lib/site";
 import "@/styles/shell/site-footer.scss";
 
 const PRODUCT_LINKS = [
@@ -15,8 +16,7 @@ const PRODUCT_LINKS = [
   { href: "/plan-dnya", label: "План дня" },
 ] as const;
 
-// TODO: підставити справжні акаунти fata.studio
-const INSTAGRAM_URL = "https://instagram.com";
+// TODO: підставити справжній акаунт fata.studio у Facebook
 const FACEBOOK_URL = "https://facebook.com";
 
 const SUPPORT_LINKS = [

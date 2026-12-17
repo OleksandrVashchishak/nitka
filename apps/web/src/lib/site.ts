@@ -41,3 +41,6 @@ export function absoluteUrl(pathOrUrl?: string | null) {
   const base = getSiteUrl();
   return `${base}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;
 }
+
+/** Instagram fata.studio: футер і sameAs у JSON-LD. */
+export const INSTAGRAM_URL = "https://www.instagram.com/fatastudio_ua/";
