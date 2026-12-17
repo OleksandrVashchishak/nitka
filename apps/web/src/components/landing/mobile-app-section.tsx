@@ -1,7 +1,8 @@
 "use client";
 
 import { AppPhone } from "@/components/landing/app-phone";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AppSoonModal } from "@/components/landing/app-soon-modal";
 import { LANDING_PIN_IDS } from "@/components/landing/landing-pin-ids";
 import { Button } from "@/components/ui/button";
 import gsap from "gsap";
@@ -14,7 +15,8 @@ export function MobileAppSection() {
   const bandRef = useRef<HTMLDivElement>(null);
   const phraseRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
-  const ctaRef = useRef<HTMLAnchorElement>(null);
+  const ctaRef = useRef<HTMLButtonElement>(null);
+  const [soonOpen, setSoonOpen] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -212,7 +214,8 @@ export function MobileAppSection() {
         </div>
         <Button
           ref={ctaRef}
-          href="/register"
+          type="button"
+          onClick={() => setSoonOpen(true)}
           tone="black"
           size="l"
           className="fata-dl"
@@ -220,6 +223,7 @@ export function MobileAppSection() {
           Скачати мобільний застосунок
         </Button>
       </div>
+      <AppSoonModal open={soonOpen} onClose={() => setSoonOpen(false)} />
     </section>
   );
 }
