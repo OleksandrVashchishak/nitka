@@ -34,6 +34,7 @@ export const cabinet = {
   wineHover: "#4a030c",
   winePressed: "#3a0209",
   limePressed: "#d9eb8a",
+  limeSoft: "#f7fedd", // лайм наполовину світліший: фон рядка гостя, який прийде
   overlay: "rgba(26, 26, 26, 0.35)", // фон під шторкою
   shadow: "#000000",
   black: "#000000", // .fata-button--black, рамка ghost

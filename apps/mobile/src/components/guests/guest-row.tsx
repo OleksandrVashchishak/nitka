@@ -8,7 +8,7 @@ import { BabyIcon, MoreIcon, RsvpStatusIcon, type RsvpTone } from "@/icons/list-
 import { isInvitedGuest } from "@/components/guests/guest-invited";
 import { partyHasChild } from "@/lib/guest-party";
 import type { Guest } from "@/lib/guests-api";
-import { brand, cabinet, radii, spacing } from "@/theme";
+import { cabinet, radii, spacing } from "@/theme";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     backgroundColor: cabinet.surface,
   },
   rowYes: {
-    backgroundColor: brand.lime,
+    backgroundColor: cabinet.limeSoft,
   },
   main: {
     flex: 1,
