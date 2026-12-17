@@ -54,7 +54,7 @@ systemctl start fata-api
 
 ```bash
 cp deploy/systemd/*.service /etc/systemd/system/ && systemctl daemon-reload
-cp deploy/nginx/fatastudio.conf /etc/nginx/sites-available/ && cp deploy/nginx/snippets/* /etc/nginx/snippets/ && nginx -t && systemctl reload nginx
+cp deploy/nginx/fatastudio.conf /etc/nginx/sites-available/ && cp deploy/nginx/snippets/* /etc/nginx/snippets/ && cp deploy/nginx/conf.d/* /etc/nginx/conf.d/ && nginx -t && systemctl reload nginx
 cp deploy/sudoers-fata /etc/sudoers.d/fata && chmod 440 /etc/sudoers.d/fata && visudo -c
 ```
 
