@@ -14,15 +14,15 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://nitka-api.onrender.com",
-        "EXPO_PUBLIC_SITE_URL": "https://fata.studio"
+        "EXPO_PUBLIC_API_URL": "https://api.fatastudio.com",
+        "EXPO_PUBLIC_SITE_URL": "https://fatastudio.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://nitka-api.onrender.com",
-        "EXPO_PUBLIC_SITE_URL": "https://fata.studio"
+        "EXPO_PUBLIC_API_URL": "https://api.fatastudio.com",
+        "EXPO_PUBLIC_SITE_URL": "https://fatastudio.com"
       }
     }
   },

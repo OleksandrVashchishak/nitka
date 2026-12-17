@@ -63,6 +63,11 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
       },
       {
+        protocol: "https",
+        hostname: "api.fatastudio.com",
+        pathname: "/api/uploads/**",
+      },
+      {
         protocol: "http",
         hostname: "localhost",
         port: "3001",

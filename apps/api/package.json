@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": "20.x"
+    "node": ">=20"
   },
   "scripts": {
     "postinstall": "node scripts/install-prisma-shim.cjs && node scripts/restore-prisma-client.cjs",

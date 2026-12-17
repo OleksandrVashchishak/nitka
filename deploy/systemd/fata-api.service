@@ -1,0 +1,24 @@
+[Unit]
+Description=fata.studio API (NestJS)
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=fata
+Group=fata
+WorkingDirectory=/srv/fata/current/apps/api
+EnvironmentFile=/srv/fata/shared/api.env
+# start-render.js: ensure-schema (створює/доганяє схему) → dist/main.js
+ExecStart=/usr/bin/node scripts/start-render.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

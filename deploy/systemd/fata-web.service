@@ -1,0 +1,22 @@
+[Unit]
+Description=fata.studio web (Next.js)
+After=network-online.target fata-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fata
+Group=fata
+WorkingDirectory=/srv/fata/current/apps/web
+EnvironmentFile=/srv/fata/shared/web.env
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

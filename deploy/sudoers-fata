@@ -1,0 +1,2 @@
+# /etc/sudoers.d/fata — deploy.sh може лише перезапускати свої сервіси.
+fata ALL=(root) NOPASSWD: /usr/bin/systemctl restart fata-api.service fata-web.service
