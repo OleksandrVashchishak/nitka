@@ -1,4 +1,5 @@
-// Крок «Дизайн»: чотири теми й заявка на власний дизайн (website-editor-design-tab / -custom-design).
+// Крок «Дизайн» (як вибір дизайну іменних карток): велике прев'ю обраної теми, під ним сітка
+// 2×2 з чотирьох тем і окрема картка «Хочете унікальний дизайн?» — заявка на власний дизайн.
 // Мініатюра теми — початок справжнього сайту в цій темі з даними пари, а не фото з лендингу.
 import { Image } from "expo-image";
 import { useState } from "react";
@@ -13,6 +14,7 @@ import {
   SparkleIcon,
   SparklesIcon,
 } from "@/icons/website-icons";
+import { CheckIcon, ChevronDownIcon } from "@/icons/list-icons";
 import { useAuthStore } from "@/lib/auth-store";
 import { submitContactMessage } from "@/lib/contact-api";
 import { haptics } from "@/lib/haptics";
@@ -26,9 +28,13 @@ import { Text } from "@/ui/text";
 import { TextInput } from "@/ui/text-input";
 import { Pressable } from "@/ui/pressable";
 
-const THUMB_RATIO = 361 / 177;
+const SITE_BASE_WIDTH = 361; // ширина, у якій малюємо мініатюру сайту перед зменшенням
 const SITE_THUMB_RATIO = 361 / 333; // як обкладинка на дашборді сайту
-const CUSTOM_PHOTO_RATIO = 334 / 251; // Figma mobile-editor-design-custom-order
+const TILE_PAD = 6;
+const TILE_RADIUS = 10;
+const ACTIVE_BORDER = 2;
+const CHECK = 18;
+const CUSTOM_THUMB = 56;
 const customPhoto = require("../../../assets/images/custom-design.jpg");
 const COLLAGE = [
   {
@@ -80,6 +86,7 @@ export function DesignTab({
   requestedAt,
   onRequested,
 }: Props) {
+  const selected = DESIGNS.find((d) => d.id === templateId) ?? DESIGNS[0];
   return (
     <View style={styles.root}>
       <Text variant="editorTitle">Оберіть дизайн</Text>
@@ -87,73 +94,115 @@ export function DesignTab({
         Оберіть вигляд для вашого весільного сайту. Зміни можна робити в
         будь-який момент.
       </Text>
-      {[...DESIGNS, CUSTOM_DESIGN].map((option) => {
-        const isCustom = option.id === CUSTOM_DESIGN.id;
-        const active = isCustom ? custom : !custom && option.id === templateId;
-        return (
-          <Pressable
-            feedback="scale"
-            key={option.id}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            testID={`website-design-${option.id}`}
-            style={[styles.card, active && styles.active]}
-            onPress={() => {
-              haptics.selection();
-              if (isCustom) onCustom();
-              else onSelect(option.id);
-            }}
+
+      {/* Велике прев'ю обраного — як в іменних картках: дивимось тут, обираємо в сітці нижче. */}
+      <View style={styles.previewCard}>
+        {custom ? (
+          <Image source={customPhoto} style={styles.preview} contentFit="cover" contentPosition="top" accessible={false} />
+        ) : (
+          <View
+            style={styles.preview}
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            testID="website-design-preview"
           >
-            {isCustom ? (
-              <Image
-                source={customPhoto}
-                style={[styles.thumb, styles.customThumb]}
-                contentFit="cover"
-                contentPosition="top"
-                accessible={false}
-              />
-            ) : (
-              <View
-                style={[styles.thumb, styles.siteThumb]}
-                pointerEvents="none"
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                testID={`website-design-thumb-${option.id}`}
-              >
-                <SiteWeb
-                  templateId={option.id}
-                  content={content}
-                  weddingDate={weddingDate}
-                  cover
-                />
-              </View>
-            )}
-            <View style={styles.cardText}>
-              <View style={styles.nameRow}>
-                <Text variant="subheading" style={styles.name}>
-                  {option.name}
-                </Text>
-                {active ? (
-                  <View style={styles.badge}>
-                    <Text variant="bellBadge" color={cabinet.surface}>
-                      ОБРАНИЙ
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text variant="caption" color={cabinet.textSubtle}>
-                {option.description}
+            <SiteWeb templateId={selected.id} content={content} weddingDate={weddingDate} cover />
+          </View>
+        )}
+        <View style={styles.previewText}>
+          <Text variant="subheading">{custom ? CUSTOM_DESIGN.name : selected.name}</Text>
+          <Text variant="caption" color={cabinet.textSubtle}>
+            {custom ? CUSTOM_DESIGN.description : selected.description}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.grid}>
+        {DESIGNS.map((option) => {
+          const active = !custom && option.id === templateId;
+          return (
+            <Pressable
+              feedback="scale"
+              key={option.id}
+              accessibilityRole="button"
+              accessibilityLabel={option.name}
+              accessibilityState={{ selected: active }}
+              testID={`website-design-${option.id}`}
+              style={[styles.tile, active && styles.tileActive]}
+              onPress={() => {
+                if (!active) haptics.selection();
+                onSelect(option.id);
+              }}
+            >
+              <ScaledSite templateId={option.id} content={content} weddingDate={weddingDate} />
+              <Text variant="caption" numberOfLines={1} style={styles.tileName}>
+                {option.name}
               </Text>
-            </View>
-          </Pressable>
-        );
-      })}
+              {active ? (
+                <View style={styles.check} pointerEvents="none">
+                  <CheckIcon size={12} color={cabinet.surface} />
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {/* Кастомний дизайн — не тема, а замовлення: окрема картка, що відкриває заявку. */}
+      <Pressable
+        feedback="scale"
+        accessibilityRole="button"
+        accessibilityState={{ selected: custom }}
+        testID={`website-design-${CUSTOM_DESIGN.id}`}
+        style={[styles.customCard, custom && styles.tileActive]}
+        onPress={() => {
+          haptics.selection();
+          onCustom();
+        }}
+      >
+        <Image source={customPhoto} style={styles.customThumbSmall} contentFit="cover" accessible={false} />
+        <View style={styles.flex}>
+          <Text variant="bodyMedium">Хочете унікальний дизайн?</Text>
+          <Text variant="caption" color={cabinet.textSubtle}>
+            Замовте оригінальний дизайн сайту саме для вас
+          </Text>
+        </View>
+        <View style={styles.chevronRight}>
+          <ChevronDownIcon size={14} color={cabinet.textSubtle} />
+        </View>
+      </Pressable>
+
       {custom ? (
         <CustomDesignForm
           slug={slug}
           requestedAt={requestedAt}
           onRequested={onRequested}
         />
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Мініатюра сайту в плитці: WebView малює сайт у звичній ширині прев'ю й зменшується
+ * масштабом — інакше у вузькій плитці сайт перебудувався б у стиснуту верстку.
+ */
+function ScaledSite(props: { templateId: string; content: WebsiteContent; weddingDate: string | null }) {
+  const [width, setWidth] = useState(0);
+  const scale = width / SITE_BASE_WIDTH;
+  return (
+    <View
+      style={styles.tileThumb}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {width > 0 ? (
+        <View style={[styles.scaled, { transform: [{ scale }] }]}>
+          <SiteWeb {...props} cover />
+        </View>
       ) : null}
     </View>
   );
@@ -321,30 +370,73 @@ function CustomDesignForm({ slug, requestedAt, onRequested }: FormProps) {
 
 const styles = StyleSheet.create({
   root: { gap: spacing.xl },
-  card: {
+  previewCard: {
+    padding: spacing.md,
     borderRadius: radii.lg,
-    borderWidth: 2,
-    borderColor: cabinet.lineNeutral,
     backgroundColor: cabinet.surface,
-    padding: spacing.lg,
   },
-  active: { borderColor: brand.blaze },
-  nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  name: { flex: 1 },
-  badge: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.pill,
-    backgroundColor: brand.blaze,
-  },
-  thumb: {
-    aspectRatio: THUMB_RATIO,
+  preview: {
+    aspectRatio: SITE_THUMB_RATIO,
     borderRadius: radii.lg / 2,
+    overflow: "hidden",
     backgroundColor: cabinet.photoBackground,
   },
-  siteThumb: { aspectRatio: SITE_THUMB_RATIO, overflow: "hidden" },
-  customThumb: { aspectRatio: CUSTOM_PHOTO_RATIO },
-  cardText: { gap: spacing.xs, paddingTop: spacing.lg },
+  previewText: { gap: spacing.xs, paddingTop: spacing.lg, paddingHorizontal: spacing.xs, paddingBottom: spacing.xs },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: spacing.md,
+  },
+  tile: {
+    width: "48.5%",
+    padding: TILE_PAD,
+    borderRadius: TILE_RADIUS,
+    borderWidth: 1,
+    borderColor: cabinet.divider,
+    backgroundColor: cabinet.surface,
+  },
+  // Рамка товща на 1px — відступ менший на 1px, щоб плитка не стрибала.
+  tileActive: {
+    padding: TILE_PAD - 1,
+    borderWidth: ACTIVE_BORDER,
+    borderColor: brand.ink,
+  },
+  tileThumb: {
+    aspectRatio: SITE_THUMB_RATIO,
+    borderRadius: TILE_RADIUS - 4,
+    overflow: "hidden",
+    backgroundColor: cabinet.photoBackground,
+  },
+  scaled: {
+    width: SITE_BASE_WIDTH,
+    aspectRatio: SITE_THUMB_RATIO,
+    transformOrigin: "top left",
+  },
+  tileName: { marginTop: spacing.sm, marginBottom: spacing.xs, textAlign: "center" },
+  check: {
+    position: "absolute",
+    top: -CHECK / 3,
+    right: -CHECK / 3,
+    width: CHECK,
+    height: CHECK,
+    borderRadius: CHECK / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: brand.ink,
+  },
+  customCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.lg,
+    padding: TILE_PAD + spacing.sm,
+    borderRadius: TILE_RADIUS,
+    borderWidth: 1,
+    borderColor: cabinet.divider,
+    backgroundColor: cabinet.surface,
+  },
+  chevronRight: { transform: [{ rotate: "-90deg" }] },
+  customThumbSmall: { width: CUSTOM_THUMB, height: CUSTOM_THUMB, borderRadius: TILE_RADIUS - 2 },
   // Заявка — Figma mobile-editor-design-custom-order («Custom Design Order»).
   form: {
     gap: spacing.xxl,
