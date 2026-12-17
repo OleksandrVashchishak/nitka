@@ -215,7 +215,7 @@ export class WeddingsService {
 
   /**
    * Дошки натхнення. `boards: null` — ще не зберігались (клієнт показує стартові).
-   * Сирий SQL, щоб не перегенеровувати vendored Prisma-клієнт для Render.
+   * Сирий SQL (колонку додає ensure-schema).
    */
   async getInspiration(userId: string) {
     const { wedding } = await requireWeddingForUser(this.prisma, userId);

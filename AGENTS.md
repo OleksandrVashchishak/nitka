@@ -32,18 +32,19 @@ First-time / new machine: `local:setup` → `local:install` → `local:db` → `
 
 Рішення власника (2026-12-03). Агент сам, не чекаючи прохання, після кожної завершеної задачі, що змінила файли:
 
-1. комітить лише свої файли (чужі незакомічені зміни й `apps/api/dist` не чіпати, секрети не комітити);
+1. комітить лише свої файли (чужі незакомічені зміни не чіпати, секрети не комітити);
 2. зливає в `main` (`git fetch`, `git rebase origin/main`, `git merge --ff-only`) і пушить `main`;
 3. у відповіді пише, що запушено (хеш коміту).
 
-Не пушити, якщо перевірки не пройшли, задача не доведена до кінця або є конфлікт, — тоді сказати, що саме заважає. Без `--force` і `--no-verify`. Пам'ятати: Render деплоїть з `main`, тож зміни вебу й API одразу йдуть у прод.
+Не пушити, якщо перевірки не пройшли, задача не доведена до кінця або є конфлікт, — тоді сказати, що саме заважає. Без `--force` і `--no-verify`. Пам'ятати: пуш у `main` сам деплоїться на прод (GitHub Actions → VPS, `deploy/README.md`), тож зміни вебу й API одразу йдуть у прод.
 
 ## Do not
 
 - Do not invent a container-based local workflow for this repo.
-- Do not run `npm install` in `apps/api` without `--include=dev` (see `.npmrc` `omit=dev`).
 - In `apps/mobile` add packages with `npx expo install <pkg>`, not `npm install <pkg>`. Mobile docs and rules: `docs/mobileApp/` (start with `README.md`).
 
 ## Prod
 
-Render blueprint: `render.yaml` (native Node, managed Postgres). Start path: `apps/api` → `npm run start:prod` / `scripts/start-render.js`.
+VPS Contabo `85.208.51.220`, домен **fatastudio.com** (сайт) + **api.fatastudio.com** (API для вебу й мобілки). nginx + systemd (`fata-api`, `fata-web`) + Postgres на тому ж сервері. Деплой — автоматично з `main` через GitHub Actions. Як усе влаштовано, логи, бекапи, відкат — `deploy/README.md`; історія переїзду — `docs/deploy/VPS-PLAN.md`.
+
+API в проді: `npm run build` (`prisma generate && nest build`) → `npm run start:prod` (`scripts/start-prod.js`: `ensure-schema` → `dist/main.js`). `prisma db push` і `prisma:seed` на проді не запускати.

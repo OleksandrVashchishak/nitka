@@ -1,7 +1,5 @@
 generator client {
   provider      = "prisma-client-js"
-  // native = Windows/mac local; debian = Render
-  binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {

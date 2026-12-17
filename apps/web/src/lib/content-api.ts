@@ -5,7 +5,7 @@ const API_URL =
 
 const isDev = process.env.NODE_ENV !== "production";
 
-/** Short timeout so SSG/build doesn't hang when the API is asleep (Render free). */
+/** Short timeout so SSG/build doesn't hang when the API is slow or down. */
 const FETCH_TIMEOUT_MS = 8_000;
 
 function fetchCache(revalidate: number): RequestInit {

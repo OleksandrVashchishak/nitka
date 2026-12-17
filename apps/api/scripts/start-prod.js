@@ -2,13 +2,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-// Schema via PrismaClient (not prisma CLI — OOM on free 512MB).
-try {
-  require('./restore-prisma-client.cjs');
-} catch {
-  /* restore may already have run in build */
-}
-
+// Схема через PrismaClient (ensure-schema), не через prisma CLI.
 console.log('[nitka-api] ensuring schema…');
 const ensure = spawnSync(
   process.execPath,

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Idempotent schema patches for Render free tier (no prisma CLI).
+ * Idempotent schema patches at API start (no prisma CLI).
  */
 const fs = require('fs');
 const path = require('path');
@@ -389,7 +389,7 @@ END $$`,
 ];
 
 /**
- * Порожня база (нова free-база на Render): створюємо повну схему з base-schema.sql.
+ * Порожня база (новий сервер): створюємо повну схему з base-schema.sql.
  * Файл — `prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`;
  * перегенеруй його, коли міняєш schema.prisma.
  */

@@ -51,7 +51,7 @@
 }
 ```
 
-- Значення беруться з env API, щоб міняти без деплою коду (на Render — Environment сервісу `nitka-api`, після зміни сервіс перезапускається сам):
+- Значення беруться з env API, щоб міняти без деплою коду (на сервері — `/srv/fata/shared/api.env`, після зміни `systemctl restart fata-api`):
 
   | Змінна | Що | Без значення |
   |---|---|---|
@@ -60,7 +60,7 @@
   | `APP_IOS_STORE_URL`, `APP_ANDROID_STORE_URL` | посилання на апку в сторі | `""` (кнопки «Оновити» немає) |
 
   Некоректна версія (не `X.Y.Z`) замінюється на `1.0.0`, ендпоінт не падає.
-- Код: `apps/api/src/app-version/` (логіка в `app-version.logic.ts`, тест `app-version.spec.ts`). `apps/api/dist` закомічений, тож після змін — `npm run build:nest` в `apps/api` і коміт відповідних файлів `dist`.
+- Код: `apps/api/src/app-version/` (логіка в `app-version.logic.ts`, тест `app-version.spec.ts`).
 - Апка (`apps/mobile/src/hooks/use-version-check.ts`) порівнює свою `version` з `app.config.ts`:
   - нижча за `minSupported` → блокувальний екран «Потрібне оновлення» (`src/screens/update/`);
   - нижча за `latest` → підказка «Доступна нова версія fata.studio» знизу, не частіше разу на 3 дні (час останнього показу — у `expo-secure-store`).
@@ -107,11 +107,10 @@
 |---|---|---|
 | Android-емулятор, локально | `http://10.0.2.2:3001` | `apps/mobile/.env` (шаблон `.env.example`) |
 | Телефон у тій самій Wi-Fi | `http://<LAN-IP комп'ютера>:3001` (зараз `192.168.0.101`, міняється між мережами — `ipconfig`) | `apps/mobile/.env` |
-| preview / production | `https://nitka-api.onrender.com` (з `render.yaml`) | профіль у `eas.json` (крок 0.7) |
+| preview / production | `https://api.fatastudio.com` | профіль у `eas.json` (крок 0.7) |
 
 - Значення вшивається в бандл під час збірки. Змінив `.env` — перезапусти Metro з `--clear`.
 - `app.config.ts` не дасть зібрати профіль `preview`/`production`, якщо адреса не `https://…`.
 - Без змінної `client-api` мобілки бере `http://10.0.2.2:3001`, веб-шари — `http://localhost:3001` (у прод-збірці цього не буде через перевірку вище).
 - API слухає `0.0.0.0` (`apps/api/src/main.ts`), у брандмауері Windows є правило «NITKA API 3001» для всіх профілів мережі. CORS на нативні запити не впливає.
-- Прод-API на безкоштовному плані Render: після простою перший запит може йти до хвилини.
 - HTTP без TLS дозволений тільки в debug-збірках Android (dev build), у релізі — тільки https.

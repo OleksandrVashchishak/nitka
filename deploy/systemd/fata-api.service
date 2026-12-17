@@ -10,8 +10,9 @@ User=fata
 Group=fata
 WorkingDirectory=/srv/fata/current/apps/api
 EnvironmentFile=/srv/fata/shared/api.env
-# start-render.js: ensure-schema (створює/доганяє схему) → dist/main.js
-ExecStart=/usr/bin/node scripts/start-render.js
+# start:prod (scripts/start-prod.js): ensure-schema (створює/доганяє схему) → dist/main.js.
+# Через npm-скрипт, щоб юніт не залежав від імені файлу в конкретному релізі.
+ExecStart=/usr/bin/npm run --silent start:prod
 Restart=always
 RestartSec=3
 TimeoutStopSec=15

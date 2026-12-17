@@ -9,7 +9,7 @@
 | `apps/mobile` | Expo (SDK 58) + React Native | мобільна апка кабінету (iOS / Android), план — `docs/mobileApp/` |
 | `scripts/` | `local.cjs`, `LOCAL.md` | локальний сетап |
 
-Прод: Render (`render.yaml`).
+Прод: VPS, fatastudio.com, автодеплой з `main` (`deploy/README.md`).
 
 ## Загальні нотатки для агентів
 

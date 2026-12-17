@@ -247,7 +247,7 @@ END $$;`,
 }
 
 function cmdInstall() {
-  // apps/api/.npmrc has omit=dev (Render). Local needs Nest CLI etc.
+  // Local needs devDependencies (Nest CLI etc.).
   let code = run("npm", ["install", "--include=dev"], {
     cwd: apiDir,
     shell: true,

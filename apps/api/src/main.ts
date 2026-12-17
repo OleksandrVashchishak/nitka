@@ -6,7 +6,7 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  // За проксі Render реальний IP клієнта — в X-Forwarded-For (потрібно для rate limit).
+  // За проксі (nginx) реальний IP клієнта — в X-Forwarded-For (потрібно для rate limit).
   app.set('trust proxy', 1);
   app.setGlobalPrefix('api');
   app.useGlobalPipes(

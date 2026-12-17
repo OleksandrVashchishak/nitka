@@ -12,7 +12,7 @@ paths:
 - Dev: `npm run api` з кореня (= Nest watch). Зміни в `apps/api/src` підхоплюються самі.
 - Схема: `npm run local:migrate` або `cd apps/api && npx prisma db push`
 - Env: `apps/api/.env` (див. `npm run local:setup`, `scripts/LOCAL.md`)
-- На Render runtime schema patches: `ensure-schema.cjs` (не `prisma` CLI в start)
+- Прод: схему при старті API доганяє `ensure-schema.cjs` (не `prisma` CLI); `db push` / seed на проді не запускати
 
 ## Структура фічі
 

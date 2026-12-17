@@ -17,7 +17,7 @@ export const REFERRAL_SOURCES = [
   "Не пам'ятаю",
 ] as const;
 
-// Колонку weddings.referral_source додає ensure-schema; Prisma-клієнт vendored, тому сирий SQL.
+// Колонку weddings.referral_source додає ensure-schema; тут сирий SQL.
 
 export async function writeReferralSource(
   prisma: PrismaService,

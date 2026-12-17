@@ -22,7 +22,7 @@ const RATE_LIMIT_KEY = 'rate-limit';
 export const RateLimit = (...rules: RateLimitRule[]) =>
   SetMetadata(RATE_LIMIT_KEY, rules);
 
-/** In-memory ліміт: достатньо для одного інстансу API (Render), не переживає рестарт. */
+/** In-memory ліміт: достатньо для одного інстансу API, не переживає рестарт. */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
   private readonly hits = new Map<string, number[]>();

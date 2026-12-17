@@ -7,7 +7,7 @@ import {
 } from "@/lib/content-api";
 import { getSiteUrl } from "@/lib/site";
 
-/** Don't block Render builds on a sleeping free-tier API. */
+/** Don't block builds when the API is slow or down. */
 export const dynamic = "force-dynamic";
 
 /** Статичні сторінки без lastModified: справжньої дати змін у нас немає, а «зараз» Google ігнорує. */

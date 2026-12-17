@@ -72,7 +72,7 @@ export class ContentService implements OnModuleInit {
   constructor(private readonly prisma: PrismaService) {}
 
   onModuleInit() {
-    // �� ������� listen/healthcheck �� Render � seed � ����
+    // Не блокуємо listen/healthcheck: seed у фоні
     void this.seedTopicsAndPosts().catch((err) => {
       this.logger.error('Content seed failed', err instanceof Error ? err.stack : err);
     });

@@ -6,17 +6,13 @@
     "node": ">=20"
   },
   "scripts": {
-    "postinstall": "node scripts/install-prisma-shim.cjs && node scripts/restore-prisma-client.cjs",
-    "build": "node scripts/restore-prisma-client.cjs && node scripts/verify-dist.cjs",
-    "build:nest": "prisma generate && nest build",
-    "start": "node scripts/start-render.js",
+    "build": "prisma generate && nest build",
+    "start": "node scripts/start-prod.js",
     "start:dev": "node scripts/start-dev.cjs",
-    "start:prod": "node scripts/start-render.js",
+    "start:prod": "node scripts/start-prod.js",
     "prisma:generate": "prisma generate",
-    "prisma:vendor": "node scripts/vendor-prisma-client.cjs",
     "prisma:push": "prisma db push --accept-data-loss",
     "prisma:seed": "ts-node --transpile-only prisma/seed.ts",
-    "start:render": "node scripts/start-render.js",
     "test": "node --require ts-node/register/transpile-only --test src/notifications/notification-logic.spec.ts src/app-version/app-version.spec.ts src/auth/account-deletion.spec.ts"
   },
   "dependencies": {

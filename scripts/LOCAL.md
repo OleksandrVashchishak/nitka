@@ -1,6 +1,6 @@
 # Local development (fata.studio)
 
-Прод = Render (`render.yaml`). Локалка = Postgres + Nest API + Next web на хості.
+Прод = VPS fatastudio.com (`deploy/README.md`). Локалка = Postgres + Nest API + Next web на хості.
 
 Для агентів: також `.cursor/rules/local-dev.mdc` (alwaysApply).
 
@@ -64,8 +64,6 @@ Windows service: `postgresql-x64-16`.
 
 Створити автоматично: `npm run local:setup`.
 
-Опційно для дебагу Render (логи / деплої з агента): `RENDER_API_KEY` у `apps/api/.env`.
-Ключ: [Account Settings → API Keys](https://dashboard.render.com/u/settings#api-keys). У git не комітити.
 
 ## npm scripts (корінь)
 
@@ -174,7 +172,7 @@ avdmanager create avd -n fata_pixel -k "system-images;android-36;google_apis;x86
 
 ## API notes
 
-- `apps/api/.npmrc` → `omit=dev` (Render). Локально: `npm run local:install`.
+- Встановлення залежностей: `npm run local:install`.
 - Dev entry: `apps/api` → `npm run start:dev` (читає `.env` через `node --env-file`).
 - Після правок у `apps/api/src` — просто зберігай; watch перезбирає.
 - Схема: `npm run local:migrate` або `cd apps/api && npx prisma db push`.

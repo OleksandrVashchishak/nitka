@@ -106,16 +106,14 @@ npm run web                           # :3000, окремий термінал
 npm run local:status
 ```
 
-**Увага, macOS: одразу після `local:install` (і після кожного `npm install` в `apps/api`) відновити Prisma й Nest CLI, до `local:migrate` і `npm run api`.** Postinstall `apps/api/scripts/install-prisma-shim.cjs` пише файл у `node_modules/.bin/prisma` і `.bin/nest`. На macOS це символічні посилання, тож перезаписується сам CLI, і `prisma generate` запускає себе нескінченно (тисячі процесів). Скрипт не змінювали: він потрібен для Render, рішення за власником. Обхід (репозиторій не змінюється):
+**2026-12-17: шими Prisma/Nest під Render прибрано** (Render більше немає, `apps/api/dist` і `vendored/` не в git). Якщо `node_modules` в `apps/api` ставився раніше, там могли лишитися шими або перезаписаний CLI — один раз перевстановити:
 
 ```bash
 cd apps/api
 rm -rf node_modules/prisma node_modules/@nestjs/cli node_modules/.bin/prisma* node_modules/.bin/nest*
-npm install --include=dev --ignore-scripts
-head -c 100 node_modules/prisma/build/index.js   # не має бути require(".../prisma-shim.cjs")
+npm install --include=dev
+head -c 100 node_modules/prisma/build/index.js   # має бути справжній CLI, не require(".../prisma-shim.cjs")
 ```
-
-`npm run api` перезбирає `apps/api/dist`, який лежить у git, тому `git status` показує там багато змін. Їх не комітити (`git add` лише конкретних шляхів).
 
 Тестові акаунти й паролі — `scripts/LOCAL.md`, «Тестові акаунти»: `couple@test.local` (весілля вже минуло) і `upcoming@test.local` (весілля попереду). У доки й код паролі не копіювати.
 
