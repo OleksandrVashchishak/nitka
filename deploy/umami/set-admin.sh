@@ -8,7 +8,8 @@ read -r -s -p "Пароль (від 12 символів): " PASS; echo
 [ ${#PASS} -ge 12 ] || { echo "Закороткий пароль"; exit 1; }
 HASH=$(cd /srv/umami/app && P="$PASS" sudo -u umami --preserve-env=P node -e 'process.stdout.write(require("bcryptjs").hashSync(process.env.P, 10))')
 unset PASS
-sudo -u postgres psql -d umami -v ON_ERROR_STOP=1 -q \
-  -v login="$LOGIN" -v hash="$HASH" \
-  -c "update \"user\" set username = :'login', password = :'hash', updated_at = now() where role = 'admin'"
+# -c не підставляє :'змінні' — тому SQL через stdin
+sudo -u postgres psql -d umami -v ON_ERROR_STOP=1 -q -v login="$LOGIN" -v hash="$HASH" <<'SQL'
+update "user" set username = :'login', password = :'hash', updated_at = now() where role = 'admin';
+SQL
 echo "Готово: вхід на https://stats.fatastudio.com"
