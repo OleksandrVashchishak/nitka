@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
+import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
@@ -22,6 +24,7 @@ import { AppVersionModule } from './app-version/app-version.module';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     PrismaModule,
     EmailModule,
     AuthModule,
@@ -41,6 +44,11 @@ import { AppVersionModule } from './app-version/app-version.module';
     AppVersionModule,
   ],
   controllers: [AppController],
-  providers: [AppService, RolesGuard],
+  providers: [
+    // Непередбачені помилки (не HttpException) → Sentry; відповідь клієнту як і була
+    { provide: APP_FILTER, useClass: SentryGlobalFilter },
+    AppService,
+    RolesGuard,
+  ],
 })
 export class AppModule {}

@@ -9,7 +9,8 @@
 //   зупиняє збірку з помилкою.
 const fs = require("fs");
 const path = require("path");
-const { getDefaultConfig } = require("expo/metro-config");
+// getSentryExpoConfig = getDefaultConfig від Expo + debug ID для source maps Sentry
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 
 const projectRoot = __dirname;
 const mobileSrc = path.join(projectRoot, "src");
@@ -36,7 +37,7 @@ function forbidden(moduleName, origin) {
   );
 }
 
-const config = getDefaultConfig(projectRoot);
+const config = getSentryExpoConfig(projectRoot);
 
 config.watchFolders = [webLib];
 // Пакети з веб-файлів резолвимо так, ніби їх імпортує мобільний файл

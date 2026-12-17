@@ -96,6 +96,11 @@ const appConfig = (config: ConfigContext["config"]): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
+    // Source maps і символи для Sentry вантажаться при EAS-збірці з SENTRY_AUTH_TOKEN (EAS secret)
+    [
+      "@sentry/react-native/expo",
+      { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT_MOBILE },
+    ],
     [
       "expo-splash-screen",
       {

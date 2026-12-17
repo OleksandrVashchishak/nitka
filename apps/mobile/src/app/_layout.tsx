@@ -1,3 +1,5 @@
+// Sentry — до всього іншого, щоб ловити й помилки під час старту
+import { Sentry } from "@/lib/sentry-init";
 import {
   Montserrat_400Regular,
   Montserrat_500Medium,
@@ -55,7 +57,7 @@ function Providers({ children }: { children: ReactNode }) {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   // Тільки накреслення з theme/typography.ts → families.
   const [fontsLoaded, fontError] = useFonts({
     Montserrat_400Regular,
@@ -143,3 +145,5 @@ const styles = StyleSheet.create({
     backgroundColor: cabinet.background,
   },
 });
+
+export default Sentry.wrap(RootLayout);

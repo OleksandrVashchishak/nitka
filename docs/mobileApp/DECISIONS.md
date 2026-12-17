@@ -155,3 +155,11 @@
 **Чому:** App Store 4.8 вимагає Apple-вхід поруч із Google; 5.1.1(v) — відкликання при видаленні. Системна кнопка — вимога HIG.
 **Вимкнено:** `EXPO_PUBLIC_APPLE_SIGN_IN=1` вмикає кнопку, `ios.usesAppleSignIn` і плагін; `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` — Google на iOS і його плагін (`iosUrlScheme`). Без них збірка така сама, як раніше. На Android кнопки Apple немає (нативна вʼюшка лише на iOS).
 **Далі:** Apple Developer, ключі на сервері, перевірка на айфоні — `IOS-SIGN-IN.md`.
+
+## 26. Краш-репорти — Sentry (`@sentry/react-native`), один акаунт з вебом і API — 2026-12-17
+
+**Рішення:** `@sentry/react-native` (`npx expo install`), ініціалізація в `src/lib/sentry-init.ts` першим імпортом `src/app/_layout.tsx`, корінь обгорнуто `Sentry.wrap`; плагін `@sentry/react-native/expo` у `app.config.ts`, Metro — `getSentryExpoConfig`.
+**Чому:** краш на телефоні = закрита апка й погана оцінка, а без звітів про нього не дізнатися. Той самий Sentry, що й у вебі та API — усі помилки в одному місці. Безкоштовний тариф.
+**Приватність:** `sendDefaultPii: false`, без трейсів і запису сесій, токени з адрес вирізає спільний `apps/web/src/lib/sentry-scrub.ts`, тексти з полів вводу в хлібні крихти не йдуть.
+**Вимкнено, доки немає DSN:** `EXPO_PUBLIC_SENTRY_DSN` (у `eas.json`, профілі preview/production); у dev (`__DEV__`) не надсилає ніколи. Source maps — `SENTRY_AUTH_TOKEN` як EAS secret, `SENTRY_ORG` / `SENTRY_PROJECT_MOBILE`.
+**Далі:** після `npx expo prebuild --clean` (або наступної EAS-збірки) — тестовий краш на релізній збірці.

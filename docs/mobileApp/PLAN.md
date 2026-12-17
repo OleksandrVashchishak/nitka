@@ -213,7 +213,7 @@
   - [ ] **4.5d Universal / App links** (`https://fata.studio/...` відкриває апку): `associatedDomains` / `intentFilters` у `app.config.ts`, `apple-app-site-association` і `assetlinks.json` у вебі. *Чекає 0.7:* Apple Team ID, bundle id і SHA-256 ключа підпису Android.
 - [ ] **4.7 Запрошення і картки імен** (якщо є в адаптиві).
 - [~] **4.8 Офлайн-мінімум:** кеш Query на диску, банер «Немає з'єднання». *(потрібна перевірка на айфоні й Android: справжній авіарежим, повернення мережі)*
-- [ ] **4.9 Краш-репорти** (Sentry чи аналог — рішення моє).
+- [ ] **4.9 Краш-репорти** — Sentry підключено в коді (DECISIONS №26); лишилось: DSN у `eas.json` і тестовий краш на релізній збірці.
 
 ---
 
