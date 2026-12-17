@@ -147,6 +147,7 @@ DNS у GoDaddy (`A @`, `A api`, `CNAME www`), сертифікат Let's Encrypt
 3. **Перевірити відновлення**: розгорнути дамп у тестову базу — бекап, який ніхто не пробував відновити, не рахується.
 4. UptimeRobot (безкоштовно): `https://fatastudio.com` і `https://api.fatastudio.com/api/health` кожні 5 хв → лист/Telegram, якщо лежить.
 5. Ротація логів journald (обмежити, щоб не з'їли диск).
+6. ✅ 2026-12-17: **службовий Telegram-бот** (`apps/bot`, сервіс `fata-bot`) — статистика за кнопкою, сповіщення про реєстрації, звернення, деплої, падіння бекапу/API, трафік, диск/RAM; пише в групу адмінів. Плюс `limit_req` у nginx. План — [`TELEGRAM-BOT.md`](TELEGRAM-BOT.md), експлуатація — `deploy/README.md` («Telegram-бот»). Падіння сервісу бот бачить сам, тож UptimeRobot потрібен лише на випадок, коли лежить увесь сервер.
 
 ### Етап 8. Автодеплой — ✅ 2026-12-17 (`deploy/remote-deploy.sh` + `.github/workflows/deploy-vps.yml`)
 

@@ -48,6 +48,38 @@ systemctl start fata-api
 
 Бекапи поки лише на цьому ж сервері — копія поза ним (етап 7 плану) ще не налаштована.
 
+## Telegram-бот (`apps/bot`, сервіс `fata-bot`)
+
+План і що вміє — [`docs/deploy/TELEGRAM-BOT.md`](../docs/deploy/TELEGRAM-BOT.md). Пише в один чат (група адмінів), усе інше ігнорує. У базі лише читає (роль `fata_bot`, тільки потрібні колонки), на сервері нічого не змінює.
+
+| Що | Де |
+|----|----|
+| секрети | `/srv/fata/shared/bot.env` (600): `TG_BOT_TOKEN`, `TG_CHAT_ID`, `BOT_DATABASE_URL` |
+| стан (що вже сповіщено) | `/srv/fata/shared/bot-state.json` |
+| журнал деплоїв / бекапів | `shared/deploys.log` (пише `deploy.sh`), `shared/backups.log` (пише `backup.sh`) |
+| код | `/srv/fata/bot-current` → останній реліз, де бот зібрався |
+| push з bash | `deploy/tg-send.sh "<html>"` — без `bot.env` тихо нічого не робить |
+| падіння api/web/backup | `OnFailure=fata-alert@%N.service` → `deploy/alert-failed.sh` |
+
+```bash
+journalctl -u fata-bot -f                 # логи бота
+systemctl restart fata-bot                # після зміни bot.env
+bash /srv/fata/repo/deploy/bot-db-role.sh # заново створити роль fata_bot / новий пароль у bot.env
+```
+
+Деплой збирає бота разом із сайтом, але окремо: якщо бот не зібрався чи не стартував, сайт однаково перемикається (у повідомленні про деплой буде ⚠️).
+Пороги алертів (необов'язково, у `bot.env`): `ALERT_IP_PER_MIN` (600), `ALERT_5XX_PER_MIN` (30), `ALERT_BANS_PER_HOUR` (20).
+
+Записати / змінити токен (вводиться наосліп, на екран і в історію не потрапляє):
+
+```bash
+umask 077; f=/srv/fata/shared/bot.env; read -rsp 'Токен бота: ' T; echo; touch $f; grep -v '^TG_BOT_TOKEN=' $f > $f.tmp; printf 'TG_BOT_TOKEN=%s\n' "$T" >> $f.tmp; mv $f.tmp $f; chown fata:fata $f; chmod 600 $f; unset T; echo записано
+```
+
+Якщо група стала супергрупою (Telegram змінює її id) — у `journalctl -u fata-bot` буде новий id; вписати його в `TG_CHAT_ID` і перезапустити бота.
+
+**Ліміти nginx** (`limit_req`, відповідь 429): сайт 30 запитів/с з IP із запасом 200, API 20/с із запасом 150, вхід/реєстрація/відновлення пароля 10/хв із запасом 20. Сам сервер (SSR) не обмежується. Скільки відрізано — кнопка «🛡 Трафік і атаки».
+
 ## Змінити конфіг на сервері
 
 Файли тут — джерело правди. Після зміни скопіювати на сервер:

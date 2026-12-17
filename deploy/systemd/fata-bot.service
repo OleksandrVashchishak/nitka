@@ -19,6 +19,8 @@ Environment=NODE_ENV=production TZ=Europe/Kyiv
 ExecStart=/usr/bin/node dist/main.js
 Restart=always
 RestartSec=10
+# 78 — немає токена/чату в bot.env: не перезапускати по колу (після правки bot.env — systemctl restart fata-bot)
+RestartPreventExitStatus=78
 TimeoutStopSec=10
 # NoNewPrivileges не ставимо: бот викликає `sudo fail2ban-client status sshd` (лише це, див. sudoers-fata)
 PrivateTmp=true

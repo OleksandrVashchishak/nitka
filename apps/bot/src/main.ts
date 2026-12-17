@@ -305,8 +305,17 @@ class Bot {
   }
 }
 
+/** Немає/битий bot.env: виходимо з 78 (EX_CONFIG) — юніт має RestartPreventExitStatus=78, тож без рестартів по колу. */
+const EXIT_CONFIG = 78;
+
 async function main() {
-  const cfg = loadConfig();
+  let cfg: Config;
+  try {
+    cfg = loadConfig();
+  } catch (e) {
+    console.error('[bot] конфіг:', errMsg(e));
+    process.exit(EXIT_CONFIG);
+  }
   const tg = new Telegram(cfg.token);
   const pool = createPool(cfg.databaseUrl);
   const state = await loadState(cfg.stateFile);
