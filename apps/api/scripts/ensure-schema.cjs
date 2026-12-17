@@ -2,6 +2,8 @@
 /**
  * Idempotent schema patches for Render free tier (no prisma CLI).
  */
+const fs = require('fs');
+const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 
 const STATEMENTS = [
@@ -386,11 +388,30 @@ BEGIN
 END $$`,
 ];
 
+/**
+ * Порожня база (нова free-база на Render): створюємо повну схему з base-schema.sql.
+ * Файл — `prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`;
+ * перегенеруй його, коли міняєш schema.prisma.
+ */
+async function bootstrapEmptyDb(prisma) {
+  const rows = await prisma.$queryRawUnsafe(`SELECT to_regclass('public.users') IS NOT NULL AS exists`);
+  if (rows[0]?.exists) return;
+  console.log('[ensure-schema] empty database → applying base-schema.sql');
+  const sql = fs.readFileSync(path.join(__dirname, 'base-schema.sql'), 'utf8');
+  const statements = sql
+    .split(/;\s*$/m)
+    .map((s) => s.replace(/^\s*--.*$/gm, '').trim())
+    .filter(Boolean);
+  await prisma.$transaction(statements.map((s) => prisma.$executeRawUnsafe(s)));
+  console.log(`[ensure-schema] base schema applied (${statements.length} statements)`);
+}
+
 async function main() {
   const prisma = new PrismaClient();
   let ok = 0;
   let fail = 0;
   try {
+    await bootstrapEmptyDb(prisma);
     for (const sql of STATEMENTS) {
       const label = sql.replace(/\s+/g, ' ').slice(0, 72);
       try {
