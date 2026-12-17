@@ -36,8 +36,9 @@ echo "backup ok: db-$TS.dump ($(du -h "$OUT/db-$TS.dump" | cut -f1)), uploads-$T
 R2ENV=$BASE/shared/r2.env
 [ -f "$R2ENV" ] || { echo "r2: немає $R2ENV — пропускаю копію поза сервером"; exit 0; }
 set -a; . "$R2ENV"; set +a
+# NO_HEAD: rclone 1.60 після PUT робить HEAD ?versionId=…, а R2 відповідає 501 → зайві помилки й повтори
 export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_CONFIG_R2_ACL=private \
-       RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
+       RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true RCLONE_CONFIG_R2_NO_HEAD=true
 REMOTE="r2:${R2_BUCKET:-fata-backups}"
 GB=$((1024 * 1024 * 1024))
 MAX=$(( ${R2_MAX_GB:-9} * GB ))
