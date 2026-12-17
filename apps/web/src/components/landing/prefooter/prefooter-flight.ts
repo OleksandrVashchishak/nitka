@@ -8,21 +8,61 @@ gsap.registerPlugin(ScrollTrigger);
 const STAGE_WIDTH = 1440;
 /** Clear space kept between a photo and the title/button. */
 const TEXT_GAP = 28;
-/** At the screen edges a photo sits this share of its distance from the middle line. */
-const EDGE_SPREAD = 0.45;
-/** Extra spread at the very middle, on top of what clears the text. */
-const ARC_EXTRA = 1.08;
-/** Tilt at the screen edges, degrees — photos lean along the arc. */
-const ARC_TILT = 5;
 
 type Box = { left: number; top: number; right: number; bottom: number };
+
+/** Per-photo character, so the flock moves loosely rather than as one ring. */
+type Flight = {
+  /** Share of its distance from the middle line kept at the screen edges. */
+  edgeSpread: number;
+  /** Extra spread at the centre, on top of what clears the text. */
+  arcExtra: number;
+  /** Extra distance before entering / after leaving: different speeds. */
+  leadIn: number;
+  leadOut: number;
+  /** Outward bobbing: size (stage units), waves across the screen, phase. */
+  bob: number;
+  bobWaves: number;
+  bobPhase: number;
+  /** Resting tilt and how much it leans along the arc, degrees. */
+  baseTilt: number;
+  arcTilt: number;
+};
+
+/** Small deterministic PRNG: the same "chaos" on every load. */
+const seeded = (seed: number) => () => {
+  let t = (seed += 0x6d2b79f5);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const between = (random: () => number, min: number, max: number) =>
+  min + (max - min) * random();
+
+const flightFor = (index: number): Flight => {
+  const random = seeded(index * 7919 + 17);
+  return {
+    edgeSpread: between(random, 0.25, 0.7),
+    arcExtra: between(random, 1, 1.3),
+    leadIn: between(random, 0, 320),
+    leadOut: between(random, 0, 320),
+    bob: between(random, 6, 22),
+    bobWaves: between(random, 1.2, 2.6),
+    bobPhase: between(random, 0, Math.PI * 2),
+    baseTilt: between(random, -5, 5),
+    arcTilt: between(random, 2, 7),
+  };
+};
 
 
 /**
  * The collage flies once from off-screen right to off-screen left: it starts
- * as the block enters the viewport and finishes when the pin releases. Near
- * the title each photo bends up (if it sits above the middle) or down, just
- * enough to pass the text, then returns to its line.
+ * as the block enters the viewport and finishes when the pin releases.
+ * Photos trace a loose oval around the title — drawn toward the middle line
+ * at the screen edges, spreading up or down past the text at the centre —
+ * each at its own speed, arc depth, bobbing and tilt, so it reads as a
+ * scattered flock rather than a ring. The text is always cleared.
  */
 export function setupPrefooterFlight(opts: {
   section: HTMLElement;
@@ -39,6 +79,7 @@ export function setupPrefooterFlight(opts: {
     if (!cards.length) return;
 
     let text: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+    const flights = cards.map((_card, i) => flightFor(i));
     let bounds = { left: 0, right: STAGE_WIDTH };
     // Per card: its distance from the middle line and how far it spreads at the centre.
     let spreads: { offset: number; centre: number }[] = [];
@@ -64,8 +105,8 @@ export function setupPrefooterFlight(opts: {
         const distance = Math.abs(offset);
         // Spread at the text edge must clear the text.
         const needAtEdge = (textHalf + half) / distance;
-        const centre =
-          EDGE_SPREAD + (needAtEdge - EDGE_SPREAD) / atTextEdge;
+        const { edgeSpread, arcExtra } = flights[cards.indexOf(card)];
+        const centre = edgeSpread + (needAtEdge - edgeSpread) / atTextEdge;
         // Stay inside the block.
         const room =
           offset < 0
@@ -73,7 +114,7 @@ export function setupPrefooterFlight(opts: {
             : (stage.offsetHeight - middle - half) / distance;
         return {
           offset,
-          centre: Math.min(Math.max(centre, 1) * ARC_EXTRA, Math.max(room, needAtEdge)),
+          centre: Math.min(Math.max(centre, 1) * arcExtra, Math.max(room, needAtEdge)),
         };
       });
       bounds = {
@@ -82,32 +123,41 @@ export function setupPrefooterFlight(opts: {
       };
     };
 
+    const xSetters = cards.map((card) => gsap.quickSetter(card, "x", "px"));
     const ySetters = cards.map((card) => gsap.quickSetter(card, "y", "px"));
     const rotSetters = cards.map((card) =>
       gsap.quickSetter(card, "rotation", "deg"),
     );
-    const state = { x: 0 };
+    // 0 = every photo just past the right edge, 1 = just past the left one.
+    const state = { progress: 0 };
 
     const render = () => {
-      gsap.set(collage, { x: state.x });
       const half = STAGE_WIDTH / 2;
       cards.forEach((card, i) => {
-        const centerX = card.offsetLeft + card.offsetWidth / 2 + state.x;
+        const flight = flights[i];
+        const left = card.offsetLeft;
+        // The collage keeps its layout; each photo just runs a little longer
+        // or shorter, so they overtake each other on the way.
+        const startX = STAGE_WIDTH - bounds.left + 8 + flight.leadIn;
+        const endX = -bounds.right - 8 - flight.leadOut;
+        const x = startX + (endX - startX) * state.progress;
+        xSetters[i](x);
+
+        const centerX = left + card.offsetWidth / 2 + x;
         const t = Math.max(-1, Math.min(1, (centerX - half) / half));
         const { offset, centre } = spreads[i];
-        const spread = EDGE_SPREAD + (centre - EDGE_SPREAD) * (1 - t * t);
-        ySetters[i](offset * (spread - 1));
-        // Lean along the oval: tangent of the arc at this point.
-        rotSetters[i](-t * ARC_TILT * Math.sign(offset));
+        const spread =
+          flight.edgeSpread + (centre - flight.edgeSpread) * (1 - t * t);
+        // Bobbing only ever pushes away from the text, never into it.
+        const bob =
+          flight.bob *
+          (0.5 + 0.5 * Math.sin(t * Math.PI * flight.bobWaves + flight.bobPhase));
+        ySetters[i](offset * (spread - 1) + Math.sign(offset) * bob);
+        rotSetters[i](flight.baseTilt - t * flight.arcTilt * Math.sign(offset));
       });
     };
 
-    // Collage starts just past the right edge and ends just past the left one.
-    const startX = () => STAGE_WIDTH - bounds.left + 8;
-    const endX = () => -bounds.right - 8;
-
     measure();
-    state.x = startX();
     render();
 
     // The pin holds the block in place; the flight itself starts earlier, as
@@ -127,9 +177,9 @@ export function setupPrefooterFlight(opts: {
 
     gsap.fromTo(
       state,
-      { x: () => startX() },
+      { progress: 0 },
       {
-        x: () => endX(),
+        progress: 1,
         ease: "none",
         onUpdate: render,
         scrollTrigger: {

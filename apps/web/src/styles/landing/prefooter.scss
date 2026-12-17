@@ -361,7 +361,7 @@
   }
 
   /* Photos wait off-screen right until the scroll pulls them through */
-  .prefooter__collage {
+  .prefooter__image {
     transform: translate3d(1600px, 0, 0);
     will-change: transform;
   }
