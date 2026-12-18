@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  contentTopicHref,
   getContentCities,
   getContentPosts,
   getContentTopics,
 } from "@/lib/content-api";
 import { ContentCard } from "@/components/content-card";
 import { ContentBlogHero } from "@/components/content-blog-hero";
-import { BlogFaq } from "@/components/blog-article";
-import { BLOG_HUB_FAQ, buildBlogHubJsonLd } from "@/lib/blog-hub";
+import { buildBlogHubJsonLd } from "@/lib/blog-hub";
 import { serializeJsonLd } from "@/lib/service-json-ld";
 import {
   BLOG_RSS_ALTERNATE,
@@ -116,7 +114,7 @@ export default async function BlogHubPage({ searchParams }: Props) {
   const totalPages = Math.max(1, Math.ceil(latest.total / limit));
   // Порожня сторінка за межами пагінації — 404, а не індексований порожняк
   if (page > totalPages) notFound();
-  // Вступ, теми, FAQ і JSON-LD — лише на чистій першій сторінці; решта noindex.
+  // JSON-LD — лише на чистій першій сторінці.
   const isHub = !q && !city && page === 1;
 
   return (
@@ -129,7 +127,6 @@ export default async function BlogHubPage({ searchParams }: Props) {
               buildBlogHubJsonLd({
                 posts: latest.items,
                 topics,
-                faq: BLOG_HUB_FAQ,
               }),
             ),
           }}
@@ -155,57 +152,6 @@ export default async function BlogHubPage({ searchParams }: Props) {
           ) : null}
           <Pagination page={page} totalPages={totalPages} q={q} />
         </section>
-        {isHub ? (
-          <>
-            <section className="blog-prose blog-topic-guide">
-              <h2>Як спланувати весілля самостійно: з чого почати</h2>
-              <p>
-                Підготовка до весілля здається хаосом, поки не розкласти її в
-                правильному порядку. Спершу — чотири рішення: формат свята,
-                стеля бюджету, орієнтовна кількість гостей і вікно дати. Далі
-                бронюєте те, що блокує календар (зал, фотограф, ведучий), потім
-                те, що залежить від кількості гостей (меню, розсадка,
-                запрошення), і лише наостанок деталі. Покроково цей шлях
-                розібрано в статті{" "}
-                <Link href="/blog/yak-orhanizuvaty-vesillya">
-                  як організувати весілля самостійно
-                </Link>{" "}
-                і в{" "}
-                <Link href="/blog/pidhotovka-do-vesillya-chek-lyst">
-                  чек листі підготовки по місяцях
-                </Link>
-                .
-              </p>
-              <p>
-                У блозі fata.studio — лише практичні речі для пар в Україні:
-                скільки коштує весілля і як скласти бюджет, як зібрати список
-                гостей і розсадити їх без образ, що написати в запрошенні та як
-                розписати таймінг весільного дня. Кожна стаття закінчується
-                інструментом, у якому пораду можна одразу застосувати:{" "}
-                <Link href="/vesilnyy-plan">весільний планер</Link>,{" "}
-                <Link href="/vesilnyy-byudzhet">бюджет весілля</Link>,{" "}
-                <Link href="/spysok-gostey">список гостей</Link>,{" "}
-                <Link href="/rozsadka-gostey">розсадка гостей</Link>,{" "}
-                <Link href="/vesilnyy-sayt">онлайн-запрошення</Link> і{" "}
-                <Link href="/plan-dnya">план весільного дня</Link>.
-              </p>
-              {topics.length ? (
-                <>
-                  <h2>Теми блогу</h2>
-                  <ul>
-                    {topics.map((topic) => (
-                      <li key={topic.id}>
-                        <Link href={contentTopicHref(topic)}>{topic.name}</Link>
-                        {topic.description ? ` — ${topic.description}` : null}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-            </section>
-            <BlogFaq items={BLOG_HUB_FAQ} />
-          </>
-        ) : null}
       </div>
       <Prefooter still />
     </div>
