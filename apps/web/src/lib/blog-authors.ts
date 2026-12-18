@@ -3,7 +3,6 @@ import { getSiteUrl } from "@/lib/site";
 export type BlogAuthor = {
   slug: string;
   name: string;
-  initials: string;
   role: string;
   bio: string;
   /** Про що пише — для сторінки автора і knowsAbout у Person. */
@@ -14,7 +13,6 @@ export const BLOG_AUTHORS: Record<string, BlogAuthor> = {
   oleksandr: {
     slug: "oleksandr",
     name: "Олександр",
-    initials: "О",
     role: "Співзасновник fata.studio",
     bio: "Будує планер fata.studio: бюджет, список гостей, розсадку й план дня. Пише про те, як розкласти підготовку до весілля в правильному порядку і порахувати гроші та час без сюрпризів.",
     topics: [
@@ -27,7 +25,6 @@ export const BLOG_AUTHORS: Record<string, BlogAuthor> = {
   olha: {
     slug: "olha",
     name: "Ольга",
-    initials: "О",
     role: "Співзасновниця fata.studio",
     bio: "Відповідає в fata.studio за те, як пари проходять підготовку: чек листи, запрошення, роботу з гостями. Пише про те, що написати, кого кликати і як не загубити дрібниці.",
     topics: [

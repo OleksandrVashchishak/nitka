@@ -115,7 +115,7 @@ export function BlogArticle({
 
       {faq.length ? <BlogFaq items={faq} /> : null}
 
-      <BlogAuthorCard author={author} />
+      <BlogAuthorLine author={author} />
 
       {related.length ? (
         <section className="blog-related">
@@ -159,22 +159,15 @@ export function BlogFaq({ items }: { items: BlogFaqItem[] }) {
   );
 }
 
-export function BlogAuthorCard({ author }: { author: BlogAuthor }) {
+/** Підпис автора під статтею; повний опис — на сторінці автора. */
+function BlogAuthorLine({ author }: { author: BlogAuthor }) {
   return (
-    <aside className="blog-author" aria-label="Автор статті">
-      <span className="blog-author__avatar" aria-hidden>
-        {author.initials}
-      </span>
-      <div className="blog-author__body">
-        <p className="blog-author__label">Автор статті</p>
-        <p className="blog-author__name">
-          <Link href={authorHref(author)} rel="author">
-            {author.name}
-          </Link>
-          <span className="blog-author__role">{author.role}</span>
-        </p>
-        <p className="blog-author__bio">{author.bio}</p>
-      </div>
-    </aside>
+    <p className="blog-author">
+      Автор:{" "}
+      <Link href={authorHref(author)} rel="author">
+        {author.name}
+      </Link>
+      , {author.role.charAt(0).toLowerCase() + author.role.slice(1)}
+    </p>
   );
 }
