@@ -86,7 +86,10 @@ const nextConfig: NextConfig = {
 
 // Sentry: source maps вантажаться лише з SENTRY_AUTH_TOKEN (на сервері при деплої), інакше пропускаються.
 // tunnelRoute — події йдуть через наш домен, щоб блокувальники реклами їх не різали.
-export default withSentryConfig(nextConfig, {
+// У dev обгортку не вмикаємо: з нею Turbopack у `next dev` не резолвить next/font/google
+// (500 «Can't resolve '@vercel/turbopack-next/internal/font/google/font'»). Помилки в dev
+// все одно не шлемо (немає DSN), а instrumentation працює і без обгортки.
+const sentryConfig = withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
@@ -95,3 +98,5 @@ export default withSentryConfig(nextConfig, {
   tunnelRoute: "/monitoring",
   sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN, deleteSourcemapsAfterUpload: true },
 });
+
+export default isDev ? nextConfig : sentryConfig;
