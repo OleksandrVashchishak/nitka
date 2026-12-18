@@ -3601,6 +3601,11 @@ font-size: 12px;
     display: flex;
   }
 
+  /* сортування вже є поруч із «Фільтрами» — друге біля заголовка списку зайве */
+  .cabinet-tasks-list-actions > .cabinet-tasks-sort {
+    display: none;
+  }
+
   .cabinet-tasks-filters {
     display: none;
   }
