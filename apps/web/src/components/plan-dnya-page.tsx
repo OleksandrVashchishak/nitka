@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SERVICE_TOOL_IMAGES } from "@/lib/service-tool-images";
 import { Button } from "@/components/ui/button";
 import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
 import { Reveal } from "@/components/landing/reveal";
@@ -310,7 +311,18 @@ function ServiceOtherTools() {
               key={tool.href}
               delay={i * 80}
             >
-              <div className="fata-service-other__image" />
+              <div className="fata-service-other__image">
+                {SERVICE_TOOL_IMAGES[tool.href] ? (
+                  <img
+                    src={SERVICE_TOOL_IMAGES[tool.href]}
+                    alt=""
+                    width={1256}
+                    height={928}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : null}
+              </div>
               <h3 className="fata-service-other__card-title">{tool.title}</h3>
               <p className="fata-service-other__card-text">{tool.text}</p>
               <Link href={tool.href} className="fata-service-other__link">
