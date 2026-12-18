@@ -17,7 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description:
         site.content.shareDescription ||
         `${site.content.subheadline} · ${site.content.dateLabel}`,
-      robots: { index: true, follow: true },
+      // Сайти пар не індексуємо: там імена, дата й місце весілля — це для гостей за посиланням, не для пошуку.
+      // follow лишаємо, щоб Google ходив за посиланням «Зроблено з любовʼю у fata.studio».
+      robots: { index: false, follow: true },
     };
   } catch {
     return { title: "Весільний сайт", robots: { index: false } };

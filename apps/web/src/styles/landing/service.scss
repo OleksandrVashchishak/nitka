@@ -813,3 +813,12 @@
     font-size: 22px;
   }
 }
+
+/* «Почитати» під «Іншими інструментами»: статті блогу з теми сервісу (ServiceReadMore) */
+.service-read-more {
+  padding-top: 0;
+
+  .blog-grid {
+    margin-top: 0;
+  }
+}

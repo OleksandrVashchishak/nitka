@@ -16,6 +16,15 @@ const PRODUCT_LINKS = [
   { href: "/plan-dnya", label: "План дня" },
 ] as const;
 
+// Теми блогу (slug з API). Внутрішні посилання на сторінки тем із кожної сторінки сайту.
+const GUIDE_LINKS = [
+  { href: "/blog/planuvannya", label: "Планування весілля" },
+  { href: "/blog/byudzhet", label: "Бюджет весілля" },
+  { href: "/blog/gosti", label: "Список гостей" },
+  { href: "/blog/zaprosinnya", label: "Запрошення на весілля" },
+  { href: "/blog/den-vesillya", label: "Таймінг весілля" },
+] as const;
+
 // TODO: підставити справжній акаунт fata.studio у Facebook
 const FACEBOOK_URL = "https://facebook.com";
 
@@ -89,6 +98,19 @@ export function SiteFooter() {
             <h4 className="site-footer__title">Продукт</h4>
             <ul className="site-footer__list">
               {PRODUCT_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="site-footer__link">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav className="site-footer__col" aria-label="Гайди">
+            <h4 className="site-footer__title">Гайди</h4>
+            <ul className="site-footer__list">
+              {GUIDE_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="site-footer__link">
                     {item.label}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ServiceReadMore } from "@/components/service-read-more";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import {
   PAGE_DESCRIPTION,
@@ -26,5 +27,10 @@ export const metadata: Metadata = {
 };
 
 export default function SpysokGosteyRoute() {
-  return <SpysokGosteyPage />;
+  return (
+    <>
+      <SpysokGosteyPage />
+      <ServiceReadMore topic="gosti" />
+    </>
+  );
 }
