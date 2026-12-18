@@ -18,6 +18,9 @@ ExecStart=/usr/bin/npm run --silent start:prod
 Restart=always
 RestartSec=3
 TimeoutStopSec=15
+# На SIGTERM (restart при деплої) Node виходить із кодом 143 — це штатна зупинка,
+# а не падіння: без цього OnFailure шле алерт у Telegram на кожен деплой.
+SuccessExitStatus=143
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
