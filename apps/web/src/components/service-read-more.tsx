@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ContentCard } from "@/components/content-card";
-import { contentTopicHref, getContentPosts } from "@/lib/content-api";
+import { getContentPosts } from "@/lib/content-api";
 import "@/styles/blog/blog.scss";
 
 /**
@@ -24,8 +24,8 @@ export async function ServiceReadMore({ topic }: { topic: string }) {
           <h2 className="fata-service-other__title">
             Почитати
           </h2>
-          <Link href={contentTopicHref({ slug: topic })}>
-            Усі статті теми <span aria-hidden>&gt;</span>
+          <Link href="/blog">
+            Усі статті <span aria-hidden>&gt;</span>
           </Link>
         </div>
         <div className="blog-grid">
