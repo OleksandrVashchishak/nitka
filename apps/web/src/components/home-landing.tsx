@@ -875,16 +875,16 @@ function HeroArtboard() {
         <div className="fata-hero-board">
           <div className="fata-hero-main">
             <div ref={textRef} className="fata-hero-main-text">
-              <p className="fata-tagline">
+              <h1 className="fata-tagline">
                 Онлайн-планер на весілля <em>для всіх весільних завдань</em>
-              </p>
-              <div role="heading" aria-level={1} className="fata-title">
+              </h1>
+              <p className="fata-title">
                 <span className="fata-title-serif">
                   <span className="fata-title-you">Ваше</span>{" "}
                   <span className="fata-title-fill">ВЕСІЛЛЯ</span>
-                </span>
+                </span>{" "}
                 <span className="fata-title-sans">починається тут</span>
-              </div>
+              </p>
               <p className="fata-desc">
                 Плануйте бюджет, запрошуйте гостей, ведіть списки справ,
                 контролюйте таймлайни — усе вдвох, в одному місці і без зайвого
@@ -914,16 +914,16 @@ function HeroArtboard() {
 
       <div className="fata-hero-mobile min-[1024px]:!hidden">
         <div className="fata-m-main">
-          <p className="fata-m-kicker">
+          <h1 className="fata-m-kicker">
             Онлайн-планер на весілля <em>для всіх весільних завдань</em>
-          </p>
-          <h1 className="fata-m-title">
-            <span className="fata-m-top">
-              <span className="fata-m-you">Ваше</span>
-              <span className="fata-m-fill">ВЕСІЛЛЯ</span>
-            </span>
-            <span className="fata-m-sans">починається тут</span>
           </h1>
+          <p className="fata-m-title">
+            <span className="fata-m-top">
+              <span className="fata-m-you">Ваше</span>{" "}
+              <span className="fata-m-fill">ВЕСІЛЛЯ</span>
+            </span>{" "}
+            <span className="fata-m-sans">починається тут</span>
+          </p>
           <p className="fata-m-desc">
             Плануйте бюджет, запрошуйте гостей, ведіть списки справ, контролюйте
             таймлайни — усе вдвох, в одному місці і без зайвого стресу.

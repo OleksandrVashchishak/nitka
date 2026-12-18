@@ -427,7 +427,7 @@ export function WsiteGentle({
 
       <footer className="wsite-gen-footer">
         <span>Зроблено з любовʼю у</span>
-        <a href="https://fata.studio" target="_blank" rel="noreferrer">
+        <a href="/vesilnyy-sayt" target="_blank" rel="noopener">
           <img
             src="/wedding-site/logo-fata-studio.svg"
             alt="fata.studio"

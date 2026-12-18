@@ -47,9 +47,9 @@ export function WsiteClosing({ title, names, imageUrl }: Props) {
         <span>Зроблено з любовʼю у </span>
         <a
           className="wsite-closing__brand"
-          href="https://fata.studio"
+          href="/vesilnyy-sayt"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener"
         >
           <img
             src="/wedding-site/logo-fata-studio.svg"
