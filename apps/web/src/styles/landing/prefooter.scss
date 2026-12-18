@@ -39,7 +39,7 @@
   &__title {
     margin: 0;
     color: var(--prefooter-lime);
-    font-family: var(--font-akzidenz), var(--font-display), sans-serif;
+    font-family: var(--font-display), sans-serif;
     font-size: 60px;
     font-style: italic;
     font-weight: 300;
@@ -66,7 +66,7 @@
     /* visual styles → .fata-button */
   }
 
-  /* ——— collage: photos fly out to these spots (prefooter-burst.ts) ——— */
+  /* ——— collage: photos fly out to these spots (prefooter-flight.ts) ——— */
   &__collage {
     position: absolute;
     inset: 0;
@@ -232,6 +232,35 @@
       margin: 0;
       transform: scale(calc(100vw / 1440px));
       transform-origin: 0 0;
+    }
+  }
+}
+
+/* Tablet: the text keeps its size while the photos shrink, so the upper and
+   lower photos move apart (artboard px) and the block grows by the same. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .prefooter {
+    --split: 100;
+    height: calc(100vw * (821 + 2 * var(--split)) / 1440);
+
+    .prefooter__collage {
+      top: calc(var(--split) * 1px);
+    }
+
+    .prefooter__image {
+      translate: 0 calc(var(--split) * 1px);
+    }
+
+    .prefooter__image--3,
+    .prefooter__image--6,
+    .prefooter__image--7,
+    .prefooter__image--9,
+    .prefooter__image--11,
+    .prefooter__image--12,
+    .prefooter__image--15,
+    .prefooter__image--16,
+    .prefooter__image--18 {
+      translate: 0 calc(var(--split) * -1px);
     }
   }
 }

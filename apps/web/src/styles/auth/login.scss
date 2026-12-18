@@ -244,31 +244,6 @@ body:has(.login-page) main {
   object-position: 40% 40%;
 }
 
-.login-tag {
-  position: absolute;
-  top: 42%;
-  left: 18%;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: #e7a8b6;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  color: #fff;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-
-.login-tag svg {
-  position: absolute;
-  top: -16px;
-  left: -14px;
-}
-
 .login-copy {
   position: absolute;
   right: 16px;

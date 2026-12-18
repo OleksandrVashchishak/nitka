@@ -181,16 +181,12 @@ export function LoginForm() {
         </p>
         <div className="login-photo">
           <Image
-            src="/landing/feat-1.jpg"
+            src="/landing/login-photo.jpg"
             alt="Пара на заході сонця"
             fill
             priority
             sizes="50vw"
           />
-          <div className="login-tag">
-            <CursorIcon />
-            Olya Vashchyshak
-          </div>
           <div className="login-copy">FATA.STUDIO © 2026</div>
         </div>
       </aside>
@@ -244,19 +240,6 @@ function EyeOffIcon() {
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CursorIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
-      <path
-        d="M2 1.5 8.5 16l1.7-5.2L16 9.2 2 1.5Z"
-        fill="#1A1A1A"
-        stroke="#fff"
-        strokeWidth="1"
       />
     </svg>
   );

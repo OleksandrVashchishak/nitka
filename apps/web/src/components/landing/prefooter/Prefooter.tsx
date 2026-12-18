@@ -52,13 +52,13 @@ export function Prefooter() {
       {/* Outside the scaled artboard: text and button keep their real sizes */}
       <div ref={contentRef} className="prefooter__content">
         <h2 className="prefooter__title">
-          З fata.studio
+          З fata.studio всі
           <br className="prefooter__br prefooter__br--m" />{" "}
-          всі ці речі
+          ці речі
           <br className="prefooter__br prefooter__br--d" />{" "}
-          простіше і
+          простіше
           <br className="prefooter__br prefooter__br--m" />{" "}
-          безкоштовно
+          і безкоштовно
         </h2>
         <Button href="/register" tone="accent" size="l" className="prefooter__btn">
           Розпочати безкоштовно
