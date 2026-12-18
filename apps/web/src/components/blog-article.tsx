@@ -73,10 +73,6 @@ export function BlogArticle({
 
         <h1 className="blog-article-title">{post.title}</h1>
         <p className="blog-article-date">
-          <Link href={authorHref(author)} rel="author">
-            {author.name}
-          </Link>
-          <span className="sep">|</span>
           {date ? (
             <time dateTime={post.publishedAt ?? undefined}>{date}</time>
           ) : null}

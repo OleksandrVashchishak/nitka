@@ -258,7 +258,7 @@
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 36px 20px 60px;
+  padding: 80px 20px 100px;
 }
 
 .blog-article-head {
@@ -280,8 +280,8 @@
   min-width: 0;
   font-family: var(--font-sans), sans-serif;
   font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
+  font-weight: 400;
+  line-height: 1.2;
   color: #8e8e93;
 }
 
@@ -298,6 +298,7 @@
 .blog-crumbs .is-current {
   min-width: 0;
   overflow: hidden;
+  font-weight: 600;
   color: #1a1a1a;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -324,7 +325,7 @@
 }
 
 .blog-article-title {
-  margin: 36px auto 0;
+  margin: 40px auto 0;
   font-family: var(--font-display), sans-serif;
   font-size: 40px;
   font-weight: 500;
@@ -332,7 +333,7 @@
   line-height: 1.2;
   text-align: center;
   color: #1a1a1a;
-  max-width: 900px;
+  max-width: 920px;
 }
 
 .blog-article-date {
@@ -340,7 +341,7 @@
   align-items: center;
   justify-content: center;
   gap: 0;
-  margin: 26px 0 0;
+  margin: 24px 0 0;
   font-family: var(--font-sans), sans-serif;
   font-size: 12px;
   font-weight: 700;
@@ -357,7 +358,7 @@
 
 .blog-article-date .sep {
   display: inline-block;
-  margin: 0 20px;
+  margin: 0 24px;
 }
 
 .blog-article-hero {
@@ -432,93 +433,150 @@
   scroll-margin-top: 96px;
 }
 
+/* Тіло статті: 40px між блоками, 24px між підзаголовком і його текстом */
 .blog-prose {
   max-width: 920px;
   margin: 60px auto 0;
   font-family: var(--font-sans), sans-serif;
   font-size: 16px;
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.7;
   color: #333;
-}
 
-.blog-prose p {
-  margin: 0 0 22px;
-}
+  p,
+  ul,
+  ol,
+  figure,
+  .blog-embed {
+    margin: 0 0 40px;
+  }
 
-.blog-prose h2 {
-  margin: 40px 0 16px;
-  font-family: var(--font-akzidenz), sans-serif;
-  font-size: 32px;
-  font-weight: 500;
-  font-style: normal;
-  line-height: 1.2;
-  color: #1a1a1a;
-}
+  /* Вступна фраза тримається свого списку */
+  p:has(+ ul),
+  p:has(+ ol) {
+    margin-bottom: 16px;
+  }
 
-.blog-prose h3 {
-  margin: 32px 0 12px;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: #1a1a1a;
-}
+  h2 {
+    margin: 0 0 24px;
+    font-family: var(--font-akzidenz), sans-serif;
+    font-size: 32px;
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1.25;
+    color: #1a1a1a;
+  }
 
-.blog-prose ul,
-.blog-prose ol {
-  margin: 0 0 28px;
-  padding-left: 0;
-}
+  h3,
+  h4 {
+    margin: 0 0 16px;
+    font-family: var(--font-sans), sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1a1a1a;
+  }
 
-.blog-prose li {
-  margin: 8px 0;
-}
+  ul,
+  ol {
+    padding-left: 0;
+  }
 
-.blog-prose ul {
-  list-style: none;
-}
+  li {
+    margin: 8px 0;
+  }
 
-.blog-prose ul li {
-  position: relative;
-  padding-left: 22px;
-}
+  ul {
+    list-style: none;
 
-.blog-prose ul li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.7em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ff4200;
-}
+    li {
+      position: relative;
+      padding-left: 22px;
 
-.blog-prose ol {
-  list-style: decimal;
-  padding-left: 22px;
-}
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.7em;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ff4200;
+      }
+    }
+  }
 
-.blog-prose ol li::marker {
-  font-weight: 600;
-  color: #61040f;
-}
+  ol {
+    padding-left: 22px;
+    list-style: decimal;
 
-.blog-prose blockquote {
-  margin: 36px auto 40px;
-  max-width: 46ch;
-  text-align: center;
-}
+    li::marker {
+      font-weight: 600;
+      color: #61040f;
+    }
+  }
 
-.blog-prose blockquote p {
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-size: 22px;
-  font-weight: 500;
-  font-style: italic;
-  line-height: 1.35;
-  color: #1a1a1a;
+  a {
+    color: #61040f;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  blockquote {
+    margin: 0 0 40px;
+    padding: 32px 0;
+
+    p {
+      margin: 0;
+      font-family: var(--font-script), serif;
+      font-size: 32px;
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.3;
+      color: #000;
+
+      &::before {
+        content: "“";
+      }
+
+      &::after {
+        content: "”";
+      }
+    }
+
+    cite {
+      display: block;
+      margin-top: 12px;
+      font-size: 14px;
+      font-style: normal;
+    }
+  }
+
+  img {
+    display: block;
+    width: 100%;
+  }
+
+  figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  hr {
+    margin: 0 0 40px;
+    border: 0;
+    border-top: 1px solid #ebe5d4;
+  }
+
+  .blog-embed {
+    aspect-ratio: 16 / 9;
+
+    iframe {
+      width: 100%;
+      height: 100%;
+    }
+  }
 }
 
 .blog-faq {
@@ -757,7 +815,7 @@
   }
 
   .blog-article {
-    padding: 16px 16px 48px;
+    padding: 24px 16px 48px;
   }
 
   .blog-article-head {
@@ -772,14 +830,14 @@
 
   .blog-crumbs {
     order: 1;
+    flex-wrap: nowrap;
     font-size: 12px;
-    font-weight: 400;
     gap: 6px;
   }
 
   .blog-article-title {
     order: 2;
-    margin-top: 16px;
+    margin-top: 20px;
     max-width: none;
     font-size: 22px;
     text-align: left;
@@ -810,15 +868,43 @@
   .blog-prose {
     margin-top: 24px;
     font-size: 14px;
-  }
+    line-height: 1.6;
 
-  .blog-prose p {
-    margin-bottom: 18px;
-  }
+    p,
+    ul,
+    ol,
+    figure,
+    hr,
+    .blog-embed {
+      margin-bottom: 24px;
+    }
 
-  .blog-prose h2 {
-    margin: 28px 0 12px;
-    font-size: 20px;
+    p:has(+ ul),
+    p:has(+ ol) {
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: 20px;
+    }
+
+    h3,
+    h4 {
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    blockquote {
+      margin-bottom: 24px;
+      padding: 20px 0;
+
+      p {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.4;
+      }
+    }
   }
 
   .blog-toc {
@@ -843,20 +929,6 @@
     font-size: 15px;
   }
 
-  .blog-prose h3 {
-    margin: 24px 0 10px;
-    font-size: 16px;
-  }
-
-  .blog-prose blockquote {
-    margin: 28px 0 32px;
-    max-width: none;
-  }
-
-  .blog-prose blockquote p {
-    font-size: 18px;
-  }
-
   .blog-related {
     margin-top: 40px;
   }
@@ -868,10 +940,6 @@
 
   .blog-related-head h2 {
     font-size: 22px;
-  }
-
-  .blog-related-head a {
-    font-size: 14px;
   }
 
   .blog-related .blog-grid {
