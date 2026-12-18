@@ -9,7 +9,10 @@ export type BlogTopicGuide = {
   /** <title> сторінки (без суфікса бренду — його додає layout). */
   metaTitle: string;
   metaDescription: string;
-  /** Заголовок блоку зі вступом. */
+  /** H1 сторінки: великий кікер + рядок під ним (разом читаються як одна фраза). */
+  heroKicker: string;
+  heroTitle: string;
+  /** Заголовок блоку зі вступом (H2) — не повторює H1. */
   heading: string;
   paragraphs: string[];
   /** Посилання на інструмент fata.studio під вступом. */
@@ -19,6 +22,8 @@ export type BlogTopicGuide = {
 
 export const BLOG_TOPIC_GUIDES: Record<string, BlogTopicGuide> = {
   planuvannya: {
+    heroKicker: "Планування",
+    heroTitle: "весілля і чек лист підготовки",
     metaTitle: "Планування весілля: з чого почати, чек лист і план підготовки",
     metaDescription:
       "Як спланувати весілля без хаосу: з чого почати підготовку, у якому порядку бронювати підрядників і як вести чек лист весілля вдвох.",
@@ -54,6 +59,8 @@ export const BLOG_TOPIC_GUIDES: Record<string, BlogTopicGuide> = {
   },
 
   byudzhet: {
+    heroKicker: "Бюджет",
+    heroTitle: "весілля і кошторис витрат",
     metaTitle: "Бюджет весілля: скільки коштує весілля і як скласти кошторис",
     metaDescription:
       "Як скласти бюджет весілля: з чого складається кошторис, від чого залежить, скільки коштує весілля, і як не вийти за межі суми.",
@@ -89,6 +96,8 @@ export const BLOG_TOPIC_GUIDES: Record<string, BlogTopicGuide> = {
   },
 
   gosti: {
+    heroKicker: "Гості",
+    heroTitle: "на весілля: список і відповіді",
     metaTitle: "Список гостей на весілля: як скласти і зібрати відповіді",
     metaDescription:
       "Як скласти список гостей на весілля, кого кликати з «+1», як зібрати підтвердження (RSVP) і не загубити алергії та дітей.",
@@ -124,6 +133,8 @@ export const BLOG_TOPIC_GUIDES: Record<string, BlogTopicGuide> = {
   },
 
   zaprosinnya: {
+    heroKicker: "Запрошення",
+    heroTitle: "на весілля: текст і онлайн",
     metaTitle: "Запрошення на весілля: електронні, онлайн і текст запрошення",
     metaDescription:
       "Електронне запрошення на весілля чи паперове, коли розсилати, що написати в тексті запрошення і як зібрати відповіді гостей онлайн.",
@@ -159,6 +170,8 @@ export const BLOG_TOPIC_GUIDES: Record<string, BlogTopicGuide> = {
   },
 
   "den-vesillya": {
+    heroKicker: "День",
+    heroTitle: "весілля: таймінг і план",
     metaTitle: "Таймінг весілля: план весільного дня по годинах",
     metaDescription:
       "Як скласти таймінг весільного дня: що закладати в план по годинах, скільки часу на збори, фото й переїзди, і як поділитися ним з командою.",

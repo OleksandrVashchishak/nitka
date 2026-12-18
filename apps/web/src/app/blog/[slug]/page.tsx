@@ -105,7 +105,8 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
     ]);
 
     // Вступ і FAQ — лише на чистій сторінці теми; з фільтрами вона noindex.
-    const guide = q || city ? undefined : guideForTopic(topic.slug);
+    const topicGuide = guideForTopic(topic.slug);
+    const guide = q || city ? undefined : topicGuide;
     const jsonLd = guide ? topicJsonLd(topic, guide.faq) : null;
 
     return (
@@ -123,7 +124,8 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
             activeSlug={topic.slug}
             q={q}
             city={city}
-            title={topic.name}
+            kicker={topicGuide?.heroKicker}
+            title={topicGuide?.heroTitle ?? topic.name}
             description={topic.description}
           />
           {guide ? (

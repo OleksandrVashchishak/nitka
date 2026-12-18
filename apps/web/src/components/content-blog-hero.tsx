@@ -7,6 +7,7 @@ export function ContentBlogHero({
   activeSlug,
   q,
   city,
+  kicker = "Весілля",
   title,
   description,
 }: {
@@ -15,13 +16,14 @@ export function ContentBlogHero({
   activeSlug?: string;
   q?: string;
   city?: string;
+  kicker?: string;
   title?: string;
   description?: string;
 }) {
   return (
     <header className="blog-hero">
       <h1>
-        <span className="blog-kicker">Весілля</span>{" "}
+        <span className="blog-kicker">{kicker}</span>{" "}
         <span className="blog-title">{title || "ідеї та натхнення"}</span>
       </h1>
       <p className="blog-lead">
