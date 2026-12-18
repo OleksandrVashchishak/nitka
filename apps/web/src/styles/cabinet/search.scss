@@ -30,10 +30,15 @@
   }
 }
 
+/* Згорнутий пошук — лише лупа впритул до сортування; місце під поле займає тільки відкритий */
 .cabinet-search {
   display: inline-flex;
-  flex: 0 1 237px;
-  min-width: 160px;
+  flex: 0 0 auto;
+
+  &.is-open {
+    flex: 0 1 237px;
+    min-width: 160px;
+  }
 }
 
 .cabinet-search-field {

@@ -2532,7 +2532,8 @@ font-size: 12px;
 .cabinet-tasks-sort {
   /* Figma Dropdown: 259×40; рамка світліша й кути 8, як у мобільній апці */
   flex: 0 1 259px;
-  min-width: 180px;
+  /* найдовший підпис «Термінові зверху» має влазити цілим */
+  min-width: 190px;
 }
 
 .cabinet-ui .cabinet-tasks-sort select.fata-select__control,
