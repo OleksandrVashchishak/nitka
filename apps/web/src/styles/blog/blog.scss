@@ -555,6 +555,36 @@
   margin: 56px auto 0;
 }
 
+// Сторінка теми: вступ над картками і FAQ під ними, вирівняні по лівому краю, як hero
+.blog-topic-guide {
+  margin: 56px 0 0;
+
+  h2:first-child {
+    margin-top: 0;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  a {
+    color: #61040f;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    @media (hover: hover) {
+      &:hover {
+        color: #ff4200;
+      }
+    }
+  }
+}
+
+.blog-shell > .blog-faq {
+  margin: 80px 0 0;
+}
+
 .blog-faq h2 {
   margin: 0 0 20px;
   font-family: var(--font-display), sans-serif;

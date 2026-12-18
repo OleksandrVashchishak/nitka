@@ -21,8 +21,10 @@ import {
 import { renderEditorJsHtml } from "@/components/content-blocks";
 import { ContentCard } from "@/components/content-card";
 import { ContentBlogHero } from "@/components/content-blog-hero";
-import { BlogArticle } from "@/components/blog-article";
+import { BlogArticle, BlogFaq } from "@/components/blog-article";
 import { faqForPost } from "@/lib/blog-faq";
+import { guideForTopic } from "@/lib/blog-topic-guides";
+import { serializeJsonLd } from "@/lib/service-json-ld";
 import "@/styles/blog/blog.scss";
 
 type Props = {
@@ -39,9 +41,11 @@ export async function generateMetadata({
   if (topic) {
     const { q, city } = await searchParams;
     const isFiltered = Boolean(q || city);
-    const title = `${topic.name} — гайди з планування весілля`;
+    const guide = guideForTopic(topic.slug);
+    const title = guide?.metaTitle ?? `${topic.name} — гайди з планування весілля`;
     const description =
-      topic.description || `Статті про ${topic.name.toLowerCase()} на fata.studio.`;
+      guide?.metaDescription ??
+      (topic.description || `Статті про ${topic.name.toLowerCase()} на fata.studio.`);
     const path = contentTopicHref(topic);
     const image = absoluteUrl(topic.coverUrl);
     return {
@@ -100,8 +104,18 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
       getContentCities(),
     ]);
 
+    // Вступ і FAQ — лише на чистій сторінці теми; з фільтрами вона noindex.
+    const guide = q || city ? undefined : guideForTopic(topic.slug);
+    const jsonLd = guide ? topicJsonLd(topic, guide.faq) : null;
+
     return (
       <div className="blog-page">
+        {jsonLd ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+          />
+        ) : null}
         <div className="blog-shell">
           <ContentBlogHero
             topics={topics}
@@ -112,6 +126,18 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
             title={topic.name}
             description={topic.description}
           />
+          {guide ? (
+            <section className="blog-prose blog-topic-guide">
+              <h2>{guide.heading}</h2>
+              {guide.paragraphs.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+              <p>
+                {guide.tool.text}{" "}
+                <Link href={guide.tool.href}>{guide.tool.label}</Link>.
+              </p>
+            </section>
+          ) : null}
           <section>
             <div className="blog-grid">
               {posts.items.map((post) => (
@@ -122,6 +148,7 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
               <p className="blog-empty">У цій темі ще немає публікацій.</p>
             ) : null}
           </section>
+          {guide ? <BlogFaq items={guide.faq} /> : null}
         </div>
         <section className="blog-cta">
           <h2>З fata.studio ці речі простіше зробити, ніж просто прочитати</h2>
@@ -229,4 +256,45 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
       </section>
     </div>
   );
+}
+
+/** JSON-LD сторінки теми: CollectionPage, хлібні крихти, FAQ. */
+function topicJsonLd(
+  topic: { name: string; slug: string },
+  faq: ReadonlyArray<{ q: string; a: string }>,
+) {
+  const siteUrl = getSiteUrl();
+  const pageUrl = `${siteUrl}${contentTopicHref(topic)}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#webpage`,
+        name: topic.name,
+        url: pageUrl,
+        inLanguage: "uk-UA",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Головна", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Блог", item: `${siteUrl}/blog` },
+          { "@type": "ListItem", position: 3, name: topic.name, item: pageUrl },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: faq.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
+  };
 }

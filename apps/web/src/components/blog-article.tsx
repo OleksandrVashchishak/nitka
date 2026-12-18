@@ -126,7 +126,7 @@ export function BlogArticle({
   );
 }
 
-function BlogFaq({ items }: { items: BlogFaqItem[] }) {
+export function BlogFaq({ items }: { items: BlogFaqItem[] }) {
   return (
     <section className="blog-faq" aria-labelledby="chasti-pytannya">
       <h2 id="chasti-pytannya" className="blog-heading">
