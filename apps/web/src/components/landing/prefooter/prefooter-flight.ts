@@ -4,6 +4,8 @@ import { LANDING_PIN_IDS } from "@/components/landing/landing-pin-ids";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Below this the artboard is wider than the screen and the block is 100lvh. */
+const COMPACT_MQ = "(max-width: 1023px)";
 /** Artboard width the collage is laid out in (stage units). */
 const STAGE_WIDTH = 1440;
 /** Clear space kept between a photo and the title/button. */
@@ -81,12 +83,16 @@ export function setupPrefooterFlight(opts: {
     let text: Box = { left: 0, top: 0, right: 0, bottom: 0 };
     const flights = cards.map((_card, i) => flightFor(i));
     let bounds = { left: 0, right: STAGE_WIDTH };
+    // Screen width in stage units: the whole artboard on desktop, a part of it on phones.
+    let viewWidth = STAGE_WIDTH;
+    const isCompact = () => window.matchMedia(COMPACT_MQ).matches;
     // Per card: its distance from the middle line and how far it spreads at the centre.
     let spreads: { offset: number; centre: number }[] = [];
 
     const measure = () => {
       const stageRect = stage.getBoundingClientRect();
       const scale = stageRect.width / STAGE_WIDTH || 1;
+      viewWidth = section.clientWidth / scale;
       const rect = content.getBoundingClientRect();
       text = {
         left: (rect.left - stageRect.left) / scale - TEXT_GAP,
@@ -97,7 +103,7 @@ export function setupPrefooterFlight(opts: {
       const middle = (text.top + text.bottom) / 2;
       const textHalf = (text.bottom - text.top) / 2;
       // Where the text edge falls on the arc (0 = middle, 1 = screen edge).
-      const textEdge = Math.min(0.9, (text.right - text.left) / STAGE_WIDTH);
+      const textEdge = Math.min(0.9, (text.right - text.left) / viewWidth);
       const atTextEdge = 1 - textEdge * textEdge;
       spreads = cards.map((card) => {
         const half = card.offsetHeight / 2;
@@ -132,13 +138,13 @@ export function setupPrefooterFlight(opts: {
     const state = { progress: 0 };
 
     const render = () => {
-      const half = STAGE_WIDTH / 2;
+      const half = viewWidth / 2;
       cards.forEach((card, i) => {
         const flight = flights[i];
         const left = card.offsetLeft;
         // The collage keeps its layout; each photo just runs a little longer
         // or shorter, so they overtake each other on the way.
-        const startX = STAGE_WIDTH - bounds.left + 8 + flight.leadIn;
+        const startX = viewWidth - bounds.left + 8 + flight.leadIn;
         const endX = -bounds.right - 8 - flight.leadOut;
         const x = startX + (endX - startX) * state.progress;
         xSetters[i](x);
@@ -165,8 +171,10 @@ export function setupPrefooterFlight(opts: {
     const pin = ScrollTrigger.create({
       id: LANDING_PIN_IDS[1],
       trigger: section,
-      start: "center center",
-      end: () => `+=${Math.round(window.innerHeight * 2.2)}`,
+      // 100lvh from the very top: no strip below when mobile browser bars collapse.
+      start: () => (isCompact() ? "top top" : "center center"),
+      end: () =>
+        `+=${Math.round(window.innerHeight * (isCompact() ? 1.8 : 2.2))}`,
       pin: true,
       invalidateOnRefresh: true,
       onRefresh: () => {
@@ -197,6 +205,8 @@ export function setupPrefooterFlight(opts: {
     // header above an empty band. Ease it down so that, at the very end of the
     // page, it sits in the middle of the part of the block still visible.
     const endShift = () => {
+      // The phone footer is taller than the screen: the block just scrolls away.
+      if (isCompact()) return 0;
       const vh = window.innerHeight;
       const height = section.offsetHeight;
       const header =

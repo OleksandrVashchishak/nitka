@@ -9,8 +9,7 @@ import "@/styles/landing/prefooter.scss";
 
 const MOBILE_ID_SET = new Set<number>(MOBILE_SHOT_IDS);
 
-const FLIGHT_MQ =
-  "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+const FLIGHT_MQ = "(prefers-reduced-motion: no-preference)";
 
 function usePrefersFlight(): boolean {
   const [flight, setFlight] = useState(false);
@@ -52,9 +51,9 @@ export function Prefooter() {
       {/* Outside the scaled artboard: text and button keep their real sizes */}
       <div ref={contentRef} className="prefooter__content">
         <h2 className="prefooter__title">
-          З fata.studio всі
+          З fata.studio
           <br className="prefooter__br prefooter__br--m" />{" "}
-          ці речі
+          всі ці речі
           <br className="prefooter__br prefooter__br--d" />{" "}
           простіше
           <br className="prefooter__br prefooter__br--m" />{" "}

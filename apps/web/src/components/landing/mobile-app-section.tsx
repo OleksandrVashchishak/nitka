@@ -28,24 +28,23 @@ export function MobileAppSection() {
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
+      const headerOffset = () => {
+        const header = document.querySelector(".fata-site-header");
+        if (!(header instanceof HTMLElement)) return 0;
+        return Math.round(header.getBoundingClientRect().height);
+      };
 
       mm.add(
-        "(prefers-reduced-motion: no-preference)",
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
         () => {
-          const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-          // Layout offsets from CSS: desktop shifts phone/CTA, mobile stacks them.
-          const phoneX = isDesktop ? -32 : 0;
-          const ctaX = isDesktop ? -71 : 0;
+          // Layout offsets from CSS
+          const phoneX = -32;
+          const ctaX = -71;
           const travel = () =>
             Math.round(
               (phrase.scrollWidth + window.innerWidth) * 0.7 +
-                window.innerHeight * (isDesktop ? 0.35 : 0.2),
+                window.innerHeight * 0.35,
             );
-          const headerOffset = () => {
-            const header = document.querySelector(".fata-site-header");
-            if (!(header instanceof HTMLElement)) return 0;
-            return Math.round(header.getBoundingClientRect().height);
-          };
           const pinStart = () => `top top+=${headerOffset()}`;
           const phone = section.querySelector<HTMLElement>(".fata-phone");
 
@@ -185,9 +184,9 @@ export function MobileAppSection() {
             pinTl.to(
               phone,
               {
-                y: isDesktop ? -42 : -20,
-                rotateY: isDesktop ? -7 : -4,
-                rotateX: isDesktop ? 3.5 : 2,
+                y: -42,
+                rotateY: -7,
+                rotateX: 3.5,
                 ease: "none",
               },
               0,
@@ -197,6 +196,64 @@ export function MobileAppSection() {
           const onLoad = () => ScrollTrigger.refresh();
           window.addEventListener("load", onLoad);
           return () => window.removeEventListener("load", onLoad);
+        },
+      );
+
+      // Phone/tablet: the stacked block is taller than the screen, so it scrolls
+      // normally (no pin) and the phrase runs while its line is on screen.
+      mm.add(
+        "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const phone = section.querySelector<HTMLElement>(".fata-phone");
+
+          gsap.set(phrase, { yPercent: -50, force3D: true });
+          gsap.fromTo(
+            phrase,
+            { x: () => window.innerWidth },
+            {
+              x: () => -phrase.scrollWidth,
+              ease: "none",
+              scrollTrigger: {
+                trigger: phrase,
+                start: "center bottom",
+                end: () => `center top+=${headerOffset()}`,
+                scrub: 0.4,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+
+          if (phone) {
+            gsap.fromTo(
+              phone,
+              { y: 40 },
+              {
+                y: 0,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top 88%",
+                  end: "top 22%",
+                  scrub: 0.45,
+                },
+              },
+            );
+          }
+
+          [copy, cta].forEach((el) => {
+            gsap.fromTo(
+              el,
+              { opacity: 0, y: 36 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.9,
+                ease: "power2.out",
+                // The element itself is shifted by 36px, so its top enters later
+                scrollTrigger: { trigger: el, start: "top 96%" },
+              },
+            );
+          });
         },
       );
 

@@ -107,7 +107,7 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <nav className="site-footer__col" aria-label="Гайди">
+          <nav className="site-footer__col site-footer__col--guides" aria-label="Гайди">
             <h4 className="site-footer__title">Гайди</h4>
             <ul className="site-footer__list">
               {GUIDE_LINKS.map((item) => (

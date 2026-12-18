@@ -239,7 +239,7 @@
 /* Tablet: the text keeps its size while the photos shrink, so the upper and
    lower photos move apart (artboard px) and the block grows by the same. */
 @media (min-width: 640px) and (max-width: 1023px) {
-  .prefooter {
+  .prefooter:not(.prefooter--flight) {
     --split: 100;
     height: calc(100vw * (821 + 2 * var(--split)) / 1440);
 
@@ -265,9 +265,9 @@
   }
 }
 
-/* Mobile collage 428×561 */
+/* Mobile: static collage 428×561 (reduced motion) */
 @media (max-width: 639px) {
-  .prefooter {
+  .prefooter:not(.prefooter--flight) {
     height: calc(100vw * 561 / 428);
 
     .prefooter__stage {
@@ -275,35 +275,6 @@
       height: 561px;
       transform: scale(calc(100vw / 428px));
       transform-origin: 0 0;
-    }
-
-    .prefooter__br {
-      &--m {
-        display: block;
-      }
-
-      &--d {
-        display: none;
-      }
-    }
-
-    .prefooter__content {
-      top: 48%;
-      max-width: 248px;
-      padding: 0;
-    }
-
-    .prefooter__title {
-      max-width: 220px;
-      font-size: 16px;
-      line-height: 120%;
-    }
-
-    .prefooter__btn {
-      width: 248px;
-      height: 52px;
-      margin-top: 16px;
-      padding: 14px 32px;
     }
 
     .prefooter__image {
@@ -376,6 +347,40 @@
   }
 }
 
+/* Mobile text */
+@media (max-width: 639px) {
+  .prefooter {
+    .prefooter__br {
+      &--m {
+        display: block;
+      }
+
+      &--d {
+        display: none;
+      }
+    }
+
+    .prefooter__content {
+      top: 50%;
+      max-width: 248px;
+      padding: 0;
+    }
+
+    .prefooter__title {
+      max-width: 202px;
+      font-size: 16px;
+      line-height: 120%;
+    }
+
+    .prefooter__btn {
+      width: 248px;
+      height: 52px;
+      margin-top: 24px;
+      padding: 14px 32px;
+    }
+  }
+}
+
 /* Desktop flight: the pinned block fills the screen, artboard centered in it */
 .prefooter.prefooter--flight {
   height: max(100vh, calc(100vw * 821 / 1440));
@@ -393,5 +398,21 @@
   .prefooter__image {
     transform: translate3d(1600px, 0, 0);
     will-change: transform;
+  }
+}
+
+/* Phones and tablets: the artboard stays big enough for the photos and only a
+   part of it is on screen; 100lvh so browser bars never reveal a strip below. */
+@media (max-width: 1023px) {
+  .prefooter.prefooter--flight {
+    height: 100vh;
+    height: 100lvh;
+
+    .prefooter__stage {
+      width: 1440px;
+      height: 821px;
+      margin: 0;
+      transform: translateY(-50%) scale(0.7);
+    }
   }
 }

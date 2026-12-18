@@ -883,22 +883,19 @@ position: absolute;
   }
 
   .fata-mobile {
-    height: calc(100vh - var(--fata-header-h, 72px));
-    height: calc(100svh - var(--fata-header-h, 72px));
-    padding-top: 0;
-    padding-bottom: 0;
+    padding-block: 56px;
+    background: #d3dfae;
   }
 
   .fata-mobile-stage {
     flex-direction: column;
-    justify-content: center;
-    padding: 24px 0;
-    gap: 20px;
+    height: auto;
+    gap: 32px;
   }
 
+  /* The whole section is green here */
   .fata-mobile-band {
-    height: 100%;
-    top: 0;
+    display: none;
   }
 
   .fata-phrase {
@@ -918,20 +915,9 @@ position: absolute;
     min-height: 0;
     transform: none;
 
+    /* 420px × 0.643 = 270px, the mobile layout's phone width */
     .apd {
-      --apd-scale: 0.6;
-    }
-
-    @media (max-height: 820px) {
-      .apd {
-        --apd-scale: 0.5;
-      }
-    }
-
-    @media (max-height: 700px) {
-      .apd {
-        --apd-scale: 0.4;
-      }
+      --apd-scale: 0.643;
     }
   }
 
