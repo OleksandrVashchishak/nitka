@@ -12,6 +12,7 @@ import {
 } from "@/lib/content-api";
 import {
   absoluteUrl,
+  BLOG_RSS_ALTERNATE,
   DEFAULT_OG_IMAGE,
   getSiteUrl,
   noIndexRobots,
@@ -25,6 +26,13 @@ import { BlogArticle, BlogFaq } from "@/components/blog-article";
 import { faqForPost } from "@/lib/blog-faq";
 import { guideForTopic } from "@/lib/blog-topic-guides";
 import { serializeJsonLd } from "@/lib/service-json-ld";
+import {
+  authorForPost,
+  authorHref,
+  authorId,
+  authorJsonLd,
+} from "@/lib/blog-authors";
+import { countWords, readingMinutes } from "@/lib/reading-time";
 import "@/styles/blog/blog.scss";
 
 type Props = {
@@ -51,7 +59,10 @@ export async function generateMetadata({
     return {
       title,
       description,
-      alternates: { canonical: isFiltered ? undefined : path },
+      alternates: {
+        canonical: isFiltered ? undefined : path,
+        types: BLOG_RSS_ALTERNATE,
+      },
       ...(isFiltered ? { robots: noIndexRobots } : {}),
       openGraph: {
         title,
@@ -73,15 +84,22 @@ export async function generateMetadata({
   const path = contentHref(post);
   const image = absoluteUrl(post.ogImageUrl || post.coverUrl || DEFAULT_OG_IMAGE);
 
+  const author = authorForPost(post.slug);
+
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: BLOG_RSS_ALTERNATE },
+    authors: [{ name: author.name, url: authorHref(author) }],
     openGraph: {
       title,
       description,
       url: path,
       type: "article",
+      publishedTime: post.publishedAt ?? undefined,
+      modifiedTime: post.updatedAt ?? undefined,
+      authors: [absoluteUrl(authorHref(author)) ?? authorHref(author)],
+      section: post.topic.name,
       ...(image ? { images: [{ url: image, alt: post.title }] } : {}),
     },
     twitter: {
@@ -179,79 +197,124 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
 
   const siteUrl = getSiteUrl();
   const pageUrl = `${siteUrl}${contentHref(post)}`;
-  const absImage = absoluteUrl(post.coverUrl);
+  const absImage = absoluteUrl(post.ogImageUrl || post.coverUrl);
   const faq = faqForPost(post.slug);
+  const author = authorForPost(post.slug);
+  const words = countWords(html, ...faq.flatMap((item) => [item.q, item.a]));
+  const minutes = readingMinutes(words);
+  const orgId = `${siteUrl}/#organization`;
 
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Блог",
-          item: `${siteUrl}/blog`,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: post.topic.name,
-          item: `${siteUrl}${contentTopicHref(post.topic)}`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: post.title,
-          item: pageUrl,
-        },
-      ],
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": post.kind === "LANDING" ? "WebPage" : "Article",
-      headline: post.title,
-      description: post.seoDescription || post.excerpt,
-      datePublished: post.publishedAt,
-      dateModified: post.updatedAt,
-      mainEntityOfPage: pageUrl,
-      ...(absImage ? { image: absImage } : {}),
-      author: {
-        "@type": "Organization",
-        name: SITE_NAME,
-        url: siteUrl,
-      },
-      publisher: {
-        "@type": "Organization",
-        name: SITE_NAME,
-        url: siteUrl,
-      },
-    },
-    ...(faq.length
-      ? [
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Головна", item: siteUrl },
           {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: faq.map((item) => ({
-              "@type": "Question",
-              name: item.q,
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: item.a,
-              },
-            })),
+            "@type": "ListItem",
+            position: 2,
+            name: "Блог",
+            item: `${siteUrl}/blog`,
           },
-        ]
-      : []),
-  ];
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: post.topic.name,
+            item: `${siteUrl}${contentTopicHref(post.topic)}`,
+          },
+          { "@type": "ListItem", position: 4, name: post.title, item: pageUrl },
+        ],
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: post.seoTitle || post.title,
+        inLanguage: "uk-UA",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        ...(absImage
+          ? { primaryImageOfPage: { "@id": `${pageUrl}#image` } }
+          : {}),
+      },
+      ...(absImage
+        ? [
+            {
+              "@type": "ImageObject",
+              "@id": `${pageUrl}#image`,
+              url: absImage,
+              contentUrl: absImage,
+              caption: post.title,
+            },
+          ]
+        : []),
+      {
+        "@type": post.kind === "LANDING" ? "WebPage" : "BlogPosting",
+        "@id": `${pageUrl}#article`,
+        headline: post.title,
+        description: post.seoDescription || post.excerpt,
+        inLanguage: "uk-UA",
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt ?? post.publishedAt,
+        mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+        isPartOf: { "@id": `${siteUrl}/blog#blog` },
+        articleSection: post.topic.name,
+        wordCount: words,
+        timeRequired: `PT${minutes}M`,
+        ...(absImage ? { image: { "@id": `${pageUrl}#image` } } : {}),
+        author: { "@id": authorId(author) },
+        publisher: { "@id": orgId },
+      },
+      authorJsonLd(author),
+      {
+        "@type": "Organization",
+        "@id": orgId,
+        name: SITE_NAME,
+        url: siteUrl,
+        logo: {
+          "@type": "ImageObject",
+          url: `${siteUrl}/landing/logo-512.png`,
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: SITE_NAME,
+        url: siteUrl,
+        inLanguage: "uk-UA",
+        publisher: { "@id": orgId },
+      },
+      ...(faq.length
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${pageUrl}#faq`,
+              mainEntity: faq.map((item) => ({
+                "@type": "Question",
+                name: item.q,
+                acceptedAnswer: { "@type": "Answer", text: item.a },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
 
   return (
     <div className="blog-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <BlogArticle post={post} related={related} html={html} />
+      <BlogArticle
+        post={post}
+        related={related}
+        html={html}
+        author={author}
+        readingMinutes={minutes}
+      />
       <section className="blog-cta">
         <h2>З fata.studio ці речі простіше зробити, ніж просто прочитати</h2>
         <Link href="/register">Розпочати безкоштовно</Link>
@@ -284,7 +347,12 @@ function topicJsonLd(
         "@id": `${pageUrl}#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Головна", item: siteUrl },
-          { "@type": "ListItem", position: 2, name: "Блог", item: `${siteUrl}/blog` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Блог",
+            item: `${siteUrl}/blog`,
+          },
           { "@type": "ListItem", position: 3, name: topic.name, item: pageUrl },
         ],
       },

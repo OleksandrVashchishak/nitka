@@ -2,10 +2,11 @@ import type { MetadataRoute } from "next";
 import {
   contentHref,
   contentTopicHref,
-  getContentPosts,
+  getAllContentPosts,
   getContentTopics,
 } from "@/lib/content-api";
 import { getSiteUrl } from "@/lib/site";
+import { authorForPost, authorHref, BLOG_AUTHORS } from "@/lib/blog-authors";
 
 /** Don't block builds when the API is slow or down. */
 export const dynamic = "force-dynamic";
@@ -42,20 +43,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let contentRoutes: MetadataRoute.Sitemap = [];
   try {
-    const [topics, posts] = await Promise.all([
+    const [topics, allPosts] = await Promise.all([
       getContentTopics(),
-      getContentPosts({ limit: 50 }),
+      getAllContentPosts(),
     ]);
-
-    // Пагінація всіх опублікованих
-    const allPosts = [...posts.items];
-    let page = 2;
-    while (allPosts.length < posts.total && page < 40) {
-      const next = await getContentPosts({ limit: 50, page });
-      if (!next.items.length) break;
-      allPosts.push(...next.items);
-      page += 1;
-    }
 
     // Тема змінюється, коли змінюється її найновіша стаття
     const topicUpdated = new Map<string, Date>();
@@ -80,7 +71,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.75,
     }));
 
-    contentRoutes = [...topicRoutes, ...postRoutes];
+    // Сторінка автора змінюється разом з його найновішою статтею
+    const authorRoutes = Object.values(BLOG_AUTHORS).map((author) => {
+      const dates = allPosts
+        .filter((post) => authorForPost(post.slug).slug === author.slug)
+        .map((post) => new Date(post.updatedAt).getTime());
+      return {
+        url: `${siteUrl}${authorHref(author)}`,
+        lastModified: dates.length ? new Date(Math.max(...dates)) : undefined,
+        changeFrequency: "monthly" as const,
+        priority: 0.4,
+      };
+    });
+
+    contentRoutes = [...topicRoutes, ...postRoutes, ...authorRoutes];
   } catch {
     contentRoutes = [];
   }

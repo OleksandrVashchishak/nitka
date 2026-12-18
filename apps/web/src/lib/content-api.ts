@@ -127,6 +127,18 @@ export async function getContentPosts(params?: {
   }
 }
 
+/** Усі опубліковані матеріали (сторінками по 50: більше API не віддає). */
+export async function getAllContentPosts(): Promise<ContentPost[]> {
+  const first = await getContentPosts({ limit: 50 });
+  const all = [...first.items];
+  for (let page = 2; all.length < first.total && page < 40; page += 1) {
+    const next = await getContentPosts({ limit: 50, page });
+    if (!next.items.length) break;
+    all.push(...next.items);
+  }
+  return all;
+}
+
 export async function getContentPost(
   slug: string,
 ): Promise<ContentPost | null> {

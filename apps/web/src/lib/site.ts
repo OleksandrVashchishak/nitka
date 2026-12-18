@@ -34,6 +34,11 @@ export function truncateMeta(text: string, max = 155) {
   return `${clean.slice(0, max - 1).trimEnd()}…`;
 }
 
+/** `<link rel="alternate">` на RSS блогу — для `alternates.types` у метаданих сторінок блогу. */
+export const BLOG_RSS_ALTERNATE = {
+  "application/rss+xml": [{ url: "/rss.xml", title: "Блог fata.studio" }],
+};
+
 /** Абсолютний URL для OG / canonical assets. */
 export function absoluteUrl(pathOrUrl?: string | null) {
   if (!pathOrUrl) return undefined;

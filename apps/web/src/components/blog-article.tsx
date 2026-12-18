@@ -5,6 +5,8 @@ import { contentTopicHref } from "@/lib/content-api";
 import { ContentCard } from "@/components/content-card";
 import { faqForPost, type BlogFaqItem } from "@/lib/blog-faq";
 import { tocFromHtml } from "@/components/content-blocks";
+import { authorHref, type BlogAuthor } from "@/lib/blog-authors";
+import { readingTimeLabel } from "@/lib/reading-time";
 
 const HERO =
   "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=80";
@@ -26,10 +28,14 @@ export function BlogArticle({
   post,
   related,
   html,
+  author,
+  readingMinutes,
 }: {
   post: ContentPost;
   related: ContentPost[];
   html?: string;
+  author: BlogAuthor;
+  readingMinutes: number;
 }) {
   const date = articleDate(post.publishedAt);
   const hero = post.coverUrl || HERO;
@@ -67,9 +73,15 @@ export function BlogArticle({
 
         <h1 className="blog-article-title">{post.title}</h1>
         <p className="blog-article-date">
-          {date ? <span>{date}</span> : null}
+          <Link href={authorHref(author)} rel="author">
+            {author.name}
+          </Link>
+          <span className="sep">|</span>
+          {date ? (
+            <time dateTime={post.publishedAt ?? undefined}>{date}</time>
+          ) : null}
           {date ? <span className="sep">|</span> : null}
-          <span>8 хвилин читання</span>
+          <span>{readingTimeLabel(readingMinutes)}</span>
         </p>
       </div>
 
@@ -106,6 +118,8 @@ export function BlogArticle({
       </div>
 
       {faq.length ? <BlogFaq items={faq} /> : null}
+
+      <BlogAuthorCard author={author} />
 
       {related.length ? (
         <section className="blog-related">
@@ -146,5 +160,25 @@ export function BlogFaq({ items }: { items: BlogFaqItem[] }) {
         ))}
       </div>
     </section>
+  );
+}
+
+export function BlogAuthorCard({ author }: { author: BlogAuthor }) {
+  return (
+    <aside className="blog-author" aria-label="Автор статті">
+      <span className="blog-author__avatar" aria-hidden>
+        {author.initials}
+      </span>
+      <div className="blog-author__body">
+        <p className="blog-author__label">Автор статті</p>
+        <p className="blog-author__name">
+          <Link href={authorHref(author)} rel="author">
+            {author.name}
+          </Link>
+          <span className="blog-author__role">{author.role}</span>
+        </p>
+        <p className="blog-author__bio">{author.bio}</p>
+      </div>
+    </aside>
   );
 }

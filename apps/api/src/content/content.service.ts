@@ -23,6 +23,26 @@ const postInclude = {
   author: { select: { id: true, name: true } },
 } satisfies Prisma.ContentPostInclude;
 
+/** JSON з відсортованими ключами: jsonb у Postgres міняє порядок ключів. */
+function stableJson(value: unknown): string {
+  if (value instanceof Date) return JSON.stringify(value.toISOString());
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(',')}}`;
+  }
+  return JSON.stringify(value ?? null);
+}
+
+/** Блоки тіла без `time`: він щоразу новий і не означає зміни тексту. */
+function bodyBlocks(body: unknown): unknown {
+  return body && typeof body === 'object' && 'blocks' in body
+    ? (body as { blocks: unknown }).blocks
+    : null;
+}
+
 function richBody(blocks: SeedBlock[]) {
   return {
     time: Date.now(),
@@ -247,23 +267,32 @@ export class ContentService implements OnModuleInit {
         continue;
       }
 
+      const data = {
+        title: seed.title,
+        excerpt: seed.excerpt,
+        coverUrl: seed.coverUrl,
+        ogImageUrl: existing.ogImageUrl || seed.coverUrl,
+        seoTitle: seed.seoTitle || seed.title,
+        seoDescription: seed.seoDescription || seed.excerpt,
+        featured: seed.featured ?? existing.featured,
+        city: null,
+        kind: seed.kind,
+        topicId: topic.id,
+        status: ContentStatus.PUBLISHED,
+        publishedAt: existing.publishedAt ?? new Date(),
+      };
+      // Оновлюємо лише справжні зміни: інакше updatedAt (dateModified, lastmod
+      // у sitemap) ставав би «зараз» після кожного деплою.
+      const changed =
+        (Object.keys(data) as Array<keyof typeof data>).some(
+          (key) => stableJson(data[key]) !== stableJson(existing[key]),
+        ) ||
+        stableJson(bodyBlocks(existing.body)) !== stableJson(bodyBlocks(body));
+      if (!changed) continue;
+
       await this.prisma.contentPost.update({
         where: { id: existing.id },
-        data: {
-          title: seed.title,
-          excerpt: seed.excerpt,
-          coverUrl: seed.coverUrl,
-          ogImageUrl: existing.ogImageUrl || seed.coverUrl,
-          seoTitle: seed.seoTitle || seed.title,
-          seoDescription: seed.seoDescription || seed.excerpt,
-          featured: seed.featured ?? existing.featured,
-          city: null,
-          kind: seed.kind,
-          topicId: topic.id,
-          body,
-          status: ContentStatus.PUBLISHED,
-          publishedAt: existing.publishedAt ?? new Date(),
-        },
+        data: { ...data, body },
       });
     }
 
