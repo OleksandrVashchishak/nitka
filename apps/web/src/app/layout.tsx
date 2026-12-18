@@ -38,9 +38,8 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  alternates: {
-    canonical: "/",
-  },
+  // canonical тут не ставимо: він успадковується всіма сторінками без власного
+  // (кабінет, 404, токен-посилання) і вказував би на головну. Кожна публічна сторінка задає свій.
   openGraph: {
     type: "website",
     locale: "uk_UA",

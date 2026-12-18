@@ -123,7 +123,7 @@ function OverviewScreen() {
           <i>5</i>
         </span>
       </div>
-      <h3 className="apd-hello">Привіт, Олена!</h3>
+      <p className="apd-hello">Привіт, Олена!</p>
       <p className="apd-hello-sub">
         Ви з Тарасом одружуєтесь через <strong>150 днів</strong>.
       </p>
@@ -247,7 +247,7 @@ function Avatars({ side }: { side: Side | "none" }) {
 function ScreenHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="apd-head">
-      <h3 className="apd-title">{title}</h3>
+      <p className="apd-title">{title}</p>
       <span className="apd-head-actions">
         {children}
         <span className="apd-round is-glass" aria-hidden>

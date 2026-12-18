@@ -153,7 +153,7 @@ function FeaturesStack() {
           <div className="fata-shell fata-feature-inner">
             <div className="fata-feature-head">
               <p className="fata-feature-n">{feature.n}</p>
-              <h3>{feature.title}</h3>
+              <h2>{feature.title}</h2>
             </div>
             <div className="fata-feature-main">
               <div className="fata-feature-panel">
@@ -577,21 +577,21 @@ function RevealPhoto({
 
 function RevealCompareIntro({ children }: { children: ReactNode }) {
   const reduced = usePrefersReducedMotion();
-  const { ref, visible } = useRevealOnScroll<HTMLParagraphElement>(reduced, {
+  const { ref, visible } = useRevealOnScroll<HTMLHeadingElement>(reduced, {
     // Start later so the rise is seen in-frame, not below the fold.
     rootMargin: "0px 0px -12% 0px",
     minRatio: 0.2,
   });
 
   return (
-    <p
+    <h2
       ref={ref}
       className={["fata-compare-intro", "fata-reveal-text", visible ? "is-in" : ""]
         .filter(Boolean)
         .join(" ")}
     >
       {children}
-    </p>
+    </h2>
   );
 }
 
@@ -679,7 +679,7 @@ function ComparePair({
       <div className="fata-compare-cell fata-compare-cell--before">
         <CrossOut />
         <p className="fata-kicker">Було</p>
-        <h3 className="fata-compare-title">{row.beforeTitle}</h3>
+        <p className="fata-compare-title">{row.beforeTitle}</p>
         <p className="fata-compare-copy">{row.beforeText}</p>
       </div>
       <div className="fata-compare-rule" />
@@ -875,9 +875,10 @@ function HeroArtboard() {
         <div className="fata-hero-board">
           <div className="fata-hero-main">
             <div ref={textRef} className="fata-hero-main-text">
-              <h1 className="fata-tagline">
+              {/* Єдиний H1 сторінки — у мобільному блоці нижче (Google індексує мобільну версію) */}
+              <p className="fata-tagline">
                 Онлайн-планер на весілля <em>для всіх весільних завдань</em>
-              </h1>
+              </p>
               <p className="fata-title">
                 <span className="fata-title-serif">
                   <span className="fata-title-you">Ваше</span>{" "}

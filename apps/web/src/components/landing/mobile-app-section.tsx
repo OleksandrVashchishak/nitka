@@ -234,6 +234,9 @@ export function MobileAppSection() {
       >
         <em>Ваше</em> <span>ВЕСІЛЛЯ</span> у вас в кишені
       </div>
+      <h2 className="sr-only">
+        Мобільний застосунок fata.studio: весільний планер у смартфоні
+      </h2>
       <div className="fata-shell fata-mobile-stage">
         <div ref={copyRef} className="fata-mobile-copy">
           <p>
