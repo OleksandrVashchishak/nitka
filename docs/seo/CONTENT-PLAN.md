@@ -33,7 +33,7 @@
 
 | # | slug | Головний запит | Рубрика | Веде на |
 |---|---|---|---|---|
-| 9 | `vesilnyy-planer-paperovyy-chy-onlayn` | весільний планер (100–1k): купити, скачати чи онлайн | planuvannya | головна `/` (анкор «онлайн-планер на весілля»), `/vesilnyy-plan` |
+| 9 ✅ 2026-12-18 | `vesilnyy-planer-paperovyy-chy-onlayn` | весільний планер (100–1k): купити, скачати чи онлайн | planuvannya | головна `/` (анкор «онлайн-планер на весілля»), `/vesilnyy-plan` |
 | 10 | `shcho-potribno-dlya-vesillya` | що потрібно для весілля: список (10–100) | planuvannya | `/vesilnyy-plan` |
 | 11 | `kreatyvni-zaproshennya-na-vesillya` | креативні / оригінальні запрошення на весілля (100–1k) | zaprosinnya | `/vesilnyy-sayt` |
 | 12 | `yak-obraty-veduchoho-na-vesillya` | ведучий на весілля (100–1k) | den-vesillya | `/pidryadnyky` |
@@ -97,13 +97,14 @@
    - `list` (`ordered` / `unordered`);
    - `quote`.
 3. **FAQ** — у `apps/web/src/lib/blog-faq.ts`, ключ у `BLOG_POST_FAQ` за slug.
-4. **Нова рубрика** — у `CONTENT_TOPICS_SEED`. Рубрики, яких немає в сіді, теж видаляються.
-5. **Перевірка:**
+4. **Автор** — у `apps/web/src/lib/blog-authors.ts`, `POST_AUTHORS`: Олександр (`oleksandr`) і Ольга (`olha`) чергуються, наступна стаття — автору, що не писав попередню. Без запису автор обирається за slug, але краще вписати явно.
+5. **Нова рубрика** — у `CONTENT_TOPICS_SEED`. Рубрики, яких немає в сіді, теж видаляються.
+6. **Перевірка:**
    - `npm run api` + `npm run web`;
    - відкрити `/blog/<slug>`: заголовки, посилання, FAQ, обкладинка;
    - тести API (`cd apps/api && npm test`) і вебу (`cd apps/web && npx vitest run`).
-6. **Коміт** `content: <slug>` і пуш у `main` (правило `AGENTS.md`). Деплой іде сам. Після деплою перевірити `https://fatastudio.com/blog/<slug>` і що стаття є в `https://fatastudio.com/sitemap.xml`.
-7. **Відмітка:** у цьому файлі біля статті поставити ✅ і дату публікації.
+7. **Коміт** `content: <slug>` і пуш у `main` (правило `AGENTS.md`). Деплой іде сам. Після деплою перевірити `https://fatastudio.com/blog/<slug>` і що стаття є в `https://fatastudio.com/sitemap.xml`.
+8. **Відмітка:** у цьому файлі біля статті поставити ✅ і дату публікації.
 
 ## Промпт для агента
 

@@ -207,6 +207,29 @@ const WEDDING_DAY_TIMING: BlogFaqItem[] = [
   },
 ];
 
+const WEDDING_PLANNER: BlogFaqItem[] = [
+  {
+    q: "Що краще: паперовий весільний планер чи онлайн?",
+    a: "Для підготовки вдвох і весілля з банкетом зручніший онлайн-планер: бюджет рахується сам, гості відповідають онлайн, а партнер бачить ті самі задачі. Паперовий добре вести паралельно як щоденник на згадку.",
+  },
+  {
+    q: "Де скачати весільний планер українською безкоштовно?",
+    a: "PDF-планери підходять як список ідей, але їх складали під чуже весілля. Онлайн-планер fata.studio безкоштовний, українською і підлаштовує чек лист під ваш формат.",
+  },
+  {
+    q: "Що має бути у весільному планері?",
+    a: "Чек лист задач з термінами, бюджет з оплатами, список гостей з підтвердженнями, контакти підрядників і план весільного дня по годинах.",
+  },
+  {
+    q: "Чи можна вести весільний планер удвох?",
+    a: "Паперовий — лише по черзі. В онлайн-планері обоє бачать ті самі задачі й бюджет і можуть розподілити, хто за що відповідає.",
+  },
+  {
+    q: "Коли заводити весільний планер?",
+    a: "Одразу після того, як ви визначилися з форматом, стелею бюджету й орієнтовною кількістю гостей, — тобто ще до першої броні залу чи фотографа.",
+  },
+];
+
 export const BLOG_POST_FAQ: Record<string, BlogFaqItem[]> = {
   "taiminh-vesilnoho-dnya": WEDDING_DAY_TIMING,
   "pravyla-rozsadky-hostey-na-vesilli": SEATING_RULES,
@@ -217,6 +240,7 @@ export const BLOG_POST_FAQ: Record<string, BlogFaqItem[]> = {
   "skilky-koshtuye-vesillya": WEDDING_COST,
   "yak-orhanizuvaty-vesillya": HOW_TO_ORGANIZE,
   "pidhotovka-do-vesillya-chek-lyst": PREPARATION_CHECKLIST,
+  "vesilnyy-planer-paperovyy-chy-onlayn": WEDDING_PLANNER,
 };
 
 export function faqForPost(slug: string): BlogFaqItem[] {
