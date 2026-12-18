@@ -930,9 +930,9 @@ function BudgetInner() {
       {rows.length === 0 ? (
         <CabinetEmptyState
           art={{
-            src: "/cabinet/empty/budget.png",
+            src: "/cabinet/empty/budget.webp",
             width: 280,
-            height: 200,
+            height: 135,
           }}
           title="Почнемо рахувати весільні витрати?"
           description={

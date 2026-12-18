@@ -12,10 +12,11 @@ export function WebsiteEmptyState({ creating, onCreate }: Props) {
     <section className="ws-empty" aria-labelledby="ws-empty-title">
       <div className="ws-empty__art" aria-hidden>
         <Image
-          src="/cabinet/empty/website.png"
+          src="/cabinet/empty/website.webp"
           alt=""
-          width={720}
-          height={520}
+          width={1230}
+          height={753}
+          sizes="420px"
           className="ws-empty__art-img"
           priority
         />

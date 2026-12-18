@@ -56,14 +56,14 @@ import { Text } from "@/ui/text";
 import { AnimatedNumber } from "@/ui/animated-number";
 import { ScreenSkeleton } from "@/ui/skeleton";
 
-const emptyArt = require("../../../assets/images/empty-budget.png");
+const emptyArt = require("../../../assets/images/empty-budget.webp");
 
 const CURRENCY_OPTIONS = [
   { value: "UAH", label: "UAH" },
   { value: "USD", label: "USD" },
 ] as const;
 
-const ART = { width: "100%", maxWidth: 326, aspectRatio: 326 / 213 } as const; // Figma: ілюстрація на всю ширину картки
+const ART = { width: "100%", maxWidth: 280, aspectRatio: 857 / 412 } as const; // як .cabinet-empty-art на вебі
 const CURRENCY_WIDTH = 86; // .cabinet-budget-currency-chip
 const STAT_HEIGHT = 86;
 const ROW_GAP = 4;

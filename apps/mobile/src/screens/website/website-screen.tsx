@@ -21,10 +21,10 @@ import { ScreenSkeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
 import { Pressable } from "@/ui/pressable";
 
-const emptyArt = require("../../../assets/images/empty-website.jpg");
+const emptyArt = require("../../../assets/images/empty-website.webp");
 const customArt = require("../../../assets/images/custom-design.jpg");
 
-const ART = { width: 280, height: 202 };
+const ART = { width: "100%", maxWidth: 410, aspectRatio: 1230 / 753 } as const; // 410 — як у Figma
 const KEY = ["website"] as const;
 
 async function loadWebsite() {
