@@ -273,56 +273,56 @@
 }
 
 .fata-service-compare {
+  position: relative;
   background: #fff;
-  padding: 96px 0;
+  padding: 124px 0 144px;
   overflow: hidden;
+
+  /* Рожеве світіння за блоком */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - 747px);
+    width: 812px;
+    height: 578px;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 226 220 / 82%),
+      rgb(255 226 220 / 0%)
+    );
+    pointer-events: none;
+  }
 }
 
 .fata-service-compare__row {
   position: relative;
   display: grid;
-  column-gap: 0;
 }
 
 .fata-service-compare__row--1 {
-  grid-template-columns: 464px 1fr;
+  grid-template-columns: 545px minmax(0, 1fr);
 }
 
 .fata-service-compare__row--2 {
-  grid-template-columns: 644px 1fr;
-  margin-top: 73px;
-}
-
-.fata-service-compare__row--2 .fata-service-compare__problem {
-  padding-left: 52px;
-  margin-top: 34px;
+  grid-template-columns: 695px minmax(0, 1fr);
+  margin-top: 80px;
 }
 
 .fata-service-compare__row--1 .fata-service-compare__solution {
-  margin-top: 24px;
+  margin-top: 53px;
+}
+
+.fata-service-compare__row--2 .fata-service-compare__problem {
+  margin: 5px 0 0 50px;
 }
 
 .fata-service-compare__problem,
 .fata-service-compare__solution {
-  max-width: 380px;
-}
-
-.fata-service-compare__solution {
-  position: relative;
-}
-
-.fata-service-compare__scribble {
-  position: absolute;
-  left: -93px;
-  top: -69px;
-  width: 467px;
-  max-width: none;
-  height: 242px;
-  pointer-events: none;
+  max-width: 495px;
 }
 
 .fata-service-compare__eyebrow {
-  position: relative;
   margin: 0;
   font-family: var(--font-akzidenz), sans-serif;
   font-size: 14px;
@@ -335,8 +335,7 @@
 }
 
 .fata-service-compare__title {
-  position: relative;
-  margin: 8px 0 0;
+  margin: 7px 0 0;
   font-family: var(--font-script), serif;
   font-size: 40px;
   font-weight: 600;
@@ -346,14 +345,21 @@
 }
 
 .fata-service-compare__text {
-  position: relative;
-  margin: 12px 0 0;
-  max-width: 340px;
+  margin: 7px 0 0;
+  max-width: 461px;
   font-family: var(--font-sans), sans-serif;
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
   color: #000;
+}
+
+@media (max-width: 1280px) {
+  .fata-service-compare__row--1,
+  .fata-service-compare__row--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -363,7 +369,6 @@
 
   .fata-service-compare__row--1,
   .fata-service-compare__row--2 {
-    grid-template-columns: 1fr 1fr;
     column-gap: 24px;
   }
 
@@ -371,33 +376,27 @@
     margin-top: 56px;
   }
 
-  .fata-service-compare__row--2 .fata-service-compare__problem {
-    padding-left: 0;
-    margin-top: 55px;
-  }
-
   .fata-service-compare__row--1 .fata-service-compare__solution,
-  .fata-service-compare__row--2 .fata-service-compare__solution {
-    margin-top: 0;
+  .fata-service-compare__row--2 .fata-service-compare__problem {
+    margin: 0;
   }
 
   .fata-service-compare__problem,
   .fata-service-compare__solution {
     max-width: none;
   }
-
-  .fata-service-compare__scribble {
-    left: -16px;
-    top: -16px;
-    max-width: none;
-    width: 240px;
-    height: 124px;
-  }
 }
 
 @media (max-width: 640px) {
   .fata-service-compare {
-    padding: 48px 0;
+    padding: 56px 0;
+
+    &::before {
+      top: 36px;
+      left: -65px;
+      width: 314px;
+      height: 314px;
+    }
   }
 
   .fata-service-compare__row--1,
@@ -406,15 +405,12 @@
   }
 
   .fata-service-compare__title {
+    margin-top: 6px;
     font-size: 24px;
   }
 
-  .fata-service-compare__scribble {
-    left: -12px;
-    top: -12px;
-    max-width: none;
-    width: 200px;
-    height: 104px;
+  .fata-service-compare__text {
+    margin-top: 6px;
   }
 }
 
@@ -541,6 +537,7 @@
 }
 
 .fata-service-how__grid .fata-service-card {
+  border: 0;
   background: #fff;
 }
 
@@ -564,7 +561,16 @@
   }
 
   .fata-service-how__title {
+    margin-bottom: 16px;
     font-size: 28px;
+  }
+
+  .fata-service-how__grid {
+    gap: 8px;
+  }
+
+  .fata-service-how__grid .fata-service-card {
+    padding: 16px;
   }
 }
 
@@ -762,7 +768,7 @@
 
 .fata-service-other__card-title {
   margin: 24px 0 0;
-  font-family: var(--font-akzidenz), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-weight: 400;
   font-style: normal;
   font-size: 20px;

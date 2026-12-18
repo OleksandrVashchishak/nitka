@@ -494,7 +494,7 @@ export function RegisterForm() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FFFDF7] text-[#1A1A1A]">
-      <header className="flex flex-col items-center gap-4 px-5 pt-5 pb-2 md:flex-row md:justify-between md:border-b md:border-[#EBE5D4] md:px-10 md:py-6">
+      <header className="flex flex-col items-start gap-4 px-5 pt-5 pb-2 md:flex-row md:items-center md:justify-between md:border-b md:border-[#EBE5D4] md:px-10 md:py-6">
         <BrandLogo />
         {stepper}
       </header>

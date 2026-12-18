@@ -416,3 +416,26 @@
     }
   }
 }
+
+/* Блог на телефоні: сам текст із кнопкою, без фото */
+@media (max-width: 639px) {
+  .prefooter.prefooter--still {
+    height: auto;
+    padding: 56px 16px;
+
+    .prefooter__stage {
+      display: none;
+    }
+
+    .prefooter__content {
+      position: static;
+      max-width: none;
+      transform: none;
+    }
+
+    .prefooter__title {
+      max-width: none;
+      font-size: 30px;
+    }
+  }
+}

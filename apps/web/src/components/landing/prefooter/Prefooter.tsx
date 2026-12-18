@@ -25,12 +25,14 @@ function usePrefersFlight(): boolean {
   return flight;
 }
 
-export function Prefooter() {
+/** still — статичний варіант для блогу: без прольоту, а на телефоні без фото. */
+export function Prefooter({ still = false }: { still?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const collageRef = useRef<HTMLDivElement>(null);
-  const flight = usePrefersFlight();
+  const prefersFlight = usePrefersFlight();
+  const flight = prefersFlight && !still;
 
   useEffect(() => {
     if (!flight) return;
@@ -45,7 +47,9 @@ export function Prefooter() {
   return (
     <section
       ref={sectionRef}
-      className={`prefooter${flight ? " prefooter--flight" : ""}`}
+      className={`prefooter${flight ? " prefooter--flight" : ""}${
+        still ? " prefooter--still" : ""
+      }`}
       aria-label="Почати з fata.studio"
     >
       {/* Outside the scaled artboard: text and button keep their real sizes */}

@@ -207,7 +207,9 @@ body:has(.login-page) main {
 }
 
 .login-hero-line.is-accent {
-  font-weight: 400;
+  font-family: var(--font-mak), serif;
+  font-size: 1.036em;
+  font-weight: 300;
   font-style: normal;
   color: #ff4200;
 }
@@ -289,6 +291,7 @@ body:has(.login-page) main {
   }
 
   .login-left {
+    justify-content: flex-start;
     padding: 48px 32px 40px;
   }
 
@@ -299,8 +302,8 @@ body:has(.login-page) main {
 
   .login-title {
     margin-top: 80px;
-    font-size: 32px;
-    line-height: 0.8;
+    font-size: 28px;
+    line-height: 1;
   }
 
   .login-subtitle {
@@ -325,7 +328,7 @@ body:has(.login-page) main {
 
 @media (min-width: 1280px) {
   .login-left {
-    padding: 48px 0 40px;
+    padding: 48px 32px 40px 64px;
   }
 
   .login-right {

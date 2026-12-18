@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SERVICE_TOOL_IMAGES } from "@/lib/service-tool-images";
 import { Button } from "@/components/ui/button";
-import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
+import { ServiceCardIcon } from "@/components/service-card-icon";
 import { Reveal } from "@/components/landing/reveal";
 import { ServiceHeroVideo } from "@/components/landing/service-hero-video";
 import {
@@ -38,38 +38,23 @@ const COMPARE_ROWS = [
     problem: {
       title:
         "Загублені контакти, переписки в різних месенджерах та забуті домовленості",
-      text: "Загублені контакти, переписки в різних месенджерах та забуті домовленості.",
     },
     solution: {
       title:
         "Єдина систематизована картка кожного підрядника з контактами та деталями",
-      text: "Єдина систематизовано картка кожного підрядника з контактами та деталями.",
     },
   },
   {
     problem: {
       title:
         "Нерозуміння, скільки завдатків виплачено та скільки грошей треба віддати в день весілля",
-      text: "Нерозуміння, скільки завдатків виплачено та скільки грошей треба віддати в день весілля.",
     },
     solution: {
       title:
         "Автоматичний облік авансів та прозорий баланс виплат по кожному спеціалісту",
-      text: "Автоматичний облік авансів та прозорий баланс виплат по кожному спеціалісту.",
     },
   },
 ] as const;
-
-function CompareScribble() {
-  return (
-    <img
-      src="/landing/comparison-scribble.svg"
-      alt=""
-      aria-hidden
-      className="fata-service-compare__scribble"
-    />
-  );
-}
 
 function ServiceCompare() {
   return (
@@ -88,15 +73,12 @@ function ServiceCompare() {
               <h3 className="fata-service-compare__title">
                 {row.problem.title}
               </h3>
-              <p className="fata-service-compare__text">{row.problem.text}</p>
             </Reveal>
             <Reveal className="fata-service-compare__solution" delay={120}>
-              <CompareScribble />
               <p className="fata-service-compare__eyebrow">Рішення</p>
               <h3 className="fata-service-compare__title">
                 {row.solution.title}
               </h3>
-              <p className="fata-service-compare__text">{row.solution.text}</p>
             </Reveal>
           </div>
         ))}
@@ -168,7 +150,7 @@ function ServiceFeatures() {
               delay={i * 80}
             >
               <div className="fata-service-card__icon">
-                <CabinetNavIcon name={feature.icon} size={24} />
+                <ServiceCardIcon name={feature.icon} />
               </div>
               <h3 className="fata-service-card__title">{feature.title}</h3>
               <p className="fata-service-card__text">{feature.text}</p>
@@ -207,7 +189,7 @@ function ServiceHowItWorks() {
           {HOW_IT_WORKS.map((step, i) => (
             <Reveal className="fata-service-card" key={step.title} delay={i * 80}>
               <div className="fata-service-card__icon">
-                <CabinetNavIcon name={step.icon} size={24} />
+                <ServiceCardIcon name={step.icon} />
               </div>
               <h3 className="fata-service-card__title">
                 {i + 1}. {step.title}

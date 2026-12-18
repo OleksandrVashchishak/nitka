@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SERVICE_TOOL_IMAGES } from "@/lib/service-tool-images";
 import { Button } from "@/components/ui/button";
-import { CabinetNavIcon } from "@/components/cabinet-nav-icons";
+import { ServiceCardIcon } from "@/components/service-card-icon";
 import { Reveal } from "@/components/landing/reveal";
 import { ServiceHeroVideo } from "@/components/landing/service-hero-video";
 import {
@@ -57,17 +57,6 @@ const COMPARE_ROWS = [
   },
 ] as const;
 
-function CompareScribble() {
-  return (
-    <img
-      src="/landing/comparison-scribble.svg"
-      alt=""
-      aria-hidden
-      className="fata-service-compare__scribble"
-    />
-  );
-}
-
 function ServiceCompare() {
   return (
     <section className="fata-service-compare">
@@ -88,7 +77,6 @@ function ServiceCompare() {
               <p className="fata-service-compare__text">{row.problem.text}</p>
             </Reveal>
             <Reveal className="fata-service-compare__solution" delay={120}>
-              <CompareScribble />
               <p className="fata-service-compare__eyebrow">Рішення</p>
               <h3 className="fata-service-compare__title">
                 {row.solution.title}
@@ -169,7 +157,7 @@ function ServiceFeatures() {
               delay={i * 80}
             >
               <div className="fata-service-card__icon">
-                <CabinetNavIcon name={feature.icon} size={24} />
+                <ServiceCardIcon name={feature.icon} />
               </div>
               <h3 className="fata-service-card__title">{feature.title}</h3>
               <p className="fata-service-card__text">{feature.text}</p>
@@ -188,7 +176,7 @@ const HOW_IT_WORKS = [
     text: "Вкажіть фактичні платежі, оберіть валюту (₴ чи $) та розподіліть витрати за категоріями.",
   },
   {
-    icon: "vendors",
+    icon: "guests",
     title: "Вносьте підрядників та реальні витрати",
     text: "Записуйте кожну покупку, вказуйте платника, а підрядники з вкладки «Підрядники» додадуться автоматично.",
   },
@@ -208,7 +196,7 @@ function ServiceHowItWorks() {
           {HOW_IT_WORKS.map((step, i) => (
             <Reveal className="fata-service-card" key={step.title} delay={i * 80}>
               <div className="fata-service-card__icon">
-                <CabinetNavIcon name={step.icon} size={24} />
+                <ServiceCardIcon name={step.icon} />
               </div>
               <h3 className="fata-service-card__title">
                 {i + 1}. {step.title}

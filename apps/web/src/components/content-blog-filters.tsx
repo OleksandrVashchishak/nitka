@@ -124,25 +124,23 @@ export function ContentBlogFilters({
           ))}
         </nav>
 
-        {cities.length ? (
-          <Select
-            className="blog-city"
-            size="s"
-            shape="pill"
-            aria-label="Місто"
-            value={city || ""}
-            onChange={(event) => {
-              pushFilters({ city: event.target.value || undefined });
-            }}
-          >
-            <option value="">Всі міста</option>
-            {cities.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </Select>
-        ) : null}
+        <Select
+          className="blog-city"
+          size="s"
+          shape="pill"
+          aria-label="Місто"
+          value={city || ""}
+          onChange={(event) => {
+            pushFilters({ city: event.target.value || undefined });
+          }}
+        >
+          <option value="">Всі міста</option>
+          {cities.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </Select>
       </div>
     </div>
   );

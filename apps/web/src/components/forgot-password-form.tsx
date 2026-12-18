@@ -40,7 +40,7 @@ function ForgotPasswordFormInner() {
   }
 
   return (
-    <AuthSplitShell>
+    <AuthSplitShell photo="/landing/forgot-photo.jpg">
       <AuthLogo />
 
       <h1 className="login-title">Відновіть свій пароль</h1>

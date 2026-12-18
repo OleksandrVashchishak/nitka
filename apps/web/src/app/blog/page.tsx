@@ -17,6 +17,7 @@ import {
   DEFAULT_OG_IMAGE,
   noIndexRobots,
 } from "@/lib/site";
+import { Prefooter } from "@/components/landing/prefooter/Prefooter";
 import "@/styles/blog/blog.scss";
 
 type Props = {
@@ -206,10 +207,7 @@ export default async function BlogHubPage({ searchParams }: Props) {
           </>
         ) : null}
       </div>
-      <section className="blog-cta">
-        <h2>З fata.studio ці речі простіше зробити, ніж просто прочитати</h2>
-        <Link href="/register">Розпочати безкоштовно</Link>
-      </section>
+      <Prefooter still />
     </div>
   );
 }

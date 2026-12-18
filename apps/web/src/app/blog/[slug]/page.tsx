@@ -33,6 +33,7 @@ import {
   authorJsonLd,
 } from "@/lib/blog-authors";
 import { countWords, readingMinutes } from "@/lib/reading-time";
+import { Prefooter } from "@/components/landing/prefooter/Prefooter";
 import "@/styles/blog/blog.scss";
 
 type Props = {
@@ -170,10 +171,7 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
           </section>
           {guide ? <BlogFaq items={guide.faq} /> : null}
         </div>
-        <section className="blog-cta">
-          <h2>З fata.studio ці речі простіше зробити, ніж просто прочитати</h2>
-          <Link href="/register">Розпочати безкоштовно</Link>
-        </section>
+        <Prefooter still />
       </div>
     );
   }
@@ -315,10 +313,7 @@ export default async function BlogSlugPage({ params, searchParams }: Props) {
         author={author}
         readingMinutes={minutes}
       />
-      <section className="blog-cta">
-        <h2>З fata.studio ці речі простіше зробити, ніж просто прочитати</h2>
-        <Link href="/register">Розпочати безкоштовно</Link>
-      </section>
+      <Prefooter still />
     </div>
   );
 }

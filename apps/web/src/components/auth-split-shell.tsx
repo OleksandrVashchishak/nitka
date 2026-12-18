@@ -5,7 +5,15 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import "@/styles/auth/login.scss";
 
-export function AuthSplitShell({ children }: { children: ReactNode }) {
+const LOGIN_PHOTO = "/landing/login-photo.jpg";
+
+export function AuthSplitShell({
+  children,
+  photo = LOGIN_PHOTO,
+}: {
+  children: ReactNode;
+  photo?: string;
+}) {
   return (
     <div className="login-page">
       <section className="login-left">
@@ -28,13 +36,15 @@ export function AuthSplitShell({ children }: { children: ReactNode }) {
         </p>
         <div className="login-photo">
           <Image
-            src="/landing/login-photo.jpg"
-            alt="Пара на заході сонця"
+            src={photo}
+            alt=""
             fill
             priority
             sizes="50vw"
           />
-          <div className="login-copy">FATA.STUDIO © 2026</div>
+          {photo === LOGIN_PHOTO ? (
+            <div className="login-copy">FATA.STUDIO © 2026</div>
+          ) : null}
         </div>
       </aside>
     </div>

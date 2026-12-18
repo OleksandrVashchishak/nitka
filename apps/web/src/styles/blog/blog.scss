@@ -5,9 +5,9 @@
 
 .blog-shell {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 48px 40px 60px;
+  padding: 48px 20px 60px;
 }
 
 .blog-hero {
@@ -187,7 +187,7 @@
   font-weight: 400;
   font-size: 20px;
   line-height: 1.2;
-  color: #61040f;
+  color: #1a1a1a;
 }
 
 .blog-card-excerpt {
@@ -239,40 +239,6 @@
 .blog-pages a.is-on {
   color: #1a1a1a;
   box-shadow: inset 0 -2px 0 #ff4200;
-}
-
-.blog-cta {
-  background: #1a1a1a;
-  padding: 88px 40px;
-  text-align: center;
-}
-
-.blog-cta h2 {
-  margin: 0 auto;
-  max-width: 16ch;
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(28px, 4vw, 48px);
-  font-weight: 400;
-  font-style: italic;
-  line-height: 1.1;
-  color: #f0febb;
-}
-
-.blog-cta a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 56px;
-  margin-top: 28px;
-  padding: 0 32px;
-  border-radius: 999px;
-  background: #ff4200;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  font-style: italic;
-  color: #1a1a1a;
-  text-decoration: none;
 }
 
 @media (min-width: 768px) {
@@ -482,12 +448,12 @@
 
 .blog-prose h2 {
   margin: 40px 0 16px;
-  font-family: var(--font-display), sans-serif;
-  font-size: 24px;
+  font-family: var(--font-akzidenz), sans-serif;
+  font-size: 32px;
   font-weight: 500;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.2;
-  color: #61040f;
+  color: #1a1a1a;
 }
 
 .blog-prose h3 {
@@ -592,12 +558,12 @@
 
 .blog-faq h2 {
   margin: 0 0 20px;
-  font-family: var(--font-display), sans-serif;
-  font-size: 24px;
+  font-family: var(--font-akzidenz), sans-serif;
+  font-size: 32px;
   font-weight: 500;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.2;
-  color: #61040f;
+  color: #1a1a1a;
 }
 
 .blog-faq-list {
@@ -779,7 +745,6 @@
   .blog-card-title {
     margin-top: 12px;
     font-size: 16px;
-    color: #1a1a1a;
   }
 
   .blog-card-excerpt {
@@ -853,7 +818,7 @@
 
   .blog-prose h2 {
     margin: 28px 0 12px;
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .blog-toc {
@@ -870,7 +835,7 @@
   }
 
   .blog-faq h2 {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .blog-faq-item summary {
@@ -933,19 +898,6 @@
   .blog-card-more {
     margin-top: 16px;
     font-size: 14px;
-  }
-
-  .blog-cta {
-    padding: 56px 16px;
-  }
-
-  .blog-cta h2 {
-    font-size: 28px;
-  }
-
-  .blog-cta a {
-    height: 48px;
-    margin-top: 20px;
   }
 }
 

@@ -21,6 +21,18 @@ export const FATA_NAV = [
   { href: "/blog", label: "Ідеї" },
 ] as const;
 
+/** Мобільне меню: назви й порядок із макета, вони довші за пункти шапки. */
+const MOBILE_NAV = [
+  { href: "/vesilnyy-plan", label: "Чеклісти" },
+  { href: "/rozsadka-gostey", label: "Конструктор розсадки" },
+  { href: "/vesilnyy-byudzhet", label: "Бюджет" },
+  { href: "/vesilnyy-sayt", label: "Сайт-запрошення" },
+  { href: "/spysok-gostey", label: "Список гостей" },
+  { href: "/pidryadnyky", label: "Підрядники" },
+  { href: "/plan-dnya", label: "План дня" },
+  { href: "/blog", label: "Ідеї" },
+] as const;
+
 export function FataMobileMenu({
   open,
   onClose,
@@ -70,7 +82,7 @@ export function FataMobileMenu({
         </div>
 
         <nav className="fata-drawer-nav">
-          {FATA_NAV.map((item) => {
+          {MOBILE_NAV.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
